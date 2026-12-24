@@ -1176,7 +1176,7 @@ fn is_conversation_turn_trace(value: &Value) -> bool {
         }
 }
 
-fn is_conversation_message(value: &Value) -> bool {
+pub fn is_conversation_message(value: &Value) -> bool {
     let Some(record) = value.as_object() else {
         return false;
     };
@@ -1381,6 +1381,10 @@ fn current_conversation_message(value: &Value) -> Option<Value> {
     {
         return Some(value.clone());
     }
+    converted_conversation_message(value)
+}
+
+pub fn converted_conversation_message(value: &Value) -> Option<Value> {
     let transformed = to_current_keys(value);
     let replies = without_empty_reply_ids(transformed);
     let truncated = with_routine_name_in_limit(replies, ROUTINE_NAME_LIMIT);

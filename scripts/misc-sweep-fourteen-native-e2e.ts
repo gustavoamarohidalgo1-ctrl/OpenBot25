@@ -2,13 +2,11 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { operations as harnessOperations } from "../src/backend/migration-harness-native";
 import type { NativeRecord } from "../src/backend/native-protocol-types";
-import { nativeAdapter, nativeDocument, nativeInlineAdapter, nativeStringFilter } from "../src/backend/native-request";
+import { nativeAdapter, nativeDocument, nativeStringFilter } from "../src/backend/native-request";
 
 const schemaFilter = nativeStringFilter("openbot_native_database_schema_v1");
 const databaseSchema = (request: object) =>
   nativeDocument<{ value: unknown }>("object", schemaFilter(JSON.stringify(request)))?.value;
-
-const channelStoreOps = nativeInlineAdapter("channel-store", "openbot_native_channel_store_v1").api;
 
 const { readTableNamesNative } = harnessOperations;
 
@@ -76,8 +74,6 @@ push(
   [],
 );
 
-push(results, "parsed-json-column-value", channelStoreOps.parsedJsonColumnNative(true, true), "value");
-push(results, "parsed-json-column-fallback", channelStoreOps.parsedJsonColumnNative(false, false), "fallback");
 push(
   results,
   "is-claude-narration",
@@ -106,8 +102,18 @@ push(
     ["grandchild -> child", 1],
   ],
 );
-push(results, "quick-check-ok", databaseSchema({ op: "assertQuickCheck", problems: ["ok"], errorText: "DB FAILED" }), "ok");
-push(results, "quick-check-bad", databaseSchema({ op: "assertQuickCheck", problems: ["row 5 missing"], errorText: "DB FAILED" }), "error:DB FAILED");
+push(
+  results,
+  "quick-check-ok",
+  databaseSchema({ op: "assertQuickCheck", problems: ["ok"], errorText: "DB FAILED" }),
+  "ok",
+);
+push(
+  results,
+  "quick-check-bad",
+  databaseSchema({ op: "assertQuickCheck", problems: ["row 5 missing"], errorText: "DB FAILED" }),
+  "error:DB FAILED",
+);
 push(results, "read-table-names", parsed(readTableNamesNative([{ name: "users" }, { name: "orders" }])), [
   "users",
   "orders",

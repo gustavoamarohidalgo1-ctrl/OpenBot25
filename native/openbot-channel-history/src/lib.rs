@@ -625,27 +625,6 @@ fn ch_op_render(request: &Value) -> Result<Value, String> {
     ch_string_result(ch_render(&messages))
 }
 
-fn ch_with_override(message: &Value, key: &str, value: Value) -> Value {
-    match message.as_object() {
-        Some(record) => {
-            let mut next = record.clone();
-            next.insert(key.to_string(), value);
-            Value::Object(next)
-        }
-        None => message.clone(),
-    }
-}
-
-fn ch_op_changes_model_content(request: &Value) -> Result<Value, String> {
-    let before = request.get("before").cloned().unwrap_or(Value::Null);
-    let after = request.get("after").cloned().unwrap_or(Value::Null);
-    let before_sequence = before.as_object().and_then(|record| record.get("sequence")).cloned().unwrap_or(Value::Null);
-    let before_render = ch_render(&[ch_with_override(&before, "superseded", Value::Bool(false))]);
-    let after_fixed = ch_with_override(&after, "sequence", before_sequence);
-    let after_render = ch_render(&[ch_with_override(&after_fixed, "superseded", Value::Bool(false))]);
-    ch_string_result(if before_render != after_render { "true".to_string() } else { "false".to_string() })
-}
-
 fn newest_start<'a>(
     messages: impl DoubleEndedIterator<Item = &'a Value> + ExactSizeIterator,
     limit: i64,
@@ -890,7 +869,6 @@ fn run(request: Value) -> Result<Value, String> {
         Some("transcript") => context::transcript(&request),
         Some("lastConversationSequence") => ch_op_last_sequence(&request),
         Some("renderChannelMessages") => ch_op_render(&Value::Object(record.clone())),
-        Some("changesModelContent") => ch_op_changes_model_content(&Value::Object(record.clone())),
         Some("newestChannelMessages") => ch_op_newest(&Value::Object(record.clone())),
         Some("answeredTurn") => ch_op_answered_turn(&request),
         Some("channelBrowserRule") => ch_op_channel_browser_rule(&Value::Object(record.clone())),

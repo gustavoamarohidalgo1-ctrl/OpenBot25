@@ -2,10 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 
-import { nativeInlineAdapter } from "../src/backend/native-request";
 import { bridgeValue } from "../src/backend/rust-backend";
-
-const channelStoreOps = nativeInlineAdapter("channel-store", "openbot_native_channel_store_v1").api;
 
 const outDir = join(import.meta.dir, "..", ".openbot-build", "misc-sweep-seventytwo-native-e2e");
 mkdirSync(outDir, { recursive: true });
@@ -29,53 +26,6 @@ function push(results: CaseResult[], name: string, native: unknown, expected: un
 }
 
 const results: CaseResult[] = [];
-
-push(
-  results,
-  "channel-list-summaries",
-  channelStoreOps.listSummariesNative({
-    rows: [
-      {
-        channel: { id: "c1", members: [{ agentId: "a1" }] },
-        unreadCount: 2,
-        activeTasks: 1,
-        openTasks: 3,
-        latest: {
-          authorName: "Ann",
-          authorKind: "agent",
-          authorId: "a1",
-          status: "completed",
-          text: "hi",
-          at: "2026-01-01T00:00:00.000Z",
-        },
-        memberAgentIds: ["a1"],
-        threads: [
-          { agentId: "a1", threadId: "t1" },
-          { agentId: "a2", threadId: "t2" },
-        ],
-      },
-    ],
-  }),
-  {
-    summaries: [
-      {
-        id: "c1",
-        members: [{ agentId: "a1" }],
-        unreadCount: 2,
-        activeTasks: 1,
-        openTasks: 3,
-        lastMessage: {
-          authorName: "Ann",
-          author: { kind: "agent", id: "a1" },
-          status: "completed",
-          text: "hi",
-          at: "2026-01-01T00:00:00.000Z",
-        },
-        threads: [{ agentId: "a1", threadId: "t1" }],
-      },
-    ],
-  },
-);
 
 const run = {
   kind: "scheduled",

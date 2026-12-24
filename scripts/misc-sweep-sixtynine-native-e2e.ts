@@ -1,14 +1,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { nativeAdapter, nativeInlineAdapter } from "../src/backend/native-request";
+import { nativeAdapter } from "../src/backend/native-request";
 
 const { advanceDecisionNative } = nativeAdapter("browser-script").api;
-
-const channelStoreNativeCallNative = nativeInlineAdapter("channel-store", "openbot_native_channel_store_v1");
-
-const channelStoreNativeOperations = channelStoreNativeCallNative.api;
-
-const channelStoreOps = channelStoreNativeOperations;
 
 const outDir = join(import.meta.dir, "..", ".openbot-build", "misc-sweep-sixtynine-native-e2e");
 mkdirSync(outDir, { recursive: true });
@@ -33,11 +27,6 @@ function push(results: CaseResult[], name: string, native: unknown, expected: un
 
 const results: CaseResult[] = [];
 
-push(results, "unread-cached", channelStoreOps.unreadCountDecisionNative({ keptValue: 7, dbCount: null, keep: true }), {
-  code: "cached",
-  count: 7,
-  cacheStore: true,
-});
 push(
   results,
   "advance-stuck",

@@ -6,7 +6,7 @@ license = "PolyForm-Noncommercial-1.0.0"
 
 [lib]
 name = "openbot_conversation_queries"
-crate-type = ["cdylib"]
+crate-type = ["cdylib", "rlib"]
 path = "src/lib.rs"
 
 [dependencies]

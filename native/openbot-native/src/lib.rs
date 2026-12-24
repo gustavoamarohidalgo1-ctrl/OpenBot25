@@ -63,7 +63,6 @@ mod channel_management;
 mod channel_replies;
 mod channel_request_returns;
 mod channel_service;
-mod channel_store;
 mod claude_stored_sign_in;
 mod cli_code_login;
 mod cli_shapes;

@@ -11,10 +11,11 @@ path = "src/lib.rs"
 
 [dependencies]
 getrandom = "0.4"
-indexmap = "2"
+indexmap = { version = "2", features = ["serde"] }
+openbot-conversation-queries = { path = "../openbot-conversation-queries" }
 openbot-provider-history-store = { path = "../openbot-provider-history-store" }
 regex = "1"
 rusqlite = { package = "openbot-host-sqlite", path = "../openbot-host-sqlite" }
 serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
+serde_json = { version = "1", features = ["float_roundtrip", "preserve_order", "raw_value"] }
 sha2 = "0.10"

@@ -10,12 +10,12 @@ use serde_json::Value;
 const RECEIPT: &str = "SELECT result_json FROM orchestration_command_receipts WHERE command_id = ?";
 const HISTORY_CHUNK: usize = 500;
 
-pub struct Event<'a> {
+pub struct Event<'a, Payload = Value> {
     pub aggregate_type: &'a str,
     pub aggregate_id: &'a str,
     pub event_type: String,
     pub occurred_at: Option<String>,
-    pub payload: Value,
+    pub payload: Payload,
 }
 
 pub fn transaction<T>(db: &Connection, work: impl FnOnce(&Connection) -> Outcome<T>) -> Outcome<T> {
@@ -25,38 +25,60 @@ pub fn transaction<T>(db: &Connection, work: impl FnOnce(&Connection) -> Outcome
     Ok(result)
 }
 
-pub fn command_result(db: &Connection, command_id: &str) -> Outcome<Option<Value>> {
-    let stored: Option<String> =
-        db.prepare_cached(RECEIPT)?.query_row([command_id], |row| row.get("result_json")).optional()?;
-    Ok(stored.map(|text| serde_json::from_str(&text)).transpose()?)
+pub fn command_result(db: &Connection, command_id: &str) -> Outcome<Option<String>> {
+    Ok(db.prepare_cached(RECEIPT)?.query_row([command_id], |row| row.get("result_json")).optional()?)
 }
 
 pub fn dispatch<T: Serialize + DeserializeOwned>(
     db: &Connection,
     command_id: &str,
-    events: &[Event<'_>],
+    events: &[Event<'_, impl Serialize>],
     project: impl FnOnce(&Connection, &[i64]) -> Outcome<T>,
 ) -> Outcome<T> {
     if let Some(stored) = command_result(db, command_id)? {
-        return Ok(serde_json::from_value(stored)?);
+        return Ok(serde_json::from_str(&stored)?);
     }
-    transaction(db, |db| {
-        let sequences = append_events(db, command_id, events)?;
-        let result = project(db, &sequences)?;
-        if has_events(db, command_id)? {
-            db.prepare_cached(&mutation("databaseCore.insertOrchestrationCommandReceipts", &[]))?.execute(params![
-                command_id,
-                clock::now_iso(),
-                sequences.first().copied().unwrap_or(0),
-                sequences.last().copied().unwrap_or(0),
-                js_json::text(&result)?,
-            ])?;
-        }
-        Ok(result)
-    })
+    transaction(db, |db| record(db, command_id, events, project))
 }
 
-fn append_events(db: &Connection, command_id: &str, events: &[Event<'_>]) -> Outcome<Vec<i64>> {
+pub fn dispatch_in_transaction<T: Serialize + DeserializeOwned>(
+    db: &Connection,
+    command_id: &str,
+    events: &[Event<'_, impl Serialize>],
+    project: impl FnOnce(&Connection, &[i64]) -> Outcome<T>,
+) -> Outcome<T> {
+    if let Some(stored) = command_result(db, command_id)? {
+        return Ok(serde_json::from_str(&stored)?);
+    }
+    require_transaction(db)?;
+    record(db, command_id, events, project)
+}
+
+pub fn require_transaction(db: &Connection) -> Outcome<()> {
+    if db.is_autocommit() { Err(Failure::message("The operation needs an open transaction.")) } else { Ok(()) }
+}
+
+fn record<T: Serialize>(
+    db: &Connection,
+    command_id: &str,
+    events: &[Event<'_, impl Serialize>],
+    project: impl FnOnce(&Connection, &[i64]) -> Outcome<T>,
+) -> Outcome<T> {
+    let sequences = append_events(db, command_id, events)?;
+    let result = project(db, &sequences)?;
+    if has_events(db, command_id)? {
+        db.prepare_cached(&mutation("databaseCore.insertOrchestrationCommandReceipts", &[]))?.execute(params![
+            command_id,
+            clock::now_iso(),
+            sequences.first().copied().unwrap_or(0),
+            sequences.last().copied().unwrap_or(0),
+            js_json::text(&result)?,
+        ])?;
+    }
+    Ok(result)
+}
+
+fn append_events(db: &Connection, command_id: &str, events: &[Event<'_, impl Serialize>]) -> Outcome<Vec<i64>> {
     let mut statement = db.prepare_cached(&mutation("databaseCore.insertOrchestrationEvents", &[]))?;
     events
         .iter()

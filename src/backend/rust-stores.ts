@@ -1,6 +1,8 @@
 import { existsSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
+import { isMessageReaction } from "@openbot/contracts/ipc";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
+import { isConversationUiBlock } from "@openbot/contracts/ui-blocks";
 import { sourceTextByKey } from "@openbot/i18n/source";
 import { noteCommits } from "./database/sqlite-transaction";
 import { cachedStatement } from "./database/statement-cache";
@@ -65,6 +67,10 @@ export function openStoreDatabase(path: string): DatabaseSync {
     db.enableLoadExtension(false);
     db.function("openbot_time_zone", { directOnly: true }, (zone) => timeZoneOffsetsJson(String(zone)));
     db.function("openbot_date_millis", { directOnly: true }, (text) => Date.parse(String(text)));
+    db.function("openbot_is_message_reaction", { directOnly: true }, (emoji) => Number(isMessageReaction(emoji)));
+    db.function("openbot_is_ui_block", { directOnly: true }, (block) =>
+      Number(isConversationUiBlock(JSON.parse(String(block)))),
+    );
     return db;
   } catch (error) {
     db.close();

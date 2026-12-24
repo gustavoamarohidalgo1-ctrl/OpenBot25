@@ -33,19 +33,11 @@ interface CaseResult {
 }
 
 const caseNames = [
-  "stateSql",
   "withoutFolders",
-  "memberFolderSource",
-  "parsedJsonColumn",
-  "olderExtent",
   "terminalAndActive",
   "resultIds",
   "contextResetMarker",
   "historyOffsets",
-  "storeProjectMessage",
-  "storeMentionPlan",
-  "storeDeleteMessagePlan",
-  "storeCaptureMessagePlan",
   "handoffSender",
   "pumpCandidate",
   "routingTurnPlan",
@@ -66,7 +58,7 @@ function check(name: string, run: () => void): void {
 
 let available = true;
 try {
-  call<DynamicRecord>("stateSql", { states: ["queued"] });
+  call<boolean>("terminal", { state: "queued" });
 } catch {
   available = false;
 }
@@ -87,13 +79,6 @@ if (!available) {
   process.exit(0);
 }
 
-check("stateSql", () => {
-  assert.deepEqual(call<DynamicRecord>("stateSql", { states: ["queued", "running"] }), {
-    placeholders: "?, ?",
-    ranking: "WHEN ? THEN 0 WHEN ? THEN 1",
-  });
-});
-
 check("withoutFolders", () => {
   const channel = call<DynamicRecord>("withoutFolders", {
     channel: { id: "c1", title: "General", folders: ["/tmp/a"] },
@@ -101,53 +86,6 @@ check("withoutFolders", () => {
   assert.equal(channel.id, "c1");
   assert.equal(channel.title, "General");
   assert.equal("folders" in channel, false);
-});
-
-check("memberFolderSource", () => {
-  const source = call<DynamicRecord>("memberFolderSource", {
-    foldersPresent: true,
-    folders: ["/a"],
-    agentIds: ["a1"],
-    archived: false,
-  });
-  assert.equal(source.key, '[["/a"],["a1"]]');
-  assert.deepEqual(source.folders, ["/a"]);
-  assert.deepEqual(source.agentIds, ["a1"]);
-  assert.equal(
-    call<unknown>("memberFolderSource", {
-      foldersPresent: true,
-      folders: ["/a"],
-      agentIds: ["a1"],
-      archived: true,
-    }),
-    null,
-  );
-  assert.equal(
-    call<unknown>("memberFolderSource", {
-      foldersPresent: false,
-      folders: [],
-      agentIds: [],
-      archived: false,
-    }),
-    null,
-  );
-});
-
-check("parsedJsonColumn", () => {
-  assert.deepEqual(call<DynamicRecord>("parsedJsonColumn", { text: '{"a":1}' }), {
-    kind: "value",
-    value: { a: 1 },
-  });
-  assert.deepEqual(call<DynamicRecord>("parsedJsonColumn", { text: "not json" }), { kind: "fallback" });
-  assert.deepEqual(call<DynamicRecord>("parsedJsonColumn", { text: null }), { kind: "fallback" });
-});
-
-check("olderExtent", () => {
-  assert.deepEqual(call<DynamicRecord>("olderExtent", { row: null }), { olderCount: 0 });
-  assert.deepEqual(call<DynamicRecord>("olderExtent", { row: { older_count: 3, oldest_at: "2026-01-01" } }), {
-    olderCount: 3,
-    oldestAt: "2026-01-01",
-  });
 });
 
 check("terminalAndActive", () => {
@@ -197,84 +135,6 @@ check("historyOffsets", () => {
   assert.equal(call<number | null>("beforeSequence", { value: 5 }), 5);
   assert.equal(call<number | null>("beforeSequence", { value: null }), null);
   assert.equal(call<number | null>("beforeSequence", { value: 1.5 }), null);
-});
-
-check("storeProjectMessage", () => {
-  const projected = call<DynamicRecord>("storeProjectMessage", {
-    message: { id: "m1", channelId: "c1", sequence: 0 },
-    existing: null,
-    last: { next: 4 },
-    isDeleted: false,
-  });
-  assert.equal(projected.skip, false);
-  assert.equal(projected.assigned, 4);
-  assert.equal(recordOf(JSON.parse(String(projected.payloadJson)), "payload").sequence, 4);
-  const blocked = call<DynamicRecord>("storeProjectMessage", {
-    message: { id: "m1" },
-    existing: { deleted: 1, sequence: 2 },
-    last: null,
-    isDeleted: false,
-  });
-  assert.equal(blocked.skip, true);
-  const restored = call<DynamicRecord>("storeProjectMessage", {
-    message: { id: "m1" },
-    existing: { deleted: 1, sequence: 2 },
-    last: null,
-    isDeleted: true,
-  });
-  assert.equal(restored.skip, false);
-  assert.equal(restored.assigned, 2);
-});
-
-check("storeMentionPlan", () => {
-  const single = call<DynamicRecord>("storeMentionPlan", { channelId: "c1", afterSequence: 2, values: ["abc"] });
-  assert.equal(single.condition, "sequence > ? AND instr(message_json, ?) > 0");
-  assert.deepEqual(single.params, ["c1", 2, "abc"]);
-  const many = call<DynamicRecord>("storeMentionPlan", { channelId: "c1", afterSequence: 2, values: ["a", "b"] });
-  assert.equal(
-    many.condition,
-    "sequence > ? AND EXISTS (SELECT 1 FROM json_each(?) WHERE instr(message_json, value) > 0)",
-  );
-  assert.deepEqual(many.params, ["c1", 2, '["a","b"]']);
-});
-
-check("storeDeleteMessagePlan", () => {
-  const deleted = {
-    id: "m1",
-    channelId: "c1",
-    sequence: 5,
-    author: { kind: "member", id: "u1", name: "User" },
-    taskId: null,
-    superseded: false,
-    deleted: true,
-    message: {
-      id: "m1",
-      author: "user",
-      text: "",
-      createdAt: "2026-12-21T00:00:00.000Z",
-      status: "completed",
-    },
-  };
-  const plan = call<DynamicRecord>("storeDeleteMessagePlan", {
-    channel: { id: "c1", revision: 2, title: "General" },
-    deleted,
-    uuid: "u-1",
-  });
-  assert.equal(plan.operationId, "channels:message-deleted:c1:m1:u-1");
-  const updated = recordOf(plan.updated, "updated");
-  assert.equal(updated.revision, 3);
-  const payload = recordOf(plan.payload, "payload");
-  assert.deepEqual(payload.channel, updated);
-  assert.deepEqual(payload.messages, [deleted]);
-  assert.deepEqual(payload.tasks, []);
-  assert.deepEqual(payload.assignments, []);
-});
-
-check("storeCaptureMessagePlan", () => {
-  const plan = call<DynamicRecord>("storeCaptureMessagePlan", { channelId: "c1", messageId: "m1", uuid: "u1" });
-  assert.equal(plan.operationId, 'capture:c1:"m1":u1');
-  assert.equal(plan.commandPrefix, 'channels:capture:c1:"m1":');
-  assert.deepEqual(plan.range, ['channels:capture:c1:"m1":', 'channels:capture:c1:"m1":\uffff']);
 });
 
 check("handoffSender", () => {

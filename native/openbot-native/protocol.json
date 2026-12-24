@@ -3236,13 +3236,6 @@
         "errorText": { "nullable": { "text": true } }
       }
     },
-    "ChannelMemberFolderSourceNative": {
-      "readonlyShape": {
-        "key": { "text": true },
-        "folders": { "readonlyList": { "text": true } },
-        "agentIds": { "readonlyList": { "text": true } }
-      }
-    },
     "ClaudeTurnRowNative": {
       "readonlyShape": {
         "seq": { "number": true },
@@ -8707,7 +8700,6 @@
         }
       }
     },
-    "TaskCounts": { "shape": { "running": { "number": true }, "open": { "number": true } } },
     "ChannelAssignment": {
       "shape": {
         "id": { "text": true },
@@ -8738,13 +8730,6 @@
     },
     "ChannelHistorySummary": {
       "shape": { "version": { "number": true }, "throughSequence": { "number": true }, "text": { "text": true } }
-    },
-    "MemberFolderSource": {
-      "shape": {
-        "key": { "text": true },
-        "folders": { "readonlyList": { "text": true } },
-        "agentIds": { "readonlyList": { "text": true } }
-      }
     },
     "ChannelChange": {
       "shape": {
@@ -14407,48 +14392,6 @@
       "field": "person",
       "schema": { "nullable": { "shape": { "id": { "text": true }, "name": { "text": true } } } }
     },
-    "channelContextNative": {
-      "field": "context",
-      "schema": {
-        "shape": {
-          "threadId": { "text": true },
-          "sessionId": { "nullable": { "text": true } },
-          "throughSequence": { "finite": true },
-          "summaryVersion": { "finite": true }
-        }
-      }
-    },
-    "channelAssignmentNative": {
-      "field": "assignment",
-      "schema": {
-        "shape": {
-          "id": { "text": true },
-          "channelId": { "text": true },
-          "taskId": { "text": true },
-          "agentId": { "text": true },
-          "taskRevision": { "finite": true },
-          "requestMessageId": { "nullable": { "text": true } },
-          "resources": { "strings": true },
-          "awaitedTaskIds": { "strings": true },
-          "pendingRevision": { "nullable": { "number": true } },
-          "pendingOutcome": { "nullable": { "text": true } },
-          "throughSequence": { "finite": true },
-          "summaryVersion": { "finite": true },
-          "deliveryId": { "nullable": { "text": true } },
-          "turnId": { "nullable": { "text": true } },
-          "state": {
-            "choice": {
-              "queued": true,
-              "starting": true,
-              "running": true,
-              "completed": true,
-              "failed": true,
-              "interrupted": true
-            }
-          }
-        }
-      }
-    },
     "timestampSecondsNative": { "field": "seconds", "schema": { "nullable": { "finite": true } } },
     "messageToolResultsNative": {
       "field": "results",
@@ -14861,34 +14804,6 @@
           "senderAgentId": { "nullable": { "text": true } },
           "createdAt": { "text": true },
           "text": { "text": true }
-        }
-      }
-    },
-    "channelDeletedMessageNative": {
-      "field": "message",
-      "schema": {
-        "shape": {
-          "id": { "text": true },
-          "channelId": { "text": true },
-          "sequence": { "finite": true },
-          "author": {
-            "shape": {
-              "kind": { "choice": { "member": true, "agent": true, "coordinator": true } },
-              "id": { "text": true },
-              "name": { "text": true }
-            }
-          },
-          "taskId": { "nullable": { "text": true } },
-          "superseded": { "boolean": true },
-          "message": {
-            "shape": {
-              "id": { "text": true },
-              "author": { "choice": { "user": true, "assistant": true, "agent": true, "system": true } },
-              "text": { "choice": { "": true } },
-              "createdAt": { "text": true },
-              "status": { "choice": { "completed": true } }
-            }
-          }
         }
       }
     },
@@ -20210,25 +20125,6 @@
         }
       }
     },
-    "columns.decodeExecutionThread": {
-      "field": "values",
-      "columns": { "id": "agent_id", "threadId": "thread_id", "channelId": "channel_id" },
-      "schema": { "shape": { "id": { "text": true }, "threadId": { "text": true }, "channelId": { "text": true } } }
-    },
-    "columns.decodeHistorySummary": {
-      "field": "values",
-      "columns": { "version": "version", "throughSequence": "through_sequence", "text": "text" },
-      "schema": {
-        "shape": { "version": { "number": true }, "throughSequence": { "number": true }, "text": { "text": true } }
-      }
-    },
-    "columns.decodeChannelThreadRef": {
-      "field": "values",
-      "columns": { "channelId": "channel_id", "agentId": "agent_id", "threadId": "thread_id" },
-      "schema": {
-        "shape": { "channelId": { "text": true }, "agentId": { "text": true }, "threadId": { "text": true } }
-      }
-    },
     "columns.customerText": {
       "field": "values",
       "columns": {
@@ -21168,23 +21064,6 @@
             "text": true
           },
           "text": {
-            "text": true
-          }
-        }
-      }
-    },
-    "columns.contexts": {
-      "field": "values",
-      "columns": {
-        "agentId": "agent_id",
-        "threadId": "thread_id"
-      },
-      "schema": {
-        "shape": {
-          "agentId": {
-            "text": true
-          },
-          "threadId": {
             "text": true
           }
         }

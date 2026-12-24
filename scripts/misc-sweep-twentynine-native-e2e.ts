@@ -5,8 +5,6 @@ import { operations as crmStoreOps } from "../src/backend/crm/crm-store-native";
 import { nativeAdapter, nativeInlineAdapter } from "../src/backend/native-request";
 import { operations as opencodeConfigOps } from "../src/backend/opencode-config-native";
 
-const channelStoreOps = nativeInlineAdapter("channel-store", "openbot_native_channel_store_v1").api;
-
 const routineToolsOps = nativeAdapter("agent/routine-tools").api;
 const runtimeSnapshot = nativeInlineAdapter("agent/runtime-snapshot", "openbot_native_runtime_snapshot_v1");
 
@@ -36,8 +34,6 @@ function push(results: CaseResult[], name: string, native: unknown, expected: un
 
 const results: CaseResult[] = [];
 
-push(results, "deleted-message", channelStoreOps.isDeletedChannelMessageNative(true, true), true);
-push(results, "deleted-message-no", channelStoreOps.isDeletedChannelMessageNative(true, false), false);
 push(results, "known-error-key", crmStoreOps.knownErrorKeyNative("error.crm.badCursor"), true);
 push(results, "known-error-key-no", crmStoreOps.knownErrorKeyNative("error.crm.nope"), false);
 push(

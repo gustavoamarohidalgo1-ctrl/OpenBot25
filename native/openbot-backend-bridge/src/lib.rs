@@ -26,7 +26,6 @@ mod card_scrub_state;
 mod channel_flow;
 mod channel_logic;
 mod channel_service_state;
-mod channel_store_state;
 mod claude_history_flow;
 mod cli_flow;
 mod client_pure_logic;
@@ -300,8 +299,6 @@ fn run(request: Value) -> Result<Value, String> {
         mailbox_sync_state::run(request)
     } else if op.starts_with("drainSchedulerState.") {
         drain_scheduler_state::run(request)
-    } else if op.starts_with("channelStoreState.") {
-        channel_store_state::run(request)
     } else if op.starts_with("mailboxStoreState.") {
         mailbox_store_state::run(request)
     } else if op.starts_with("browserHostState.") {

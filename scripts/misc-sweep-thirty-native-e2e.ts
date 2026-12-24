@@ -1,10 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { nativeInlineAdapter } from "../src/backend/native-request";
 import { bridgeValue } from "../src/backend/rust-backend";
-
-const channelStoreOps = nativeInlineAdapter("channel-store", "openbot_native_channel_store_v1").api;
-
 
 const outDir = join(import.meta.dir, "..", ".openbot-build", "misc-sweep-thirty-native-e2e");
 mkdirSync(outDir, { recursive: true });
@@ -28,25 +24,6 @@ function push(results: CaseResult[], name: string, native: unknown, expected: un
 }
 
 const results: CaseResult[] = [];
-
-push(
-  results,
-  "seen-dependencies",
-  channelStoreOps.withSeenDependenciesNative({
-    assignments: [
-      { taskId: "dep", awaitedTaskIds: [] },
-      { taskId: "main", awaitedTaskIds: ["dep", "ghost"] },
-    ],
-    tasks: [
-      { dependencies: ["dep", "ghost"], id: "main", state: "waiting" },
-      { dependencies: [], id: "dep", state: "running" },
-    ],
-  }),
-  [
-    { dependencies: ["dep", "ghost"], id: "main", state: "waiting", seenDependencies: ["dep", "ghost"] },
-    { dependencies: [], id: "dep", state: "running" },
-  ],
-);
 
 const queuedTask = (id: string) => ({ id, parentTaskId: null, requestMessageId: `request-${id}`, state: "queued" });
 const requestFrom = (kind: "agent" | "member") => ({ author: { kind, id: `${kind}-1` } });

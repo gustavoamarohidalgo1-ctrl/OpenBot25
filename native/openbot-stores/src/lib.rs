@@ -13,6 +13,7 @@ mod text_functions;
 
 mod agent_data;
 mod agents;
+mod channel_rules;
 mod channels;
 mod conversation;
 mod history;
@@ -41,12 +42,12 @@ fn split(operation: &str) -> (&str, &str) {
     operation.split_once('.').unwrap_or((operation, ""))
 }
 
-fn run_with_database(db: &mut Connection, operation: &str, args: &Args) -> Outcome {
+fn run_with_database(db: &mut Connection, operation: &str, args: &Args) -> Outcome<String> {
     let (group, name) = split(operation);
-    match group {
+    let value = match group {
         "agentData" => agent_data::run(db, name, args),
         "agents" => agents::run(db, name, args),
-        "channels" => channels::run(db, name, args),
+        "channels" => return channels::run(db, name, args),
         "conversation" => conversation::run(db, name, args),
         "history" => history::run(db, name, args),
         "mailbox" => mailbox::run(db, name, args),
@@ -56,7 +57,8 @@ fn run_with_database(db: &mut Connection, operation: &str, args: &Args) -> Outco
         "userFiles" => user_files::run(db, name, args),
         "waits" => waits::run(db, name, args),
         _ => Err(Failure::unknown(operation)),
-    }
+    };
+    value.map(|value| value.to_string())
 }
 
 fn run_with_files(operation: &str, args: &Args) -> Outcome {
@@ -75,15 +77,13 @@ fn run_with_files(operation: &str, args: &Args) -> Outcome {
     }
 }
 
-fn reply(outcome: Outcome, commits: &[f64]) -> String {
-    let mut answer = match outcome {
-        Ok(value) => json!({ "value": value }),
-        Err(failure) => json!({ "failure": failure.to_value() }),
+fn reply(outcome: Outcome<String>, commits: &[f64]) -> String {
+    let (key, content) = match outcome {
+        Ok(value) => ("value", value),
+        Err(failure) => ("failure", failure.to_value().to_string()),
     };
-    if !commits.is_empty() {
-        answer["commits"] = json!(commits);
-    }
-    answer.to_string()
+    let commits = if commits.is_empty() { String::new() } else { format!(r#","commits":{}"#, json!(commits)) };
+    format!(r#"{{"{key}":{content}{commits}}}"#)
 }
 
 fn attach(database: ffi::Database) -> rusqlite::Result<()> {
@@ -109,6 +109,7 @@ fn attach(database: ffi::Database) -> rusqlite::Result<()> {
         FunctionFlags::SQLITE_UTF8 | FunctionFlags::SQLITE_DIRECTONLY,
         move |_| {
             release_statements(handle as ffi::Database);
+            channels::connection_released();
             Ok(rusqlite::types::Value::Null)
         },
     )
@@ -142,7 +143,9 @@ pub unsafe extern "C" fn openbot_stores_call_v1(operation: *const c_char, input:
     let answer = catch_unwind(|| {
         let operation = unsafe { CStr::from_ptr(operation) }.to_string_lossy();
         let input = unsafe { CStr::from_ptr(input) }.to_string_lossy();
-        let outcome = Args::read(&input).and_then(|args| run_with_files(&operation, &args));
+        let outcome = Args::read(&input)
+            .and_then(|args| run_with_files(&operation, &args))
+            .map(|value| value.to_string());
         reply(outcome, &[])
     })
     .unwrap_or_else(|_| reply(Err(Failure::Message("The file operation stopped.".to_string())), &[]));

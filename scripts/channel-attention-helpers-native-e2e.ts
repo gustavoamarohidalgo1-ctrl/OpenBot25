@@ -1,6 +1,16 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { type AgentRuntimePrompt, type AgentTask, type AttachmentSummary, type ChannelDraft, type ChannelMessage, type ChannelTask, type ConversationMessage, type ConversationMessageSender, channelBrowserAgent } from "@openbot/contracts/ipc";
+import {
+  type AgentRuntimePrompt,
+  type AgentTask,
+  type AttachmentSummary,
+  type ChannelDraft,
+  type ChannelMessage,
+  type ChannelTask,
+  type ConversationMessage,
+  type ConversationMessageSender,
+  channelBrowserAgent,
+} from "@openbot/contracts/ipc";
 import { markdownPreviewText } from "@openbot/contracts/markdown-preview-text";
 import {
   ATTENTION_QUEUE_PICTURE_LIMIT,
@@ -12,7 +22,6 @@ import {
 } from "@openbot/contracts/team-protocol/attention-queue-v1";
 import { replyPictures } from "../src/backend/agent/attention-queue";
 import type { AttentionQueueSources } from "../src/backend/agent/attention-queue-types";
-import { changesModelContent } from "../src/backend/channel-history";
 import { operations as engineOperations } from "../src/backend/channel-history-native";
 import { CHANNEL_REPLY_ID_PREFIX } from "../src/backend/channel-replies";
 import { nativeAdapter, requireNative } from "../src/backend/native-request";
@@ -21,19 +30,24 @@ const callNative = nativeAdapter("agent/attention-queue");
 
 const attentionQueueNativeOperations = callNative.api;
 
-const attentionQueueM = (a: AttachmentSummary): AttentionQueuePicture => requireNative(attentionQueueNativeOperations.pictureNative.document<AttentionQueuePicture>("object", a));
+const attentionQueueM = (a: AttachmentSummary): AttentionQueuePicture =>
+  requireNative(attentionQueueNativeOperations.pictureNative.document<AttentionQueuePicture>("object", a));
 
-const attentionQueueN = (a: AgentRuntimePrompt): {
+const attentionQueueN = (
+  a: AgentRuntimePrompt,
+): {
   title: string;
   summary: string;
-} => requireNative(attentionQueueNativeOperations.promptTextNative.document<{
-  title: string;
-  summary: string;
-}>("object", a));
+} =>
+  requireNative(
+    attentionQueueNativeOperations.promptTextNative.document<{
+      title: string;
+      summary: string;
+    }>("object", a),
+  );
 
 function attentionQueueNativeClipTextNative(text: string, limit: number): string | undefined {
-  if (typeof text !== "string" || !Number.isInteger(limit) || limit < 0)
-    return undefined;
+  if (typeof text !== "string" || !Number.isInteger(limit) || limit < 0) return undefined;
   return callNative.select("text", { op: "clipText", text, limit }, "text");
 }
 
@@ -41,20 +55,43 @@ const attentionQueueJ = (a: string, b: number): string => requireNative(attentio
 
 const attentionQueueK = (a: string, b: number) => attentionQueueJ(markdownPreviewText(a), b);
 
-function attentionQueueReplyPictures(b: AttentionQueueSources, c: string, d: string, e: ConversationMessage): AttentionQueuePicture[] {
+function attentionQueueReplyPictures(
+  b: AttentionQueueSources,
+  c: string,
+  d: string,
+  e: ConversationMessage,
+): AttentionQueuePicture[] {
   const f = e.attachments ?? [];
-  const g = e.turnId ? b.turnAttachments(c, d, e.turnId, 8).flatMap(a => a.attachments ?? []) : [];
-  return requireNative(attentionQueueNativeOperations.replyPicturesNative.document<AttentionQueuePicture[]>("array", { own: f, generated: g, limit: ATTENTION_QUEUE_PICTURE_LIMIT }));
+  const g = e.turnId ? b.turnAttachments(c, d, e.turnId, 8).flatMap((a) => a.attachments ?? []) : [];
+  return requireNative(
+    attentionQueueNativeOperations.replyPicturesNative.document<AttentionQueuePicture[]>("array", {
+      own: f,
+      generated: g,
+      limit: ATTENTION_QUEUE_PICTURE_LIMIT,
+    }),
+  );
 }
 
 function threadItem(a: AttentionQueueSources, b: AgentTask): AttentionQueueItem {
   const c = a.latestReply(b.agentId, b.threadId);
-  return requireNative(attentionQueueNativeOperations.threadItemNative.document<AttentionQueueItem>("object", { task: b, reply: c, replyText: c ? attentionQueueK(c.text, ATTENTION_QUEUE_SUMMARY_LIMIT) : "", errorText: b.error ? attentionQueueJ(b.error, ATTENTION_QUEUE_SUMMARY_LIMIT) : "", progressText: attentionQueueJ(b.progress ?? "", ATTENTION_QUEUE_SUMMARY_LIMIT), titleText: attentionQueueJ(b.title, ATTENTION_QUEUE_TITLE_LIMIT), pictures: c ? attentionQueueReplyPictures(a, b.agentId, b.threadId, c) : [] }));
+  return requireNative(
+    attentionQueueNativeOperations.threadItemNative.document<AttentionQueueItem>("object", {
+      task: b,
+      reply: c,
+      replyText: c ? attentionQueueK(c.text, ATTENTION_QUEUE_SUMMARY_LIMIT) : "",
+      errorText: b.error ? attentionQueueJ(b.error, ATTENTION_QUEUE_SUMMARY_LIMIT) : "",
+      progressText: attentionQueueJ(b.progress ?? "", ATTENTION_QUEUE_SUMMARY_LIMIT),
+      titleText: attentionQueueJ(b.title, ATTENTION_QUEUE_TITLE_LIMIT),
+      pictures: c ? attentionQueueReplyPictures(a, b.agentId, b.threadId, c) : [],
+    }),
+  );
 }
 
-const channelHistoryZ = (a: Pick<ChannelDraft, "browser">, b: string): string | null => requireNative(engineOperations.channelBrowserRuleNative(channelBrowserAgent(a), b));
+const channelHistoryZ = (a: Pick<ChannelDraft, "browser">, b: string): string | null =>
+  requireNative(engineOperations.channelBrowserRuleNative(channelBrowserAgent(a), b));
 
-const channelHistoryAg = (a: string, b: ChannelMessage): string => requireNative(engineOperations.cutInstructionNative.from(a, b.id, b.message.text, 24000));
+const channelHistoryAg = (a: string, b: ChannelMessage): string =>
+  requireNative(engineOperations.cutInstructionNative.from(a, b.id, b.message.text, 24000));
 
 const channelHistory_ = (a: ChannelMessage[]): string => requireNative(engineOperations.renderChannelMessagesNative(a));
 
@@ -191,15 +228,6 @@ const secondMessage: ChannelMessage = {
 const messages = [message, secondMessage];
 
 push(results, "render", channelHistoryOps.renderChannelMessagesNative(messages), render(messages));
-push(
-  results,
-  "changes-content",
-  channelHistoryOps.changesModelContentNative(message, {
-    ...message,
-    message: { ...message.message, text: "changed" },
-  }),
-  changesModelContent(message, { ...message, message: { ...message.message, text: "changed" } }),
-);
 
 push(
   results,

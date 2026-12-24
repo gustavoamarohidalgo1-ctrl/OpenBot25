@@ -202,7 +202,6 @@
   "channel-result-id": { "utf8_growing": "openbot_channel_result_id" },
   "channel-routine-scheduler": { "utf8_growing": "openbot_channel_service" },
   "channel-service": { "utf8_growing": "openbot_channel_service" },
-  "channel-store": { "utf8_growing": "openbot_channel_store" },
   "chat-failure-reason": { "utf8_growing": "openbot_chat_failure_reason" },
   "claude-history": { "utf8_growing": "openbot_claude_history" },
   "claude-stored-sign-in": { "ascii": "openbot_claude_stored_sign_in" },

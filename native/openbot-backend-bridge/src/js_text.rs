@@ -174,14 +174,11 @@ fn surrogate_escape(bytes: &[u8], at: usize, kinds: &[u8]) -> bool {
     })
 }
 
-fn without_lone_surrogates(text: &str) -> String {
+pub fn without_lone_surrogates(text: &str) -> String {
     let bytes = text.as_bytes();
     let mut out = String::with_capacity(text.len());
     let (mut at, mut kept) = (0, 0);
-    while let Some(offset) = bytes
-        .get(at..)
-        .and_then(|rest| rest.iter().position(|byte| *byte == b'\\'))
-    {
+    while let Some(offset) = text.get(at..).and_then(|rest| rest.find('\\')) {
         at += offset;
         let high = surrogate_escape(bytes, at, b"89ab");
         if high && surrogate_escape(bytes, at + 6, b"cdef") {
