@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { chmod, copyFile, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
+import { chmod, copyFile, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { Effect } from "effect";
 import { createAcpAgentClient } from "../src/backend/acp-daemon-client";
+import type { AgentClient } from "../src/backend/agent-client";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { decodeRecordResponse, getRecord, getString } from "../src/backend/protocol";
 import { daemonBinary } from "../src/backend/provider-daemon";
@@ -27,6 +28,13 @@ function alive(pid: number): boolean {
   }
 }
 
+function onEveryExit(client: AgentClient, listener: (error: Error) => void): void {
+  client.once("exit", (error) => {
+    onEveryExit(client, listener);
+    listener(error);
+  });
+}
+
 async function until(label: string, done: () => boolean): Promise<void> {
   const deadline = Date.now() + 15_000;
   while (!done()) {
@@ -40,7 +48,7 @@ function setVariable(name: string, value: string | undefined): void {
   else process.env[name] = value;
 }
 
-const STUBBORN_START = "#!/usr/bin/env node\nprocess.on(\"SIGTERM\", () => {});\nsetInterval(() => {}, 1000);\n";
+const STUBBORN_START = '#!/usr/bin/env node\nprocess.on("SIGTERM", () => {});\nsetInterval(() => {}, 1000);\n';
 
 async function main(): Promise<void> {
   if (process.argv[2] === "parent") return holdAgent(process.argv[3] ?? "");
@@ -74,7 +82,7 @@ async function main(): Promise<void> {
   process.env.OPENBOT_ACP_DAEMON_PATH = unstartable;
   const broken = make();
   const failures: string[] = [];
-  broken.on("exit", (error) => failures.push(error.message));
+  onEveryExit(broken, (error) => failures.push(error.message));
   broken.start();
   await until("the exit of the broken program", () => failures.length > 0);
   assert.equal(failures.length, 1);
@@ -91,7 +99,7 @@ async function main(): Promise<void> {
   const exits: string[] = [];
   let started = 0;
   let completed = 0;
-  client.on("exit", (error) => exits.push(error.message));
+  onEveryExit(client, (error) => exits.push(error.message));
   client.on("notification", ({ method }) => {
     if (method === "turn/started") started += 1;
     if (method === "turn/completed") completed += 1;
@@ -139,7 +147,9 @@ async function main(): Promise<void> {
   checks.push("stop ends a frozen program and its agents after a limit");
 
   const stubborn = join(OUT, "stubborn.mjs");
-  await writeFile(stubborn, (await readFile(agent, "utf8")).replace("#!/usr/bin/env node\n", STUBBORN_START), { mode: 0o755 });
+  await writeFile(stubborn, (await readFile(agent, "utf8")).replace("#!/usr/bin/env node\n", STUBBORN_START), {
+    mode: 0o755,
+  });
   const held = make(stubborn);
   held.start();
   await runCauseEffect(held.request("initialize", {}, decodeRecordResponse));
@@ -157,7 +167,7 @@ async function main(): Promise<void> {
     daemons.push(Number(await readFile(pidFile, "utf8")));
   }
   const pairExits: number[] = [];
-  for (const [index, each] of pair.entries()) each.on("exit", () => pairExits.push(index));
+  for (const [index, each] of pair.entries()) onEveryExit(each, () => pairExits.push(index));
   process.kill(daemons[0] ?? 0, "SIGKILL");
   await until("the exit of one client", () => pairExits.length > 0);
   await runCauseEffect(pair[1]?.request("model/list", {}, decodeRecordResponse) ?? Effect.void);
@@ -177,18 +187,22 @@ async function main(): Promise<void> {
 
   const report = { ok: true, checks, exits, startedTurns: started, completedTurns: completed };
   await writeFile(join(OUT, "report.json"), `${JSON.stringify(report, null, 2)}\n`);
-  console.log(JSON.stringify(report));
+  process.stdout.write(`${JSON.stringify(report)}\n`);
 }
 
 async function holdAgent(target: string): Promise<void> {
-  const client = createAcpAgentClient({ executable: join(OUT, "agent.mjs"), version: "1.0.0", source: "system" }, 10_000, {
-    provider: "opencode",
-    flavor: {},
-    argv: ["acp"],
-    env: { CASE_PLAN: join(OUT, "plan.json"), CASE_LOG: join(OUT, "agent.jsonl") },
-    label: "Case",
-    signInMessage: "Sign in to Case.",
-  });
+  const client = createAcpAgentClient(
+    { executable: join(OUT, "agent.mjs"), version: "1.0.0", source: "system" },
+    10_000,
+    {
+      provider: "opencode",
+      flavor: {},
+      argv: ["acp"],
+      env: { CASE_PLAN: join(OUT, "plan.json"), CASE_LOG: join(OUT, "agent.jsonl") },
+      label: "Case",
+      signInMessage: "Sign in to Case.",
+    },
+  );
   client.start();
   await runCauseEffect(client.request("initialize", {}, decodeRecordResponse));
   const daemon = Number(await readFile(join(OUT, "daemon.pid"), "utf8"));
@@ -198,6 +212,6 @@ async function holdAgent(target: string): Promise<void> {
   await new Promise(() => setInterval(() => {}, 1000));
 }
 
-if (process.platform === "win32") console.log("The fake agent does not run on Windows.");
+if (process.platform === "win32") process.stdout.write("The fake agent does not run on Windows.\n");
 else await main();
 process.exit();

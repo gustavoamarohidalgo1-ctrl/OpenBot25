@@ -98,7 +98,12 @@ checked(
   catalogNames.filter((name) => name !== "openbot.web_search").join(", "),
 );
 
-const definition = (name: string) => ({ type: "function" as const, name, description: name, inputSchema: {} });
+const definition = (name: string) => ({
+  type: "function" as const,
+  name,
+  description: name,
+  inputSchema: { type: "object" as const },
+});
 const namespaceWith = (name: string, tools: readonly string[]) => ({
   type: "namespace" as const,
   name,
@@ -126,11 +131,11 @@ checked(
   ["send_message", ...openbotCatalog.filter((tool) => tool !== "send_message" && tool !== "web_search")],
 );
 const withChannel = withChannelTools([namespaceWith("openbot", ["send_message", "channel_history"])]);
-checked(
-  "channel-tools-plan",
-  withChannel[0]?.tools.map(({ name }) => name).slice(0, 3),
-  ["send_message", "channel_history", "channel_assign"],
-);
+checked("channel-tools-plan", withChannel[0]?.tools.map(({ name }) => name).slice(0, 3), [
+  "send_message",
+  "channel_history",
+  "channel_assign",
+]);
 checked(
   "channel-tools-plan-no-duplicate",
   withChannel[0]?.tools.filter(({ name }) => name === "channel_history").length,

@@ -110,7 +110,7 @@ try {
         requestTimeoutMs: 30_000,
         mcpServers: () => [],
         stateDirectory: state,
-        agentEnvironment: () => (account ? { CLAUDE_CONFIG_DIR: account } : {}),
+        agentEnvironment: (): Record<string, string> => (account ? { CLAUDE_CONFIG_DIR: account } : {}),
         userSetup: () => userSetup,
         homeSetupDirectory: () => join(home, ".claude"),
       },

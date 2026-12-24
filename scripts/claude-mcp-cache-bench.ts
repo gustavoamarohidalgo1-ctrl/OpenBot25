@@ -2,11 +2,18 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { mkdtemp, realpath } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { resolveClaudeCli } from "../src/backend/cli";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { getString } from "../src/backend/protocol";
 import { makeGitWorkspace, removeRun, startClaudeAgent } from "./claude-agent-harness";
-import { type ClaudeLaunch, launchArgument, launchRecord, observedClaude, withLaunchArgument } from "./claude-observed-cli";
+import {
+  type ClaudeLaunch,
+  launchArgument,
+  launchRecord,
+  observedClaude,
+  withLaunchArgument,
+} from "./claude-observed-cli";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/claude-mcp-cache-bench");
 const SERVER = resolve(import.meta.dirname, "claude-mcp-cache-bench-server.ts");

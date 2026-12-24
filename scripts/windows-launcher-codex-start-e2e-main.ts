@@ -139,7 +139,7 @@ function endLeftover(pid: number): void {
 async function runCodex(executable: string): Promise<CodexRun> {
   const client = createCodexAppServerClient(executable, 15_000, { ELECTRON_RUN_AS_NODE: "1" });
   const failures: string[] = [];
-  client.on("exit", (error) => failures.push(error.message));
+  client.once("exit", (error) => failures.push(error.message));
   const startedAt = performance.now();
   client.start();
   const startBlockingMs = performance.now() - startedAt;

@@ -215,7 +215,7 @@ const client = createCodexAppServerClient(fakeCodex, REQUEST_TIMEOUT_MS);
 
 try {
   let exitMessage: string | null = null;
-  client.on("exit", (error) => {
+  client.once("exit", (error) => {
     exitMessage = error.message;
   });
   client.start();

@@ -356,7 +356,7 @@ async function turn(client: AgentClient, threadId: string, result: CaseResult): 
   };
   const exit = (error: Error) => fail?.(error);
   client.on("notification", notification);
-  client.on("exit", exit);
+  client.once("exit", exit);
   try {
     try {
       result.clientResult = await bounded(

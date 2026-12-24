@@ -12,6 +12,13 @@ import { createClaudeAgentClient } from "../src/backend/claude-daemon-client";
 import { resolveClaudeCli } from "../src/backend/cli";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { type AppServerNotification, getRecord, getString } from "../src/backend/protocol";
+import {
+  type ClaudeLaunch,
+  launchArgument,
+  observedClaude,
+  withInitializeField,
+  withLaunchArgument,
+} from "./claude-observed-cli";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/claude-cache-e2e");
 const MODEL = "claude-haiku-5-5";

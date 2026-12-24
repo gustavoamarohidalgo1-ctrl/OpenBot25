@@ -57,12 +57,14 @@ async function claudeStatus(root: string, server: McpServerConfig) {
   const workspace = join(root, "workspace");
   mkdirSync(workspace, { recursive: true });
   await makeGitWorkspace(workspace);
-  let seen: { status: string; tools: string[] } | null = null;
+  const seen: { server: { status: string; tools: string[] } | null } = { server: null };
   const cli = await observedClaude(await runCauseEffect(resolveClaudeCli()), (message) => {
     if (message.type !== "system" || message.subtype !== "init") return;
     const row = message.mcp_servers.find(({ name }) => name === SERVER_NAME);
-    const tools = message.tools.filter((tool) => tool.startsWith(TOOL_PREFIX)).map((tool) => tool.slice(TOOL_PREFIX.length));
-    seen = row ? { status: row.status, tools } : null;
+    const tools = message.tools
+      .filter((tool) => tool.startsWith(TOOL_PREFIX))
+      .map((tool) => tool.slice(TOOL_PREFIX.length));
+    seen.server = row ? { status: row.status, tools } : null;
   });
   const agent = startClaudeAgent(cli, {
     requestTimeoutMs: 120_000,
@@ -70,7 +72,7 @@ async function claudeStatus(root: string, server: McpServerConfig) {
     mcpServers: () => [server],
     stateDirectory: join(root, "state"),
   });
-  const settled = () => seen !== null && SETTLED.has(seen.status);
+  const settled = () => seen.server !== null && SETTLED.has(seen.server.status);
   let error: string | null = null;
   try {
     const threadId = await agent.startThread({ cwd: workspace, model: MODEL, developerInstructions: "You are Ada." });
@@ -81,7 +83,7 @@ async function claudeStatus(root: string, server: McpServerConfig) {
   } finally {
     await agent.stop();
   }
-  return { ...(seen ?? { status: null, tools: [] }), error };
+  return { ...(seen.server ?? { status: null, tools: [] }), error };
 }
 
 const root = await realpath(await mkdtemp(join(tmpdir(), "openbot-claude-mcp-working-directory-e2e-")));

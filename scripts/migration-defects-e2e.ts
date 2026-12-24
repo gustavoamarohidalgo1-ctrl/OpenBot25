@@ -17,6 +17,7 @@ function check(name: string, run: () => void): void {
   }
 }
 
+const mistralErrors: { configSetUnsaved?(error: unknown): boolean } = MISTRAL_ACP_FLAVOR;
 const refusal = (code: number, data: object, message = "x") => new RequestError(code, message, data);
 
 check("hermes-session-busy", () => {
@@ -31,7 +32,7 @@ check("hermes-config-conflict", () => {
 check("mistral-config-set-unsaved", () => {
   assert.equal(MISTRAL_ACP_FLAVOR.configSetUnsaved?.(refusal(-32602, {}, "cannot write config file")), true);
   assert.equal(MISTRAL_ACP_FLAVOR.configSetUnsaved?.(refusal(-32602, {})), false);
-  assert.equal(MISTRAL_ACP_FLAVOR.configSetUnsaved?.("texto"), false);
+  assert.equal(mistralErrors.configSetUnsaved?.("texto"), false);
 });
 check("questions-that-are-not-a-list", () => {
   for (const params of [{ questions: "nope" }, { questions: null }, {}, undefined]) {
