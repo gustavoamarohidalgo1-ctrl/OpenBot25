@@ -11594,191 +11594,16 @@
       "result": { "record": "value" }
     }
   },
-  "database/conversation-prune": {
-    "retainedAllCheckNative": {
-      "op": "retainedAllCheck",
-      "fields": {
-        "completedCount": { "number": true },
-        "allCompletedCount": { "number": true },
-        "activeCount": { "number": true },
-        "totalCount": { "number": true }
-      },
-      "mutable": true,
-      "result": { "boolean": "value" }
-    },
-    "snapshotBytesAllNative": {
-      "op": "snapshotBytesAll",
-      "args": {
-        "0": { "name": "baseBytes", "type": { "number": true } },
-        "1": { "name": "sizes", "type": { "numbers": true } }
-      },
-      "copy": ["sizes"],
-      "result": { "finite": "value" }
-    },
-    "activePartitionAllNative": {
-      "op": "activePartitionAll",
-      "args": {
-        "0": {
-          "name": "messages",
-          "type": { "mutableRows": { "id": { "text": true }, "active": { "boolean": true } } }
-        }
-      },
-      "copy": ["messages"],
-      "shape": { "activeIds": { "strings": true }, "completedIds": { "strings": true } },
-      "result": { "record": "value" }
-    },
-    "oldestRemovalAllNative": {
-      "op": "oldestRemovalAll",
-      "fields": {
-        "messageIds": { "strings": true },
-        "bytesList": { "numbers": true },
-        "keptByCount": { "stringRows": true },
-        "excessBytes": { "number": true }
-      },
-      "mutable": true,
-      "pick": ["messageIds", "bytesList", "keptByCount", "excessBytes"],
-      "copy": ["messageIds", "bytesList"],
-      "copyRows": ["keptByCount"],
-      "result": { "filteredStrings": "value" }
-    },
-    "conversationPruneAllNative": {
-      "op": "conversationPruneAll",
-      "args": {},
-      "result": { "reply": { "conversationPruneAllNative": true } }
-    }
-  },
   "database/conversation-writer-keys": {
-    "supersedeStreamed": {
-      "op": "supersedeStreamed",
-      "args": {
-        "0": { "name": "previous", "type": { "input": true } },
-        "1": { "name": "previousSequence", "type": { "nullableNumber": true } },
-        "2": { "name": "previousCommandId", "type": { "nullableText": true } }
-      },
-      "result": { "text": "value" }
-    },
     "isTurnEndEventNative": {
       "op": "isTurnEndEvent",
       "args": { "0": { "name": "eventType", "type": { "text": true } } },
       "result": { "boolean": "value" }
     },
-    "activityTurnIdNative": {
-      "op": "activityTurnId",
-      "fields": {
-        "eventType": { "text": true },
-        "detailTurnId": { "nullableText": true },
-        "activeTurnId": { "nullableText": true }
-      },
-      "result": { "nullableText": "value" }
-    },
-    "hasStoredKeyNative": {
-      "op": "hasStoredKey",
-      "fields": {
-        "storedTurnId": { "nullableText": true },
-        "turnId": { "nullableText": true },
-        "storedAuthor": { "nullableText": true },
-        "storedItemType": { "nullableText": true },
-        "itemType": { "nullableText": true },
-        "storedCreatedAt": { "nullableText": true },
-        "author": { "text": true },
-        "createdAt": { "text": true }
-      },
-      "result": { "boolean": "value" }
-    },
-    "mergeValueKeysNative": {
-      "op": "mergeValueKeys",
-      "args": {
-        "0": { "name": "existingKeys", "type": { "strings": true } },
-        "1": { "name": "importedKeys", "type": { "strings": true } }
-      },
-      "copy": ["existingKeys", "importedKeys"],
-      "result": { "strings": "keys" }
-    },
-    "streamedEventKeyNative": {
-      "slots": { "0": { "threadId": true }, "1": { "eventType": true }, "2": { "messageId": true } },
-      "op": "streamedEventKey",
-      "fields": { "threadId": { "text": true }, "eventType": { "text": true }, "messageId": { "text": true } },
-      "result": { "text": "value" }
-    },
-    "updateActivityIdNative": {
-      "op": "updateActivityId",
-      "args": { "0": { "name": "sequenceText", "type": { "text": true } } },
-      "result": { "text": "value" }
-    },
-    "conversationRecoveryStateNative": {
-      "op": "recoveryState",
-      "fields": {
-        "rows": { "inputs": true },
-        "activeTurnId": { "nullableText": true },
-        "activeSessionId": { "nullableText": true }
-      },
-      "pick": ["rows", "activeTurnId", "activeSessionId"],
-      "copy": ["rows"],
-      "result": { "text": "value" }
-    },
-    "supersedeUpdateNative": {
-      "op": "supersedeUpdate",
-      "fields": {
-        "eventType": { "text": true },
-        "commandId": { "text": true },
-        "sequence": { "number": true },
-        "payload": { "input": true },
-        "changedMessages": { "inputs": true },
-        "activeTurnId": { "nullableText": true },
-        "updatedConstant": { "text": true }
-      },
-      "pick": ["eventType", "commandId", "sequence", "payload", "changedMessages", "activeTurnId", "updatedConstant"],
-      "copy": ["changedMessages"],
-      "result": { "text": "value" }
-    },
     "withoutQueuePositionsNative": {
       "op": "withoutQueuePositions",
       "args": { "0": { "name": "message", "type": { "input": true } } },
       "result": { "text": "value" }
-    },
-    "keptUnsavedImageNative": {
-      "slots": { "0": { "existing": true }, "1": { "imported": true }, "2": { "imageGeneration": true } },
-      "op": "keptUnsavedImage",
-      "fields": { "existing": { "input": true }, "imported": { "input": true }, "imageGeneration": { "input": true } },
-      "result": { "text": "value" }
-    },
-    "mergeImageGenerationInfoNative": {
-      "op": "mergeImageGenerationInfo",
-      "fields": { "stored": { "input": true }, "update": { "input": true } },
-      "result": { "textOrNull": "value" }
-    },
-    "mergeImportedMessageNative": {
-      "op": "mergeImportedMessage",
-      "args": {
-        "0": { "name": "existing", "type": { "input": true } },
-        "1": { "name": "imported", "type": { "input": true } }
-      },
-      "result": { "text": "value" }
-    },
-    "mergeLiveMessageNative": {
-      "op": "mergeLiveMessage",
-      "args": {
-        "0": { "name": "existing", "type": { "input": true } },
-        "1": { "name": "updated", "type": { "input": true } }
-      },
-      "result": { "text": "value" }
-    },
-    "replacedUpdateNative": {
-      "op": "replacedUpdate",
-      "fields": {
-        "previous": { "input": true },
-        "changedMessages": { "inputs": true },
-        "activeTurnId": { "nullableText": true }
-      },
-      "result": { "textFlag": "value" }
-    },
-    "nextOrdinalNative": {
-      "op": "nextOrdinal",
-      "args": {
-        "0": { "name": "rowFound", "type": { "boolean": true } },
-        "1": { "name": "ordinal", "type": { "nullableNumber": true } }
-      },
-      "result": { "number": "value" }
     }
   },
   "database/database-check-worker": {
@@ -11864,47 +11689,6 @@
       "result": { "record": "bounds" }
     }
   },
-  "database/provider-history-store": {
-    "agentRowChangedNative": {
-      "slots": {
-        "0": { "hasStored": true },
-        "1": { "storedSortOrder": true },
-        "2": { "index": true },
-        "3": { "storedJson": true },
-        "4": { "json": true }
-      },
-      "op": "agentRowChanged",
-      "fields": {
-        "hasStored": { "boolean": true },
-        "storedSortOrder": { "nullableNumber": true },
-        "index": { "number": true },
-        "storedJson": { "nullableText": true },
-        "json": { "text": true }
-      },
-      "result": { "boolean": "value" }
-    },
-    "distinctAggregateTypesSqlNative": { "op": "distinctAggregateTypesSql", "args": {}, "result": { "text": "sql" } },
-    "pruneRosterSqlNative": {
-      "op": "pruneRosterSql",
-      "args": {},
-      "shape": { "selectSql": { "text": true }, "deleteSql": { "text": true } },
-      "result": { "record": "" }
-    },
-    "latestAgentsNative": {
-      "op": "latestAgents",
-      "args": { "0": { "name": "payloadJson", "type": { "text": true } } },
-      "result": { "array": "value" }
-    },
-    "staleAgentIdsNative": {
-      "op": "staleAgentIds",
-      "args": {
-        "0": { "name": "storedIds", "type": { "strings": true } },
-        "1": { "name": "keptIds", "type": { "strings": true } }
-      },
-      "copy": ["storedIds", "keptIds"],
-      "result": { "strings": "ids" }
-    }
-  },
   "database/thread-message-fold": {
     "applyFoldNative": {
       "op": "applyFold",
@@ -11951,21 +11735,9 @@
     }
   },
   "database/thread-message-order": {
-    "changedOrder": {
-      "op": "changedOrder",
-      "args": { "0": { "name": "entries", "type": { "inputs": true } } },
-      "shape": { "turns": { "strings": true }, "singles": { "strings": true } },
-      "result": { "record": "" }
-    },
     "refreshOrderSqlNative": {
       "op": "refreshOrderSql",
       "args": { "0": { "name": "filter", "type": { "text": true } } },
-      "result": { "text": "value" }
-    },
-    "readOrderInputsNative": {
-      "op": "orderInputs",
-      "args": { "0": { "name": "rows", "type": { "inputs": true } } },
-      "copy": ["rows"],
       "result": { "text": "value" }
     }
   },
@@ -12689,59 +12461,6 @@
       "result": { "boolean": "value" }
     }
   },
-  "mailbox-statements": {
-    "retainedAllCheckNative": {
-      "op": "retainedAllCheck",
-      "fields": {
-        "completedCount": { "number": true },
-        "allCompletedCount": { "number": true },
-        "activeCount": { "number": true },
-        "totalCount": { "number": true }
-      },
-      "mutable": true,
-      "result": { "boolean": "value" }
-    },
-    "snapshotBytesAllNative": {
-      "op": "snapshotBytesAll",
-      "args": {
-        "0": { "name": "baseBytes", "type": { "number": true } },
-        "1": { "name": "sizes", "type": { "numbers": true } }
-      },
-      "copy": ["sizes"],
-      "result": { "finite": "value" }
-    },
-    "mailboxStatementAllNative": {
-      "op": "mailboxStatementAll",
-      "args": { "0": { "name": "key", "type": { "text": true } } },
-      "result": { "nullableText": "value" }
-    },
-    "activePartitionAllNative": {
-      "op": "activePartitionAll",
-      "args": {
-        "0": {
-          "name": "messages",
-          "type": { "mutableRows": { "id": { "text": true }, "active": { "boolean": true } } }
-        }
-      },
-      "copy": ["messages"],
-      "shape": { "activeIds": { "strings": true }, "completedIds": { "strings": true } },
-      "result": { "record": "value" }
-    },
-    "oldestRemovalAllNative": {
-      "op": "oldestRemovalAll",
-      "fields": {
-        "messageIds": { "strings": true },
-        "bytesList": { "numbers": true },
-        "keptByCount": { "stringRows": true },
-        "excessBytes": { "number": true }
-      },
-      "mutable": true,
-      "pick": ["messageIds", "bytesList", "keptByCount", "excessBytes"],
-      "copy": ["messageIds", "bytesList"],
-      "copyRows": ["keptByCount"],
-      "result": { "filteredStrings": "value" }
-    }
-  },
   "mailbox-store": {
     "channelLaneNative": {
       "op": "channelLane",
@@ -12913,7 +12632,6 @@
       "copy": ["steerFallbacks", "senderMemberFlags", "steeredAtFlags", "emojiFlags"],
       "result": { "boolean": "value" }
     },
-    "prepareMailboxStatementsNative": { "op": "mailboxStatements", "args": {}, "result": { "text": "value" } },
     "mailboxChangesWireNative": {
       "op": "mailboxWire",
       "fields": {
@@ -13039,30 +12757,9 @@
       "copy": ["messages", "drafts", "generated"],
       "result": { "text": "value" }
     },
-    "messageParamsNative": {
-      "op": "messageParams",
-      "args": {
-        "0": { "name": "message", "type": { "input": true } },
-        "1": { "name": "sequence", "type": { "number": true } }
-      },
-      "result": { "text": "value" }
-    },
-    "deliveryParamsNative": {
-      "op": "deliveryParams",
-      "args": {
-        "0": { "name": "delivery", "type": { "input": true } },
-        "1": { "name": "sequence", "type": { "number": true } }
-      },
-      "result": { "text": "value" }
-    },
     "reactionKeyNative": {
       "op": "reactionKey",
       "args": { "0": { "name": "reaction", "type": { "input": true } } },
-      "result": { "text": "value" }
-    },
-    "storedAttachmentIdsNative": {
-      "op": "storedAttachmentIds",
-      "args": { "0": { "name": "message", "type": { "input": true } } },
       "result": { "text": "value" }
     },
     "withCurrentAgentKeysNative": {
@@ -21597,29 +21294,6 @@
         "3": { "name": "limit", "type": { "number": true } }
       },
       "result": { "envelope": "" }
-    }
-  },
-  "database/provider-session-store": {
-    "decodeSessionRow": {
-      "op": "decodeSessionRow",
-      "args": {
-        "0": { "name": "record", "type": { "input": true } },
-        "1": { "name": "providers", "type": { "strings": true } }
-      },
-      "result": { "reply": { "decodeSessionRowNative": true } }
-    }
-  },
-  "database/thread-replay": {
-    "providerSession": {
-      "op": "providerSession",
-      "args": {
-        "0": {
-          "name": "record",
-          "type": { "schema": { "union": { "0": { "record": true }, "1": { "null": true } } } }
-        },
-        "1": { "name": "providers", "type": { "strings": true } }
-      },
-      "result": { "reply": { "providerSessionNative": true } }
     }
   },
   "workflows/flat-background": {

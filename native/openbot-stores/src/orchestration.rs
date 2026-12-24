@@ -19,10 +19,24 @@ pub struct Event<'a, Payload = Value> {
 }
 
 pub fn transaction<T>(db: &Connection, work: impl FnOnce(&Connection) -> Outcome<T>) -> Outcome<T> {
+    if !db.is_autocommit() {
+        return savepoint(db, work);
+    }
     let transaction = db.unchecked_transaction()?;
     let result = work(&transaction)?;
     transaction.commit()?;
     Ok(result)
+}
+
+fn savepoint<T>(db: &Connection, work: impl FnOnce(&Connection) -> Outcome<T>) -> Outcome<T> {
+    db.execute_batch("SAVEPOINT openbot_savepoint")?;
+    let result = work(db);
+    if result.is_ok() {
+        db.execute_batch("RELEASE openbot_savepoint")?;
+    } else if !db.is_autocommit() {
+        db.execute_batch("ROLLBACK TO openbot_savepoint; RELEASE openbot_savepoint")?;
+    }
+    result
 }
 
 pub fn command_result(db: &Connection, command_id: &str) -> Outcome<Option<String>> {

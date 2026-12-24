@@ -1,2 +1,4 @@
-// biome-ignore-all format assist/source/organizeImports: compact token layout
-import type {AgentSummary } from "@openbot/contracts/ipc";import type { NativeRecord } from "../native-protocol-types";import * as n0 from "./database-core";export type AgentRuntime = Pick <AgentSummary , "provider"|"model"|"reasoningEffort">;export type AgentModelChange = NativeRecord <"AgentModelChange", [AgentRuntime ] >;export interface AgentRosterOptions {core : n0 .DatabaseCore ;}
+import type { AgentSummary } from "@openbot/contracts/ipc";
+import type { NativeRecord } from "../native-protocol-types";
+export type AgentRuntime = Pick<AgentSummary, "provider" | "model" | "reasoningEffort">;
+export type AgentModelChange = NativeRecord<"AgentModelChange", [AgentRuntime]>;

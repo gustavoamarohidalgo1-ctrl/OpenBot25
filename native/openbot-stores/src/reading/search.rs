@@ -1,6 +1,7 @@
 use crate::args::Args;
 use crate::catalog::query;
 use crate::conversation::write;
+use crate::conversation::writer::Command;
 use crate::failure::{Failure, Outcome};
 use crate::js_text::{js_trim, utf16_len};
 use crate::reading::conversation::page_limit;
@@ -77,11 +78,7 @@ fn search_state(db: &Connection) -> Outcome<(bool, i64)> {
 }
 
 fn index_messages(db: &mut Connection, limit: usize) -> Outcome<Value> {
-    let mut answer = write(db, &json!({ "id": 0, "command": { "kind": "indexMessages", "input": limit } }))?;
-    match answer["error"].as_str() {
-        Some(message) => Err(Failure::message(message)),
-        None => Ok(answer["result"].take()),
-    }
+    write(db, Command::IndexMessages(limit))
 }
 
 fn is_ready(db: &mut Connection) -> Outcome<bool> {

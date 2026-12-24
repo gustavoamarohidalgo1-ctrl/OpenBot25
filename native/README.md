@@ -352,28 +352,41 @@ in the ISO format with milliseconds and `Z` fails, and the main thread reads it.
 
 ## Provider sessions writer
 
-`openbot-provider-sessions` runs the F1 write operations in a separate
-writable process: provider session bind, deactivate, and config update;
-thread summary save; hosted site terminal record and delete. Each operation
-mirrors `DatabaseCore.dispatch`: receipt check by command id, event append,
-projector statements, and receipt insert in one `BEGIN IMMEDIATE`
-transaction. TypeScript keeps validation, id and timestamp generation, and
-the synchronous fallback paths in `provider-sessions.ts`,
-`thread-summaries.ts`, and `hosted-site-event-log.ts`.
+`openbot-provider-sessions` runs these write operations in a separate
+writable process: thread summary save, and hosted site terminal record and
+delete. Each operation mirrors `DatabaseCore.dispatch`: receipt check by
+command id, event append, projector statements, and receipt insert in one
+`BEGIN IMMEDIATE` transaction. The synchronous paths are in
+`thread-summaries.ts` and `hosted-site-event-log.ts`. Provider session bind,
+deactivate and config update are in the conversation writer engine
+(`openbot-conversation-writer/src/sessions.rs`).
 
 ## Conversation writer service
 
-`openbot-conversation-writer` is a long-lived process that owns one writable
-connection to `openbot.db`. It announces `{"kind":"ready"}` and then answers
-JSON-lines requests with ids. The `persistConversationChanges` operation
-mirrors the TypeScript writer: deleted-message filtering, future-timestamp
-keeping, event append, roster owner check, message upserts with live merge,
-usage recording, attachment replacement, deleted-message recording with
-event scrubbing, order refresh, thread and turn updates, activity insert,
-and superseded snapshot-update pruning, all in one `BEGIN IMMEDIATE`
-transaction with the dispatch receipt rule. TypeScript keeps the synchronous
-fallback in `conversation-writer.ts` and calls the service through
-`ConversationWriterService` in `conversation-writer-native.ts`.
+`openbot-conversation-writer/src/engine.rs` holds all conversation writes. Two
+users share it:
+
+- `openbot-stores` runs it on the app connection for the synchronous methods
+  (`src/backend/database/conversation-store.ts`). In an open transaction it uses
+  a savepoint.
+- The `openbot-conversation-writer` process owns one writable connection to
+  `openbot.db` for the `...Async` methods. It announces `{"kind":"ready"}` and
+  then answers JSON-lines requests with ids. `ConversationWriterService` in
+  `conversation-writer-native.ts` calls it.
+
+The process stays because a save of 2,000 messages takes about 100 ms. In the
+process, the main thread waits only about 3 ms. When the process fails, the
+method runs the same engine on the app connection.
+
+The engine calls the SQL function `openbot_current_messages` to check stored
+messages, and `openbot_date_millis` to read a date that is not an ISO time. On
+the app connection, `src/backend/rust-stores.ts` registers both with the
+JavaScript rules. The process has its own `openbot_current_messages` and no
+`openbot_date_millis`: such a write goes to the app connection.
+
+`openbot-stores/src/js_json.rs` reads and writes JSON as JavaScript does. It
+keeps half surrogates (`\ud83d` alone) and reads up to 2,000 levels. SQLite
+itself refuses JSON with more than 1,000 levels.
 
 ## Build
 

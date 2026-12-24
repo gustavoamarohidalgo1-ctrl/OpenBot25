@@ -32,7 +32,7 @@ import {
   writeFileAtomicallyNative as writeFileAtomically,
 } from "./atomic-json-file";
 import { automationRoot } from "./automation-command";
-import type { AgentModelChange } from "./database/agent-roster";
+import type { AgentModelChange } from "./database/agent-roster-types";
 import { type OpenBotDatabase, stableThreadId } from "./openbot-database";
 import { databaseMethods, fileMethods, fileTasks } from "./rust-stores";
 import { StoredStateFailure, storedIO, storedSync, toStoredStateFailure } from "./stored-state-effects";

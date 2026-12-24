@@ -1,2 +1,0 @@
-// biome-ignore-all format assist/source/organizeImports: compact token layout
-import type { NativeRecord } from "../native-protocol-types";export type MessageOrderSummary = NativeRecord <"MessageOrderSummary">;export type ChangedOrderEntry = NativeRecord <"ChangedOrderEntry", [MessageOrderSummary ] >;export type StoredTimeEntry = NativeRecord <"StoredTimeEntry">;export type UnstoredTimeEntry = NativeRecord <"UnstoredTimeEntry">;

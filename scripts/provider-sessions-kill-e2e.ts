@@ -10,19 +10,8 @@ import type { AgentSummary } from "@openbot/contracts/ipc";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { Effect } from "effect";
 import { databaseRow, databaseRows, requiredNumberColumn } from "../src/backend/database/database-rows";
-import { OpenBotDatabase } from "../src/backend/openbot-database";
-import {
-  type PreparedBindProviderSession,
-  type ProviderSession,
-  prepareBindProviderSession,
-} from "../src/backend/database/provider-sessions";
 import { databaseRequest } from "../src/backend/native-process-reply";
-
-type Source = { databasePath: string; nativePath: string };
-const runSessions = <T,>(source: Source, operation: string, fields: object) =>
-  databaseRequest(source, "provider sessions", { operation, ...fields }, (result: T) => result);
-const bindPreparedProviderSessionInNativeProcess = (source: Source, prepared: PreparedBindProviderSession) =>
-  runSessions<ProviderSession>(source, "bindProviderSession", prepared);
+import { OpenBotDatabase } from "../src/backend/openbot-database";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/provider-sessions-kill-e2e");
 const BINARY = resolve(
@@ -166,17 +155,30 @@ async function seedDatabase(): Promise<{ root: string; databasePath: string }> {
   return { root, databasePath };
 }
 
-const prepared = prepareBindProviderSession({
-  threadId: "openbot-thread-chief",
-  provider: "codex",
-  externalSessionId: "ext-kill",
-  model: "m1",
-  effort: "low",
-});
+const now = "2026-08-18T10:00:02.000Z";
+const save = {
+  operation: "saveThreadSummary",
+  commandId: "thread-summary:summary-kill",
+  eventId: "11111111-1111-4111-8111-111111111111",
+  now,
+  summary: {
+    id: "summary-kill",
+    threadId: "openbot-thread-chief",
+    throughMessageId: null,
+    text: "Saved context",
+    estimatedTokens: 3,
+    createdAt: now,
+  },
+};
 
 const control = await seedDatabase();
 await Effect.runPromise(
-  bindPreparedProviderSessionInNativeProcess({ databasePath: control.databasePath, nativePath: BINARY }, prepared),
+  databaseRequest(
+    { databasePath: control.databasePath, nativePath: BINARY },
+    "provider sessions",
+    save,
+    () => undefined,
+  ),
 );
 const controlDb = new DatabaseSync(control.databasePath);
 const afterDump = stable(dumpSubset(controlDb));
@@ -198,7 +200,7 @@ function assertOpenIntegrity(databasePath: string): void {
   }
 }
 
-function assertBindInvariant(databasePath: string): boolean {
+function assertSaveInvariant(databasePath: string): boolean {
   const db = new DatabaseSync(databasePath);
   try {
     const countOf = (sql: string, param: string): number => {
@@ -207,21 +209,21 @@ function assertBindInvariant(databasePath: string): boolean {
       return requiredNumberColumn(row, "count");
     };
     const events = {
-      count: countOf("SELECT COUNT(*) AS count FROM orchestration_events WHERE command_id = ?", prepared.commandId),
+      count: countOf("SELECT COUNT(*) AS count FROM orchestration_events WHERE command_id = ?", save.commandId),
     };
     const receipts = {
       count: countOf(
         "SELECT COUNT(*) AS count FROM orchestration_command_receipts WHERE command_id = ?",
-        prepared.commandId,
+        save.commandId,
       ),
     };
-    const sessions = {
-      count: countOf("SELECT COUNT(*) AS count FROM projection_provider_sessions WHERE id = ?", prepared.session.id),
+    const summaries = {
+      count: countOf("SELECT COUNT(*) AS count FROM projection_thread_summaries WHERE summary_id = ?", save.summary.id),
     };
-    const present = [events.count > 0, receipts.count > 0, sessions.count > 0];
+    const present = [events.count > 0, receipts.count > 0, summaries.count > 0];
     assert.ok(
       present.every((flag) => flag === present[0]),
-      `bind invariant broken: events=${events.count} receipts=${receipts.count} sessions=${sessions.count}`,
+      `save invariant broken: events=${events.count} receipts=${receipts.count} summaries=${summaries.count}`,
     );
     return present[0] ?? false;
   } finally {
@@ -238,16 +240,7 @@ async function lockedKillAttempt(): Promise<{ committed: boolean; dumpHash: stri
   const exited = new Promise<{ code: number | null; signal: NodeJS.Signals | null }>((resolvePromise) => {
     child.once("close", (code, signal) => resolvePromise({ code, signal }));
   });
-  child.stdin?.write(
-    `${JSON.stringify({
-      databasePath: seeded.databasePath,
-      operation: "bindProviderSession",
-      commandId: prepared.commandId,
-      eventId: prepared.eventId,
-      now: prepared.now,
-      session: prepared.session,
-    })}\n`,
-  );
+  child.stdin?.write(`${JSON.stringify({ databasePath: seeded.databasePath, ...save })}\n`);
   child.stdin?.end();
   await new Promise((resolvePromise) => setTimeout(resolvePromise, 400));
   assert.equal(child.killed, false, "child must still be blocked on the write lock");
@@ -257,7 +250,7 @@ async function lockedKillAttempt(): Promise<{ committed: boolean; dumpHash: stri
   beforeDb.exec("ROLLBACK");
   beforeDb.close();
   assertOpenIntegrity(seeded.databasePath);
-  const committed = assertBindInvariant(seeded.databasePath);
+  const committed = assertSaveInvariant(seeded.databasePath);
   const db = new DatabaseSync(seeded.databasePath);
   const dumpAfter = stable(dumpSubset(db));
   db.close();
@@ -283,16 +276,7 @@ async function immediateKillAttempt(delayMs: number): Promise<boolean> {
   const exited = new Promise<{ code: number | null; signal: NodeJS.Signals | null }>((resolvePromise) => {
     child.once("close", (code, signal) => resolvePromise({ code, signal }));
   });
-  child.stdin?.write(
-    `${JSON.stringify({
-      databasePath: seeded.databasePath,
-      operation: "bindProviderSession",
-      commandId: prepared.commandId,
-      eventId: prepared.eventId,
-      now: prepared.now,
-      session: prepared.session,
-    })}\n`,
-  );
+  child.stdin?.write(`${JSON.stringify({ databasePath: seeded.databasePath, ...save })}\n`);
   child.stdin?.end();
   const timer = setTimeout(() => child.kill("SIGKILL"), delayMs);
   const exit = await exited;
@@ -302,7 +286,7 @@ async function immediateKillAttempt(delayMs: number): Promise<boolean> {
   await Effect.runPromise(Effect.result(reopenedAfter.initialize()).pipe(Effect.asVoid));
   reopenedAfter.close();
   assertOpenIntegrity(seeded.databasePath);
-  const committed = assertBindInvariant(seeded.databasePath);
+  const committed = assertSaveInvariant(seeded.databasePath);
   const db = new DatabaseSync(seeded.databasePath);
   const dumpAfter = stable(dumpSubset(db));
   db.close();

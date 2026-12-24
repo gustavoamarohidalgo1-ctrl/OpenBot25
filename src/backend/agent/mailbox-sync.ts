@@ -1,18 +1,17 @@
-import type { MailboxSyncHooks as Hooks, MailboxSyncOptions as Options } from "./mailbox-sync-types";
-
 import { sortConversationMessages as so } from "@openbot/contracts/conversation-order";
 import * as n0 from "@openbot/contracts/ipc";
 import { isDynamicRecord as ir, type DynamicRecord as R } from "@openbot/contracts/runtime-values";
 import type { Scope as Sc } from "effect";
 import { Effect as E } from "effect";
 import { isMailboxMessageCopy as ic } from "../conversation-snapshots";
-import { withoutQueuePositions as wq } from "../database/conversation-writer";
+import { withoutQueuePositions as wq } from "../database/conversation-writer-keys-native";
 import type { MailboxStore as Ms } from "../mailbox-store";
 import { nativeDocument as nd, requireNative as rn } from "../native-request";
 import type { OpenBotDatabase as Db } from "../openbot-database";
 import { bridgeValue as bv } from "../rust-backend";
 import type { ConversationRuntime as Cr } from "./conversation-runtime";
 import { conversationContentSignature as cs } from "./delivery-content";
+import type { MailboxSyncHooks as Hooks, MailboxSyncOptions as Options } from "./mailbox-sync-types";
 import type { RoutineScheduler as Rs } from "./routine-scheduler";
 
 type S = n0.ConversationSnapshot;

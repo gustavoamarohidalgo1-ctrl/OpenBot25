@@ -163,7 +163,6 @@ mod profile_tools;
 mod prompt_questions_problem;
 mod prompts;
 mod protocol;
-mod provider_and_order_store;
 mod provider_diagnostics;
 mod provider_drivers;
 mod provider_env_helpers;

@@ -14,7 +14,7 @@ import { RoutineScheduler } from "../src/backend/agent/routine-scheduler";
 import { AgentStore } from "../src/backend/agent-store";
 import { agentWaitStore } from "../src/backend/agent-waits/agent-wait-store";
 import { AgentWaits } from "../src/backend/agent-waits/agent-waits";
-import { withoutQueuePositions } from "../src/backend/database/conversation-writer";
+import { withoutQueuePositions } from "../src/backend/database/conversation-writer-keys-native";
 import type { MailboxProjectionState } from "../src/backend/database/mailbox-projection";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { MailboxStore } from "../src/backend/mailbox-store";

@@ -201,5 +201,7 @@ pub fn without_lone_surrogates(text: &str) -> String {
 }
 
 pub fn stored_json(text: &str) -> serde_json::Result<Value> {
-    serde_json::from_str(text).or_else(|_| serde_json::from_str(&without_lone_surrogates(text)))
+    serde_json::from_str(text).or_else(|_| {
+        serde_json::from_str(&replace_lone_surrogates(text, |_| "\\ufffd".to_string()))
+    })
 }

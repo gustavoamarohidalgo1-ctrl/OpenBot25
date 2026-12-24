@@ -1468,13 +1468,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "openbot-conversation-prune"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
 name = "openbot-conversation-queries"
 version = "0.1.0"
 dependencies = [
@@ -1500,17 +1493,11 @@ name = "openbot-conversation-writer"
 version = "0.1.0"
 dependencies = [
  "getrandom 0.4.4",
+ "openbot-conversation-queries",
  "openbot-provider-history-store",
  "openbot-sql",
  "rusqlite",
  "serde",
- "serde_json",
-]
-
-[[package]]
-name = "openbot-conversation-writer-keys"
-version = "0.1.0"
-dependencies = [
  "serde_json",
 ]
 
@@ -2189,13 +2176,6 @@ dependencies = [
 
 [[package]]
 name = "openbot-loopback-host"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
-name = "openbot-mailbox-statements"
 version = "0.1.0"
 dependencies = [
  "serde_json",
@@ -2924,13 +2904,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "openbot-provider-session-store"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
 name = "openbot-provider-sessions"
 version = "0.1.0"
 dependencies = [
@@ -3588,13 +3561,6 @@ dependencies = [
 
 [[package]]
 name = "openbot-thread-message-order"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
-name = "openbot-thread-replay"
 version = "0.1.0"
 dependencies = [
  "serde_json",

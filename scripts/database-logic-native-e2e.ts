@@ -42,7 +42,7 @@ if (!available) {
   const report = {
     ok: false,
     status: "pending-native-bridge-build",
-    total: 14,
+    total: 11,
     failed: 0,
     cases: [
       "attachmentDecisionError",
@@ -55,10 +55,7 @@ if (!available) {
       "migrationDeclarations",
       "migrationTableShapes",
       "migrationSeedPlan",
-      "mailboxProjection",
       "providerHistory",
-      "conversationPrepared",
-      "conversationStreamingMeta",
     ].map((name) => ({ name, pass: null })),
     script: "scripts/database-logic-native-e2e.ts",
     reason:
@@ -284,156 +281,6 @@ check("migrationSeedPlan", () => {
   assert.equal(plan.rows[4]?.values[1], "name-0");
   const blob = plan.rows.find((entry) => entry.values[2] !== null)?.values[2];
   assert.ok(isDynamicRecord(blob) && Array.isArray(blob.__blob));
-});
-
-check("mailboxProjection", () => {
-  const wire = call<DynamicRecord>("mailboxChangesWire", {
-    changes: {
-      messageIds: ["m1"],
-      deliveryIds: [],
-      draftIds: [],
-      generatedAttachmentIds: [],
-      reactionKeys: [],
-      idempotencyUpserts: [["k", "v"]],
-      idempotencyDeletes: [],
-    },
-    messageLookup: { m1: { id: "m1" } },
-    deliveryLookup: null,
-  });
-  assert.deepEqual(wire.messageLookup, { m1: { id: "m1" } });
-  const state = call<DynamicRecord>("mailboxState", {
-    idempotency: [{ idempotency_key: "k", message_id: "m" }],
-    messages: [{ message_json: JSON.stringify({ id: "m" }) }],
-    deliveries: [{ delivery_json: JSON.stringify({ id: "d" }) }],
-    drafts: [{ metadata_json: JSON.stringify({ id: "a" }) }],
-    generated: [],
-    paused: [{ agent_id: "agent-1" }],
-    reactions: [
-      {
-        agent_id: "agent-1",
-        message_id: "m",
-        emoji: "👍",
-        actor_kind: "agent",
-        actor_agent_id: "agent-2",
-        updated_at: "2026-11-01T09:00:00.000Z",
-      },
-    ],
-  });
-  assert.equal(state.version, 3);
-  assert.deepEqual(state.idempotency, { k: "m" });
-  assert.deepEqual(state.pausedAgentIds, ["agent-1"]);
-  const statements = call<DynamicRecord>("mailboxStatements", {
-    raw: JSON.stringify({
-      olderEventsDelete: "a",
-      messageUpsert: "b",
-      messageDelete: "c",
-      messageJson: "d",
-      deliveryUpsert: "e",
-      deliveryDelete: "f",
-      queueUpsert: "g",
-      queueStateDelete: "h",
-      reactionUpsert: "i",
-      reactionDelete: "j",
-      attachmentUpsert: "k",
-      attachmentDelete: "l",
-      idempotencyUpsert: "m",
-      idempotencyDelete: "n",
-      outboxInsert: "o",
-    }),
-  });
-  assert.equal(statements.outboxInsert, "o");
-  const request = call<DynamicRecord>("mailboxProjectionRequest", {
-    sequence: 4,
-    state: { reactions: [], drafts: [], generatedAttachments: [], pausedAgentIds: [], idempotency: {} },
-    messages: [{ id: "m1", createdAt: "now", attachments: [] }],
-    deliveries: [{ id: "d1" }],
-    generatedAt: "now",
-    changes: {
-      messageIds: ["m1"],
-      deliveryIds: ["d1"],
-      draftIds: [],
-      generatedAttachmentIds: [],
-      reactionKeys: ["r"],
-      idempotencyUpserts: [],
-      idempotencyDeletes: ["k"],
-    },
-    attached: [["m1", ["a1"]]],
-    stored: null,
-  });
-  assert.equal(request.op, "mailboxProjection");
-  assert.deepEqual(request.deliveries, ["d1"]);
-  assert.deepEqual(request.changes, {
-    messages: [["m1", ["a1"]]],
-    deliveries: ["d1"],
-    drafts: [],
-    generated: [],
-    reactions: ["r"],
-    idempotency: ["k"],
-  });
-  const steps = call<readonly DynamicRecord[]>("mailboxProjectionSteps", {
-    steps: [
-      ["messageUpsert", 0],
-      ["deliveryUpsert", 1],
-      ["queueUpsert", "agent-1", 1, "{}", 5],
-    ],
-  });
-  assert.deepEqual(steps, [
-    { k: 0, i: 0 },
-    { k: 1, i: 1 },
-    { k: 2, n: "queueUpsert", a: ["agent-1", 1, "{}", 5] },
-  ]);
-});
-
-check("conversationPrepared", () => {
-  const append = call<DynamicRecord>("conversationAppendMeta", {
-    commandId: null,
-    eventType: "response.delta",
-    id: "uuid-1",
-    now: "2026-11-01T09:00:00.000Z",
-  });
-  assert.deepEqual(append, { commandId: "conversation:response.delta:uuid-1", now: "2026-11-01T09:00:00.000Z" });
-  const changes = call<DynamicRecord>("conversationPersistChangesMeta", {
-    commandId: "fixed",
-    eventType: "turn.started",
-    id: "uuid-2",
-    now: "now",
-  });
-  assert.deepEqual(changes, { commandId: "fixed", commandIdGenerated: false, now: "now" });
-  const deleted = call<DynamicRecord>("conversationDeleteThreadPrepared", {
-    id: "uuid-3",
-    agentId: "a",
-    threadId: "t",
-    now: "now",
-  });
-  assert.equal(deleted.commandId, "conversation:conversation.history-deleted:uuid-3");
-  const upsert = call<{ readonly prepared: DynamicRecord; readonly fallback: DynamicRecord }>(
-    "conversationUpsertProviderPrepared",
-    {
-      input: {
-        agentId: "a",
-        threadId: "t",
-        message: { id: "m" },
-        eventType: null,
-      },
-      id: "uuid-4",
-      now: "now",
-    },
-  );
-  assert.equal(upsert.prepared.eventType, "provider-history.message-imported");
-  assert.equal(upsert.prepared.commandId, "conversation:provider-history.message-imported:uuid-4");
-  assert.equal(upsert.prepared.hasActiveTurnId, false);
-  assert.equal(upsert.fallback.commandId, upsert.prepared.commandId);
-});
-
-check("conversationStreamingMeta", () => {
-  const meta = call<DynamicRecord>("conversationUpsertProviderMeta", {
-    eventType: "custom",
-    commandId: "fixed",
-    hasActiveTurnId: true,
-    id: "uuid-5",
-    now: "now",
-  });
-  assert.deepEqual(meta, { eventType: "custom", commandId: "fixed", hasActiveTurnId: true, now: "now" });
 });
 
 const failed = results.filter((entry) => !entry.pass);

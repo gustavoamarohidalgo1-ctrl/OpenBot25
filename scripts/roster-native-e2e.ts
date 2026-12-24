@@ -9,7 +9,7 @@ import { DatabaseSync } from "node:sqlite";
 import type { AgentSummary } from "@openbot/contracts/ipc";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { Effect } from "effect";
-import type { AgentModelChange } from "../src/backend/database/agent-roster";
+import type { AgentModelChange } from "../src/backend/database/agent-roster-types";
 import { databaseRow, databaseRows, requiredNumberColumn } from "../src/backend/database/database-rows";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 

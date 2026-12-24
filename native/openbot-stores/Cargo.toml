@@ -18,5 +18,5 @@ openbot-thread-message-fold = { path = "../openbot-thread-message-fold" }
 regex = "1"
 rusqlite = { package = "openbot-host-sqlite", path = "../openbot-host-sqlite" }
 serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1", features = ["float_roundtrip", "preserve_order", "raw_value"] }
+serde_json = { version = "1", features = ["float_roundtrip", "preserve_order", "raw_value", "unbounded_depth"] }
 sha2 = "0.10"

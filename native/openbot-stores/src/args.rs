@@ -1,4 +1,5 @@
 use crate::failure::{Failure, Outcome};
+use crate::js_json;
 use crate::js_text::stored_json;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -24,6 +25,10 @@ impl Args {
             Ok(input) => Ok(Args::new(input)),
             Err(_) => Ok(Args { has_lone_surrogates: true, ..Args::new(stored_json(text)?) }),
         }
+    }
+
+    pub fn exact(text: &str) -> Outcome<Args> {
+        Ok(Args::new(js_json::parse(text)?))
     }
 
     pub fn has_lone_surrogates(&self) -> bool {

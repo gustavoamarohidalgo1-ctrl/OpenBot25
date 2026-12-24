@@ -1,28 +1,13 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { AGENT_PROVIDERS } from "@openbot/contracts/ipc";
 import type { DynamicRecord } from "@openbot/contracts/runtime-values";
 import type { AgentHistorySelection } from "../src/backend/database/agent-history-queries";
 import { runCauseEffect } from "../src/backend/effect-boundary";
-import { nativeAdapter } from "../src/backend/native-request";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
-const callNative = nativeAdapter("database/thread-replay");
-const providerSessionNative = (value: DynamicRecord | null) => callNative.api.providerSession(value, AGENT_PROVIDERS);
-const summaryNative = (record: DynamicRecord | null) => callNative.decode("summaryNative", { op: "summary", record });
-const turnSessionIdsNative = (value: unknown) =>
-  callNative.decode("turnSessionIdsNative", { op: "turnSessionIds", value });
-
 const OUT = resolve(import.meta.dirname, "../.openbot-build/thread-replay-native-e2e");
-
-function libraryFile(): "openbot_thread_replay.dll" | "libopenbot_thread_replay.dylib" | "libopenbot_thread_replay.so" {
-  if (process.platform === "win32") return "openbot_thread_replay.dll";
-  if (process.platform === "darwin") return "libopenbot_thread_replay.dylib";
-  return "libopenbot_thread_replay.so";
-}
 
 interface CaseResult {
   readonly name: string;
@@ -183,14 +168,6 @@ async function replayChecks(): Promise<void> {
     assert.deepEqual(projection(), first);
     results.push({ name: "rebuild-sessions-turns-and-deletions", pass: true });
     checkHistory(database);
-    process.env.OPENBOT_THREAD_REPLAY_DISABLED = "1";
-    try {
-      assert.throws(() => database.rebuildThreadProjection(threadId), /Native operation is unavailable/);
-    } finally {
-      delete process.env.OPENBOT_THREAD_REPLAY_DISABLED;
-    }
-    assert.deepEqual(projection(), first);
-    results.push({ name: "native-unavailable-preserves-history", pass: true });
     emit("thread.summary-created", summary);
     assert.throws(() => database.rebuildThreadProjection(threadId), /UNIQUE constraint failed/);
     assert.deepEqual(projection(), first);
@@ -223,102 +200,12 @@ async function replayChecks(): Promise<void> {
   }
 }
 
-function directChecks(): void {
-  let pass = true;
-  try {
-    const validSession: DynamicRecord = {
-      id: "s1",
-      threadId: "t1",
-      provider: "codex",
-      externalSessionId: "ext-1",
-      model: "gpt-5",
-      effort: "medium",
-      state: "active",
-      createdAt: "2026-01-01T00:00:00.000Z",
-      updatedAt: "2026-01-01T01:00:00.000Z",
-      resumeCursor: "cursor-1",
-    };
-    assert.deepStrictEqual(providerSessionNative(validSession), validSession);
-    assert.strictEqual(providerSessionNative(null), null);
-    assert.strictEqual(providerSessionNative({ ...validSession, provider: "nope" }), null);
-    assert.strictEqual(providerSessionNative({ ...validSession, state: "weird" }), null);
-    const noCursor: DynamicRecord = {
-      id: "s1",
-      threadId: "t1",
-      provider: "codex",
-      externalSessionId: "ext-1",
-      model: "gpt-5",
-      effort: "medium",
-      state: "active",
-      createdAt: "2026-01-01T00:00:00.000Z",
-      updatedAt: "2026-01-01T01:00:00.000Z",
-    };
-    assert.strictEqual(providerSessionNative(noCursor), null);
-    assert.deepStrictEqual(providerSessionNative({ ...validSession, resumeCursor: null }), {
-      ...validSession,
-      resumeCursor: null,
-    });
-
-    const validSummary: DynamicRecord = {
-      id: "sum-1",
-      threadId: "t1",
-      throughMessageId: "m9",
-      text: "summary text",
-      estimatedTokens: 42,
-      createdAt: "2026-01-01T00:00:00.000Z",
-    };
-    assert.deepStrictEqual(summaryNative(validSummary), validSummary);
-    assert.strictEqual(summaryNative(null), null);
-    assert.strictEqual(summaryNative({ ...validSummary, estimatedTokens: "42" }), null);
-    const noThrough: DynamicRecord = {
-      id: "sum-1",
-      threadId: "t1",
-      text: "summary text",
-      estimatedTokens: 42,
-      createdAt: "2026-01-01T00:00:00.000Z",
-    };
-    assert.strictEqual(summaryNative(noThrough), null);
-    assert.deepStrictEqual(summaryNative({ ...validSummary, throughMessageId: null }), {
-      ...validSummary,
-      throughMessageId: null,
-    });
-
-    assert.deepStrictEqual(
-      turnSessionIdsNative({
-        turnProviderSessionIds: { turn1: "sess1", turn2: null, turn3: 42, turn4: "sess4" },
-      }),
-      [
-        ["turn1", "sess1"],
-        ["turn2", null],
-        ["turn4", "sess4"],
-      ],
-    );
-    assert.deepStrictEqual(turnSessionIdsNative(null), []);
-    assert.deepStrictEqual(turnSessionIdsNative({ turnProviderSessionIds: "nope" }), []);
-    assert.deepStrictEqual(turnSessionIdsNative("junk"), []);
-  } catch {
-    pass = false;
-  }
-  process.env.OPENBOT_THREAD_REPLAY_DISABLED = "1";
-  const disabledUndefined =
-    providerSessionNative(null) === undefined &&
-    summaryNative(null) === undefined &&
-    turnSessionIdsNative({}) === undefined;
-  delete process.env.OPENBOT_THREAD_REPLAY_DISABLED;
-  results.push({ name: "direct-decoder-checks", pass: pass && disabledUndefined });
-}
-
 async function main(): Promise<void> {
   await mkdir(OUT, { recursive: true });
-  const configured = process.env.OPENBOT_THREAD_REPLAY_PATH;
-  const libraryPath = configured ?? resolve(import.meta.dirname, "../native/target/release", libraryFile());
-  assert.ok(existsSync(libraryPath), `thread replay library not found at ${libraryPath}`);
-
   await replayChecks();
-  directChecks();
 
   const failed = results.filter((entry) => !entry.pass);
-  const report = { ok: failed.length === 0, libraryPath, total: results.length, failed: failed.length, results };
+  const report = { ok: failed.length === 0, total: results.length, failed: failed.length, results };
   await writeFile(join(OUT, "report.json"), `${JSON.stringify(report, null, 2)}\n`);
   process.stdout.write(`${JSON.stringify({ total: report.total, failed: report.failed })}\n`);
   if (failed.length > 0) process.exit(1);

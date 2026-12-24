@@ -1,12 +1,9 @@
-import type { NativeRecord } from "../native-protocol-types";import { nativeInlineAdapter } from "../native-request";
-export const callNative = nativeInlineAdapter(
-  "database/conversation-writer-keys",
-  "openbot_native_conversation_writer_keys_v1",
-);
-export const operations = callNative.api;
-export const supersedeStreamedNative = (fields: NativeRecord<"SupersedeStreamedInput">) =>
-  callNative.api.supersedeStreamed(
-    fields.previousSequence !== null ? { sequence: fields.previousSequence } : null,
-    fields.previousSequence,
-    fields.previousCommandId,
-  );
+import type { ConversationMessage } from "@openbot/contracts/ipc";
+import { nativeInlineAdapter, requireNative } from "../native-request";
+
+const { api } = nativeInlineAdapter("database/conversation-writer-keys", "openbot_native_conversation_writer_keys_v1");
+
+export const withoutQueuePositions = (message: ConversationMessage): ConversationMessage =>
+  requireNative(api.withoutQueuePositionsNative.document<ConversationMessage>("object", message));
+
+export const isTurnEndEvent = (eventType: string): boolean => requireNative(api.isTurnEndEventNative(eventType));

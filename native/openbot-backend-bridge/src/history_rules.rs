@@ -9,7 +9,6 @@ pub fn run(request: Value) -> Result<Value, String> {
     let value = match request.get("op").and_then(Value::as_str).unwrap_or("") {
         "historyRules.summaryPrompt" => summary_prompt(input)?,
         "historyRules.summaryStep" => summary_step(input)?,
-        "historyRules.replaySessionEvent" => replay_session_event(input)?,
         "historyRules.memberChange" => member_change(input)?,
         _ => return Err("unknownOperation".to_string()),
     };
@@ -42,37 +41,6 @@ fn summary_step(input: &Map<String, Value>) -> Result<Value, String> {
         "accept"
     };
     Ok(json!({ "action": action }))
-}
-
-fn replay_session_event(input: &Map<String, Value>) -> Result<Value, String> {
-    match text_field(input, "eventType")? {
-        "provider-session.deactivated" => Ok(deactivated_sessions(input)),
-        "provider-session.config-updated" => Ok(configured_session(input)),
-        _ => Err("invalidField:eventType".to_string()),
-    }
-}
-
-fn deactivated_sessions(input: &Map<String, Value>) -> Value {
-    let Some(entries) = input.get("sessionIds").and_then(Value::as_array) else {
-        return Value::Null;
-    };
-    let ids: Vec<&str> = entries.iter().filter_map(Value::as_str).collect();
-    json!({ "kind": "deactivate", "ids": ids })
-}
-
-fn configured_session(input: &Map<String, Value>) -> Value {
-    let Some(id) = input.get("sessionId").and_then(Value::as_str) else {
-        return Value::Null;
-    };
-    let mut event = Map::new();
-    event.insert("kind".to_string(), Value::from("configure"));
-    event.insert("id".to_string(), Value::from(id));
-    for key in ["model", "effort"] {
-        if let Some(text) = input.get(key).and_then(Value::as_str) {
-            event.insert(key.to_string(), Value::from(text));
-        }
-    }
-    Value::Object(event)
 }
 
 fn member_change(input: &Map<String, Value>) -> Result<Value, String> {

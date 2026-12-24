@@ -7,6 +7,7 @@ pub enum Failure {
     Message(String),
     Text { key: String, params: Value, reason: Option<&'static str> },
     Refusal { reason: &'static str, data: Value },
+    AfterMoving { times: Value, cause: Box<Failure> },
     File { code: String, syscall: &'static str, path: String, message: String },
 }
 
@@ -63,6 +64,11 @@ impl Failure {
                 json!({ "kind": "text", "key": key, "params": params, "reason": reason })
             }
             Failure::Refusal { reason, data } => json!({ "kind": "refusal", "reason": reason, "data": data }),
+            Failure::AfterMoving { times, cause } => {
+                let mut value = cause.to_value();
+                value["data"] = json!({ "times": times });
+                value
+            }
             Failure::File { code, syscall, path, message } => {
                 json!({ "kind": "file", "code": code, "syscall": syscall, "path": path, "message": message })
             }

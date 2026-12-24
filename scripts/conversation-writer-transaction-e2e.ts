@@ -143,12 +143,10 @@ try {
         commandId: "bad-snapshot",
         eventType: "test.bad",
         detail: {},
-        now: time,
         mailbox: {
           state: { ...mailbox, pausedAgentIds: [] },
           eventType: "test.bad-mailbox",
           commandId: "bad-mailbox",
-          now: time,
         },
       }),
     ),

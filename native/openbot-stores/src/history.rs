@@ -6,21 +6,12 @@ mod messaging;
 mod read;
 
 use crate::args::Args;
-use crate::conversation::writer::{history as provider, retention};
+use crate::conversation::writer::retention;
 use crate::failure::{Failure, Outcome};
 use rusqlite::Connection;
 use serde_json::{Value, json};
 
 const UNAVAILABLE: &str = "Native operation is unavailable.";
-
-impl From<provider::HistoryError> for Failure {
-    fn from(error: provider::HistoryError) -> Failure {
-        match error {
-            provider::HistoryError::Sql(error) => error.into(),
-            provider::HistoryError::Text(message) => message.into(),
-        }
-    }
-}
 
 fn current_messages(db: &Connection, messages: Vec<Value>) -> Outcome<Vec<Value>> {
     if messages.is_empty() {

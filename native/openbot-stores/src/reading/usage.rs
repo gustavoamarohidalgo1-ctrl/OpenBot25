@@ -209,7 +209,7 @@ fn record(db: &Connection, sample: &Sample) -> Outcome<()> {
     let (agent_id, current) = (&sample.agent_id, tokens(&sample.tokens)?);
     let identity = json!([sample.counter_id, sample.turn_id, token_fields(current), sample.reported_cost]);
     let digest: String =
-        Sha256::digest(js_json::text(&identity)?).iter().map(|byte| format!("{byte:02x}")).collect();
+        Sha256::digest(js_json::text(&identity)?.as_str()).iter().map(|byte| format!("{byte:02x}")).collect();
     let events = [Event {
         aggregate_type: "agent-usage",
         aggregate_id: agent_id,

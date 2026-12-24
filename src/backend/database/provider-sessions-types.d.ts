@@ -1,2 +1,3 @@
-// biome-ignore-all format assist/source/organizeImports: compact token layout
-import {type AgentProviderId } from "@openbot/contracts/ipc";import type { NativeRecord } from "../native-protocol-types";import type {DatabaseCore } from "./database-core";export type ProviderSession = NativeRecord <"ProviderSession", [AgentProviderId ] >;export type SessionRow = NativeRecord <"SessionRow", [AgentProviderId , ProviderSession ["state"] ] >;export interface ProviderSessionsOptions {core : DatabaseCore ;} export type PreparedBindProviderSession = NativeRecord <"PreparedBindProviderSession", [ProviderSession ] >;
+import { type AgentProviderId } from "@openbot/contracts/ipc";
+import type { NativeRecord } from "../native-protocol-types";
+export type ProviderSession = NativeRecord<"ProviderSession", [AgentProviderId]>;

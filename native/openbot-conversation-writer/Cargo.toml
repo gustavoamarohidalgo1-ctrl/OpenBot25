@@ -10,8 +10,9 @@ path = "src/main.rs"
 
 [dependencies]
 getrandom = "0.4"
+openbot-conversation-queries = { path = "../openbot-conversation-queries" }
 openbot-provider-history-store = { path = "../openbot-provider-history-store" }
 openbot-sql = { path = "../openbot-sql" }
-rusqlite = "0.32"
+rusqlite = { version = "0.32", features = ["functions"] }
 serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
+serde_json = { version = "1", features = ["float_roundtrip", "preserve_order", "raw_value", "unbounded_depth"] }

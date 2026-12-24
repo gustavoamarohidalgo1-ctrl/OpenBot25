@@ -13,7 +13,7 @@ import { cachedStatement } from "./database/statement-cache";
 import { attemptNative, nativeLibraryPaths, requireNative } from "./native-request";
 import { timeZoneOffsetsJson } from "./time-zone-offsets";
 
-interface StoreFailure {
+export interface StoreFailure {
   readonly message?: string;
   readonly key?: string;
   readonly params?: Record<string, string | number> | null;
@@ -112,33 +112,37 @@ function replyValue<Value>(text: unknown, db?: DatabaseSync): Value {
 const argumentsJson = (values: readonly unknown[]): string =>
   JSON.stringify(values.map((value) => (typeof value === "number" && !Number.isFinite(value) ? String(value) : value)));
 
+const checkedArgumentsJson = (values: readonly unknown[]): string =>
+  requireNative(attemptNative(() => argumentsJson(values)));
+
 function methods<Methods extends object>(
   call: (name: string, input: string) => unknown,
   first: readonly unknown[],
+  toJson: (values: readonly unknown[]) => string = checkedArgumentsJson,
 ): Methods {
   const known = new Map<string | symbol, (...input: unknown[]) => unknown>();
   return new Proxy<Methods>(Object.create(null), {
     get(_target, name) {
       if (typeof name !== "string" || name === "then") return undefined;
-      const method =
-        known.get(name) ??
-        ((...input) => call(name, requireNative(attemptNative(() => argumentsJson([...first, ...input])))));
+      const method = known.get(name) ?? ((...input) => call(name, toJson([...first, ...input])));
       known.set(name, method);
       return method;
     },
   });
 }
 
+const callDatabase = (group: string, owner: { readonly connection: DatabaseSync }) => (name: string, input: string) => {
+  const db = owner.connection;
+  const row = cachedStatement(db, "SELECT openbot_store(?, ?) AS reply").get(`${group}.${name}`, input);
+  return replyValue(isDynamicRecord(row) ? row.reply : null, db);
+};
+
 export function databaseMethods<Methods extends object>(
   group: string,
   owner: StoreOwner,
   ...first: readonly unknown[]
 ): Methods {
-  return methods((name, input) => {
-    const db = owner.connection;
-    const row = cachedStatement(db, "SELECT openbot_store(?, ?) AS reply").get(`${group}.${name}`, input);
-    return replyValue(isDynamicRecord(row) ? row.reply : null, db);
-  }, first);
+  return methods(callDatabase(group, owner), first);
 }
 
 function openFileCall() {
@@ -192,3 +196,6 @@ async function runTask(operation: string, input: string): Promise<FinishedTask> 
 
 export const fileTasks = <Methods extends object>(group: string, ...first: readonly unknown[]): Methods =>
   methods(async (name, input) => replied(await runTask(`${group}.${name}`, input)), first);
+
+export const exactDatabaseMethods = <Methods extends object>(group: string, owner: StoreOwner): Methods =>
+  methods(callDatabase(group, owner), [], JSON.stringify);

@@ -2,28 +2,6 @@ use openbot_sql::{error_parts, js_json, sql_value};
 use rusqlite::{params_from_iter, Connection, OptionalExtension, Transaction, TransactionBehavior};
 use serde::Deserialize;
 use serde_json::{Map, Value};
-use std::collections::HashSet;
-
-const AGENT_PROVIDERS: [&str; 18] = [
-    "codex",
-    "claude",
-    "grok",
-    "opencode",
-    "antigravity",
-    "cursor",
-    "cline",
-    "pi",
-    "muse",
-    "inception",
-    "deepseek",
-    "openrouter",
-    "hermes",
-    "acp",
-    "kimi",
-    "devin",
-    "copilot",
-    "mistral",
-];
 
 fn uuid_string() -> String {
     let mut bytes = [0u8; 16];
@@ -372,19 +350,7 @@ pub struct Request {
     #[serde(default)]
     now: Option<String>,
     #[serde(default)]
-    session: Option<Value>,
-    #[serde(default)]
     summary: Option<Value>,
-    #[serde(default, rename = "threadId")]
-    thread_id: Option<String>,
-    #[serde(default, rename = "sessionId")]
-    session_id: Option<String>,
-    #[serde(default)]
-    model: Option<String>,
-    #[serde(default)]
-    effort: Option<String>,
-    #[serde(default, rename = "knownProviders")]
-    known_providers: Option<Vec<String>>,
     #[serde(default, rename = "aggregateType")]
     aggregate_type: Option<String>,
     #[serde(default, rename = "aggregateId")]
@@ -438,39 +404,6 @@ fn generated_event_id(request: &Request) -> String {
 
 fn generated_now(request: &Request) -> String {
     request.now.clone().unwrap_or_else(now_iso)
-}
-
-fn projected_session(session: &Value) -> Result<Value, String> {
-    let text = |key: &str| session.get(key).and_then(Value::as_str);
-    let provider = text("provider").filter(|value| AGENT_PROVIDERS.contains(value));
-    let state = text("state").filter(|value| matches!(*value, "active" | "inactive" | "failed"));
-    let resume = match session.get("resumeCursor") {
-        Some(Value::Null) => Value::Null,
-        Some(Value::String(text)) => Value::String(text.clone()),
-        _ => return Err("The provider sessions process wrote an invalid session.".to_string()),
-    };
-    let invalid_session = || "The provider sessions process wrote an invalid session.".to_string();
-    let mut out = Map::new();
-    for key in [
-        "id",
-        "threadId",
-        "provider",
-        "externalSessionId",
-        "model",
-        "effort",
-        "state",
-        "createdAt",
-        "updatedAt",
-    ] {
-        let value = match key {
-            "provider" => provider.ok_or_else(invalid_session)?,
-            "state" => state.ok_or_else(invalid_session)?,
-            _ => text(key).ok_or_else(invalid_session)?,
-        };
-        out.insert(key.to_string(), Value::String(value.to_string()));
-    }
-    out.insert("resumeCursor".to_string(), resume);
-    Ok(Value::Object(out))
 }
 
 fn projected_summary(summary: &Value) -> Result<Value, String> {
@@ -540,7 +473,7 @@ fn append_events(
                     sql_value(&Value::String(event.aggregate_id.clone())),
                     sql_value(&Value::String(event.event_type.clone())),
                     sql_value(&Value::String(occurred_at)),
-                    sql_value(&Value::String(payload_json)),
+                    sql_value(&Value::String(payload_json.into_string())),
                 ]),
             )
             .map_err(|error| error_parts(&error).0)?;
@@ -568,7 +501,7 @@ fn insert_receipt(
                 sql_value(&Value::String(now.to_string())),
                 sql_value(&Value::from(sequences[0])),
                 sql_value(&Value::from(*sequences.last().expect("non-empty sequences"))),
-                sql_value(&Value::String(result_json)),
+                sql_value(&Value::String(result_json.into_string())),
             ]),
         )
         .map_err(|error| error_parts(&error).0)?;
@@ -613,174 +546,6 @@ fn event_spec(
         event_type: event_type.to_string(),
         occurred_at: request.occurred_at.clone(),
         payload,
-    })
-}
-
-fn bind_session(connection: &mut Connection, request: &Request) -> Result<Value, String> {
-    let now = generated_now(request);
-    let command_id = required_string(&request.command_id, "commandId")?;
-    let session = request.session.clone().ok_or("Missing session.")?;
-    let thread_id = text_field(&session, "threadId")?;
-    let event_id = generated_event_id(request);
-    let events = vec![event_spec(
-        request,
-        event_id,
-        "thread",
-        &thread_id,
-        "provider-session.bound",
-        session.clone(),
-    )?];
-    dispatch(connection, &command_id, &events, &now, |transaction, sequences| {
-        transaction
-            .execute(
-                "UPDATE projection_provider_sessions SET state = 'inactive', updated_at = ? WHERE thread_id = ? AND state = 'active'",
-                params_from_iter([
-                    sql_value(&Value::String(now.clone())),
-                    sql_value(&Value::String(thread_id.clone())),
-                ]),
-            )
-            .map_err(|error| error_parts(&error).0)?;
-        let resume_cursor = nullable_text_field(&session, "resumeCursor")?;
-        let values = vec![
-            sql_value(&Value::String(text_field(&session, "id")?)),
-            sql_value(&Value::String(thread_id.clone())),
-            sql_value(&Value::String(text_field(&session, "provider")?)),
-            sql_value(&Value::String(text_field(&session, "externalSessionId")?)),
-            sql_value(&Value::String(text_field(&session, "model")?)),
-            sql_value(&Value::String(text_field(&session, "effort")?)),
-            sql_value(&Value::String(text_field(&session, "state")?)),
-            sql_value(&Value::String(text_field(&session, "createdAt")?)),
-            sql_value(&Value::String(text_field(&session, "updatedAt")?)),
-            sql_value(&resume_cursor.map_or(Value::Null, Value::String)),
-            sql_value(&Value::from(sequences.first().copied().unwrap_or(0))),
-        ];
-        let projected = projected_session(&session)?;
-        transaction
-            .execute(
-                "INSERT INTO projection_provider_sessions (id, thread_id, provider, external_session_id, model, effort, state, created_at, updated_at, resume_cursor, last_event_sequence) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                params_from_iter(values),
-            )
-            .map_err(|error| error_parts(&error).0)?;
-        Ok(projected)
-    })
-}
-
-fn deactivate_sessions(connection: &mut Connection, request: &Request) -> Result<Value, String> {
-    let now = generated_now(request);
-    let thread_id = required_string(&request.thread_id, "threadId")?;
-    let command_id = match &request.command_id {
-        Some(value) => value.clone(),
-        None => format!("provider-session:deactivate:{thread_id}:{}", uuid_string()),
-    };
-    if let Some(cached) = receipt_result(connection, &command_id)? {
-        return Ok(cached);
-    }
-    let event_id = generated_event_id(request);
-    let transaction = connection
-        .transaction_with_behavior(TransactionBehavior::Immediate)
-        .map_err(|error| error_parts(&error).0)?;
-    let known_list: Vec<String> = match &request.known_providers {
-        Some(list) => list.clone(),
-        None => AGENT_PROVIDERS.iter().map(|value| value.to_string()).collect(),
-    };
-    let known: HashSet<&str> = known_list.iter().map(String::as_str).collect();
-    let mut statement = transaction
-        .prepare(
-            "SELECT id, provider FROM projection_provider_sessions WHERE thread_id = ? AND state = 'active' ORDER BY created_at, last_event_sequence",
-        )
-        .map_err(|error| error_parts(&error).0)?;
-    let rows = statement
-        .query_map([&thread_id], |row| {
-            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
-        })
-        .map_err(|error| error_parts(&error).0)?;
-    let mut session_ids = Vec::new();
-    for row in rows {
-        let (id, provider) = row.map_err(|error| error_parts(&error).0)?;
-        if known.contains(provider.as_str()) {
-            session_ids.push(id);
-        }
-    }
-    drop(statement);
-    if session_ids.is_empty() {
-        drop(transaction);
-        let mut result = Map::new();
-        result.insert("sessionIds".to_string(), Value::Array(vec![]));
-        return Ok(Value::Object(result));
-    }
-    let ids_value = Value::Array(
-        session_ids
-            .iter()
-            .map(|id| Value::String(id.clone()))
-            .collect::<Vec<_>>(),
-    );
-    let mut payload = Map::new();
-    payload.insert("sessionIds".to_string(), ids_value);
-    let events = vec![event_spec(
-        request,
-        event_id,
-        "thread",
-        &thread_id,
-        "provider-session.deactivated",
-        Value::Object(payload),
-    )?];
-    let sequences = append_events(&transaction, &command_id, &events, &now)?;
-    transaction
-        .execute(
-            "UPDATE projection_provider_sessions SET state = 'inactive', updated_at = ?, last_event_sequence = ? WHERE thread_id = ? AND state = 'active'",
-            params_from_iter([
-                sql_value(&Value::String(now.clone())),
-                sql_value(&Value::from(sequences.first().copied().unwrap_or(0))),
-                sql_value(&Value::String(thread_id.clone())),
-            ]),
-        )
-        .map_err(|error| error_parts(&error).0)?;
-    let result = Value::Null;
-    insert_receipt(&transaction, &command_id, &now, &sequences, &result)?;
-    transaction.commit().map_err(|error| error_parts(&error).0)?;
-    let mut out = Map::new();
-    out.insert(
-        "sessionIds".to_string(),
-        Value::Array(
-            session_ids
-                .into_iter()
-                .map(Value::String)
-                .collect::<Vec<_>>(),
-        ),
-    );
-    Ok(Value::Object(out))
-}
-
-fn update_session_config(connection: &mut Connection, request: &Request) -> Result<Value, String> {
-    let now = generated_now(request);
-    let command_id = required_string(&request.command_id, "commandId")?;
-    let session_id = required_string(&request.session_id, "sessionId")?;
-    let thread_id = required_string(&request.thread_id, "threadId")?;
-    let model = required_string(&request.model, "model")?;
-    let effort = required_string(&request.effort, "effort")?;
-    let event_id = generated_event_id(request);
-    let events = vec![event_spec(
-        request,
-        event_id,
-        "thread",
-        &thread_id,
-        "provider-session.config-updated",
-        serde_json::json!({"sessionId": session_id, "model": model, "effort": effort}),
-    )?];
-    dispatch(connection, &command_id, &events, &now, |transaction, sequences| {
-        transaction
-            .execute(
-                "UPDATE projection_provider_sessions SET model = ?, effort = ?, updated_at = ?, last_event_sequence = ? WHERE id = ?",
-                params_from_iter([
-                    sql_value(&Value::String(model.clone())),
-                    sql_value(&Value::String(effort.clone())),
-                    sql_value(&Value::String(now.clone())),
-                    sql_value(&Value::from(sequences.first().copied().unwrap_or(0))),
-                    sql_value(&Value::String(session_id.clone())),
-                ]),
-            )
-            .map_err(|error| error_parts(&error).0)?;
-        Ok(Value::Null)
     })
 }
 
@@ -948,9 +713,6 @@ fn delete_events(connection: &mut Connection, request: &Request) -> Result<Value
 
 pub fn run(connection: &mut Connection, request: &Request) -> Result<Value, String> {
     match request.operation.as_str() {
-        "bindProviderSession" => bind_session(connection, request),
-        "deactivateProviderSessions" => deactivate_sessions(connection, request),
-        "updateProviderSessionConfig" => update_session_config(connection, request),
         "saveThreadSummary" => save_summary(connection, request),
         "recordHostedSiteEvent" => record_hosted_event(connection, request),
         "deleteEventsAndReceipt" => delete_events(connection, request),

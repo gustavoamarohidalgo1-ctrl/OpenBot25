@@ -1369,12 +1369,12 @@ fn without_invalid_trace(value: Value) -> Value {
         .get("trace")
         .is_some_and(|trace| !is_conversation_turn_trace(trace))
     {
-        record.remove("trace");
+        record.shift_remove("trace");
     }
     Value::Object(record)
 }
 
-fn current_conversation_message(value: &Value) -> Option<Value> {
+pub fn current_conversation_message(value: &Value) -> Option<Value> {
     if let Some(record) = value.as_object()
         && !record.contains_key("senderBotId")
         && is_conversation_message(value)

@@ -3,7 +3,7 @@ type St=string
 type Nu=number
 type Bo=boolean
 
-import*as n0 from"@openbot/contracts/ipc"
+import type * as n0 from"@openbot/contracts/ipc"
 import type{DynamicRecord as F}from"@openbot/contracts/runtime-values"
 import{sourceText as Sx}from"@openbot/i18n/source"
 import{redactSecrets as rs}from"@openbot/logging"
@@ -11,7 +11,7 @@ import{Effect as E}from"effect"
 import{z}from"zod"
 import type { AgentThreadRecord as AR, ThreadListPosition } from"../agent-threads/agent-thread-store"
 import{type AgentHistorySelection as AS,HistoryReferenceUnavailable as HRU}from"../database/agent-history-queries"
-import type{ProviderSession as PS}from"../database/provider-sessions"
+import type{ProviderSession as PS}from"../database/provider-sessions-types"
 import type{AgentToolRules}from"../agent-tools-rust-contract"
 import { nativeAdapter, nativeLibrary, requireNative as R } from "../native-request";
 import{rustLogic}from"../rust-logic"

@@ -1,7 +1,7 @@
 use crate::args::{Args, reply};
 use crate::catalog::{mutation, placeholders, query};
 use crate::clock;
-use crate::conversation::refresh_thread_order;
+use crate::conversation::writer::order::refresh_thread;
 use crate::failure::{Failure, Outcome};
 use crate::limits;
 use crate::orchestration::{Event, command_value, delete_aggregate_history, dispatch};
@@ -289,7 +289,7 @@ fn branch(db: &Connection, input: &NewBranch) -> Outcome<Thread> {
         let now = clock::now_iso();
         insert_conversation(db, [thread_id, agent_id, title], &now, sequences[1])?;
         insert_messages(db, input, sequences[1])?;
-        refresh_thread_order(db, thread_id)?;
+        refresh_thread(db, thread_id)?;
         let through: Option<String> = db
             .prepare_cached(&query("agentThreadStore.branch", &[NEWEST_FIRST]))?
             .query_row([thread_id], |row| row.get("message_id"))

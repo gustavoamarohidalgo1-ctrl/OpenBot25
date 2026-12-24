@@ -3,11 +3,8 @@ import { join } from "node:path";
 
 const callNative = nativeAdapter("database/thread-message-fold");
 
-
-import { nativeAdapter, nativeInlineAdapter } from "../src/backend/native-request";
-
-import { operations as conversationWriterKeysOps } from "../src/backend/database/conversation-writer-keys-native";
 import type { NativeRecord } from "../src/backend/native-protocol-types";
+import { nativeAdapter, nativeInlineAdapter } from "../src/backend/native-request";
 import { operations as workflowWalkTextOps } from "../src/backend/workflows/workflow-walk-text-native";
 
 const browserCdpValuesOps = nativeInlineAdapter("browser-cdp-values", "openbot_native_browser_cdp_values_v1").api;
@@ -120,8 +117,6 @@ push(
   "undefined",
 );
 
-push(results, "next-ordinal", conversationWriterKeysOps.nextOrdinalNative(true, 41), 41);
-push(results, "next-ordinal-none", conversationWriterKeysOps.nextOrdinalNative(false, null), 0);
 push(
   results,
   "read-viewport",

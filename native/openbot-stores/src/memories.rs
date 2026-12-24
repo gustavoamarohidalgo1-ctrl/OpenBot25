@@ -6,7 +6,7 @@ use crate::js_text::{js_trim, utf16_len};
 use crate::limits;
 use crate::memory_search;
 use crate::orchestration::{Event, dispatch, transaction};
-use rusqlite::{Connection, OptionalExtension, Params, Row, params, params_from_iter};
+use rusqlite::{Connection, Params, Row, params, params_from_iter};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use std::collections::{HashMap, HashSet};

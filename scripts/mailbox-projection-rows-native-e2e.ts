@@ -91,45 +91,6 @@ push(
   ],
 );
 
-const message = {
-  id: "m-1",
-  sender: { kind: "member", agentId: null },
-  text: "hello",
-  replyToMessageId: "m-0",
-  createdAt: "2026-01-01T00:00:00.000Z",
-};
-push(results, "message-params", parsed(mailboxStoreOps.messageParamsNative(message, 7)), [
-  "m-1",
-  "member",
-  null,
-  "hello",
-  "m-0",
-  "2026-01-01T00:00:00.000Z",
-  JSON.stringify(message),
-  7,
-]);
-
-const delivery = {
-  id: "d-1",
-  messageId: "m-1",
-  recipientAgentId: "agent-1",
-  status: "failed",
-  turnId: "turn-3",
-  error: "boom",
-  createdAt: "2026-01-01T01:00:00.000Z",
-};
-push(results, "delivery-params", parsed(mailboxStoreOps.deliveryParamsNative(delivery, 9)), [
-  "d-1",
-  "m-1",
-  "agent-1",
-  "failed",
-  "turn-3",
-  "boom",
-  "2026-01-01T01:00:00.000Z",
-  JSON.stringify(delivery),
-  9,
-]);
-
 push(
   results,
   "reaction-key-agent",
@@ -146,16 +107,6 @@ push(
   ),
   ["a-1", "m-1", "member", ""],
 );
-push(
-  results,
-  "stored-attachment-ids",
-  parsed(
-    mailboxStoreOps.storedAttachmentIdsNative({ attachments: [{ id: "x-1" }, { name: "no-id" }, { id: 5 }, "raw"] }),
-  ),
-  ["x-1"],
-);
-push(results, "stored-attachment-ids-none", parsed(mailboxStoreOps.storedAttachmentIdsNative(null)), []);
-
 const failed = results.filter((entry) => !entry.pass);
 const report = {
   total: results.length,

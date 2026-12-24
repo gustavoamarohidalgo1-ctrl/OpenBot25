@@ -6,6 +6,7 @@ import { OpenBotDatabase } from "../src/backend/openbot-database";
 import * as agents from "./rust-stores/agents";
 import * as agentThreads from "./rust-stores/agentThreads";
 import * as channels from "./rust-stores/channels";
+import * as conversation from "./rust-stores/conversation";
 import * as history from "./rust-stores/history";
 import * as memories from "./rust-stores/memories";
 import * as reading from "./rust-stores/reading";
@@ -40,6 +41,7 @@ const groups: Readonly<Record<string, () => Promise<string>>> = {
   agentThreads: () => record(agentThreads),
   channels: () => record(channels),
   history: () => record(history),
+  conversation: () => record(conversation),
   memories: () => record(memories),
   reading: () => record(reading),
   routines: () => record(routines),

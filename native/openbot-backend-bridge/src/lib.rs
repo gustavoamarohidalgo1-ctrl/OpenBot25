@@ -34,7 +34,6 @@ mod codex_api_models;
 mod connection_rules;
 mod context_compaction;
 mod conversation_flow;
-mod conversation_writer_state;
 mod coordination_rules;
 mod credit_media_state;
 mod crm_source_sync;
@@ -314,8 +313,6 @@ fn run(request: Value) -> Result<Value, String> {
         whatsapp_chats_state::run(request)
     } else if op.starts_with("whatsappAgentDriverState.") {
         whatsapp_agent_driver_state::run(request)
-    } else if op.starts_with("conversationWriterState.") {
-        conversation_writer_state::run(request)
     } else if op.starts_with("cardScrubState.") {
         card_scrub_state::run(request)
     } else if op.starts_with("toolRouterState.") {

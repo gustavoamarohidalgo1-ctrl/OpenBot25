@@ -1,6 +1,6 @@
 use crate::args::{Args, reply};
 use crate::catalog::query;
-use crate::conversation::{delete_message, delete_messages};
+use crate::conversation::writer::deletions::{record_history, record_message};
 use crate::failure::{Failure, Outcome};
 use rusqlite::Connection;
 
@@ -23,8 +23,8 @@ pub fn run(db: &Connection, name: &str, args: &Args) -> Outcome {
     match name {
         "deletedThreadMessageIds" | "threadMessageIds" => reply(message_ids(db, name, thread_id)?),
         "isDeletedThreadMessage" => reply(is_deleted(db, thread_id, args.text(1)?)?),
-        "recordDeletedThreadMessage" => reply(delete_message(db, thread_id, args.text(1)?, args.text(2)?)?),
-        "recordDeletedThreadHistory" => reply(delete_messages(db, thread_id, args.text(1)?)?),
+        "recordDeletedThreadMessage" => reply(record_message(db, thread_id, args.text(1)?, args.text(2)?)?),
+        "recordDeletedThreadHistory" => reply(record_history(db, thread_id, args.text(1)?)?),
         _ => Err(Failure::unknown(name)),
     }
 }

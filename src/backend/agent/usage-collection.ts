@@ -3,7 +3,7 @@ import { accountUsageCoversModel, isKeyOnlyProvider } from "@openbot/contracts/a
 import { type AgentSummary, WORKFLOWS_USAGE_ID } from "@openbot/contracts/ipc";
 import { createOpenBotLogger } from "@openbot/logging";
 import type { AgentUsage } from "../database/agent-usage";
-import type { ProviderSession } from "../database/provider-sessions";
+import type { ProviderSession } from "../database/provider-sessions-types";
 import { nativeInlineAdapter } from "../native-request";
 import { getString } from "../protocol";
 
@@ -39,8 +39,7 @@ export function collectProviderUsage(
     coversModel: accountUsageCoversModel("opencode", turnModel ?? agent.model),
     keyOnlyProvider: isKeyOnlyProvider(session.provider),
   });
-  if (action.kind === "startTurn")
-    usage.startTurn(agent.id, session.id, action.turnId, session.provider, agent.model);
+  if (action.kind === "startTurn") usage.startTurn(agent.id, session.id, action.turnId, session.provider, agent.model);
   if (action.kind === "reroute") usage.reroute(agent.id, session.id, action.turnId, action.model);
   if (action.kind === "records") for (const record of action.records) usage.record(record);
 }

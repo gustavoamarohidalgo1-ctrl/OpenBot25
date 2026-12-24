@@ -1,17 +1,8 @@
-// biome-ignore-all format assist/source/organizeImports: compact token layout
-import type{MessageOrderInputs}from"./thread-message-order-types";import type{DatabaseSync}from"node:sqlite";import type{ConversationMessage}from"@openbot/contracts/ipc";import type { NativeRecord } from "../native-protocol-types";import{databaseRow,optionalStringColumn,readColumns,requiredStringColumn}from"./database-rows";import{readSql}from"./read-query";import{cachedStatement}from"./statement-cache";import type { ChangedOrderEntry, StoredTimeEntry, UnstoredTimeEntry } from "./thread-message-order-native-types";import { nativeAdapter, requireNative } from "../native-request";const p=`CASE
-      WHEN author = 'user' THEN 0
-      WHEN author = 'assistant' THEN CASE WHEN item_type IN ('commentary', 'plan') THEN 1 ELSE 3 END
-      WHEN json_extract(message_json, '$.exchange.direction') = 'incoming' THEN 0
-      ELSE 2
-    END`;const q="json_extract(message_json, '$.steered') IS 1";const callNative = nativeAdapter("database/thread-message-order"); const r = callNative.required.refreshOrderSqlNative;
-export function refreshThreadOrder(a:DatabaseSync,b:string):void{a.prepare(r("")).run({thread:b});}export function readOrderInputs(c:DatabaseSync,d:string,e:readonly string[]):Map<string,MessageOrderInputs>{const f=cachedStatement(c,readSql("threadMessageOrder.readOrderInputs",p,q));const g:{messageId:string;turn:string|null;inputs:string;keyed:number;}[]=[];for(const b of new Set(e)){const a=databaseRow(f.get(d,b));if(!a)continue;g.push({messageId:b,...readColumns(a,"columns.readOrderInputs")});}return new Map(JSON.parse(callNative.required.readOrderInputsNative(g)));}export function refreshChangedOrder(c:DatabaseSync,d:string,e:ReadonlyMap<string,MessageOrderInputs>,f:readonly string[]):void{const g=readOrderInputs(c,d,f);const h = [...new Set(f)].map((messageId): ChangedOrderEntry => ({ messageId, previous: e.get(messageId) ?? null, current: g.get(messageId) ?? null })); const { turns, singles } = callNative.required.changedOrder(h); const i = (column: string, keys: readonly string[]) => { if (keys.length === 0) return; const b = cachedStatement(c, r(`AND ${column} = $key`)); for (const key of keys) b.run({ thread: d, key }); }; i("turn_id", turns); i("message_id", singles);}const s=readSql("threadMessageOrder.newestStoredTime");export function keepNewMessagesAfterStored(f:DatabaseSync,g:string,h:readonly ConversationMessage[]):void{const i=databaseRow(cachedStatement(f,s).get({thread:g}));const j=Date.parse((i&&optionalStringColumn(i,"created_at"))??"");if(!(j>Date.now()))return;const k=cachedStatement(f,readSql("threadMessageOrder.keepNewMessagesAfterStored"));const l: StoredTimeEntry[] = []; const m: UnstoredTimeEntry[] = []; for (const [index, e] of h.entries()) {
-    const b = databaseRow(k.get(g, e.id));
-    const messageMs = Date.parse(e.createdAt);
-    if (b) {
-        const storedAt = requiredStringColumn(b, "created_at");
-        l.push({ index, storedAt, storedAtMs: Date.parse(storedAt), messageMs });
-    }
-    else if (Number.isFinite(messageMs))
-        m.push({ index, createdAtMs: messageMs });
-} const o = callNative.read<NativeRecord<"NewMessageTimesOutput">>({ op: "newMessageTimes", floorMs: j, stored: l, unstored: m }); const setTime = (index: number, createdAt: string) => { requireNative(h[index]).createdAt = createdAt; }; for (const { index, createdAt } of o.stored) setTime(index, createdAt); for (const { index, epochMs } of o.assignments) setTime(index, new Date(epochMs).toISOString());}
+import type { DatabaseSync } from "node:sqlite";
+import { nativeAdapter } from "../native-request";
+
+const { refreshOrderSqlNative } = nativeAdapter("database/thread-message-order").required;
+
+export function refreshThreadOrder(db: DatabaseSync, threadId: string): void {
+  db.prepare(refreshOrderSqlNative("")).run({ thread: threadId });
+}

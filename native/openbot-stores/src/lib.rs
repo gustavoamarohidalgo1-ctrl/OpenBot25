@@ -84,6 +84,14 @@ fn run_with_files(operation: &str, args: &Args) -> Outcome {
     }
 }
 
+fn read_input(operation: &str, input: &str) -> Outcome<Args> {
+    js_json::forget_marks();
+    match split(operation) {
+        ("conversation", _) => Args::exact(input),
+        _ => Args::read(input),
+    }
+}
+
 fn answer(outcome: Outcome) -> Value {
     match outcome {
         Ok(value) => json!({ "value": value }),
@@ -101,7 +109,7 @@ fn reply(outcome: Outcome<String>, commits: &[f64]) -> String {
         Err(failure) => ("failure", failure.to_value().to_string()),
     };
     let commits = if commits.is_empty() { String::new() } else { format!(r#","commits":{}"#, json!(commits)) };
-    format!(r#"{{"{key}":{content}{commits}}}"#)
+    js_json::with_halves(format!(r#"{{"{key}":{content}{commits}}}"#))
 }
 
 fn attach(database: ffi::Database) -> rusqlite::Result<()> {
@@ -117,7 +125,8 @@ fn attach(database: ffi::Database) -> rusqlite::Result<()> {
             let operation: String = context.get(0)?;
             let input: String = context.get(1)?;
             let mut connection = unsafe { Connection::from_host(handle as ffi::Database) };
-            let outcome = Args::read(&input).and_then(|args| run_with_database(&mut connection, &operation, &args));
+            let outcome = read_input(&operation, &input)
+                .and_then(|args| run_with_database(&mut connection, &operation, &args));
             Ok(reply(outcome, &take_commits()))
         },
     )?;
@@ -129,6 +138,7 @@ fn attach(database: ffi::Database) -> rusqlite::Result<()> {
             release_statements(handle as ffi::Database);
             channels::connection_released();
             reading::forget(handle);
+            conversation::connection_released(handle);
             Ok(rusqlite::types::Value::Null)
         },
     )

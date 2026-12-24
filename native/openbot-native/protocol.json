@@ -3546,12 +3546,6 @@
         }
       }
     },
-    "SupersedeStreamedInput": {
-      "readonlyShape": {
-        "previousSequence": { "nullable": { "number": true } },
-        "previousCommandId": { "nullable": { "text": true } }
-      }
-    },
     "ConversationWriterNativeSource": {
       "readonlyShape": { "databasePath": { "text": true }, "nativePath": { "text": true } }
     },
@@ -3612,96 +3606,6 @@
         "state": { "parameter": { "0": { "external": "MailboxProjectionState" } } },
         "changes": { "optional": { "parameter": { "1": { "external": "MailboxChangesNativeInput" } } } },
         "fileDeletions": { "optional": { "readonlyList": { "text": true } } },
-        "now": { "text": true }
-      }
-    },
-    "PersistConversationAndMailboxNativeInput": {
-      "readonlyShape": {
-        "mailbox": { "parameter": { "0": { "record": "MailboxNativeInput" } } },
-        "snapshot": { "parameter": { "1": { "record": "PersistConversationNativeInput" } } }
-      }
-    },
-    "PersistConversationChangesAndMailboxNativeInput": {
-      "readonlyShape": {
-        "mailbox": { "parameter": { "0": { "record": "MailboxNativeInput" } } },
-        "changes": { "nullable": { "parameter": { "1": { "record": "PersistConversationChangesNativeInput" } } } }
-      }
-    },
-    "ImportProviderHistoryNativeInput": {
-      "readonlyShape": {
-        "sessionId": { "text": true },
-        "turnId": { "text": true },
-        "agentId": { "text": true },
-        "threadId": { "text": true },
-        "messages": { "readonlyList": { "parameter": { "0": { "external": "ConversationMessage" } } } },
-        "throughItemIndex": { "optional": { "number": true } },
-        "complete": { "boolean": true },
-        "compact": { "optional": { "boolean": true } },
-        "detail": { "optional": { "input": true } },
-        "now": { "text": true }
-      }
-    },
-    "PersistConversationNativeInput": {
-      "readonlyShape": {
-        "snapshot": { "parameter": { "0": { "external": "ConversationSnapshot" } } },
-        "eventType": { "text": true },
-        "detail": { "optional": { "input": true } },
-        "recovery": { "input": true },
-        "commandId": { "text": true },
-        "now": { "text": true }
-      }
-    },
-    "UpsertProviderHistoryMessageNativeInput": {
-      "readonlyShape": {
-        "agentId": { "text": true },
-        "threadId": { "text": true },
-        "activeTurnId": { "optional": { "nullable": { "text": true } } },
-        "hasActiveTurnId": { "boolean": true },
-        "message": { "parameter": { "0": { "external": "ConversationMessage" } } },
-        "eventType": { "text": true },
-        "detail": { "optional": { "input": true } },
-        "commandId": { "text": true },
-        "now": { "text": true }
-      }
-    },
-    "DeleteThreadHistoryNativeInput": {
-      "readonlyShape": {
-        "agentId": { "text": true },
-        "threadId": { "text": true },
-        "commandId": { "text": true },
-        "now": { "text": true }
-      }
-    },
-    "ReplaceAgentsNativeInput": {
-      "readonlyShape": {
-        "commandId": { "text": true },
-        "agents": { "readonlyList": { "parameter": { "0": { "external": "AgentSummary" } } } },
-        "eventType": { "text": true },
-        "modelChange": { "optional": { "nullable": { "parameter": { "1": { "external": "AgentModelChange" } } } } },
-        "now": { "text": true }
-      }
-    },
-    "PersistStreamingMessageNativeInput": {
-      "readonlyShape": {
-        "agentId": { "text": true },
-        "threadId": { "text": true },
-        "activeTurnId": { "nullable": { "text": true } },
-        "message": { "parameter": { "0": { "external": "ConversationMessage" } } },
-        "eventType": { "text": true },
-        "detail": { "optional": { "input": true } },
-        "commandId": { "text": true },
-        "now": { "text": true }
-      }
-    },
-    "AppendConversationMessageNativeInput": {
-      "readonlyShape": {
-        "agentId": { "text": true },
-        "threadId": { "text": true },
-        "activeTurnId": { "nullable": { "text": true } },
-        "message": { "parameter": { "0": { "external": "ConversationMessage" } } },
-        "eventType": { "text": true },
-        "detail": { "optional": { "input": true } },
-        "commandId": { "text": true },
         "now": { "text": true }
       }
     },
@@ -3780,16 +3684,6 @@
         "deadlineMs": { "optional": { "number": true } }
       }
     },
-    "PrepareBindInput": {
-      "shape": {
-        "threadId": { "text": true },
-        "provider": { "parameter": { "0": { "external": "AgentProviderId" } } },
-        "externalSessionId": { "text": true },
-        "model": { "text": true },
-        "effort": { "text": true },
-        "resumeCursor": { "optional": { "nullable": { "text": true } } }
-      }
-    },
     "ProviderSessionsNativeSource": {
       "readonlyShape": { "databasePath": { "text": true }, "nativePath": { "text": true } }
     },
@@ -3822,35 +3716,6 @@
         "importedUndefined": { "boolean": true },
         "existing": { "readonlyList": { "input": true } },
         "imported": { "readonlyList": { "input": true } }
-      }
-    },
-    "MessageOrderSummary": {
-      "readonlyShape": {
-        "turn": { "nullable": { "text": true } },
-        "inputs": { "text": true },
-        "keyed": { "boolean": true }
-      }
-    },
-    "ChangedOrderEntry": {
-      "readonlyShape": {
-        "messageId": { "text": true },
-        "previous": { "nullable": { "parameter": { "0": { "record": "MessageOrderSummary" } } } },
-        "current": { "nullable": { "parameter": { "0": { "record": "MessageOrderSummary" } } } }
-      }
-    },
-    "StoredTimeEntry": {
-      "readonlyShape": {
-        "index": { "number": true },
-        "storedAt": { "text": true },
-        "storedAtMs": { "number": true },
-        "messageMs": { "number": true }
-      }
-    },
-    "UnstoredTimeEntry": { "readonlyShape": { "index": { "number": true }, "createdAtMs": { "number": true } } },
-    "NewMessageTimesOutput": {
-      "shape": {
-        "stored": { "list": { "shape": { "index": { "number": true }, "createdAt": { "text": true } } } },
-        "assignments": { "list": { "shape": { "index": { "number": true }, "epochMs": { "number": true } } } }
       }
     },
     "PreparedSelection": {
@@ -8222,53 +8087,6 @@
         "skipped": { "optional": { "parameter": { "2": { "record": "SourceSkips" } } } }
       }
     },
-    "ConversationWriterPersistStreamingMessageInput": {
-      "shape": {
-        "snapshot": { "parameter": { "0": { "external": "ConversationSnapshot" } } },
-        "messageId": { "text": true },
-        "eventType": { "text": true },
-        "detail": { "optional": { "input": true } },
-        "commandId": { "optional": { "text": true } }
-      }
-    },
-    "ConversationWriterAppendConversationMessageInput": {
-      "shape": {
-        "agentId": { "text": true },
-        "threadId": { "text": true },
-        "activeTurnId": { "nullable": { "text": true } },
-        "message": { "parameter": { "0": { "external": "ConversationMessage" } } },
-        "eventType": { "text": true },
-        "detail": { "optional": { "input": true } },
-        "commandId": { "optional": { "text": true } }
-      }
-    },
-    "ConversationWriterPersistConversationChangesInput": {
-      "shape": {
-        "agentId": { "text": true },
-        "threadId": { "text": true },
-        "activeTurnId": { "nullable": { "text": true } },
-        "changedMessages": { "readonlyList": { "parameter": { "0": { "external": "ConversationMessage" } } } },
-        "removedMessageIds": { "optional": { "readonlyList": { "text": true } } },
-        "eventType": { "text": true },
-        "detail": { "optional": { "input": true } },
-        "commandId": { "optional": { "text": true } },
-        "deletedMessageIds": { "optional": { "readonlyList": { "text": true } } }
-      }
-    },
-    "ConversationWriterUpsertProviderHistoryMessageInput": {
-      "shape": {
-        "agentId": { "text": true },
-        "threadId": { "text": true },
-        "activeTurnId": { "optional": { "nullable": { "text": true } } },
-        "message": { "parameter": { "0": { "external": "ConversationMessage" } } },
-        "eventType": { "optional": { "text": true } },
-        "detail": { "optional": { "input": true } },
-        "commandId": { "optional": { "text": true } }
-      }
-    },
-    "StreamedEvent": {
-      "shape": { "threadId": { "text": true }, "messageId": { "text": true }, "eventType": { "text": true } }
-    },
     "PruneStatementsDecision": {
       "shape": {
         "supersededFragment": { "text": true },
@@ -8906,34 +8724,6 @@
         "createdAt": { "text": true },
         "updatedAt": { "text": true },
         "resumeCursor": { "nullable": { "text": true } }
-      }
-    },
-    "PreparedBindProviderSession": {
-      "readonlyShape": {
-        "session": { "parameter": { "0": { "record": "ProviderSession" } } },
-        "commandId": { "text": true },
-        "eventId": { "text": true },
-        "now": { "text": true }
-      }
-    },
-    "PrepareBindProviderSessionInput": {
-      "shape": {
-        "threadId": { "text": true },
-        "provider": { "parameter": { "0": { "external": "AgentProviderId" } } },
-        "externalSessionId": { "text": true },
-        "model": { "text": true },
-        "effort": { "text": true },
-        "resumeCursor": { "optional": { "nullable": { "text": true } } }
-      }
-    },
-    "ProviderSessionsBindProviderSessionInput": {
-      "shape": {
-        "threadId": { "text": true },
-        "provider": { "parameter": { "0": { "external": "AgentProviderId" } } },
-        "externalSessionId": { "text": true },
-        "model": { "text": true },
-        "effort": { "text": true },
-        "resumeCursor": { "optional": { "nullable": { "text": true } } }
       }
     },
     "McpProbeResult": { "shape": { "toolCount": { "number": true }, "error": { "nullable": { "text": true } } } },
@@ -10145,9 +9935,6 @@
         "scope": { "choice": { "thread": true, "channel": true } },
         "afterOwnerId": { "nullable": { "text": true } }
       }
-    },
-    "MessageOrderInputs": {
-      "shape": { "turn": { "nullable": { "text": true } }, "inputs": { "text": true }, "keyed": { "boolean": true } }
     },
     "KeepNewMessagesAfterStoredStoredEntries": {
       "shape": {
@@ -12306,20 +12093,6 @@
         "reactions": { "list": { "parameter": { "4": { "record": "MailboxProjectionReaction" } } } }
       }
     },
-    "SessionRow": {
-      "shape": {
-        "id": { "text": true },
-        "thread_id": { "text": true },
-        "provider": { "parameter": { "0": { "external": "AgentProviderId" } } },
-        "external_session_id": { "text": true },
-        "model": { "text": true },
-        "effort": { "text": true },
-        "state": { "parameter": { "1": { "external": "ProviderSession[\"state\"]" } } },
-        "created_at": { "text": true },
-        "updated_at": { "text": true },
-        "resume_cursor": { "nullable": { "text": true } }
-      }
-    },
     "PlacedInLibraryPath": {
       "shape": {
         "path": { "list": { "parameter": { "0": { "external": "LibraryFolder" } } } },
@@ -14127,38 +13900,6 @@
       "field": "branch",
       "schema": { "choice": { "snapshot": true, "streamed": true, "message": true, "changes": true, "none": true } }
     },
-    "threadProjectionNative": {
-      "field": "",
-      "schema": {
-        "shape": {
-          "sessions": {
-            "list": {
-              "shape": {
-                "source": { "nonnegative": true },
-                "state": { "choice": { "active": true, "inactive": true, "failed": true } },
-                "model": { "text": true },
-                "effort": { "text": true },
-                "sequence": { "integer": true }
-              }
-            }
-          },
-          "turns": {
-            "list": {
-              "shape": {
-                "first": { "nonnegative": true },
-                "last": { "nonnegative": true },
-                "providerSessionId": { "nullable": { "text": true } },
-                "status": { "choice": { "running": true, "failed": true, "interrupted": true, "completed": true } }
-              }
-            }
-          }
-        }
-      }
-    },
-    "turnSessionIdsNative": {
-      "field": "value",
-      "schema": { "list": { "tuple": { "0": { "text": true }, "1": { "nullable": { "text": true } } } } }
-    },
     "missingUsageCountNative": { "field": "value", "schema": { "nonnegative": true } },
     "grokAccountNative": { "field": "value", "schema": { "shape": { "email": { "nullable": { "text": true } } } } },
     "grokConfigLayersNative": { "field": "value", "schema": { "nullable": { "array": true } } },
@@ -15648,46 +15389,6 @@
             }
           },
           "defaults": { "optional": { "dictionary": { "text": true } } }
-        }
-      }
-    },
-    "decodeSessionRowNative": {
-      "field": "value",
-      "schema": {
-        "nullable": {
-          "shape": {
-            "id": { "text": true },
-            "thread_id": { "text": true },
-            "provider": {
-              "choice": {
-                "codex": true,
-                "claude": true,
-                "grok": true,
-                "opencode": true,
-                "antigravity": true,
-                "cursor": true,
-                "cline": true,
-                "pi": true,
-                "muse": true,
-                "inception": true,
-                "deepseek": true,
-                "openrouter": true,
-                "hermes": true,
-                "acp": true,
-                "kimi": true,
-                "devin": true,
-                "copilot": true,
-                "mistral": true
-              }
-            },
-            "external_session_id": { "text": true },
-            "model": { "text": true },
-            "effort": { "text": true },
-            "state": { "choice": { "active": true, "inactive": true, "failed": true } },
-            "created_at": { "text": true },
-            "updated_at": { "text": true },
-            "resume_cursor": { "nullable": { "text": true } }
-          }
         }
       }
     },
@@ -19669,13 +19370,6 @@
         }
       }
     },
-    "columns.readOrderInputs": {
-      "field": "values",
-      "columns": { "turn": "turn", "inputs": "inputs", "keyed": "keyed" },
-      "schema": {
-        "shape": { "turn": { "nullable": { "text": true } }, "inputs": { "text": true }, "keyed": { "number": true } }
-      }
-    },
     "columns.entry": {
       "field": "values",
       "columns": { "id": "message_id", "authorName": "author_name", "text": "text", "sentAt": "sent_at" },
@@ -20983,40 +20677,6 @@
         }
       }
     },
-    "columns.unclaimedThreads": {
-      "field": "values",
-      "columns": {
-        "threadId": "thread_id",
-        "agentId": "agent_id"
-      },
-      "schema": {
-        "shape": {
-          "threadId": {
-            "text": true
-          },
-          "agentId": {
-            "text": true
-          }
-        }
-      }
-    },
-    "columns.writeChangedAgents": {
-      "field": "values",
-      "columns": {
-        "sortOrder": "sort_order",
-        "json": "agent_json"
-      },
-      "schema": {
-        "shape": {
-          "sortOrder": {
-            "number": true
-          },
-          "json": {
-            "text": true
-          }
-        }
-      }
-    },
     "columns.readSentMessageStats": {
       "field": "values",
       "columns": {
@@ -21032,25 +20692,6 @@
           },
           "sentCount": {
             "number": true
-          }
-        }
-      }
-    },
-    "columns.rows": {
-      "field": "values",
-      "columns": {
-        "turn_id": "turn_id",
-        "provider_session_id": "provider_session_id"
-      },
-      "schema": {
-        "shape": {
-          "turn_id": {
-            "text": true
-          },
-          "provider_session_id": {
-            "nullable": {
-              "text": true
-            }
           }
         }
       }
@@ -21084,23 +20725,6 @@
             "number": true
           },
           "result_json": {
-            "text": true
-          }
-        }
-      }
-    },
-    "columns.pendingFileDeletions": {
-      "field": "values",
-      "columns": {
-        "id": "id",
-        "path": "path"
-      },
-      "schema": {
-        "shape": {
-          "id": {
-            "text": true
-          },
-          "path": {
             "text": true
           }
         }
@@ -21191,25 +20815,6 @@
           },
           "bytes": {
             "number": true
-          }
-        }
-      }
-    },
-    "columns.readOrderInputs.turn": {
-      "field": "values",
-      "columns": {
-        "turn": "turn",
-        "inputs": "inputs"
-      },
-      "schema": {
-        "shape": {
-          "turn": {
-            "nullable": {
-              "text": true
-            }
-          },
-          "inputs": {
-            "text": true
           }
         }
       }

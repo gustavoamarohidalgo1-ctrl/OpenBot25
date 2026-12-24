@@ -1,10 +1,14 @@
+mod mailbox_state;
+mod provider_sessions;
+mod replay;
+mod roster;
 #[path = "../../openbot-provider-sessions/src/engine.rs"]
 mod sessions;
 #[path = "../../openbot-conversation-writer/src/engine.rs"]
 pub mod writer;
 
-use crate::args::Args;
-use crate::failure::{Failure, Outcome};
+use crate::args::{Args, reply};
+use crate::failure::Outcome;
 use rusqlite::Connection;
 use serde_json::Value;
 use std::cell::RefCell;
@@ -14,21 +18,16 @@ thread_local! {
     static WRITERS: RefCell<HashMap<usize, writer::WriterState>> = RefCell::new(HashMap::new());
 }
 
-pub fn write(connection: &mut Connection, request: &Value) -> Outcome {
-    let key = connection.handle() as usize;
-    let mut state = WRITERS.with_borrow_mut(|writers| writers.remove(&key)).unwrap_or_default();
-    let reply = writer::handle_line(connection, &mut state, &request.to_string());
-    WRITERS.with_borrow_mut(|writers| writers.insert(key, state));
-    match reply.get("kind").and_then(Value::as_str) {
-        Some("failed") => {
-            Err(Failure::message(reply.get("message").and_then(Value::as_str).unwrap_or("The write failed.")))
-        }
-        _ => Ok(reply),
-    }
+pub fn connection_released(handle: usize) {
+    WRITERS.with_borrow_mut(|writers| writers.remove(&handle));
 }
 
-pub fn refresh_thread_order(db: &Connection, thread_id: &str) -> Outcome<usize> {
-    Ok(db.execute(&writer::refresh_order_sql(""), [thread_id, thread_id])?)
+pub fn write(db: &mut Connection, command: writer::Command) -> Outcome {
+    let key = db.handle() as usize;
+    let mut state = WRITERS.with_borrow_mut(|writers| writers.remove(&key)).unwrap_or_default();
+    let reply = writer::run(db, &mut state, command);
+    WRITERS.with_borrow_mut(|writers| writers.insert(key, state));
+    reply
 }
 
 pub fn session(db: &mut Connection, operation: &str, fields: &Value) -> Outcome {
@@ -46,18 +45,19 @@ pub fn active_hosted_event(event: &Value) -> Outcome {
     Ok(serde_json::from_str(&sessions::active_conversation_event(Some(event)))?)
 }
 
-pub fn delete_message(db: &Connection, thread_id: &str, message_id: &str, deleted_at: &str) -> Outcome<()> {
-    Ok(writer::record_deleted_thread_message(db, thread_id, message_id, deleted_at)?)
-}
-
-pub fn delete_messages(db: &Connection, thread_id: &str, deleted_at: &str) -> Outcome<()> {
-    Ok(writer::record_deleted_thread_history(db, thread_id, deleted_at)?)
-}
-
 pub fn run(db: &mut Connection, name: &str, args: &Args) -> Outcome {
     match name {
-        "write" => write(db, args.value(0)),
+        "write" => write(db, args.parse(0)?),
         "session" => Ok(sessions::run(db, &args.parse(0)?)?),
-        _ => Err(Failure::unknown(name)),
+        "rebuildThread" => reply(replay::rebuild_thread(db, args.text(0)?, &args.texts(1)?)?),
+        "listAgents" | "unclaimedThreads" | "latestRosterAgents" | "hardDeleteAgent" => roster::run(db, name, args),
+        "keepNewMessagesAfterStored" => {
+            let mut messages: Vec<Value> = args.parse(1)?;
+            reply(writer::order::keep_new_after_stored(db, args.text(0)?, &mut messages)?)
+        }
+        "readMailboxState" | "pendingFileDeletions" | "completeFileDeletion" | "failFileDeletion" => {
+            mailbox_state::run(db, name, args)
+        }
+        _ => provider_sessions::run(db, name, args),
     }
 }

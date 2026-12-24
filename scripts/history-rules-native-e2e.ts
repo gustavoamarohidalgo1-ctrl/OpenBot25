@@ -37,17 +37,9 @@ interface DraftCase {
   readonly expected: { readonly draft?: unknown; readonly error?: string };
 }
 
-interface ReplayCase {
-  readonly name: string;
-  readonly eventType: string;
-  readonly record: DynamicRecord | null;
-  readonly expected: unknown;
-}
-
 interface Fixture {
   readonly summary: readonly SummaryCase[];
   readonly drafts: readonly DraftCase[];
-  readonly replay: readonly ReplayCase[];
 }
 
 const rules = rustRules("historyRules");
@@ -105,20 +97,6 @@ for (const entry of fixture.summary)
   );
 for (const entry of fixture.drafts)
   check(`draft:${entry.name}`, () => assert.deepStrictEqual(draft(entry), entry.expected));
-for (const entry of fixture.replay)
-  check(`replay:${entry.name}`, () =>
-    assert.deepStrictEqual(
-      rules("replaySessionEvent", {
-        eventType: entry.eventType,
-        sessionIds: entry.record?.sessionIds,
-        sessionId: entry.record?.sessionId,
-        model: entry.record?.model,
-        effort: entry.record?.effort,
-      }),
-      entry.expected,
-    ),
-  );
-
 const failed = results.filter((result) => !result.pass).length;
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "report.json"), `${JSON.stringify({ total: results.length, failed, results }, null, 2)}\n`);

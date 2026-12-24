@@ -1,6 +1,5 @@
 mod cleanup;
 mod delivery;
-mod projection;
 
 use serde_json::{Map, Value};
 use std::ffi::{CStr, CString};
@@ -1031,14 +1030,6 @@ fn mb_js_string(value: Option<&Value>) -> String {
     }
 }
 
-fn mb_raw_string(value: Option<&Value>) -> Value {
-    match value {
-        Some(Value::String(text)) => Value::String(text.clone()),
-        Some(other) => Value::String(mb_js_string(Some(other))),
-        None => Value::Null,
-    }
-}
-
 fn attachment_row(item: &Value, kind: &str, owner: &str, created: &str) -> Vec<Value> {
     let field = |key: &str| item.as_object().map_or_else(String::new, |entry| mb_js_string(entry.get(key)));
     vec![
@@ -1080,50 +1071,6 @@ fn mb_op_attachment_rows(request: &Value) -> Result<Value, String> {
     string_result(&Value::Array(rows).to_string())
 }
 
-fn mb_op_message_params(request: &Value) -> Result<Value, String> {
-    let record = request.as_object().cloned().unwrap_or_default();
-    let message = record.get("message").cloned().unwrap_or(Value::Null);
-    let sender = message.get("sender").and_then(Value::as_object).cloned().unwrap_or_default();
-    let params = vec![
-        Value::String(mb_js_string(message.get("id"))),
-        mb_raw_string(sender.get("kind")),
-        match sender.get("agentId") {
-            None | Some(Value::Null) => Value::Null,
-            Some(other) => mb_raw_string(Some(other)),
-        },
-        Value::String(mb_js_string(message.get("text"))),
-        match message.get("replyToMessageId") {
-            Some(Value::String(text)) => Value::String(text.clone()),
-            _ => Value::Null,
-        },
-        Value::String(mb_js_string(message.get("createdAt"))),
-        Value::String(message.to_string()),
-        record.get("sequence").cloned().unwrap_or(Value::from(0)),
-    ];
-    string_result(&Value::Array(params).to_string())
-}
-
-fn mb_op_delivery_params(request: &Value) -> Result<Value, String> {
-    let record = request.as_object().cloned().unwrap_or_default();
-    let delivery = record.get("delivery").cloned().unwrap_or(Value::Null);
-    let text_or_null = |key: &str| match delivery.get(key) {
-        Some(Value::String(text)) => Value::String(text.clone()),
-        _ => Value::Null,
-    };
-    let params = vec![
-        Value::String(mb_js_string(delivery.get("id"))),
-        Value::String(mb_js_string(delivery.get("messageId"))),
-        Value::String(mb_js_string(delivery.get("recipientAgentId"))),
-        Value::String(mb_js_string(delivery.get("status"))),
-        text_or_null("turnId"),
-        text_or_null("error"),
-        Value::String(mb_js_string(delivery.get("createdAt"))),
-        Value::String(delivery.to_string()),
-        record.get("sequence").cloned().unwrap_or(Value::from(0)),
-    ];
-    string_result(&Value::Array(params).to_string())
-}
-
 fn reaction_key(reaction: &Value) -> Vec<Value> {
     let actor = reaction.get("actor").unwrap_or(&Value::Null);
     let kind = field_str(actor, "kind").unwrap_or("");
@@ -1139,26 +1086,6 @@ fn reaction_key(reaction: &Value) -> Vec<Value> {
 fn mb_op_reaction_key(request: &Value) -> Result<Value, String> {
     let key = reaction_key(request.get("reaction").unwrap_or(&Value::Null));
     string_result(&Value::Array(key).to_string())
-}
-
-fn mb_op_stored_attachment_ids(request: &Value) -> Result<Value, String> {
-    let record = request.as_object().cloned().unwrap_or_default();
-    let message = record.get("message").cloned().unwrap_or(Value::Null);
-    let attachments = message
-        .as_object()
-        .and_then(|entry| entry.get("attachments"))
-        .and_then(Value::as_array)
-        .cloned()
-        .unwrap_or_default();
-    let ids: Vec<Value> = attachments
-        .iter()
-        .filter_map(|attachment| {
-            let entry = attachment.as_object()?;
-            let id = entry.get("id")?.as_str()?;
-            Some(Value::String(id.to_string()))
-        })
-        .collect();
-    string_result(&Value::Array(ids).to_string())
 }
 
 fn mb_renamed_keys(record: &Map<String, Value>, renames: &Map<String, Value>) -> Map<String, Value> {
@@ -5214,7 +5141,6 @@ fn mb_op_matches_finished_queue_save(request: &Value) -> Result<Value, String> {
 fn run(request: Value) -> Result<Value, String> {
     let op = request.get("op").and_then(Value::as_str).unwrap_or("").to_string();
     match op.as_str() {
-        "mailboxProjection" => projection::plan(request),
         "mailboxCleanup" => cleanup::plan(&request),
         "deliveryTransition" => delivery::transition(&request),
         "routineRunTurns" => mb_op_routine_run_turns(&request),
@@ -5274,10 +5200,7 @@ fn run(request: Value) -> Result<Value, String> {
         "taskWorkGroups" => mb_op_task_work_groups(&request),
         "runtimeWorkSelect" => mb_op_runtime_work_select(&request),
         "attachmentRows" => mb_op_attachment_rows(&request),
-        "messageParams" => mb_op_message_params(&request),
-        "deliveryParams" => mb_op_delivery_params(&request),
         "reactionKey" => mb_op_reaction_key(&request),
-        "storedAttachmentIds" => mb_op_stored_attachment_ids(&request),
         "normalizeStoredState" => mb_op_normalize_stored_state(&request),
         "toCurrentMailboxState" => mb_op_to_current_mailbox_state(&request),
         "isStoredAttachment" => mb_op_is_stored_attachment(&request),
@@ -5390,27 +5313,6 @@ fn run(request: Value) -> Result<Value, String> {
                 request.get("deliveryLookup").cloned().unwrap_or(Value::Null),
             );
             string_result(&Value::Object(rendered).to_string())
-        }
-        "mailboxStatements" => {
-            let mut statements = Map::new();
-            statements.insert("olderEventsDelete".to_string(), Value::String("DELETE FROM orchestration_events\n       WHERE aggregate_type = 'mailbox' AND aggregate_id = 'mailbox' AND sequence < ?\n       RETURNING command_id".to_string()));
-            statements.insert("messageUpsert".to_string(), Value::String("\n      INSERT INTO projection_mailbox_messages\n        (message_id, sender_kind, sender_agent_id, text, reply_to_message_id, created_at, message_json, last_event_sequence)\n      VALUES (?, ?, ?, ?, ?, ?, ?, ?)\n      ON CONFLICT(message_id) DO UPDATE SET\n        sender_kind = excluded.sender_kind,\n        sender_agent_id = excluded.sender_agent_id,\n        text = excluded.text,\n        reply_to_message_id = excluded.reply_to_message_id,\n        created_at = excluded.created_at,\n        message_json = excluded.message_json,\n        last_event_sequence = excluded.last_event_sequence\n      WHERE projection_mailbox_messages.message_json IS NOT excluded.message_json\n    ".to_string()));
-            statements.insert("messageDelete".to_string(), Value::String("DELETE FROM projection_mailbox_messages WHERE message_id = ?".to_string()));
-            statements.insert("messageJson".to_string(), Value::String("SELECT message_json FROM projection_mailbox_messages WHERE message_id = ?".to_string()));
-            statements.insert("deliveryUpsert".to_string(), Value::String("\n      INSERT INTO projection_deliveries\n        (delivery_id, message_id, recipient_agent_id, status, turn_id, error, created_at, delivery_json, last_event_sequence)\n      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)\n      ON CONFLICT(delivery_id) DO UPDATE SET\n        message_id = excluded.message_id,\n        recipient_agent_id = excluded.recipient_agent_id,\n        status = excluded.status,\n        turn_id = excluded.turn_id,\n        error = excluded.error,\n        created_at = excluded.created_at,\n        delivery_json = excluded.delivery_json,\n        last_event_sequence = excluded.last_event_sequence\n      WHERE projection_deliveries.delivery_json IS NOT excluded.delivery_json\n    ".to_string()));
-            statements.insert("deliveryDelete".to_string(), Value::String("DELETE FROM projection_deliveries WHERE delivery_id = ?".to_string()));
-            statements.insert("queueUpsert".to_string(), Value::String("\n      INSERT INTO projection_queue_state\n        (agent_id, paused, metadata_json, last_event_sequence) VALUES (?, ?, ?, ?)\n      ON CONFLICT(agent_id) DO UPDATE SET\n        paused = excluded.paused,\n        metadata_json = excluded.metadata_json,\n        last_event_sequence = excluded.last_event_sequence\n      WHERE projection_queue_state.paused IS NOT excluded.paused\n        OR projection_queue_state.metadata_json IS NOT excluded.metadata_json\n    ".to_string()));
-            statements.insert("queueStateDelete".to_string(), Value::String("DELETE FROM projection_queue_state WHERE agent_id NOT IN (SELECT value FROM json_each(?))".to_string()));
-            statements.insert("reactionUpsert".to_string(), Value::String("\n      INSERT INTO projection_reactions\n        (agent_id, message_id, actor_kind, actor_agent_id, emoji, updated_at, last_event_sequence)\n      VALUES (?, ?, ?, ?, ?, ?, ?)\n      ON CONFLICT(agent_id, message_id, actor_kind, actor_agent_id) DO UPDATE SET\n        emoji = excluded.emoji,\n        updated_at = excluded.updated_at,\n        last_event_sequence = excluded.last_event_sequence\n      WHERE projection_reactions.emoji IS NOT excluded.emoji\n        OR projection_reactions.updated_at IS NOT excluded.updated_at\n    ".to_string()));
-            statements.insert("reactionDelete".to_string(), Value::String("DELETE FROM projection_reactions\n       WHERE agent_id = ? AND message_id = ? AND actor_kind = ? AND actor_agent_id = ?".to_string()));
-            statements.insert("attachmentUpsert".to_string(), Value::String("\n      INSERT INTO projection_attachments\n        (attachment_id, owner_kind, owner_id, name, path, metadata_json, created_at, last_event_sequence)\n      VALUES (?, ?, ?, ?, ?, ?, ?, ?)\n      ON CONFLICT(attachment_id) DO UPDATE SET\n        owner_kind = excluded.owner_kind,\n        owner_id = excluded.owner_id,\n        name = excluded.name,\n        path = excluded.path,\n        metadata_json = excluded.metadata_json,\n        created_at = excluded.created_at,\n        last_event_sequence = excluded.last_event_sequence\n      WHERE projection_attachments.owner_kind IS NOT excluded.owner_kind\n        OR projection_attachments.owner_id IS NOT excluded.owner_id\n        OR projection_attachments.name IS NOT excluded.name\n        OR projection_attachments.path IS NOT excluded.path\n        OR projection_attachments.metadata_json IS NOT excluded.metadata_json\n    ".to_string()));
-            statements.insert("attachmentDelete".to_string(), Value::String("DELETE FROM projection_attachments WHERE attachment_id = ? AND owner_kind = ? AND owner_id = ?".to_string()));
-            statements.insert("idempotencyUpsert".to_string(), Value::String("\n      INSERT INTO projection_mailbox_idempotency (idempotency_key, message_id)\n      VALUES (?, ?)\n      ON CONFLICT(idempotency_key) DO UPDATE SET\n        message_id = excluded.message_id\n      WHERE projection_mailbox_idempotency.message_id IS NOT excluded.message_id\n    ".to_string()));
-            statements.insert("idempotencyDelete".to_string(), Value::String("DELETE FROM projection_mailbox_idempotency WHERE idempotency_key = ?".to_string()));
-            statements.insert("outboxInsert".to_string(), Value::String("\n      INSERT OR IGNORE INTO file_deletion_outbox\n        (id, path, reason, created_at, attempts, last_error)\n      VALUES (?, ?, ?, ?, 0, NULL)\n    ".to_string()));
-            let mut out = Map::new();
-            out.insert("value".to_string(), Value::String(Value::Object(statements).to_string()));
-            Ok(Value::Object(out))
         }
         "isStoredMessage" => bool_result(mv_is_stored_message(&request)),
         "isStoredDelivery" => bool_result(mv_is_stored_delivery(&request)),

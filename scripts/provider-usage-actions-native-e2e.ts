@@ -8,7 +8,7 @@ import { nativeAdapter, nativeInlineAdapter } from "../src/backend/native-reques
 const { providerUsageActionsAllNative } = nativeAdapter("agent/provider-usage-actions").api;
 
 import type { AgentUsage } from "../src/backend/database/agent-usage";
-import type { ProviderSession } from "../src/backend/database/provider-sessions";
+import type { ProviderSession } from "../src/backend/database/provider-sessions-types";
 
 const callNative = nativeInlineAdapter("agent/usage-collection", "openbot_native_usage_collection_v1");
 const operations = callNative.api;

@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { AGENT_REASONING_EFFORTS, type AgentSummary } from "@openbot/contracts/ipc";
 import { AgentStore } from "../src/backend/agent-store";
-import type { AgentModelChange } from "../src/backend/database/agent-roster";
+import type { AgentModelChange } from "../src/backend/database/agent-roster-types";
 import { databaseRows, requiredStringColumn } from "../src/backend/database/database-rows";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../src/backend/openbot-database";

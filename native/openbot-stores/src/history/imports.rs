@@ -1,7 +1,8 @@
-use super::{UNAVAILABLE, current_messages, provider, read};
+use super::{UNAVAILABLE, current_messages, read};
 use crate::args::{Args, reply};
 use crate::catalog::{mutation, placeholders, query};
 use crate::clock;
+use crate::conversation::writer::history as provider;
 use crate::failure::{Failure, Outcome};
 use crate::js_text::{stored_json, utf16_len};
 use crate::orchestration::transaction;

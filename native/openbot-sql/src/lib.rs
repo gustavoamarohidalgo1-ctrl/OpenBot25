@@ -1,4 +1,5 @@
 #[path = "../../openbot-stores/src/js_json.rs"]
+#[allow(unused_macros, unused_imports, reason = "The stores use the macro")]
 pub mod js_json;
 #[path = "../../openbot-backend-bridge/src/js_text.rs"]
 pub mod js_text;
