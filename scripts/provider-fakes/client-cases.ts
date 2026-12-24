@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import type { DynamicRecord } from "@openbot/contracts/runtime-values";
 import { Effect } from "effect";
 import type { AgentClient } from "../../src/backend/agent-client";
 import type { AgentCliInfo } from "../../src/backend/cli";
@@ -45,6 +46,14 @@ export interface CaseResult {
   wire: unknown[];
 }
 
+interface CaseFailure {
+  readonly failed: string;
+  readonly code?: unknown;
+}
+
+type PlainLeaf = string | number | boolean | null | undefined;
+type PlainValue = PlainLeaf | PlainValue[] | DynamicRecord;
+
 type CreateClient<Options> = (
   cli: AgentCliInfo,
   options: Options | undefined,
@@ -56,15 +65,22 @@ const WORKERS = 3;
 const LONG_TEXT = 200;
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gu;
 
-function failure(error: unknown): unknown {
+function failure(error: unknown): CaseFailure {
   const cause = error instanceof Error && error.name.endsWith("OperationError") ? error.cause : error;
   if (!(cause instanceof Error)) return { failed: String(cause) };
   return { failed: `${cause.name}: ${cause.message}`, ...("code" in cause ? { code: cause.code } : {}) };
 }
 
+function onEveryExit(client: AgentClient, listener: (error: Error) => void): void {
+  client.once("exit", (error) => {
+    onEveryExit(client, listener);
+    listener(error);
+  });
+}
+
 export class CasePlay {
   readonly results: unknown[] = [];
-  readonly events: Record<string, unknown>[] = [];
+  readonly events: DynamicRecord[] = [];
   readonly diagnostics: unknown[] = [];
   readonly answers = new Map<string, unknown[]>();
   thread = "";
@@ -75,8 +91,10 @@ export class CasePlay {
     readonly wireFile: string,
   ) {
     client.on("notification", ({ method, params }) => this.events.push({ method, params }));
-    client.on("diagnostic", (message, origin) => this.diagnostics.push(origin?.duringStop ? { message, origin } : message));
-    client.on("exit", (error) => this.events.push({ exit: `${error.name}: ${error.message}` }));
+    client.on("diagnostic", (message, origin) =>
+      this.diagnostics.push(origin?.duringStop ? { message, origin } : message),
+    );
+    onEveryExit(client, (error) => this.events.push({ exit: `${error.name}: ${error.message}` }));
     client.on("request", ({ id, method, params, signal }) => {
       this.events.push({ request: method, params });
       signal?.addEventListener("abort", () => this.events.push({ aborted: method }), { once: true });
@@ -99,13 +117,13 @@ export class CasePlay {
     }
   }
 
-  async open(params: Record<string, unknown> = {}): Promise<string> {
+  async open(params: DynamicRecord = {}): Promise<string> {
     const started = await this.call("thread/start", { cwd: this.directory, ...params });
     this.thread = getString(getRecord(started, "thread"), "id") ?? "";
     return this.thread;
   }
 
-  turn(text: string, params: Record<string, unknown> = {}, timeoutMs?: number): Promise<unknown> {
+  turn(text: string, params: DynamicRecord = {}, timeoutMs?: number): Promise<unknown> {
     const input = [{ type: "text", text }];
     return this.call("turn/start", { threadId: this.thread, input, ...params }, timeoutMs);
   }
@@ -122,13 +140,13 @@ export class CasePlay {
       if (read) await runCauseEffect(read);
       this.results.push({ history: fragments });
     } catch (error) {
-      this.results.push({ history: fragments, ...Object(failure(error)) });
+      this.results.push({ history: fragments, ...failure(error) });
     }
   }
 
   async attempt<Value>(
     label: string,
-    run: (client: AgentClient) => Effect.Effect<Value, unknown> | undefined,
+    run: (client: AgentClient) => Effect.Effect<Value, { readonly cause: unknown }> | undefined,
   ): Promise<void> {
     try {
       const effect = run(this.client);
@@ -151,7 +169,8 @@ export class CasePlay {
   }
 
   async until(name: string, count = 1): Promise<void> {
-    const seen = () => this.events.filter((event) => event.method === name || event.request === name || name in event).length;
+    const seen = () =>
+      this.events.filter((event) => event.method === name || event.request === name || name in event).length;
     await this.wait(() => seen() >= count, `${count} ${name}`);
   }
 
@@ -180,24 +199,36 @@ function shortened(text: string): string {
   return `${text.slice(0, LONG_TEXT)}… ${text.length} ${createHash("sha256").update(text).digest("hex").slice(0, 16)}`;
 }
 
-function normalizer(directory: string): (value: unknown) => unknown {
+function isPlainLeaf(value: unknown): value is PlainLeaf {
+  return value === null || ["string", "number", "boolean", "undefined"].includes(typeof value);
+}
+
+function normalizer(directory: string): (value: unknown) => PlainValue {
   const ids = new Map<string, string>();
   const text = (value: string) =>
-    shortened(value
-      .replaceAll(directory, "<dir>")
-      .replace(/(127\.0\.0\.1|localhost):\d+/gu, "$1:<port>")
-      .replace(UUID, (id) => {
-        const known = ids.get(id) ?? `<id${ids.size + 1}>`;
-        ids.set(id, known);
-        return known;
-      }));
-  const walk = (value: unknown): unknown => {
-    if (isRecord(value) && isRecord(value.mcpServers)) return { ...value, mcpServers: Object.keys(value.mcpServers).sort() };
+    shortened(
+      value
+        .replaceAll(directory, "<dir>")
+        .replace(/(127\.0\.0\.1|localhost):\d+/gu, "$1:<port>")
+        .replace(UUID, (id) => {
+          const known = ids.get(id) ?? `<id${ids.size + 1}>`;
+          ids.set(id, known);
+          return known;
+        }),
+    );
+  const walk = (value: unknown): PlainValue => {
+    if (isRecord(value) && isRecord(value.mcpServers))
+      return { ...value, mcpServers: Object.keys(value.mcpServers).sort() };
     if (typeof value === "string") return text(value);
     if (Array.isArray(value)) return value.map(walk);
-    if (!isRecord(value)) return value;
+    if (!isRecord(value)) {
+      assert.ok(isPlainLeaf(value), `A case value must be plain data, not a ${typeof value}.`);
+      return value;
+    }
     const entries = Object.entries(value).filter(([, entry]) => entry !== undefined);
-    return Object.fromEntries(entries.sort(([a], [b]) => (a < b ? -1 : 1)).map(([key, entry]) => [text(key), walk(entry)]));
+    return Object.fromEntries(
+      entries.sort(([a], [b]) => (a < b ? -1 : 1)).map(([key, entry]) => [text(key), walk(entry)]),
+    );
   };
   return walk;
 }

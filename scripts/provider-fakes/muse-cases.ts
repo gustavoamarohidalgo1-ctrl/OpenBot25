@@ -1,12 +1,13 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { McpServerConfig } from "@openbot/contracts/ipc";
+import type { DynamicRecord } from "@openbot/contracts/runtime-values";
 import { Effect } from "effect";
 import type { MuseProviderOptions } from "../../src/backend/muse-daemon-client";
 import type { ClientCase, ScriptedAction, ScriptedProvider } from "./client-cases";
 
 type MuseCase = ClientCase<Partial<MuseProviderOptions>>;
-type Entry = Record<string, unknown>;
+type Entry = DynamicRecord;
 
 const SECRET = "hunter2-äß-secret";
 const HOST = {
@@ -15,7 +16,9 @@ const HOST = {
   grantedCapabilities: ["sessionMcp"],
 };
 const TURN_ACK = { reply: { turnId: "$command", commandId: "$command", status: "accepted" } };
-const EMPTY_HISTORY = { reply: { session: { sessionId: "$session" }, history: { mode: "inline", items: [], snapshot: null } } };
+const EMPTY_HISTORY = {
+  reply: { session: { sessionId: "$session" }, history: { mode: "inline", items: [], snapshot: null } },
+};
 
 const notify = (method: string, params: Entry = {}): ScriptedAction => ({
   notify: method,
@@ -153,25 +156,53 @@ const start: MuseCase[] = [
     },
   },
   ...[
-    ["efforts", { providerId: "meta", models: [
-      { modelId: "m1", displayLabel: "One", providerId: "meta", variants: ["low", "high"], defaultReasoningEffort: "low" },
-      { modelId: "m2", displayLabel: "Two", providerId: "meta", variants: "unknown" },
-      { modelId: "m3", displayLabel: "Three", providerId: "other" },
-      { modelId: "m4", displayLabel: "Four", providerId: "meta" },
-    ] }],
+    [
+      "efforts",
+      {
+        providerId: "meta",
+        models: [
+          {
+            modelId: "m1",
+            displayLabel: "One",
+            providerId: "meta",
+            variants: ["low", "high"],
+            defaultReasoningEffort: "low",
+          },
+          { modelId: "m2", displayLabel: "Two", providerId: "meta", variants: "unknown" },
+          { modelId: "m3", displayLabel: "Three", providerId: "other" },
+          { modelId: "m4", displayLabel: "Four", providerId: "meta" },
+        ],
+      },
+    ],
     ["other provider", { providerId: "other", models: [] }],
     ["other provider with a bad row", { providerId: "other", models: [{ modelId: 1 }] }],
-    ["bad variants", { providerId: "meta", models: [{ modelId: "m", displayLabel: "M", providerId: "meta", variants: "all" }] }],
-    ["null effort", { providerId: "meta", models: [{ modelId: "m", displayLabel: "M", providerId: "meta", defaultReasoningEffort: null }] }],
+    [
+      "bad variants",
+      { providerId: "meta", models: [{ modelId: "m", displayLabel: "M", providerId: "meta", variants: "all" }] },
+    ],
+    [
+      "null effort",
+      {
+        providerId: "meta",
+        models: [{ modelId: "m", displayLabel: "M", providerId: "meta", defaultReasoningEffort: null }],
+      },
+    ],
     ["no models", { providerId: "meta" }],
-  ].map(([label, reply]): MuseCase => ({
-    name: `model list: ${label}`,
-    script: provider({ "model/list": [[{ reply }]] }),
-    run: async (play) => void (await play.call("model/list")),
-  })),
+  ].map(
+    ([label, reply]): MuseCase => ({
+      name: `model list: ${label}`,
+      script: provider({ "model/list": [[{ reply }]] }),
+      run: async (play) => void (await play.call("model/list")),
+    }),
+  ),
   {
     name: "model list: provider error",
-    script: provider({ "model/list": [[{ fail: { code: -32000, message: "no models", data: { kind: "internal" } } }], [{ fail: { code: 1 } }]] }),
+    script: provider({
+      "model/list": [
+        [{ fail: { code: -32000, message: "no models", data: { kind: "internal" } } }],
+        [{ fail: { code: 1 } }],
+      ],
+    }),
     async run(play) {
       await play.call("model/list");
       await play.call("model/list");
@@ -181,14 +212,16 @@ const start: MuseCase[] = [
     ["wrong version", { ...HOST, schema: { version: 2, fingerprint: "fake" } }],
     ["no fingerprint", { ...HOST, schema: { version: 1 } }],
     ["ephemeral", { ...HOST, sessionDurability: "ephemeral" }],
-  ].map(([label, reply]): MuseCase => ({
-    name: `start refused: ${label}`,
-    script: provider({ initialize: [[{ reply }]] }),
-    async run(play) {
-      await play.call("initialize");
-      await play.open();
-    },
-  })),
+  ].map(
+    ([label, reply]): MuseCase => ({
+      name: `start refused: ${label}`,
+      script: provider({ initialize: [[{ reply }]] }),
+      async run(play) {
+        await play.call("initialize");
+        await play.open();
+      },
+    }),
+  ),
   {
     name: "start fails with a provider error",
     script: provider({ initialize: [[{ fail: { code: -32000, message: "not signed in", data: { kind: "auth" } } }]] }),
@@ -256,7 +289,11 @@ const threads: MuseCase[] = [
     name: "thread start parameters",
     script: provider(),
     async run(play) {
-      await play.open({ model: "muse-1", developerInstructions: "Be brief.", runtimeWorkspaceRoots: [play.directory, "/missing-root"] });
+      await play.open({
+        model: "muse-1",
+        developerInstructions: "Be brief.",
+        runtimeWorkspaceRoots: [play.directory, "/missing-root"],
+      });
       await play.open({ model: "default" });
       await play.open({ model: "" });
       await play.turn("hello", { effort: "high", model: "muse-2" });
@@ -269,11 +306,15 @@ const threads: MuseCase[] = [
     name: "server secrets are hidden",
     script: provider({
       "turn/start": [
-        [TURN_ACK, itemEvent(item("a", "agentMessage", 1, "completed", { text: "I sent plain-server-key and x" })), done()],
+        [
+          TURN_ACK,
+          itemEvent(item("a", "agentMessage", 1, "completed", { text: "I sent plain-server-key and x" })),
+          done(),
+        ],
       ],
     }),
     options: {
-      mcpServers: () => [server("web", { enabled: false, headers: [{ name: "X-Key", value: "plain-server-key" }] })],
+      mcpServers: () => [server("web", { enabled: false, headers: [{ key: "X-Key", value: "plain-server-key" }] })],
       reportMcpDrops: () => undefined,
     },
     async run(play) {
@@ -304,14 +345,18 @@ const threads: MuseCase[] = [
     ["empty session", { session: { sessionId: "" } }],
     ["no session", {}],
     ["bad history", { session: { sessionId: "$session" }, history: [] }],
-  ].map(([label, reply]): MuseCase => ({
-    name: `thread start answers: ${label}`,
-    script: provider({ "session/start": [[{ reply }]] }),
-    run: async (play) => void (await play.open()),
-  })),
+  ].map(
+    ([label, reply]): MuseCase => ({
+      name: `thread start answers: ${label}`,
+      script: provider({ "session/start": [[{ reply }]] }),
+      run: async (play) => void (await play.open()),
+    }),
+  ),
   {
     name: "thread start fails",
-    script: provider({ "session/start": [[{ fail: { code: -32001, message: "busy", data: { kind: "overloaded" } } }]] }),
+    script: provider({
+      "session/start": [[{ fail: { code: -32001, message: "busy", data: { kind: "overloaded" } } }]],
+    }),
     async run(play) {
       await play.open();
       await play.open();
@@ -323,7 +368,12 @@ const threads: MuseCase[] = [
     async run(play) {
       const threadId = "11111111-1111-7111-8111-111111111111";
       play.thread = threadId;
-      await play.call("thread/resume", { threadId, cwd: play.directory, model: "muse-1", developerInstructions: "One." });
+      await play.call("thread/resume", {
+        threadId,
+        cwd: play.directory,
+        model: "muse-1",
+        developerInstructions: "One.",
+      });
       await play.turn("a");
       await play.until("turn/completed");
       await play.turn("b");
@@ -366,13 +416,19 @@ const threads: MuseCase[] = [
 ];
 
 const everyItem = [
-  item("shell", "commandExecution", 1, "completed", { commandText: `echo ${SECRET}`, visibleOutput: `${SECRET} Bearer abcdef123456`, exitCode: 0 }),
+  item("shell", "commandExecution", 1, "completed", {
+    commandText: `echo ${SECRET}`,
+    visibleOutput: `${SECRET} Bearer abcdef123456`,
+    exitCode: 0,
+  }),
   item("user-shell", "userShell", 1, "failed", { commandText: "false", exitCode: 1 }),
   item("tool", "mcpToolCall", 1, "completed", { tool: "search", args: `{"key":"${SECRET}"}`, visibleOutput: "found" }),
   item("tool-text", "webSearch", 1, "completed", { text: "sk-ant-abcdefgh1234" }),
   item("tool-failed", "edit", 1, "failed", { args: "{}", failureReason: `denied ${SECRET}` }),
   item("think", "reasoning", 1, "completed", { summary: ["first", `second ${SECRET}`] }),
-  item("ask", "userMessage", 1, "completed", { text: "<openbot_saved_memories>\nx\n</openbot_saved_memories>\n\nhello" }),
+  item("ask", "userMessage", 1, "completed", {
+    text: "<openbot_saved_memories>\nx\n</openbot_saved_memories>\n\nhello",
+  }),
   item("answer", "agentMessage", 1, "completed", { text: `done ${SECRET}` }),
   item("plain", "agentMessage", 1, "completed"),
   item("compaction", "compaction", 1, "completed"),
@@ -411,7 +467,13 @@ const items: MuseCase[] = [
           itemEvent(item("s", "commandExecution", 1, "inProgress", { commandText: "cat hunter2-", visibleOutput: "" })),
           delta("s", "visibleOutput", "out hunter2-äß"),
           delta("s", "visibleOutput", "-secret end hunter2-ä"),
-          { notify: "item/updated", params: { sessionId: "$session", item: item("s", "commandExecution", 2, "inProgress", { visibleOutput: "all hunter2-" }) } },
+          {
+            notify: "item/updated",
+            params: {
+              sessionId: "$session",
+              item: item("s", "commandExecution", 2, "inProgress", { visibleOutput: "all hunter2-" }),
+            },
+          },
           delta("s", "visibleOutput", "äß-secret"),
           delta("a", "text", "Bearer abcdef123456 hu"),
           itemEvent(item("a", "agentMessage", 2, "completed", { text: `Key: ${SECRET} ok hunter2x hu` })),
@@ -435,7 +497,9 @@ const items: MuseCase[] = [
       "turn/start": [
         [
           TURN_ACK,
-          itemEvent(item("a", "mcpToolCall", 1, "completed", { args: '{"a":"line\\"quote"}', visibleOutput: 'line"quote' })),
+          itemEvent(
+            item("a", "mcpToolCall", 1, "completed", { args: '{"a":"line\\"quote"}', visibleOutput: 'line"quote' }),
+          ),
           itemEvent(item("b", "agentMessage", 1, "inProgress", { text: 'x line\\"qu' })),
           delta("b", "text", "ote y"),
           done(),
@@ -469,11 +533,19 @@ const items: MuseCase[] = [
           done(),
         ],
       ],
-      "session/read": [[session({ mode: "inline", items: [
-        item("a", "agentMessage", 3, "completed", { text: "old" }),
-        item("h", "agentMessage", 1, "completed", { text: "from history" }),
-        item("o", "agentMessage", 1, "completed", { turnId: "other", text: "other" }),
-      ], snapshot: null })]],
+      "session/read": [
+        [
+          session({
+            mode: "inline",
+            items: [
+              item("a", "agentMessage", 3, "completed", { text: "old" }),
+              item("h", "agentMessage", 1, "completed", { text: "from history" }),
+              item("o", "agentMessage", 1, "completed", { turnId: "other", text: "other" }),
+            ],
+            snapshot: null,
+          }),
+        ],
+      ],
     }),
     async run(play) {
       await play.open();
@@ -487,24 +559,38 @@ const items: MuseCase[] = [
     ["empty id", item("", "agentMessage", 1, "completed")],
     ["half revision", item("a", "agentMessage", 1.5, "completed")],
     ["bad exit code", item("a", "commandExecution", 1, "completed", { exitCode: "0" })],
-  ].map(([label, value]): MuseCase => ({
-    name: `invalid item ends the connection: ${label}`,
-    script: provider({ "turn/start": [[TURN_ACK, notify("item/completed", { item: value })]] }),
-    async run(play) {
-      await play.open();
-      await play.turn("hello");
-      await play.until("exit");
-      await play.turn("again");
-    },
-  })),
+  ].map(
+    ([label, value]): MuseCase => ({
+      name: `invalid item ends the connection: ${label}`,
+      script: provider({ "turn/start": [[TURN_ACK, notify("item/completed", { item: value })]] }),
+      async run(play) {
+        await play.open();
+        await play.turn("hello");
+        await play.until("exit");
+        await play.turn("again");
+      },
+    }),
+  ),
   {
     name: "usage",
     script: provider({
       "turn/start": [
         [
           TURN_ACK,
-          notify("session/tokenUsage", { turnId: "$turn", cumulative: { promptTokens: 10, totalTokens: 15, outputTokens: 5 } }),
-          notify("session/tokenUsage", { turnId: "$turn", cumulative: { promptTokens: 10.5, totalTokens: 15, outputTokens: 5, cacheReadTokens: 3, cacheWriteTokens: 1 } }),
+          notify("session/tokenUsage", {
+            turnId: "$turn",
+            cumulative: { promptTokens: 10, totalTokens: 15, outputTokens: 5 },
+          }),
+          notify("session/tokenUsage", {
+            turnId: "$turn",
+            cumulative: {
+              promptTokens: 10.5,
+              totalTokens: 15,
+              outputTokens: 5,
+              cacheReadTokens: 3,
+              cacheWriteTokens: 1,
+            },
+          }),
           done(),
         ],
       ],
@@ -517,7 +603,9 @@ const items: MuseCase[] = [
   },
   {
     name: "invalid usage ends the connection",
-    script: provider({ "turn/start": [[TURN_ACK, notify("session/tokenUsage", { turnId: "$turn", cumulative: { promptTokens: 10 } })]] }),
+    script: provider({
+      "turn/start": [[TURN_ACK, notify("session/tokenUsage", { turnId: "$turn", cumulative: { promptTokens: 10 } })]],
+    }),
     async run(play) {
       await play.open();
       await play.turn("hello");
@@ -528,7 +616,12 @@ const items: MuseCase[] = [
 
 const failedTurn = (name: string, fields: Entry, options: Partial<MuseProviderOptions> = {}): MuseCase => ({
   name: `failed turn: ${name}`,
-  script: provider({ "turn/start": [[TURN_ACK, done("failed", fields)], [TURN_ACK, done()]] }),
+  script: provider({
+    "turn/start": [
+      [TURN_ACK, done("failed", fields)],
+      [TURN_ACK, done()],
+    ],
+  }),
   options,
   async run(play) {
     await play.open({ developerInstructions: "Rules.", ...context });
@@ -543,8 +636,16 @@ const turns: MuseCase[] = [
   failedTurn("no reason", {}),
   failedTurn("no reason with a key", {}, { apiKey: () => "meta-key-123456" }),
   failedTurn("empty reason", { reason: "" }, { apiKey: () => "meta-key-123456" }),
-  failedTurn("reason", { reason: "The tool failed with meta-key-123456 Bearer abcdef123456" }, { apiKey: () => "meta-key-123456" }),
-  failedTurn("credential", { error: { message: "HTTP 401 for the request" }, reason: "x" }, { apiKey: () => "meta-key-123456" }),
+  failedTurn(
+    "reason",
+    { reason: "The tool failed with meta-key-123456 Bearer abcdef123456" },
+    { apiKey: () => "meta-key-123456" },
+  ),
+  failedTurn(
+    "credential",
+    { error: { message: "HTTP 401 for the request" }, reason: "x" },
+    { apiKey: () => "meta-key-123456" },
+  ),
   failedTurn("credential without a key", { error: { message: "HTTP 401 for the request" } }),
   failedTurn("model", { error: { message: "The model `x` does not exist or you lack access to it." } }),
   {
@@ -560,7 +661,9 @@ const turns: MuseCase[] = [
   },
   {
     name: "invalid terminal ends the connection",
-    script: provider({ "turn/start": [[TURN_ACK, notify("turn/completed", { turnId: "$turn", terminal: "failed", reason: 4 })]] }),
+    script: provider({
+      "turn/start": [[TURN_ACK, notify("turn/completed", { turnId: "$turn", terminal: "failed", reason: 4 })]],
+    }),
     async run(play) {
       await play.open();
       await play.turn("hello");
@@ -578,12 +681,24 @@ const turns: MuseCase[] = [
   },
   {
     name: "steer",
-    script: provider({ "turn/start": [[TURN_ACK]], "turn/steer": [[{ reply: {} }], [{ fail: { code: -32000, message: "too late", data: { kind: "turn" } } }, done()]] }),
+    script: provider({
+      "turn/start": [[TURN_ACK]],
+      "turn/steer": [
+        [{ reply: {} }],
+        [{ fail: { code: -32000, message: "too late", data: { kind: "turn" } } }, done()],
+      ],
+    }),
     async run(play) {
       await play.open();
       await play.call("turn/steer", { threadId: play.thread, input: [{ type: "text", text: "early" }] });
       await play.turn("hello");
-      await play.call("turn/steer", { threadId: play.thread, input: [{ type: "text", text: "more" }, { type: "mention", path: "/tmp/a.txt" }] });
+      await play.call("turn/steer", {
+        threadId: play.thread,
+        input: [
+          { type: "text", text: "more" },
+          { type: "mention", path: "/tmp/a.txt" },
+        ],
+      });
       await play.call("turn/steer", { threadId: play.thread, input: [] });
       await play.call("turn/steer", { threadId: play.thread, input: [{ type: "text", text: "late" }] });
       await play.until("turn/completed");
@@ -621,12 +736,23 @@ const turns: MuseCase[] = [
   },
   {
     name: "input that cannot be sent keeps the context",
-    script: provider({ "session/setModel": [[{ fail: { code: -32000, message: "unknown model", data: { kind: "model" } } }], [{ reply: {} }]] }),
+    script: provider({
+      "session/setModel": [
+        [{ fail: { code: -32000, message: "unknown model", data: { kind: "model" } } }],
+        [{ reply: {} }],
+      ],
+    }),
     async run(play) {
       await play.open({ developerInstructions: "Rules.", ...context });
       await play.call("turn/start", { threadId: play.thread, input: [] });
-      await play.call("turn/start", { threadId: play.thread, input: [{ type: "localImage", path: "/missing/image.png" }] });
-      await play.turn("bad model", { model: "nope", openBotStopNote: "<openbot_stop>\nThe user stopped the turn.\n</openbot_stop>" });
+      await play.call("turn/start", {
+        threadId: play.thread,
+        input: [{ type: "localImage", path: "/missing/image.png" }],
+      });
+      await play.turn("bad model", {
+        model: "nope",
+        openBotStopNote: "<openbot_stop>\nThe user stopped the turn.\n</openbot_stop>",
+      });
       await play.turn("good model", { model: "yes" });
       await play.until("turn/completed");
       await play.turn("next");
@@ -646,7 +772,12 @@ const turns: MuseCase[] = [
   },
   {
     name: "turn start fails",
-    script: provider({ "turn/start": [[{ fail: { code: -32000, message: "no capacity", data: { kind: "capacity" } } }], [TURN_ACK, done()]] }),
+    script: provider({
+      "turn/start": [
+        [{ fail: { code: -32000, message: "no capacity", data: { kind: "capacity" } } }],
+        [TURN_ACK, done()],
+      ],
+    }),
     async run(play) {
       await play.open({ developerInstructions: "Rules.", ...context });
       await play.turn("hello");
@@ -702,8 +833,13 @@ const requests: MuseCase[] = [
   {
     name: "approval for each requirement",
     script: provider({
-      "turn/start": [[TURN_ACK, notify("approval/requested", approval("a", 0, { subject: { kind: "write", path: "/tmp/x" } }))]],
-      "approval/decide": [[{ reply: {} }, notify("approval/updated", approval("a", 1, { subject: { kind: "network" } }))], [{ reply: {} }, done()]],
+      "turn/start": [
+        [TURN_ACK, notify("approval/requested", approval("a", 0, { subject: { kind: "write", path: "/tmp/x" } }))],
+      ],
+      "approval/decide": [
+        [{ reply: {} }, notify("approval/updated", approval("a", 1, { subject: { kind: "network" } }))],
+        [{ reply: {} }, done()],
+      ],
     }),
     async run(play) {
       play.answers.set(APPROVAL, [{ decision: "approved" }, { decision: "decline" }]);
@@ -738,7 +874,15 @@ const requests: MuseCase[] = [
   {
     name: "approval declined by a server that can only abort",
     script: provider({
-      "turn/start": [[TURN_ACK, notify("approval/requested", approval("a", 0, { availableChoices: [{ choiceId: "stop", decision: "abort", scope: "once" }] }))]],
+      "turn/start": [
+        [
+          TURN_ACK,
+          notify(
+            "approval/requested",
+            approval("a", 0, { availableChoices: [{ choiceId: "stop", decision: "abort", scope: "once" }] }),
+          ),
+        ],
+      ],
       "approval/decide": [[{ reply: {} }, done()]],
     }),
     async run(play) {
@@ -751,7 +895,15 @@ const requests: MuseCase[] = [
   {
     name: "approval without a usable choice ends the connection",
     script: provider({
-      "turn/start": [[TURN_ACK, notify("approval/requested", approval("a", 0, { availableChoices: [{ choiceId: "all", decision: "approved", scope: "session" }] }))]],
+      "turn/start": [
+        [
+          TURN_ACK,
+          notify(
+            "approval/requested",
+            approval("a", 0, { availableChoices: [{ choiceId: "all", decision: "approved", scope: "session" }] }),
+          ),
+        ],
+      ],
     }),
     async run(play) {
       play.answers.set(APPROVAL, [{ decision: "accept" }]);
@@ -787,7 +939,9 @@ const requests: MuseCase[] = [
     name: "approval answer refused after the turn is ignored",
     script: provider({
       "turn/start": [[TURN_ACK, notify("approval/requested", approval("a", 0))]],
-      "approval/decide": [[done(), { wait: 80 }, { fail: { code: -32000, message: "gone", data: { kind: "approval" } } }, { wait: 80 }]],
+      "approval/decide": [
+        [done(), { wait: 80 }, { fail: { code: -32000, message: "gone", data: { kind: "approval" } } }, { wait: 80 }],
+      ],
     }),
     async run(play) {
       play.answers.set(APPROVAL, [{ decision: "accept" }]);
@@ -799,7 +953,11 @@ const requests: MuseCase[] = [
   },
   {
     name: "invalid approval ends the connection",
-    script: provider({ "turn/start": [[TURN_ACK, notify("approval/requested", approval("a", 0, { subject: { kind: "command", command: null } }))]] }),
+    script: provider({
+      "turn/start": [
+        [TURN_ACK, notify("approval/requested", approval("a", 0, { subject: { kind: "command", command: null } }))],
+      ],
+    }),
     async run(play) {
       await play.open();
       await play.turn("hello");
@@ -814,7 +972,13 @@ const requests: MuseCase[] = [
           TURN_ACK,
           notify("userInput/requested", {
             userInputId: "q1",
-            questions: [question("color", "Which color?"), question("many", "Which colors?", "multiple"), question("free", "Which name?"), question("password", "What is your password?"), question("none", "Skip?")],
+            questions: [
+              question("color", "Which color?"),
+              question("many", "Which colors?", "multiple"),
+              question("free", "Which name?"),
+              question("password", "What is your password?"),
+              question("none", "Skip?"),
+            ],
           }),
           notify("userInput/requested", { userInputId: "q1", questions: [] }),
         ],
@@ -823,7 +987,12 @@ const requests: MuseCase[] = [
     }),
     async run(play) {
       play.answers.set(QUESTION, [
-        answered({ color: ["Red", "but dark"], many: ["Red", "Blue", "x", "y"], free: ["Ada", "Eve"], password: ["pw"] }),
+        answered({
+          color: ["Red", "but dark"],
+          many: ["Red", "Blue", "x", "y"],
+          free: ["Ada", "Eve"],
+          password: ["pw"],
+        }),
       ]);
       await play.open();
       await play.turn("hello");
@@ -855,7 +1024,11 @@ const requests: MuseCase[] = [
   },
   {
     name: "invalid question ends the connection",
-    script: provider({ "turn/start": [[TURN_ACK, notify("userInput/requested", { userInputId: "q", questions: [question("a", "A?", "some")] })]] }),
+    script: provider({
+      "turn/start": [
+        [TURN_ACK, notify("userInput/requested", { userInputId: "q", questions: [question("a", "A?", "some")] })],
+      ],
+    }),
     async run(play) {
       await play.open();
       await play.turn("hello");
@@ -929,7 +1102,8 @@ const compaction: MuseCase[] = [
   },
 ];
 
-const textItem = (id: string, text: string, fields: Entry = {}) => item(id, "agentMessage", 1, "completed", { text, ...fields });
+const textItem = (id: string, text: string, fields: Entry = {}) =>
+  item(id, "agentMessage", 1, "completed", { text, ...fields });
 const gapCase = (name: string, gap: Entry, pages: ScriptedAction[][], until: string): MuseCase => ({
   name: `gap: ${name}`,
   script: provider({
@@ -954,21 +1128,52 @@ const pageItem = (cursor: string | undefined, id: string, text: string) =>
   pageEvent("item/completed", { ...(cursor ? { viewCursor: cursor } : {}), item: textItem(id, text) });
 
 const gaps: MuseCase[] = [
-  gapCase("replay", { after: "c0", next: "c5" }, [
-    [page([pageItem("c1", "p1", "page one"), pageItem("c2", "p2", "page two")], "n1")],
-    [page([pageItem(undefined, "p3", "page three"), pageItem("c5", "p5", "not replayed")], "n2")],
-  ], "turn/completed"),
+  gapCase(
+    "replay",
+    { after: "c0", next: "c5" },
+    [
+      [page([pageItem("c1", "p1", "page one"), pageItem("c2", "p2", "page two")], "n1")],
+      [page([pageItem(undefined, "p3", "page three"), pageItem("c5", "p5", "not replayed")], "n2")],
+    ],
+    "turn/completed",
+  ),
   gapCase("no next page", { after: "c0", next: "c5" }, [[page([pageItem("c1", "p1", "page one")])]], "exit"),
   gapCase("same page again", { after: "c0", next: "c5" }, [[page([pageItem("c1", "p1", "page one")], "c0")]], "exit"),
-  gapCase("another session", { after: "c0", next: "c5" }, [[page([pageItem("c1", "p1", "page one"), pageEvent("item/completed", { sessionId: "other", viewCursor: "c2" })], "n")]], "exit"),
-  gapCase("invalid page", { after: "c0", next: "c5" }, [[{ reply: { events: [pageItem("c1", "p1", "page one"), { method: 1 }], nextCursor: null } }]], "exit"),
+  gapCase(
+    "another session",
+    { after: "c0", next: "c5" },
+    [
+      [
+        page(
+          [pageItem("c1", "p1", "page one"), pageEvent("item/completed", { sessionId: "other", viewCursor: "c2" })],
+          "n",
+        ),
+      ],
+    ],
+    "exit",
+  ),
+  gapCase(
+    "invalid page",
+    { after: "c0", next: "c5" },
+    [[{ reply: { events: [pageItem("c1", "p1", "page one"), { method: 1 }], nextCursor: null } }]],
+    "exit",
+  ),
   gapCase("page without a cursor field", { after: "c0", next: "c5" }, [[{ reply: { events: [] } }]], "exit"),
   gapCase("empty start", { after: "", next: "c5" }, [[page([])]], "exit"),
   gapCase("no end", { after: "c0" }, [[page([])]], "exit"),
-  gapCase("page error", { after: "c0", next: "c5" }, [[{ fail: { code: -32000, message: "no page", data: { kind: "view" } } }]], "exit"),
+  gapCase(
+    "page error",
+    { after: "c0", next: "c5" },
+    [[{ fail: { code: -32000, message: "no page", data: { kind: "view" } } }]],
+    "exit",
+  ),
 ];
 
-const historyCase = (name: string, on: ScriptedProvider["on"], options: Partial<MuseProviderOptions> = {}): MuseCase => ({
+const historyCase = (
+  name: string,
+  on: ScriptedProvider["on"],
+  options: Partial<MuseProviderOptions> = {},
+): MuseCase => ({
   name: `history: ${name}`,
   script: provider(on),
   options,
@@ -983,18 +1188,34 @@ const historyCase = (name: string, on: ScriptedProvider["on"], options: Partial<
 });
 const inTurn = (turnId: string | null | undefined, id: string, revision: number, text: string) =>
   pageEvent("item/completed", { item: item(id, "agentMessage", revision, "completed", { turnId, text }) });
-const ended = (turnId: string, terminal: string, fields: Entry = {}) => pageEvent("turn/completed", { turnId, terminal, ...fields });
+const ended = (turnId: string, terminal: string, fields: Entry = {}) =>
+  pageEvent("turn/completed", { turnId, terminal, ...fields });
 const REPLY_HISTORY = (history: unknown) => ({ "session/read": [[session(history)]] });
 
 const histories: MuseCase[] = [
-  historyCase("pages", {
-    "view/page": [
-      [page([inTurn("t1", "a", 1, "first"), inTurn("t1", "b", 1, "second"), ended("t1", "completed")], "n1")],
-      [page([inTurn("t1", "a", 2, `first ${SECRET} Bearer abcdef123456`), inTurn("t2", "c", 1, "third"), ended("t3", "cancelled"), ended("t4", "failed", { reason: "x" }), ended("t2", "lost")], "n2")],
-      [page([inTurn(null, "d", 1, "no turn"), inTurn("t2", "c", 1, "old"), pageEvent("other/event", {})])],
-      [page([inTurn("t1", "a", 1, "first"), ended("t1", "completed"), ended("t5", "completed")])],
-    ],
-  }, { apiKey: () => SECRET }),
+  historyCase(
+    "pages",
+    {
+      "view/page": [
+        [page([inTurn("t1", "a", 1, "first"), inTurn("t1", "b", 1, "second"), ended("t1", "completed")], "n1")],
+        [
+          page(
+            [
+              inTurn("t1", "a", 2, `first ${SECRET} Bearer abcdef123456`),
+              inTurn("t2", "c", 1, "third"),
+              ended("t3", "cancelled"),
+              ended("t4", "failed", { reason: "x" }),
+              ended("t2", "lost"),
+            ],
+            "n2",
+          ),
+        ],
+        [page([inTurn(null, "d", 1, "no turn"), inTurn("t2", "c", 1, "old"), pageEvent("other/event", {})])],
+        [page([inTurn("t1", "a", 1, "first"), ended("t1", "completed"), ended("t5", "completed")])],
+      ],
+    },
+    { apiKey: () => SECRET },
+  ),
   historyCase("cursor repeats", { "view/page": [[page([], "n1")]] }),
   historyCase("another session", { "view/page": [[page([pageEvent("item/completed", { sessionId: "other" })])]] }),
   historyCase("invalid item", { "view/page": [[page([pageEvent("item/completed", { item: { itemId: "a" } })])]] }),
@@ -1002,8 +1223,14 @@ const histories: MuseCase[] = [
   historyCase("no cursor field", { "view/page": [[{ reply: { events: [] } }]] }),
   historyCase("missing", { "session/read": [[session()]] }),
   historyCase("no snapshot field", REPLY_HISTORY({ mode: "inline", items: [] })),
-  historyCase("another owner", { "session/read": [[{ reply: { session: { sessionId: "other" }, history: { mode: "inline", items: [], snapshot: null } } }]] }),
-  historyCase("read error", { "session/read": [[{ fail: { code: -32000, message: "no session", data: { kind: "session" } } }]] }),
+  historyCase("another owner", {
+    "session/read": [
+      [{ reply: { session: { sessionId: "other" }, history: { mode: "inline", items: [], snapshot: null } } }],
+    ],
+  }),
+  historyCase("read error", {
+    "session/read": [[{ fail: { code: -32000, message: "no session", data: { kind: "session" } } }]],
+  }),
   {
     name: "history without a thread starts the provider",
     script: provider({ "view/page": [[page([inTurn("t1", "a", 1, "first")])]] }),
@@ -1014,28 +1241,53 @@ const histories: MuseCase[] = [
     },
   },
   ...[
-    ["snapshot", { mode: "snapshot", items: null, snapshot: { schemaVersion: 1, state: { items: [textItem("s", "from snapshot")] } } }],
-    ["snapshot of another version", { mode: "snapshot", items: null, snapshot: { schemaVersion: 2, state: { items: [textItem("s", "from snapshot")] } } }],
+    [
+      "snapshot",
+      {
+        mode: "snapshot",
+        items: null,
+        snapshot: { schemaVersion: 1, state: { items: [textItem("s", "from snapshot")] } },
+      },
+    ],
+    [
+      "snapshot of another version",
+      {
+        mode: "snapshot",
+        items: null,
+        snapshot: { schemaVersion: 2, state: { items: [textItem("s", "from snapshot")] } },
+      },
+    ],
     ["paged", { mode: "paged", items: null, snapshot: null }],
     ["missing", undefined],
-  ].map(([label, history]): MuseCase => ({
-    name: `turn end reads history: ${label}`,
-    script: provider({
-      "session/read": [[session(history)]],
-      "view/page": [[page([pageEvent("item/completed", { item: item("p", "agentMessage", 1, "completed", { text: "from page" }) }), ended("$turn", "completed")])]],
+  ].map(
+    ([label, history]): MuseCase => ({
+      name: `turn end reads history: ${label}`,
+      script: provider({
+        "session/read": [[session(history)]],
+        "view/page": [
+          [
+            page([
+              pageEvent("item/completed", { item: item("p", "agentMessage", 1, "completed", { text: "from page" }) }),
+              ended("$turn", "completed"),
+            ]),
+          ],
+        ],
+      }),
+      async run(play) {
+        await play.open();
+        await play.turn("hello");
+        await play.until(history === undefined ? "exit" : "turn/completed");
+      },
     }),
-    async run(play) {
-      await play.open();
-      await play.turn("hello");
-      await play.until(history === undefined ? "exit" : "turn/completed");
-    },
-  })),
+  ),
 ];
 
 const endings: MuseCase[] = [
   {
     name: "process ends in a turn",
-    script: provider({ "turn/start": [[TURN_ACK, notify("approval/requested", approval("a", 0)), { wait: 50 }, { exit: 2 }]] }),
+    script: provider({
+      "turn/start": [[TURN_ACK, notify("approval/requested", approval("a", 0)), { wait: 50 }, { exit: 2 }]],
+    }),
     async run(play) {
       await play.open();
       await play.turn("hello");
@@ -1060,28 +1312,32 @@ const endings: MuseCase[] = [
     ["unknown answer", '{"jsonrpc":"2.0","id":999,"result":{}}'],
     ["bad request id", '{"jsonrpc":"2.0","id":0,"method":"approval/request"}'],
     ["answer without an id", '{"jsonrpc":"2.0","result":{}}'],
-  ].map(([label, raw]): MuseCase => ({
-    name: `bad frame ends the connection: ${label}`,
-    script: provider({ "turn/start": [[TURN_ACK, { raw: "" }, { raw: raw ?? "" }]] }),
-    async run(play) {
-      await play.open();
-      await play.turn("hello");
-      await play.until("exit");
-    },
-  })),
+  ].map(
+    ([label, raw]): MuseCase => ({
+      name: `bad frame ends the connection: ${label}`,
+      script: provider({ "turn/start": [[TURN_ACK, { raw: "" }, { raw: raw ?? "" }]] }),
+      async run(play) {
+        await play.open();
+        await play.turn("hello");
+        await play.until("exit");
+      },
+    }),
+  ),
   ...[
     ["result and error", '"result":{},"error":{}'],
     ["neither", '"other":1'],
     ["result is not an object", '"result":[1]'],
     ["bad error", '"error":{"code":1,"message":"x"}'],
-  ].map(([label, body]): MuseCase => ({
-    name: `bad answer: ${label}`,
-    script: provider({ "model/list": [[{ raw: `{"jsonrpc":"2.0","id":2,${body}}` }]] }),
-    async run(play) {
-      await play.call("model/list");
-      await new Promise((resolve) => setTimeout(resolve, 50));
-    },
-  })),
+  ].map(
+    ([label, body]): MuseCase => ({
+      name: `bad answer: ${label}`,
+      script: provider({ "model/list": [[{ raw: `{"jsonrpc":"2.0","id":2,${body}}` }]] }),
+      async run(play) {
+        await play.call("model/list");
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      },
+    }),
+  ),
   {
     name: "stop in a turn",
     script: provider({ "turn/start": [[TURN_ACK, notify("approval/requested", approval("a", 0))]] }),
@@ -1096,7 +1352,16 @@ const endings: MuseCase[] = [
   },
   {
     name: "diagnostics hide secrets",
-    script: provider({ "turn/start": [[{ stderr: `error: ${SECRET} Bearer abcdef123456\n\u001b[31mred\u001b[0m\npart` }, TURN_ACK, { wait: 50 }, done()]] }),
+    script: provider({
+      "turn/start": [
+        [
+          { stderr: `error: ${SECRET} Bearer abcdef123456\n\u001b[31mred\u001b[0m\npart` },
+          TURN_ACK,
+          { wait: 50 },
+          done(),
+        ],
+      ],
+    }),
     options: { apiKey: () => SECRET },
     async run(play) {
       await play.open();
@@ -1109,7 +1374,8 @@ const endings: MuseCase[] = [
 
 const FIRST_KEY = "first-meta-value-123456";
 let currentKey = FIRST_KEY;
-const message = (revision: number, status: string, text: string) => item("m", "agentMessage", revision, status, { text });
+const message = (revision: number, status: string, text: string) =>
+  item("m", "agentMessage", revision, status, { text });
 const reviewed: MuseCase[] = [
   {
     name: "line separators in every direction",
@@ -1123,7 +1389,9 @@ const reviewed: MuseCase[] = [
           done("failed", { error: { message: "a\u2028b" }, reason: "a\u2029b" }),
         ],
       ],
-      "view/page": [[page([pageEvent("item/completed", { item: { ...message(1, "completed", "a\u2028b"), turnId: "t" } })])]],
+      "view/page": [
+        [page([pageEvent("item/completed", { item: { ...message(1, "completed", "a\u2028b"), turnId: "t" } })])],
+      ],
     }),
     async run(play) {
       await play.open();

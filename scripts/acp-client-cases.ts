@@ -6,6 +6,7 @@ import type { AcpProviderOptions } from "../src/backend/acp-shared";
 import type { AgentClient } from "../src/backend/agent-client";
 import type { AgentCliInfo } from "../src/backend/cli";
 import { runCauseEffect } from "../src/backend/effect-boundary";
+import type { JsonValue } from "../src/backend/native-guards-types";
 import { type AppServerRequest, decodeRecordResponse, getRecord, getString } from "../src/backend/protocol";
 import { ACP_CASES } from "./acp-client-case-list";
 
@@ -21,7 +22,7 @@ export interface AcpCaseRun {
   call(method: string, params?: DynamicRecord): Promise<DynamicRecord | null>;
   open(params?: DynamicRecord): Promise<string>;
   turn(threadId: string, text: string, params?: DynamicRecord): Promise<void>;
-  effect(name: string, run: () => Effect.Effect<unknown, unknown> | undefined): Promise<unknown>;
+  effect(name: string, run: () => Effect.Effect<unknown, { readonly cause: unknown }> | undefined): Promise<unknown>;
   note(name: string, value: unknown): void;
   until(label: string, done: () => boolean): Promise<void>;
   ended(count: number): Promise<void>;
@@ -52,7 +53,7 @@ const REPLACEMENTS: ReadonlyArray<readonly [RegExp, string]> = [
   [/"(startedAt|completedAt|startedAtMs|completedAtMs|durationMs|updatedAt|createdAt)":\d+(?:\.\d+)?/gu, '"$1":0'],
 ];
 
-function settled(value: unknown, folder: string): unknown {
+function settled(value: unknown, folder: string): JsonValue {
   let text = JSON.stringify(value ?? null)
     .split(folder)
     .join("<folder>")
@@ -208,7 +209,8 @@ export async function runAcpCase(test: AcpCase, make: MakeAcpClient, root: strin
     agentGot: (method, total = 1) =>
       waitUntil(
         `${total} ${method}`,
-        async () => (await agentLog()).filter((entry) => isDynamicRecord(entry) && entry.method === method).length >= total,
+        async () =>
+          (await agentLog()).filter((entry) => isDynamicRecord(entry) && entry.method === method).length >= total,
       ),
     bridge: async (calls) => {
       const opened = (await agentLog()).filter(isDynamicRecord).findLast((entry) => entry.method === "session/new");

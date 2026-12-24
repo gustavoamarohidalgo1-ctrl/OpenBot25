@@ -12,6 +12,10 @@ import { runCauseEffect } from "../src/backend/effect-boundary";
 import { decodeRecordResponse } from "../src/backend/protocol";
 import { providerProcessIds } from "../src/backend/provider-processes";
 
+interface ListenMethod {
+  apply(server: Server, input: unknown[]): Server;
+}
+
 const OUT = resolve(import.meta.dirname, "../.openbot-build/claude-client-safety-e2e");
 const CLI_HOME = "OPENBOT_SAFETY_CLI_HOME";
 const FALLBACK_KEY = "stand-in-fallback-key";
@@ -235,16 +239,20 @@ const checks: Record<string, () => Promise<unknown>> = {
   async stopWhileAThreadOpens() {
     const listening = new Set<Server>();
     const listen = Server.prototype.listen;
+    const listenMethod: ListenMethod = listen;
     Server.prototype.listen = function (this: Server, ...input: unknown[]) {
       listening.add(this);
       this.once("close", () => listening.delete(this));
-      return Reflect.apply(listen, this, input);
+      return listenMethod.apply(this, input);
     };
     const servers = ["one", "two", "three"].map((name) => server(name, "/usr"));
     const refused: boolean[] = [];
     for (const wait of [0, 5, 15, 60]) {
       const session = await openSession({ mcpServers: () => servers });
-      const starting = session.start().then(() => false, () => true);
+      const starting = session.start().then(
+        () => false,
+        () => true,
+      );
       await settle(wait);
       await session.close();
       refused.push(await starting);
@@ -261,13 +269,14 @@ const checks: Record<string, () => Promise<unknown>> = {
 const cliHome = process.env[CLI_HOME];
 if (cliHome) runStandInCli(cliHome);
 else {
-  const results: DynamicRecord = {};
+  let results: DynamicRecord = {};
   let ok = true;
   for (const [name, check] of Object.entries(checks)) {
-    results[name] = await check().catch((error: unknown) => {
+    const outcome = await check().catch((error: unknown) => {
       ok = false;
       return { failure: String(error).slice(0, 900) };
     });
+    results = { ...results, [name]: outcome };
   }
   await mkdir(OUT, { recursive: true });
   await writeFile(join(OUT, "report.json"), `${JSON.stringify({ ok, results }, null, 2)}\n`);

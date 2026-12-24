@@ -80,7 +80,14 @@ const OPTIONS = [
 const permission = (toolCallId: string, fields: DynamicRecord = {}, more: DynamicRecord = {}) => ({
   request: "session/request_permission",
   params: {
-    toolCall: { toolCallId, title: "Run pwd", kind: "execute", status: "pending", rawInput: { command: "pwd" }, ...fields },
+    toolCall: {
+      toolCallId,
+      title: "Run pwd",
+      kind: "execute",
+      status: "pending",
+      rawInput: { command: "pwd" },
+      ...fields,
+    },
     options: OPTIONS,
   },
   ...more,
@@ -88,7 +95,10 @@ const permission = (toolCallId: string, fields: DynamicRecord = {}, more: Dynami
 const accept = () => ({ decision: "accept" });
 const decline = () => ({ decision: "decline" });
 
-const nested = (depth: number): unknown => (depth === 0 ? "x" : { a: nested(depth - 1) });
+interface NestedValue {
+  readonly a: string | NestedValue;
+}
+const nested = (depth: number): string | NestedValue => (depth === 0 ? "x" : { a: nested(depth - 1) });
 const begin = (run: AcpCaseRun, threadId: string, clientTurnId: string, text: string) =>
   run.call("turn/start", { threadId, clientTurnId, input: [{ type: "text", text }] });
 const HELD = { header: "zebra-lamp-4417-qq", url: "team=quiet-otter-9921-ww", env: "copper-finch-5530-ee" };
@@ -124,7 +134,10 @@ const PROMPTS = {
   ],
   "tool-fails": [
     tool("f1"),
-    toolUpdate("f1", { status: "failed", content: [{ type: "content", content: { type: "text", text: "no such file" } }] }),
+    toolUpdate("f1", {
+      status: "failed",
+      content: [{ type: "content", content: { type: "text", text: "no such file" } }],
+    }),
     say("It failed."),
     end,
   ],
@@ -150,7 +163,13 @@ const PROMPTS = {
     },
   ],
   "send-picture": [
-    { update: { sessionUpdate: "agent_message_chunk", messageId: "m1", content: { type: "image", data: PNG, mimeType: "image/png" } } },
+    {
+      update: {
+        sessionUpdate: "agent_message_chunk",
+        messageId: "m1",
+        content: { type: "image", data: PNG, mimeType: "image/png" },
+      },
+    },
     end,
   ],
   "answer-nothing": [end],
@@ -163,7 +182,7 @@ const PROMPTS = {
   "raw-noise": [{ raw: "not json at all" }, { raw: "" }, say("Still here."), end],
   "stderr-secret": [{ stderr: "using key sk-case-ñandú-secret now" }, { wait: 40 }, say("Ok."), end],
   "other-session": [{ sessionId: "stranger", ...say("Not for you.") }, say("For you."), end],
-  "commands": [
+  commands: [
     { update: { sessionUpdate: "available_commands_update", availableCommands: [{ name: "init", description: "x" }] } },
     { update: { sessionUpdate: "current_mode_update", currentModeId: "plan" } },
     { update: { sessionUpdate: "config_option_update", configOptions: CONFIG } },
@@ -203,7 +222,13 @@ const flavorCases = Object.entries(flavors).map(
   ([name, [provider, flavor]]): AcpCase => ({
     name: `prompts-${name}`,
     plan: { config: CONFIG, prompts: PROMPTS },
-    options: () => ({ provider, flavor, redactValues: () => ["case-ñandú-secret"], turnStallMs: 4_000, firstUpdateMs: 1_500 }),
+    options: () => ({
+      provider,
+      flavor,
+      redactValues: () => ["case-ñandú-secret"],
+      turnStallMs: 4_000,
+      firstUpdateMs: 1_500,
+    }),
     run: everyPrompt,
   }),
 );
@@ -263,7 +288,9 @@ const NAMESPACES = [
   {
     type: "namespace",
     name: "openbot",
-    tools: [{ type: "function", name: "greet", description: "Greets.", inputSchema: { type: "object", properties: {} } }],
+    tools: [
+      { type: "function", name: "greet", description: "Greets.", inputSchema: { type: "object", properties: {} } },
+    ],
   },
 ];
 
@@ -283,8 +310,7 @@ const cases: readonly AcpCase[] = [
     name: "start-options",
     plan: { config: CONFIG, authMethods: [{ id: "key", name: "Key" }], prompts: PROMPTS },
     options: () => ({
-      authenticate: (agent) =>
-        providerCall(() => agent.authenticate({ methodId: "key" })).pipe(Effect.asVoid),
+      authenticate: (agent) => providerCall(() => agent.authenticate({ methodId: "key" })).pipe(Effect.asVoid),
       readAccount: (agent) =>
         providerCall(() => agent.extMethod("case/account", {})).pipe(
           Effect.as({ email: "case@example.com", planType: "pro" }),
@@ -307,11 +333,17 @@ const cases: readonly AcpCase[] = [
       encodesModelIds: "whole",
       readRateLimits: (_agent, model) =>
         Effect.succeed({
-          rateLimits: { limitId: String(model), primary: { usedPercent: 12, windowDurationMins: 60, resetsAt: 1 }, secondary: null },
+          rateLimits: {
+            limitId: String(model),
+            primary: { usedPercent: 12, windowDurationMins: 60, resetsAt: 1 },
+            secondary: null,
+          },
           rateLimitsByLimitId: null,
         }),
       customEndpoint: (model) =>
-        model === "case/one" ? { name: "Local ñ", host: "localhost", hasCredentials: false, contextWindow: 4096 } : null,
+        model === "case/one"
+          ? { name: "Local ñ", host: "localhost", hasCredentials: false, contextWindow: 4096 }
+          : null,
       localModel: (model) => model === "case/one",
       carriedSessionId: (id) => Effect.succeed(`carried-${id}`),
     }),
@@ -320,7 +352,9 @@ const cases: readonly AcpCase[] = [
       const listed = await run.call("model/list");
       await run.call("account/read");
       const models = Array.isArray(listed?.data) ? listed.data.filter(isDynamicRecord) : [];
-      const model = String(models.find((entry) => String(entry.displayName ?? entry.name).includes("One"))?.id ?? "case/one");
+      const model = String(
+        models.find((entry) => String(entry.displayName ?? entry.name).includes("One"))?.id ?? "case/one",
+      );
       const id = await run.open({ model });
       await run.call("account/rateLimits/read", { model });
       await run.turn(id, "say-plain", { model, effort: "high" });
@@ -364,7 +398,10 @@ const cases: readonly AcpCase[] = [
     name: "process-dies-in-turn",
     plan: {
       config: CONFIG,
-      prompts: { die: [say("Starting"), { stderr: "Error: out of memory sk-case-ñandú-secret" }, { wait: 40 }, { exit: 7 }], ...PROMPTS },
+      prompts: {
+        die: [say("Starting"), { stderr: "Error: out of memory sk-case-ñandú-secret" }, { wait: 40 }, { exit: 7 }],
+        ...PROMPTS,
+      },
     },
     options: () => ({ redactValues: () => ["case-ñandú-secret"], causeLine: (line) => line.includes("out of memory") }),
     run: async (run) => {
@@ -415,7 +452,10 @@ const cases: readonly AcpCase[] = [
   },
   {
     name: "signed-out",
-    plan: { config: CONFIG, replies: { "session/new": { error: { code: -32000, message: "Authentication required" } } } },
+    plan: {
+      config: CONFIG,
+      replies: { "session/new": { error: { code: -32000, message: "Authentication required" } } },
+    },
     options: () => ({ flavor: { authRequiredSignsOut: true } }),
     run: async (run) => {
       await run.call("initialize");
@@ -426,7 +466,10 @@ const cases: readonly AcpCase[] = [
   },
   {
     name: "signed-out-plain",
-    plan: { config: CONFIG, replies: { "session/new": { error: { code: -32000, message: "Authentication required" } } } },
+    plan: {
+      config: CONFIG,
+      replies: { "session/new": { error: { code: -32000, message: "Authentication required" } } },
+    },
     run: async (run) => {
       await run.call("initialize");
       await run.call("account/read");
@@ -488,7 +531,12 @@ const cases: readonly AcpCase[] = [
         ask: [
           tool("p1"),
           permission("p1"),
-          permission("p2", { kind: "edit", title: "Write a.txt", rawInput: { path: "a.txt" }, locations: [{ path: "/work/a.txt" }] }),
+          permission("p2", {
+            kind: "edit",
+            title: "Write a.txt",
+            rawInput: { path: "a.txt" },
+            locations: [{ path: "/work/a.txt" }],
+          }),
           permission("p3", { kind: "fetch", title: "Open page", rawInput: { url: "https://example.com" } }),
           permission("p4", { kind: "other", title: "Something", rawInput: { value: "ñ 🙂 \\" } }),
           say("Done."),
@@ -499,7 +547,10 @@ const cases: readonly AcpCase[] = [
     answers: {
       "item/commandExecution/requestApproval": accept,
       "item/fileChange/requestApproval": accept,
-      "item/permissions/requestApproval": ({ params }: AppServerRequest) => ({ permissions: isDynamicRecord(params) ? params.permissions : {}, scope: "turn" }),
+      "item/permissions/requestApproval": ({ params }: AppServerRequest) => ({
+        permissions: isDynamicRecord(params) ? params.permissions : {},
+        scope: "turn",
+      }),
     },
     run: async (run) => run.turn(await openThread(run), "ask"),
   },
@@ -507,7 +558,16 @@ const cases: readonly AcpCase[] = [
     name: "permissions-decline",
     plan: {
       config: CONFIG,
-      prompts: { ask: [tool("p1"), permission("p1"), permission("p2", { kind: "edit" }), permission("p3", { kind: "other" }), say("Ok."), end] },
+      prompts: {
+        ask: [
+          tool("p1"),
+          permission("p1"),
+          permission("p2", { kind: "edit" }),
+          permission("p3", { kind: "other" }),
+          say("Ok."),
+          end,
+        ],
+      },
     },
     answers: {
       "item/commandExecution/requestApproval": decline,
@@ -518,12 +578,21 @@ const cases: readonly AcpCase[] = [
   },
   {
     name: "permission-withdrawn",
-    plan: { config: CONFIG, prompts: { ask: [tool("p1"), permission("p1", {}, { cancelAfter: 80 }), say("Went on."), end] } },
+    plan: {
+      config: CONFIG,
+      prompts: { ask: [tool("p1"), permission("p1", {}, { cancelAfter: 80 }), say("Went on."), end] },
+    },
     run: async (run) => run.turn(await openThread(run), "ask"),
   },
   {
     name: "permission-interrupt",
-    plan: { config: CONFIG, prompts: { ask: [tool("p1"), permission("p1", {}, { free: true }), { until: "session/cancel" }, { end: "cancelled" }], ...PROMPTS } },
+    plan: {
+      config: CONFIG,
+      prompts: {
+        ask: [tool("p1"), permission("p1", {}, { free: true }), { until: "session/cancel" }, { end: "cancelled" }],
+        ...PROMPTS,
+      },
+    },
     run: async (run) => {
       const id = await openThread(run);
       const turn = run.turn(id, "ask");
@@ -561,15 +630,25 @@ const cases: readonly AcpCase[] = [
           end,
         ],
         link: [
-          { request: "elicitation/create", params: { mode: "url", message: "Sign in", url: "https://example.com/x", elicitationId: "e" } },
+          {
+            request: "elicitation/create",
+            params: { mode: "url", message: "Sign in", url: "https://example.com/x", elicitationId: "e" },
+          },
           say("Ok."),
           end,
         ],
-        strange: [{ request: "case/unknown", params: { a: 1 } }, { notify: "case/notice", params: { b: 2 } }, say("Ok."), end],
+        strange: [
+          { request: "case/unknown", params: { a: 1 } },
+          { notify: "case/notice", params: { b: 2 } },
+          say("Ok."),
+          end,
+        ],
       },
     },
     answers: {
-      "item/tool/requestUserInput": () => ({ answers: { size: { answers: ["L"] }, count: { answers: ["3"] }, gift: { answers: ["Yes"] } } }),
+      "item/tool/requestUserInput": () => ({
+        answers: { size: { answers: ["L"] }, count: { answers: ["3"] }, gift: { answers: ["Yes"] } },
+      }),
     },
     run: async (run) => {
       const id = await openThread(run);
@@ -578,7 +657,10 @@ const cases: readonly AcpCase[] = [
   },
   {
     name: "interrupt-plain",
-    plan: { config: CONFIG, prompts: { long: [say("Working"), { until: "session/cancel" }, say(" more"), { end: "cancelled" }], ...PROMPTS } },
+    plan: {
+      config: CONFIG,
+      prompts: { long: [say("Working"), { until: "session/cancel" }, say(" more"), { end: "cancelled" }], ...PROMPTS },
+    },
     run: async (run) => {
       const id = await openThread(run);
       const turn = run.turn(id, "long");
@@ -605,7 +687,10 @@ const cases: readonly AcpCase[] = [
   },
   {
     name: "stall",
-    plan: { config: CONFIG, prompts: { quiet: [say("Hm"), { until: "session/cancel" }, { end: "cancelled" }], ...PROMPTS } },
+    plan: {
+      config: CONFIG,
+      prompts: { quiet: [say("Hm"), { until: "session/cancel" }, { end: "cancelled" }], ...PROMPTS },
+    },
     options: () => ({ turnStallMs: 600 }),
     run: async (run) => {
       const id = await openThread(run);
@@ -667,18 +752,38 @@ const cases: readonly AcpCase[] = [
   },
   {
     name: "resume-loads",
-    plan: { config: CONFIG, capabilities: { loadSession: true }, prompts: PROMPTS, replies: { "session/load": [{ steps: [say("Old answer"), think("Old thought")], result: { configOptions: CONFIG } }] } },
+    plan: {
+      config: CONFIG,
+      capabilities: { loadSession: true },
+      prompts: PROMPTS,
+      replies: {
+        "session/load": [{ steps: [say("Old answer"), think("Old thought")], result: { configOptions: CONFIG } }],
+      },
+    },
     run: async (run) => {
       await run.call("initialize");
       await run.call("thread/resume", { threadId: "older", cwd: run.folder, model: "default", dynamicTools: [] });
       await run.turn("older", "say-plain");
-      await run.call("thread/resume", { threadId: "older", cwd: run.folder, model: "case/two", effort: "high", dynamicTools: [] });
+      await run.call("thread/resume", {
+        threadId: "older",
+        cwd: run.folder,
+        model: "case/two",
+        effort: "high",
+        dynamicTools: [],
+      });
       await run.turn("older", "say-plain");
     },
   },
   {
     name: "resume-missing",
-    plan: { config: CONFIG, prompts: PROMPTS, replies: { "session/resume": { error: { code: -32002, message: "Session not found: older" } }, "session/load": { error: { code: -32002, message: "Session not found: older" } } } },
+    plan: {
+      config: CONFIG,
+      prompts: PROMPTS,
+      replies: {
+        "session/resume": { error: { code: -32002, message: "Session not found: older" } },
+        "session/load": { error: { code: -32002, message: "Session not found: older" } },
+      },
+    },
     run: async (run) => {
       await run.call("initialize");
       await run.call("thread/resume", { threadId: "older", cwd: run.folder, model: "default", dynamicTools: [] });
@@ -688,7 +793,13 @@ const cases: readonly AcpCase[] = [
   },
   {
     name: "prompt-session-missing",
-    plan: { config: CONFIG, prompts: { gone: [[{ error: { code: -32002, message: "Session not found: case-session-2" } }], [say("Back."), end]], ...PROMPTS } },
+    plan: {
+      config: CONFIG,
+      prompts: {
+        gone: [[{ error: { code: -32002, message: "Session not found: case-session-2" } }], [say("Back."), end]],
+        ...PROMPTS,
+      },
+    },
     run: async (run) => {
       const id = await openThread(run);
       await run.turn(id, "gone");
@@ -700,8 +811,16 @@ const cases: readonly AcpCase[] = [
     plan: { config: CONFIG, prompts: PROMPTS },
     run: async (run) => {
       const id = await openThread(run);
-      await run.call("turn/start", { threadId: id, clientTurnId: "turn-1", input: [{ type: "text", text: "stderr-secret" }] });
-      await run.call("turn/start", { threadId: id, clientTurnId: "turn-2", input: [{ type: "text", text: "say-plain" }] });
+      await run.call("turn/start", {
+        threadId: id,
+        clientTurnId: "turn-1",
+        input: [{ type: "text", text: "stderr-secret" }],
+      });
+      await run.call("turn/start", {
+        threadId: id,
+        clientTurnId: "turn-2",
+        input: [{ type: "text", text: "say-plain" }],
+      });
       await run.ended(1);
     },
   },
@@ -709,7 +828,18 @@ const cases: readonly AcpCase[] = [
     name: "background-turn",
     plan: {
       config: CONFIG,
-      prompts: { later: [say("Now."), end, { wait: 150 }, say("Later."), tool("b1"), toolUpdate("b1", { status: "completed" }), say("Finished.", "m9")], ...PROMPTS },
+      prompts: {
+        later: [
+          say("Now."),
+          end,
+          { wait: 150 },
+          say("Later."),
+          tool("b1"),
+          toolUpdate("b1", { status: "completed" }),
+          say("Finished.", "m9"),
+        ],
+        ...PROMPTS,
+      },
     },
     options: () => ({ flavor: { streamAnswerBeforePromptReturns: true } }),
     run: async (run) => {
@@ -748,7 +878,11 @@ const cases: readonly AcpCase[] = [
     name: "input-kinds",
     plan: {
       config: CONFIG,
-      capabilities: { loadSession: true, promptCapabilities: { image: true, audio: true, embeddedContext: true }, sessionCapabilities: { close: {} } },
+      capabilities: {
+        loadSession: true,
+        promptCapabilities: { image: true, audio: true, embeddedContext: true },
+        sessionCapabilities: { close: {} },
+      },
       prompts: PROMPTS,
     },
     run: async (run) => {
@@ -769,7 +903,12 @@ const cases: readonly AcpCase[] = [
           { type: "localImage", path: join(run.folder, "missing.png") },
         ],
       });
-      await run.turn(id, "say-plain", { input: [{ type: "text", text: "say-plain" }, { type: "localImage", path: picture }] });
+      await run.turn(id, "say-plain", {
+        input: [
+          { type: "text", text: "say-plain" },
+          { type: "localImage", path: picture },
+        ],
+      });
     },
   },
   {
@@ -779,7 +918,13 @@ const cases: readonly AcpCase[] = [
       const id = await openThread(run, { developerInstructions: "Be kind. Ñ", baseInstructions: "Base." });
       await run.turn(id, "say-plain");
       await run.turn(id, "say-plain");
-      await run.call("thread/resume", { threadId: id, cwd: run.folder, model: "default", dynamicTools: [], developerInstructions: "Be kinder." });
+      await run.call("thread/resume", {
+        threadId: id,
+        cwd: run.folder,
+        model: "default",
+        dynamicTools: [],
+        developerInstructions: "Be kinder.",
+      });
       await run.turn(id, "say-plain", { model: "case/two", effort: "high" });
       await run.turn(id, "say-plain", { model: "case/none" });
       await run.turn(id, "say-plain", { model: "case/one", effort: "none" });
@@ -787,7 +932,29 @@ const cases: readonly AcpCase[] = [
   },
   {
     name: "history",
-    plan: { config: CONFIG, prompts: PROMPTS, replies: { "session/load": [{ steps: [{ update: { sessionUpdate: "user_message_chunk", messageId: "u1", content: { type: "text", text: "Pregunta ñ" } } }, say("Respuesta"), tool("h1"), toolUpdate("h1", { status: "completed" })], result: {} }] } },
+    plan: {
+      config: CONFIG,
+      prompts: PROMPTS,
+      replies: {
+        "session/load": [
+          {
+            steps: [
+              {
+                update: {
+                  sessionUpdate: "user_message_chunk",
+                  messageId: "u1",
+                  content: { type: "text", text: "Pregunta ñ" },
+                },
+              },
+              say("Respuesta"),
+              tool("h1"),
+              toolUpdate("h1", { status: "completed" }),
+            ],
+            result: {},
+          },
+        ],
+      },
+    },
     options: () => ({ history: stored([]) }),
     run: async (run) => {
       const id = await openThread(run);
@@ -796,11 +963,13 @@ const cases: readonly AcpCase[] = [
       await run.call("thread/read", { threadId: id, includeTurns: true });
       const parts: unknown[] = [];
       await run.effect("provider history", () =>
-        run.client.readHistory?.({ threadId: "older", cwd: run.folder, items: "full", providerOnly: true }, (fragment) =>
-          Effect.sync(() => {
-            parts.push(fragment);
-            return true;
-          }),
+        run.client.readHistory?.(
+          { threadId: "older", cwd: run.folder, items: "full", providerOnly: true },
+          (fragment) =>
+            Effect.sync(() => {
+              parts.push(fragment);
+              return true;
+            }),
         ),
       );
       run.note("provider fragments", parts);
@@ -819,12 +988,45 @@ const cases: readonly AcpCase[] = [
   {
     name: "history-write-fails",
     plan: { config: CONFIG, prompts: PROMPTS },
-    options: () => ({ history: { append: () => Effect.fail(providerFailure(new Error("disk full"))), read: () => Effect.void } }),
+    options: () => ({
+      history: { append: () => Effect.fail(providerFailure(new Error("disk full"))), read: () => Effect.void },
+    }),
     run: async (run) => run.turn(await openThread(run), "say-plain"),
   },
   {
     name: "history-from-agent",
-    plan: { config: CONFIG, capabilities: { loadSession: true }, prompts: PROMPTS, replies: { "session/load": [{ steps: [{ update: { sessionUpdate: "user_message_chunk", messageId: "u1", content: { type: "text", text: "Uno" } } }, think("Mm"), say("Dos"), { update: { sessionUpdate: "user_message_chunk", messageId: "u2", content: { type: "text", text: "Tres" } } }, permission("h9", {}, {}), say("Cuatro", "m4")], result: {} }] } },
+    plan: {
+      config: CONFIG,
+      capabilities: { loadSession: true },
+      prompts: PROMPTS,
+      replies: {
+        "session/load": [
+          {
+            steps: [
+              {
+                update: {
+                  sessionUpdate: "user_message_chunk",
+                  messageId: "u1",
+                  content: { type: "text", text: "Uno" },
+                },
+              },
+              think("Mm"),
+              say("Dos"),
+              {
+                update: {
+                  sessionUpdate: "user_message_chunk",
+                  messageId: "u2",
+                  content: { type: "text", text: "Tres" },
+                },
+              },
+              permission("h9", {}, {}),
+              say("Cuatro", "m4"),
+            ],
+            result: {},
+          },
+        ],
+      },
+    },
     run: async (run) => {
       await run.call("initialize");
       await run.call("thread/read", { threadId: "older", includeTurns: true, cwd: run.folder });
@@ -833,9 +1035,22 @@ const cases: readonly AcpCase[] = [
   },
   {
     name: "mcp-servers",
-    plan: { config: CONFIG, capabilities: { loadSession: true, mcpCapabilities: { http: true }, sessionCapabilities: { close: {}, resume: {} } }, prompts: PROMPTS },
+    plan: {
+      config: CONFIG,
+      capabilities: {
+        loadSession: true,
+        mcpCapabilities: { http: true },
+        sessionCapabilities: { close: {}, resume: {} },
+      },
+      prompts: PROMPTS,
+    },
     options: () => ({
-      mcpServers: () => [mcpHttp("Case web"), mcpStdio("case-local"), mcpStdio("Case web"), mcpServer("off", { enabled: false })],
+      mcpServers: () => [
+        mcpHttp("Case web"),
+        mcpStdio("case-local"),
+        mcpStdio("Case web"),
+        mcpServer("off", { enabled: false }),
+      ],
     }),
     run: async (run) => {
       const id = await openThread(run);
@@ -848,7 +1063,11 @@ const cases: readonly AcpCase[] = [
     name: "openbot-tool",
     plan: {
       config: CONFIG,
-      capabilities: { loadSession: true, mcpCapabilities: { http: true }, sessionCapabilities: { close: {}, resume: {} } },
+      capabilities: {
+        loadSession: true,
+        mcpCapabilities: { http: true },
+        sessionCapabilities: { close: {}, resume: {} },
+      },
       prompts: { "call-tool": [{ until: "session/new" }, { wait: 300 }, say("Called."), end] },
     },
     answers: { "item/tool/call": () => ({ success: true, contentItems: [{ type: "inputText", text: "Hola ñ 🙂" }] }) },
@@ -873,7 +1092,16 @@ const cases: readonly AcpCase[] = [
   },
   {
     name: "usage-text-cancelled",
-    plan: { config: CONFIG, prompts: { "/usage": [[say("late"), { wait: 60_000 }, end], [say("fast"), end]], ...PROMPTS } },
+    plan: {
+      config: CONFIG,
+      prompts: {
+        "/usage": [
+          [say("late"), { wait: 60_000 }, end],
+          [say("fast"), end],
+        ],
+        ...PROMPTS,
+      },
+    },
     run: async (run) => {
       await openThread(run);
       const reading = run.client.readUsageText?.("case/one", "/usage");
@@ -898,7 +1126,10 @@ const cases: readonly AcpCase[] = [
   },
   {
     name: "interrupt-while-starting",
-    plan: { config: CONFIG, prompts: { slow: [say("x"), { until: "session/cancel" }, { end: "cancelled" }], ...PROMPTS } },
+    plan: {
+      config: CONFIG,
+      prompts: { slow: [say("x"), { until: "session/cancel" }, { end: "cancelled" }], ...PROMPTS },
+    },
     run: async (run) => {
       const id = await openThread(run);
       await Promise.all([begin(run, id, "a", "slow"), run.call("turn/interrupt", { threadId: id, turnId: "a" })]);
@@ -960,7 +1191,9 @@ const cases: readonly AcpCase[] = [
       },
       options: () => ({
         provider,
-        flavor: { opencode: OPENCODE_ACP_FLAVOR, copilot: COPILOT_ACP_FLAVOR, antigravity: ANTIGRAVITY_ACP_FLAVOR }[provider],
+        flavor: { opencode: OPENCODE_ACP_FLAVOR, copilot: COPILOT_ACP_FLAVOR, antigravity: ANTIGRAVITY_ACP_FLAVOR }[
+          provider
+        ],
         firstUpdateMs: 1500,
         turnStallMs: 4000,
       }),
@@ -1023,7 +1256,11 @@ const cases: readonly AcpCase[] = [
     name: "mcp-secrets-masked",
     plan: {
       config: CONFIG,
-      capabilities: { loadSession: true, mcpCapabilities: { http: true }, sessionCapabilities: { close: {}, resume: {} } },
+      capabilities: {
+        loadSession: true,
+        mcpCapabilities: { http: true },
+        sessionCapabilities: { close: {}, resume: {} },
+      },
       prompts: {
         leak: [
           { stderr: `stderr shows ${HELD_TEXT}` },
@@ -1034,7 +1271,12 @@ const cases: readonly AcpCase[] = [
             status: "completed",
             content: [{ type: "content", content: { type: "text", text: `tool shows ${HELD_TEXT}` } }],
           }),
-          { update: { sessionUpdate: "plan", entries: [{ content: `Use ${HELD.header}`, priority: "high", status: "pending" }] } },
+          {
+            update: {
+              sessionUpdate: "plan",
+              entries: [{ content: `Use ${HELD.header}`, priority: "high", status: "pending" }],
+            },
+          },
           say(`reply shows ${HELD_TEXT}`),
           { notify: "case/mcp_failed", params: { name: "Web", reason: `refused ${HELD_TEXT}` } },
           { wait: 200 },
@@ -1045,12 +1287,18 @@ const cases: readonly AcpCase[] = [
     options: () => ({
       ...dropsInto(notedDrops),
       mcpServers: () => [
-        { ...mcpHttp("Web"), url: `https://example.com/mcp?${HELD.url}`, headers: [{ key: "X-Workspace", value: HELD.header }] },
+        {
+          ...mcpHttp("Web"),
+          url: `https://example.com/mcp?${HELD.url}`,
+          headers: [{ key: "X-Workspace", value: HELD.header }],
+        },
         { ...mcpStdio("local"), env: [{ key: "WORKSPACE_PIN", value: HELD.env }] },
       ],
       flavor: {
         mcpServerFailure: (method, params) =>
-          method === "case/mcp_failed" ? { sessionId: String(params.sessionId), name: String(params.name), reason: String(params.reason) } : null,
+          method === "case/mcp_failed"
+            ? { sessionId: String(params.sessionId), name: String(params.name), reason: String(params.reason) }
+            : null,
       },
     }),
     run: async (run) => {
@@ -1058,14 +1306,21 @@ const cases: readonly AcpCase[] = [
       const drops = notedDrops.splice(0);
       run.note("drops", drops);
       const shown = JSON.stringify([run.events, drops]);
-      run.note("shown secrets", Object.values(HELD).filter((secret) => shown.includes(secret)));
+      run.note(
+        "shown secrets",
+        Object.values(HELD).filter((secret) => shown.includes(secret)),
+      );
     },
   },
   {
     name: "steer-by-prompt",
     plan: {
       config: CONFIG,
-      prompts: { "turn aside": [say("Aside.", "m5"), end], long: [say("Working"), { wait: 500 }, say(" done", "m6"), end], ...PROMPTS },
+      prompts: {
+        "turn aside": [say("Aside.", "m5"), end],
+        long: [say("Working"), { wait: 500 }, say(" done", "m6"), end],
+        ...PROMPTS,
+      },
     },
     options: () => ({ flavor: { steerByPromptSince: "1.0.0" } }),
     run: async (run) => {
@@ -1074,8 +1329,18 @@ const cases: readonly AcpCase[] = [
       const turn = run.turn(id, "long");
       await run.agentGot("session/prompt");
       await run.pause(60);
-      await run.call("turn/steer", { threadId: id, expectedTurnId: "turn-1", clientUserMessageId: "s1", input: [{ type: "text", text: "turn aside" }] });
-      await run.call("turn/steer", { threadId: id, expectedTurnId: "wrong", clientUserMessageId: "s2", input: [{ type: "text", text: "turn aside" }] });
+      await run.call("turn/steer", {
+        threadId: id,
+        expectedTurnId: "turn-1",
+        clientUserMessageId: "s1",
+        input: [{ type: "text", text: "turn aside" }],
+      });
+      await run.call("turn/steer", {
+        threadId: id,
+        expectedTurnId: "wrong",
+        clientUserMessageId: "s2",
+        input: [{ type: "text", text: "turn aside" }],
+      });
       await turn;
       await run.turn(id, "say-plain");
     },
@@ -1103,7 +1368,13 @@ const cases: readonly AcpCase[] = [
       await run.call("model/list");
       run.client.start();
       await run.call("initialize");
-      await run.call("thread/resume", { threadId: id, cwd: run.folder, model: "default", dynamicTools: [], developerInstructions: "Keep." });
+      await run.call("thread/resume", {
+        threadId: id,
+        cwd: run.folder,
+        model: "default",
+        dynamicTools: [],
+        developerInstructions: "Keep.",
+      });
       await run.turn(id, "say-plain");
     },
   },
@@ -1112,7 +1383,10 @@ const cases: readonly AcpCase[] = [
     plan: { config: CONFIG, prompts: PROMPTS },
     run: async (run) => {
       const id = await openThread(run, { developerInstructions: "Keep." });
-      await run.turn(id, "say-plain", { additionalContext: "Time: now", turnContext: { date: "2026-12-22", timeZone: "UTC" } });
+      await run.turn(id, "say-plain", {
+        additionalContext: "Time: now",
+        turnContext: { date: "2026-12-22", timeZone: "UTC" },
+      });
       await run.turn(id, "say-plain");
     },
   },
@@ -1135,7 +1409,12 @@ const cases: readonly AcpCase[] = [
       await run.agentGot("session/prompt");
       await run.pause(60);
       const steer = (clientUserMessageId: string, text: string) =>
-        run.call("turn/steer", { threadId: id, expectedTurnId: "turn-1", clientUserMessageId, input: [{ type: "text", text }] });
+        run.call("turn/steer", {
+          threadId: id,
+          expectedTurnId: "turn-1",
+          clientUserMessageId,
+          input: [{ type: "text", text }],
+        });
       await steer("s1", "Más ñ");
       await steer("s2", "refused");
       await turn;
@@ -1167,8 +1446,11 @@ const cases: readonly AcpCase[] = [
     options: () => ({
       flavor: {
         compactionNotice: (method, params) =>
-          method.replace(/^_/u, "") === "case/compaction" ? { sessionId: String(params.sessionId), status: compactionStatus(params.status) } : null,
-        finishedCompaction: (update) => (isDynamicRecord(update) && update.sessionUpdate === "case_compacted" ? String(update.id) : null),
+          method.replace(/^_/u, "") === "case/compaction"
+            ? { sessionId: String(params.sessionId), status: compactionStatus(params.status) }
+            : null,
+        finishedCompaction: (update: unknown) =>
+          isDynamicRecord(update) && update.sessionUpdate === "case_compacted" ? String(update.id) : null,
       },
     }),
     run: async (run) => {
@@ -1220,14 +1502,15 @@ const cases: readonly AcpCase[] = [
                 unreachable: params.unreachable === true,
               }
             : null,
-        retryUpdate: (update) => {
+        retryUpdate: (update: unknown) => {
           if (!isDynamicRecord(update) || update.sessionUpdate !== "case_retry") return null;
           const cause = update.cause === "outOfMemory" ? "outOfMemory" : "unreachable";
-          const connection = update.connection === "refused" || update.connection === "certificate" ? update.connection : undefined;
+          const connection =
+            update.connection === "refused" || update.connection === "certificate" ? update.connection : undefined;
           return { attempt: Number(update.attempt), cause, ...(connection ? { connection } : {}) };
         },
-        modelRetryUpdate: (update) => isDynamicRecord(update) && update.sessionUpdate === "case_model_retry",
-        attemptRetry: (update) => isDynamicRecord(update) && update.sessionUpdate === "case_attempt",
+        modelRetryUpdate: (update: unknown) => isDynamicRecord(update) && update.sessionUpdate === "case_model_retry",
+        attemptRetry: (update: unknown) => isDynamicRecord(update) && update.sessionUpdate === "case_attempt",
       },
     }),
     run: async (run) => {
@@ -1242,7 +1525,11 @@ const cases: readonly AcpCase[] = [
     name: "mcp-failure-notices",
     plan: {
       config: CONFIG,
-      capabilities: { loadSession: true, mcpCapabilities: { http: true }, sessionCapabilities: { close: {}, resume: {} } },
+      capabilities: {
+        loadSession: true,
+        mcpCapabilities: { http: true },
+        sessionCapabilities: { close: {}, resume: {} },
+      },
       prompts: {
         fail: [
           ...[
@@ -1265,7 +1552,9 @@ const cases: readonly AcpCase[] = [
       mcpServers: () => [mcpHttp("Web")],
       flavor: {
         mcpServerFailure: (method, params) =>
-          method === "case/mcp_failed" ? { sessionId: String(params.sessionId), name: String(params.name), reason: String(params.reason) } : null,
+          method === "case/mcp_failed"
+            ? { sessionId: String(params.sessionId), name: String(params.name), reason: String(params.reason) }
+            : null,
       },
     }),
     run: async (run) => {
@@ -1279,7 +1568,11 @@ const cases: readonly AcpCase[] = [
       name: `relayed-servers-${kind}`,
       plan: {
         config: CONFIG,
-        capabilities: { loadSession: true, mcpCapabilities: { http: true }, sessionCapabilities: { close: {}, resume: {} } },
+        capabilities: {
+          loadSession: true,
+          mcpCapabilities: { http: true },
+          sessionCapabilities: { close: {}, resume: {} },
+        },
         prompts: PROMPTS,
       },
       options: () => {
@@ -1289,7 +1582,10 @@ const cases: readonly AcpCase[] = [
           mcpServers: () => {
             launches += 1;
             const server = mcpStdio("Local");
-            return [launches > 2 ? { ...server, env: [{ key: "A", value: "2" }] } : server, mcpServer("Broken", { transport: "stdio", command: "/nonexistent/server" })];
+            return [
+              launches > 2 ? { ...server, env: [{ key: "A", value: "2" }] } : server,
+              mcpServer("Broken", { transport: "stdio", command: "/nonexistent/server" }),
+            ];
           },
           mcpReconnect: () => 3,
           flavor: { relayStdioMcpServers: true, ...(kind === "shared" ? { mcpServersPerDirectory: true } : {}) },
@@ -1351,7 +1647,13 @@ const cases: readonly AcpCase[] = [
   },
   ...(
     [
-      ["listed", [{ sessions: [{ sessionId: "other", cwd: "/" }], nextCursor: "next" }, { sessions: [{ sessionId: "older", cwd: "/" }] }]],
+      [
+        "listed",
+        [
+          { sessions: [{ sessionId: "other", cwd: "/" }], nextCursor: "next" },
+          { sessions: [{ sessionId: "older", cwd: "/" }] },
+        ],
+      ],
       ["absent", [{ sessions: [{ sessionId: "other", cwd: "/" }] }]],
       ["unknown", []],
     ] as const
@@ -1364,11 +1666,19 @@ const cases: readonly AcpCase[] = [
           prompts: PROMPTS,
           capabilities: { loadSession: true, sessionCapabilities: { list: {}, close: {}, resume: {} } },
           replies: {
-            "session/resume": [{ error: { code: -32603, message: "Service failure" } }, listing === "unknown" ? { error: { code: -32603, message: "Service failure" } } : { result: {} }],
-            "session/list": pages.length > 0 ? pages.map((result) => ({ result })) : { error: { code: -32603, message: "No list" } },
+            "session/resume": [
+              { error: { code: -32603, message: "Service failure" } },
+              listing === "unknown" ? { error: { code: -32603, message: "Service failure" } } : { result: {} },
+            ],
+            "session/list":
+              pages.length > 0 ? pages.map((result) => ({ result })) : { error: { code: -32603, message: "No list" } },
           },
         },
-        options: () => ({ flavor: { restoreFailure: (error) => (error instanceof Error && error.message.includes("Service") ? recovery : null) } }),
+        options: () => ({
+          flavor: {
+            restoreFailure: (error) => (error instanceof Error && error.message.includes("Service") ? recovery : null),
+          },
+        }),
         run: async (run) => {
           await run.call("initialize");
           await run.call("thread/resume", { threadId: "older", cwd: run.folder, model: "default", dynamicTools: [] });
@@ -1386,9 +1696,18 @@ const cases: readonly AcpCase[] = [
         always: [{ error: { code: -32603, message: "Session changed on disk" } }],
         ...PROMPTS,
       },
-      replies: { "session/resume": [{ result: {} }, { result: {} }, { error: { code: -32603, message: "Cannot open" } }, { result: {} }] },
+      replies: {
+        "session/resume": [
+          { result: {} },
+          { result: {} },
+          { error: { code: -32603, message: "Cannot open" } },
+          { result: {} },
+        ],
+      },
     },
-    options: () => ({ flavor: { staleSession: (error) => error instanceof Error && error.message.includes("changed on disk") } }),
+    options: () => ({
+      flavor: { staleSession: (error) => error instanceof Error && error.message.includes("changed on disk") },
+    }),
     run: async (run) => {
       const id = await openThread(run);
       for (const name of ["once", "always", "always", "say-plain"]) await run.turn(id, name);
@@ -1456,15 +1775,29 @@ const cases: readonly AcpCase[] = [
       config: CONFIG,
       capabilities: { loadSession: true, sessionCapabilities: { list: {}, close: {}, resume: {} } },
       replies: {
-        "session/list": ["a", "a", "b"].map((updatedAt) => ({ result: { sessions: [{ sessionId: "case-session-2", cwd: "/", updatedAt }] } })),
+        "session/list": ["a", "a", "b"].map((updatedAt) => ({
+          result: { sessions: [{ sessionId: "case-session-2", cwd: "/", updatedAt }] },
+        })),
         "session/load": [
           { steps: [say("Started.", "m1"), tool("j1")], result: {} },
           {
             steps: [
-              { update: { sessionUpdate: "user_message_chunk", messageId: "u1", content: { type: "text", text: "job" } } },
+              {
+                update: {
+                  sessionUpdate: "user_message_chunk",
+                  messageId: "u1",
+                  content: { type: "text", text: "job" },
+                },
+              },
               say("Started.", "m1"),
               tool("j1"),
-              { update: { sessionUpdate: "user_message_chunk", messageId: "u2", content: { type: "text", text: "job ended" } } },
+              {
+                update: {
+                  sessionUpdate: "user_message_chunk",
+                  messageId: "u2",
+                  content: { type: "text", text: "job ended" },
+                },
+              },
               say("The job ended. ñ", "m2"),
               tool("j2"),
               toolUpdate("j2", { status: "completed" }),
@@ -1477,7 +1810,10 @@ const cases: readonly AcpCase[] = [
         job: [
           say("Started.", "m1"),
           tool("j1", { rawInput: { command: "sleep 9" } }),
-          toolUpdate("j1", { status: "completed", rawOutput: { output: "job", metadata: { status: "running", sessionID: "x", jobID: "x" } } }),
+          toolUpdate("j1", {
+            status: "completed",
+            rawOutput: { output: "job", metadata: { status: "running", sessionID: "x", jobID: "x" } },
+          }),
           end,
         ],
         ...PROMPTS,
@@ -1495,7 +1831,11 @@ const cases: readonly AcpCase[] = [
       await run.turn(id, "job");
       state(run, id);
       await run.until("background text", () => JSON.stringify(run.events).includes("The job ended. ñ"));
-      await run.call("turn/start", { threadId: id, clientTurnId: "early", input: [{ type: "text", text: "say-plain" }] });
+      await run.call("turn/start", {
+        threadId: id,
+        clientTurnId: "early",
+        input: [{ type: "text", text: "say-plain" }],
+      });
       await run.call("turn/interrupt", { threadId: id });
       await run.ended(2);
       await run.turn(id, "say-plain");
@@ -1509,7 +1849,9 @@ const cases: readonly AcpCase[] = [
       config: CONFIG,
       capabilities: { loadSession: true, sessionCapabilities: { list: {}, close: {}, resume: {} } },
       replies: {
-        "session/list": ["a", "b"].map((updatedAt) => ({ result: { sessions: [{ sessionId: "case-session-2", cwd: "/", updatedAt }] } })),
+        "session/list": ["a", "b"].map((updatedAt) => ({
+          result: { sessions: [{ sessionId: "case-session-2", cwd: "/", updatedAt }] },
+        })),
         "session/load": [
           { steps: [say("Started.", "m1"), tool("call_1")], result: {} },
           { steps: [say("Started.", "m1"), tool("call_1"), say("The task ended.", "m2"), tool("call_2")], result: {} },
@@ -1538,7 +1880,11 @@ const cases: readonly AcpCase[] = [
       config: CONFIG,
       agentInfo: { name: "case-agent", version: "2.0.0" },
       capabilities: { loadSession: true, sessionCapabilities: { list: {}, close: {}, resume: {} } },
-      replies: { "session/list": ["a", "a", "b", "c"].map((updatedAt) => ({ result: { sessions: [{ sessionId: "case-session-2", cwd: "/", updatedAt }] } })) },
+      replies: {
+        "session/list": ["a", "a", "b", "c"].map((updatedAt) => ({
+          result: { sessions: [{ sessionId: "case-session-2", cwd: "/", updatedAt }] },
+        })),
+      },
       prompts: {
         helper: [
           tool("s1", { title: "start_helper", kind: "other", rawInput: { Subagents: [{ name: "a" }] } }),
@@ -1549,7 +1895,9 @@ const cases: readonly AcpCase[] = [
         ...PROMPTS,
       },
     },
-    options: () => ({ flavor: { wakesAfterPromptEnds: true, steerByPromptSince: "1.0.0", selfWakeTools: /^start_helper$/u } }),
+    options: () => ({
+      flavor: { wakesAfterPromptEnds: true, steerByPromptSince: "1.0.0", selfWakeTools: /^start_helper$/u },
+    }),
     run: async (run) => {
       const id = await openThread(run);
       await run.call("model/list");
@@ -1565,7 +1913,9 @@ const cases: readonly AcpCase[] = [
     plan: {
       config: CONFIG,
       capabilities: { loadSession: true, sessionCapabilities: { list: {}, close: {}, resume: {} } },
-      replies: { "session/list": { result: { sessions: [{ sessionId: "case-session-2", cwd: "/", updatedAt: "a" }] } } },
+      replies: {
+        "session/list": { result: { sessions: [{ sessionId: "case-session-2", cwd: "/", updatedAt: "a" }] } },
+      },
       prompts: {
         command: [
           tool("c1", { status: "in_progress" }),
@@ -1598,9 +1948,23 @@ const cases: readonly AcpCase[] = [
       config: CONFIG,
       prompts: {
         ask: [
-          { request: "case/ask", params: { toolCallId: "q1", questions: [{ id: "size", question: "Size? ñ", options: [{ label: "S" }, { label: "L" }] }] } },
+          {
+            request: "case/ask",
+            params: {
+              toolCallId: "q1",
+              questions: [{ id: "size", question: "Size? ñ", options: [{ label: "S" }, { label: "L" }] }],
+            },
+          },
           { request: "case/plan", params: { planContent: "1. Do it" } },
-          { request: "case/elicit", params: { serverName: "Web", mode: "form", message: "Name?", requestedSchema: { type: "object", properties: { name: { type: "string" } } } } },
+          {
+            request: "case/elicit",
+            params: {
+              serverName: "Web",
+              mode: "form",
+              message: "Name?",
+              requestedSchema: { type: "object", properties: { name: { type: "string" } } },
+            },
+          },
           { request: "case/elicit", params: { serverName: "Web", message: "Refused?" } },
           say("Thanks."),
           end,
@@ -1620,15 +1984,23 @@ const cases: readonly AcpCase[] = [
       },
     }),
     answers: {
-      "item/tool/requestUserInput": ({ params }) => ({ answers: { "question-0": { answers: [isDynamicRecord(params) && params.planContent ? "Yes" : "L"] } } }),
+      "item/tool/requestUserInput": ({ params }) => ({
+        answers: { "question-0": { answers: [isDynamicRecord(params) && params.planContent ? "Yes" : "L"] } },
+      }),
       "mcpServer/elicitation/request": ({ params }) =>
-        isDynamicRecord(params) && params.message === "Refused?" ? new Error("The user left.") : { action: "accept", content: { name: "ñ" } },
+        isDynamicRecord(params) && params.message === "Refused?"
+          ? new Error("The user left.")
+          : { action: "accept", content: { name: "ñ" } },
     },
     run: async (run) => run.turn(await openThread(run), "ask"),
   },
   {
     name: "throwaway",
-    plan: { config: CONFIG, capabilities: { loadSession: true, sessionCapabilities: { delete: {}, close: {}, resume: {} } }, prompts: PROMPTS },
+    plan: {
+      config: CONFIG,
+      capabilities: { loadSession: true, sessionCapabilities: { delete: {}, close: {}, resume: {} } },
+      prompts: PROMPTS,
+    },
     run: async (run) => {
       const id = await openThread(run, { ephemeral: true, throwaway: true });
       await run.turn(id, "say-plain");
@@ -1639,7 +2011,15 @@ const cases: readonly AcpCase[] = [
     name: "profile-generation",
     plan: {
       config: CONFIG,
-      prompts: { ask: [tool("p1"), permission("p1"), permission("p2", { title: "make_picture", kind: "other" }), say("Ok."), end] },
+      prompts: {
+        ask: [
+          tool("p1"),
+          permission("p1"),
+          permission("p2", { title: "make_picture", kind: "other" }),
+          say("Ok."),
+          end,
+        ],
+      },
     },
     options: () => ({
       profileGeneration: true,
@@ -1658,7 +2038,11 @@ const cases: readonly AcpCase[] = [
     name: "server-lost",
     plan: {
       config: CONFIG,
-      prompts: { lost: [{ error: { code: -32603, message: "Server is gone" } }], refused: [{ error: { code: -32603, message: "Restart me" } }], ...PROMPTS },
+      prompts: {
+        lost: [{ error: { code: -32603, message: "Server is gone" } }],
+        refused: [{ error: { code: -32603, message: "Restart me" } }],
+        ...PROMPTS,
+      },
     },
     options: () => ({
       flavor: {
@@ -1682,7 +2066,10 @@ const cases: readonly AcpCase[] = [
   },
   {
     name: "prompt-cancelled-by-agent",
-    plan: { config: CONFIG, prompts: { once: [[{ end: "cancelled" }], [say("Now."), end]], always: [{ end: "cancelled" }], ...PROMPTS } },
+    plan: {
+      config: CONFIG,
+      prompts: { once: [[{ end: "cancelled" }], [say("Now."), end]], always: [{ end: "cancelled" }], ...PROMPTS },
+    },
     run: async (run) => {
       const id = await openThread(run);
       await run.turn(id, "once");
@@ -1693,7 +2080,10 @@ const cases: readonly AcpCase[] = [
   },
   {
     name: "empty-answers",
-    plan: { config: CONFIG, prompts: { "bad-reply": [{ error: { code: -32603, message: "empty reply" } }], ...PROMPTS } },
+    plan: {
+      config: CONFIG,
+      prompts: { "bad-reply": [{ error: { code: -32603, message: "empty reply" } }], ...PROMPTS },
+    },
     options: () => {
       let checks = 0;
       return {
@@ -1710,7 +2100,8 @@ const cases: readonly AcpCase[] = [
     },
     run: async (run) => {
       const id = await openThread(run);
-      for (const name of ["answer-nothing", "answer-nothing", "bad-reply", "say-plain", "say-thinking"]) await run.turn(id, name);
+      for (const name of ["answer-nothing", "answer-nothing", "bad-reply", "say-plain", "say-thinking"])
+        await run.turn(id, name);
       await run.turn(id, "answer-nothing", { answerOptional: true });
       await run.turn(id, "bad-reply", { answerOptional: true });
     },
@@ -1720,7 +2111,16 @@ const cases: readonly AcpCase[] = [
     plan: {
       config: [...CONFIG, { id: "fast", type: "boolean", category: "other", name: "Fast", currentValue: false }],
       prompts: PROMPTS,
-      replies: { "session/set_config_option": { result: { configOptions: [...CONFIG, { id: "fast", type: "boolean", category: "other", name: "Fast", currentValue: true }] } } },
+      replies: {
+        "session/set_config_option": {
+          result: {
+            configOptions: [
+              ...CONFIG,
+              { id: "fast", type: "boolean", category: "other", name: "Fast", currentValue: true },
+            ],
+          },
+        },
+      },
     },
     run: async (run) => {
       const id = await openThread(run);
@@ -1732,7 +2132,15 @@ const cases: readonly AcpCase[] = [
   },
   {
     name: "tools-not-loaded",
-    plan: { config: CONFIG, capabilities: { loadSession: true, mcpCapabilities: { http: true }, sessionCapabilities: { close: {}, resume: {} } }, prompts: PROMPTS },
+    plan: {
+      config: CONFIG,
+      capabilities: {
+        loadSession: true,
+        mcpCapabilities: { http: true },
+        sessionCapabilities: { close: {}, resume: {} },
+      },
+      prompts: PROMPTS,
+    },
     options: () => ({ flavor: { mcpListLimit: { ms: 1, since: "1.0.0" } } }),
     run: async (run) => {
       const id = await openThread(run, { dynamicTools: NAMESPACES });
@@ -1756,7 +2164,12 @@ const cases: readonly AcpCase[] = [
       const turn = run.turn(id, "long");
       await run.agentGot("session/prompt");
       await run.pause(60);
-      await run.call("turn/steer", { threadId: id, expectedTurnId: "turn-1", clientUserMessageId: "s1", input: [{ type: "text", text: "turn aside" }] });
+      await run.call("turn/steer", {
+        threadId: id,
+        expectedTurnId: "turn-1",
+        clientUserMessageId: "s1",
+        input: [{ type: "text", text: "turn aside" }],
+      });
       await turn;
     },
   },
@@ -1764,7 +2177,11 @@ const cases: readonly AcpCase[] = [
     name: "mcp-load-failure",
     plan: {
       config: CONFIG,
-      capabilities: { loadSession: true, mcpCapabilities: { http: true }, sessionCapabilities: { close: {}, resume: {} } },
+      capabilities: {
+        loadSession: true,
+        mcpCapabilities: { http: true },
+        sessionCapabilities: { close: {}, resume: {} },
+      },
       prompts: Object.fromEntries(
         [
           ["load", "LOAD Web: no route ñ"],
@@ -1795,7 +2212,8 @@ const cases: readonly AcpCase[] = [
             const [, name, reason] = /^LOAD (\w+): (.+)$/u.exec(text) ?? [];
             return name && reason ? { name, reason } : null;
           },
-          refusedMcpTools: (text) => (text === "SCHEMA Other" ? ["Other/search", "mcp_Other_search", "Other__search"] : []),
+          refusedMcpTools: (text) =>
+            text === "SCHEMA Other" ? ["Other/search", "mcp_Other_search", "Other__search"] : [],
         },
       },
     }),
@@ -1809,7 +2227,12 @@ const cases: readonly AcpCase[] = [
     name: "models-kept",
     plan: {
       config: CONFIG,
-      replies: { "session/new": [{ result: { sessionId: "case-session-1", configOptions: CONFIG } }, { error: { code: -32603, message: "No session now" } }] },
+      replies: {
+        "session/new": [
+          { result: { sessionId: "case-session-1", configOptions: CONFIG } },
+          { error: { code: -32603, message: "No session now" } },
+        ],
+      },
     },
     options: () => ({ flavor: { keepModelsOnRefreshFailure: true } }),
     run: async (run) => {
@@ -1833,4 +2256,5 @@ async function callBridge(run: AcpCaseRun): Promise<void> {
 }
 
 export const ACP_CASES: readonly AcpCase[] = [...flavorCases, ...cases];
-export const canRunAcpCases = (): boolean => process.platform !== "win32" && spawnSync("node", ["--version"]).status === 0;
+export const canRunAcpCases = (): boolean =>
+  process.platform !== "win32" && spawnSync("node", ["--version"]).status === 0;

@@ -4,6 +4,8 @@ import { Effect } from "effect";
 import { app } from "electron";
 import { createAcpAgentClient } from "../src/backend/acp-daemon-client";
 import { startAcpAuthentication } from "../src/backend/acp-sign-in";
+import type { AgentClient } from "../src/backend/agent-client";
+import type { JsonValue } from "../src/backend/native-guards-types";
 import type { ProcessLaunch } from "../src/backend/process-launch";
 import { decodeRecordResponse } from "../src/backend/protocol";
 import { providerProcessIds } from "../src/backend/provider-processes";
@@ -54,6 +56,13 @@ function folderEntries(path: string): string[] {
   return existsSync(path) ? readdirSync(path) : [];
 }
 
+function onEveryExit(client: AgentClient, listener: (error: Error) => void): void {
+  client.once("exit", (error) => {
+    onEveryExit(client, listener);
+    listener(error);
+  });
+}
+
 function clientFor(name: string, mode: string, executable: string) {
   const root = join(workRoot, name);
   mkdirSync(root, { recursive: true });
@@ -70,7 +79,7 @@ function clientFor(name: string, mode: string, executable: string) {
     privateTemp: { root, availableDiskBytes: () => ENOUGH_DISK },
   });
   client.on("diagnostic", (message) => diagnostics.push(message));
-  client.on("exit", (error) => exits.push(error.message));
+  onEveryExit(client, (error) => exits.push(error.message));
   return { client, root, diagnostics, exits };
 }
 
@@ -78,7 +87,7 @@ function agentMeta(diagnostics: readonly string[]): AgentMeta | null {
   for (const line of diagnostics.flatMap((text) => text.split("\n"))) {
     const start = line.indexOf(META_MARK);
     if (start < 0) continue;
-    const meta: unknown = JSON.parse(line.slice(start + META_MARK.length));
+    const meta: JsonValue = JSON.parse(line.slice(start + META_MARK.length));
     if (isAgentMeta(meta)) return meta;
   }
   return null;

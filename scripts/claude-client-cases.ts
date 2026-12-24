@@ -2,19 +2,16 @@ import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promi
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { type DynamicRecord, isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import type { AgentClient } from "../src/backend/agent-client";
-import type { ClaudeClientOptions } from "../src/backend/claude-daemon-client";
+import type { ClaudeClientOptions, createClaudeAgentClient } from "../src/backend/claude-daemon-client";
 import type { ClaudeCliInfo } from "../src/backend/cli";
 import { runCauseEffect } from "../src/backend/effect-boundary";
+import type { JsonValue } from "../src/backend/native-guards-types";
 import { decodeRecordResponse } from "../src/backend/protocol";
 import { installClaudeStandIn, setClaudeStandIn } from "./claude-stand-in";
 
-type CaseClient = AgentClient & {
-  promptCacheTtlMs?: (threadId: string) => number | null;
-  runsBackgroundWork?: () => boolean;
-};
+type CaseClient = ReturnType<typeof createClaudeAgentClient>;
 export type CreateClaudeClient = (cli: ClaudeCliInfo, options: ClaudeClientOptions) => CaseClient;
-export type ClaudeCaseRecord = Record<string, unknown>;
+export type ClaudeCaseRecord = DynamicRecord;
 
 interface CaseSetup {
   readonly cli?: DynamicRecord;
@@ -33,11 +30,8 @@ const turnUuid = (index: number) => `${String(index).repeat(8)}-1111-4111-8111-1
 
 const isNear = (value: unknown, now: number) => typeof value === "number" && Math.abs(value - now) < 3_600_000;
 
-function withoutNearTimes(value: unknown, now: number): unknown {
-  if (Array.isArray(value)) return value.map((entry) => withoutNearTimes(entry, now));
-  if (isDynamicRecord(value))
-    return Object.fromEntries(Object.entries(value).map(([name, field]) => [name, withoutNearTimes(field, now)]));
-  return isNear(value, now) ? "<time>" : value;
+function textWithoutNearTimes(record: DynamicRecord, now: number): string {
+  return JSON.stringify(record, (_name, field: unknown) => (isNear(field, now) ? "<time>" : field));
 }
 
 export class CaseSession {
@@ -97,7 +91,12 @@ export class CaseSession {
   async open(text: string, params: DynamicRecord = {}): Promise<string> {
     this.#turns += 1;
     const id = turnUuid(this.#turns);
-    await this.call("turn/start", { threadId: this.thread, clientTurnId: id, input: [{ type: "text", text }], ...params });
+    await this.call("turn/start", {
+      threadId: this.thread,
+      clientTurnId: id,
+      input: [{ type: "text", text }],
+      ...params,
+    });
     return id;
   }
 
@@ -114,7 +113,8 @@ export class CaseSession {
   async until(isDone: () => boolean, label: string): Promise<void> {
     const deadline = Date.now() + WAIT_MS;
     while (!isDone()) {
-      if (Date.now() > deadline) throw new Error(`No ${label}: ${JSON.stringify([this.calls.slice(-2), this.notifications.slice(-4)])}`);
+      if (Date.now() > deadline)
+        throw new Error(`No ${label}: ${JSON.stringify([this.calls.slice(-2), this.notifications.slice(-4)])}`);
       await new Promise((next) => setTimeout(next, 5));
     }
   }
@@ -153,7 +153,16 @@ const SHORT_TIMES = {
   hostCallGrace: 200,
   ignoredStop: 10_000,
 };
-const NO_SERVER = { enabled: true, command: "", args: [], env: [], envPassthrough: [], workingDirectory: "", url: "", headers: [] };
+const NO_SERVER = {
+  enabled: true,
+  command: "",
+  args: [],
+  env: [],
+  envPassthrough: [],
+  workingDirectory: "",
+  url: "",
+  headers: [],
+};
 function sessionOf(entry: DynamicRecord | undefined): string {
   const launch = Array.isArray(entry?.launch) ? entry.launch.filter(isString) : [];
   return launch.find((argument) => /^--(?:resume|session-id)=/u.test(argument))?.replace(/^[^=]+=/u, "") ?? "";
@@ -168,14 +177,29 @@ function byProcess(log: readonly DynamicRecord[]): DynamicRecord[] {
 
 const settle = (ms: number) => new Promise<void>((next) => setTimeout(next, ms));
 
-const questionAnswers = (method: string): unknown =>
+const questionAnswers = (method: string) =>
   method === "item/tool/requestUserInput"
     ? { answers: { "question-0": { answers: ["Yes"] }, "question-1": { answers: ["A", "B"] } } }
     : { decision: "accept" };
 
 const MODELS = [
-  { value: "default", displayName: "Default", description: "Opus 5 · Best", resolvedModel: "claude-opus-5", supportsEffort: true, supportedEffortLevels: ["low", "medium", "high", "xhigh", "max"], supportsFastMode: true },
-  { value: "sonnet", displayName: "Sonnet", description: "Sonnet 5 · Fast", resolvedModel: "claude-sonnet-5", supportsEffort: true, supportedEffortLevels: ["low", "medium", "high"] },
+  {
+    value: "default",
+    displayName: "Default",
+    description: "Opus 5 · Best",
+    resolvedModel: "claude-opus-5",
+    supportsEffort: true,
+    supportedEffortLevels: ["low", "medium", "high", "xhigh", "max"],
+    supportsFastMode: true,
+  },
+  {
+    value: "sonnet",
+    displayName: "Sonnet",
+    description: "Sonnet 5 · Fast",
+    resolvedModel: "claude-sonnet-5",
+    supportsEffort: true,
+    supportedEffortLevels: ["low", "medium", "high"],
+  },
   { value: "haiku", displayName: "Haiku", description: "Haiku 4.5 · Quick", resolvedModel: "claude-haiku-4-5" },
 ];
 const USAGE = {
@@ -244,7 +268,12 @@ const CASES: Record<string, CaseSetup> = {
     developerInstructions: "Be brief. \u{1f469}\u200d\u{1f4bb}",
     agentId: "agent-1",
   }),
-  startWithTools: scene("hello", { model: "sonnet", channelTools: true, computerUse: { command: "/bin/echo" }, shortPromptCache: true }),
+  startWithTools: scene("hello", {
+    model: "sonnet",
+    channelTools: true,
+    computerUse: { command: "/bin/echo" },
+    shortPromptCache: true,
+  }),
   profileGeneration: scene("structured", {
     model: "claude-sonnet-5",
     profileGeneration: true,
@@ -284,7 +313,13 @@ const CASES: Record<string, CaseSetup> = {
   turnInputs: {
     run: async (session) => {
       const picture = join(session.folder, "picture.png");
-      await writeFile(picture, Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64"));
+      await writeFile(
+        picture,
+        Buffer.from(
+          "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+          "base64",
+        ),
+      );
       await session.start();
       await session.turn("", {
         input: [
@@ -306,14 +341,22 @@ const CASES: Record<string, CaseSetup> = {
       const picture = join(session.folder, "picture.png");
       await writeFile(picture, Buffer.from("iVBORw0KGgo=", "base64"));
       await session.start({ profileGeneration: true, outputSchema: { type: "object" } });
-      await session.turn("", { input: [{ type: "text", text: "#hello" }, { type: "localImage", path: picture }] });
+      await session.turn("", {
+        input: [
+          { type: "text", text: "#hello" },
+          { type: "localImage", path: picture },
+        ],
+      });
       await session.open("", { input: [{ type: "localImage", path: join(session.folder, "none.png") }] });
       await session.open("", { input: [{ type: "localImage", path: join(session.folder, "note.txt") }] });
     },
   },
   turnContext: {
     run: async (session) => {
-      const context = { agentContext: "You are Ana.", memories: { memories: [{ id: "m1", text: "Likes tea" }], storedCount: 1, limit: 10 } };
+      const context = {
+        agentContext: "You are Ana.",
+        memories: { memories: [{ id: "m1", text: "Likes tea" }], storedCount: 1, limit: 10 },
+      };
       await session.start(context);
       await session.turn("#hello", { turnStyleReminder: true });
       await session.turn("#hello");
@@ -364,11 +407,27 @@ const CASES: Record<string, CaseSetup> = {
     },
   },
   compaction: {
-    cli: { contextUsage: { totalTokens: 500, maxTokens: 200_000, rawMaxTokens: 200_000, categories: [{ name: "System prompt", tokens: 200 }, { name: "Messages", tokens: 300 }, { name: "Free space", tokens: 199_500 }], mcpTools: [], memoryFiles: [] } },
+    cli: {
+      contextUsage: {
+        totalTokens: 500,
+        maxTokens: 200_000,
+        rawMaxTokens: 200_000,
+        categories: [
+          { name: "System prompt", tokens: 200 },
+          { name: "Messages", tokens: 300 },
+          { name: "Free space", tokens: 199_500 },
+        ],
+        mcpTools: [],
+        memoryFiles: [],
+      },
+    },
     run: async (session) => {
       await session.start();
       await session.turn("#hello");
-      await session.until(() => session.count("openbot/context-usage") > 0 || session.count("thread/tokenUsage/updated") > 0, "the usage");
+      await session.until(
+        () => session.count("openbot/context-usage") > 0 || session.count("thread/tokenUsage/updated") > 0,
+        "the usage",
+      );
       await session.call("thread/compact/start", { threadId: session.thread });
       await session.until(() => session.count("turn/completed") > 1, "the compaction");
       await settle(200);
@@ -392,7 +451,9 @@ const CASES: Record<string, CaseSetup> = {
         const question = isDynamicRecord(questions[0]) ? questions[0] : {};
         const options = Array.isArray(question.options) ? question.options.filter(isDynamicRecord) : [];
         const chosen = answers.shift() ?? [];
-        const labels = chosen.map((label) => options.find((option) => String(option.label).startsWith(label))?.label ?? label);
+        const labels = chosen.map(
+          (label) => options.find((option) => String(option.label).startsWith(label))?.label ?? label,
+        );
         return { answers: { "question-0": { answers: labels } } };
       };
       await session.start({ planMode: true });
@@ -412,14 +473,24 @@ const CASES: Record<string, CaseSetup> = {
       session.answer = (_method, params) =>
         params.tool === "generate_image"
           ? new Error("The tool failed.")
-          : { success: true, contentItems: [{ type: "inputText", text: `ran ${String(params.tool)}` }, { type: "inputImage", imageUrl: "data:image/png;base64,iVBORw0KGgo=" }] };
+          : {
+              success: true,
+              contentItems: [
+                { type: "inputText", text: `ran ${String(params.tool)}` },
+                { type: "inputImage", imageUrl: "data:image/png;base64,iVBORw0KGgo=" },
+              ],
+            };
       await session.start({ channelTools: true });
       await session.turn("#hostTools");
     },
   },
   refusedHostTool: {
     run: async (session) => {
-      const answers = [{ success: false, contentItems: [{ type: "inputText", text: "No access" }] }, { success: true, contentItems: [] }, { wrong: 1 }];
+      const answers = [
+        { success: false, contentItems: [{ type: "inputText", text: "No access" }] },
+        { success: true, contentItems: [] },
+        { wrong: 1 },
+      ];
       session.answer = () => answers.shift();
       await session.start();
       for (let index = 0; index < 3; index += 1) await session.turn("#oneHostTool");
@@ -430,7 +501,10 @@ const CASES: Record<string, CaseSetup> = {
       const folder = session.folder;
       await mkdir(join(folder, "excluded"), { recursive: true });
       await mkdir(join(folder, ".claude", "skills", "tidy"), { recursive: true });
-      await writeFile(join(folder, ".claude", "skills", "tidy", "SKILL.md"), "---\nname: tidy\ndescription: Tidy\n---\nTidy.");
+      await writeFile(
+        join(folder, ".claude", "skills", "tidy", "SKILL.md"),
+        "---\nname: tidy\ndescription: Tidy\n---\nTidy.",
+      );
       await session.start({
         workspaceOnly: true,
         excludedFolders: [join(folder, "excluded")],
@@ -496,7 +570,12 @@ const CASES: Record<string, CaseSetup> = {
       await session.call("thread/resume", { threadId: session.thread, cwd: session.folder, model: "claude-sonnet-5" });
       await session.turn("#hello known");
       await session.call("thread/resume", { threadId: session.thread, cwd: session.folder, model: "claude-sonnet-5" });
-      await session.call("thread/resume", { threadId: session.thread, cwd: session.folder, model: "claude-sonnet-5", developerInstructions: "New" });
+      await session.call("thread/resume", {
+        threadId: session.thread,
+        cwd: session.folder,
+        model: "claude-sonnet-5",
+        developerInstructions: "New",
+      });
       await session.turn("#hello changed");
     },
   },
@@ -615,7 +694,15 @@ const CASES: Record<string, CaseSetup> = {
     },
   },
   account: {
-    auth: { status: { loggedIn: true, authMethod: "claude.ai", email: "ana@example.test", orgName: "Org", subscriptionType: "max" } },
+    auth: {
+      status: {
+        loggedIn: true,
+        authMethod: "claude.ai",
+        email: "ana@example.test",
+        orgName: "Org",
+        subscriptionType: "max",
+      },
+    },
     run: async (session) => {
       session.client.start();
       await session.call("account/read", {});
@@ -666,22 +753,57 @@ const CASES: Record<string, CaseSetup> = {
       await writeFile(join(setup, "skills", "cook", "SKILL.md"), "---\nname: cook\ndescription: Cook\n---\nCook.");
       await writeFile(
         join(setup, "settings.json"),
-        JSON.stringify({ enabledPlugins: { "good@shop": true, "off@shop": false }, hooks: { Stop: [{ hooks: [{ type: "command", command: "true" }] }] }, env: { A: "b" } }),
+        JSON.stringify({
+          enabledPlugins: { "good@shop": true, "off@shop": false },
+          hooks: { Stop: [{ hooks: [{ type: "command", command: "true" }] }] },
+          env: { A: "b" },
+        }),
       );
       await writeFile(
         join(setup, "plugins", "installed_plugins.json"),
-        JSON.stringify({ version: 2, plugins: { "good@shop": [{ scope: "user", installPath: plugin }], "off@shop": [{ scope: "user", installPath: plugin }] } }),
+        JSON.stringify({
+          version: 2,
+          plugins: {
+            "good@shop": [{ scope: "user", installPath: plugin }],
+            "off@shop": [{ scope: "user", installPath: plugin }],
+          },
+        }),
       );
       await session.start({ developerInstructions: "Rules" });
       await session.turn("#hello");
     },
   },
   mcpServers: {
-    cli: { initServers: [{ name: "Broken", status: "failed" }, { name: "Fine", status: "connected" }, { name: "Web", status: "needs-auth" }], mcpServers: [{ name: "Broken", status: "failed", error: "spawn ENOENT" }, { name: "Web", status: "needs-auth" }] },
+    cli: {
+      initServers: [
+        { name: "Broken", status: "failed" },
+        { name: "Fine", status: "connected" },
+        { name: "Web", status: "needs-auth" },
+      ],
+      mcpServers: [
+        { name: "Broken", status: "failed", error: "spawn ENOENT" },
+        { name: "Web", status: "needs-auth" },
+      ],
+    },
     options: {
       mcpServers: () => [
-        { ...NO_SERVER, id: "1", name: "Broken", transport: "stdio", command: "/none", args: ["a"], env: [{ key: "TOKEN", value: "secret" }] },
-        { ...NO_SERVER, id: "2", name: "Web", transport: "http", url: "https://mcp.example.test/", headers: [{ key: "X-Key", value: "x" }] },
+        {
+          ...NO_SERVER,
+          id: "1",
+          name: "Broken",
+          transport: "stdio",
+          command: "/none",
+          args: ["a"],
+          env: [{ key: "TOKEN", value: "secret" }],
+        },
+        {
+          ...NO_SERVER,
+          id: "2",
+          name: "Web",
+          transport: "http",
+          url: "https://mcp.example.test/",
+          headers: [{ key: "X-Key", value: "x" }],
+        },
         { ...NO_SERVER, id: "3", name: "Off", enabled: false, transport: "stdio", command: "/none" },
       ],
     },
@@ -701,11 +823,20 @@ const CASES: Record<string, CaseSetup> = {
       await mkdir(plugin, { recursive: true });
       await writeFile(
         join(setup, "settings.json"),
-        JSON.stringify({ enabledPlugins: { "good@shop": true, "off@shop": false }, hooks: { Stop: [{ hooks: [{ type: "command", command: "true" }] }] } }),
+        JSON.stringify({
+          enabledPlugins: { "good@shop": true, "off@shop": false },
+          hooks: { Stop: [{ hooks: [{ type: "command", command: "true" }] }] },
+        }),
       );
       await writeFile(
         join(setup, "plugins", "installed_plugins.json"),
-        JSON.stringify({ version: 2, plugins: { "good@shop": [{ scope: "user", installPath: plugin }], "off@shop": [{ scope: "user", installPath: "/none" }] } }),
+        JSON.stringify({
+          version: 2,
+          plugins: {
+            "good@shop": [{ scope: "user", installPath: plugin }],
+            "off@shop": [{ scope: "user", installPath: "/none" }],
+          },
+        }),
       );
       await session.start();
       await session.turn("#hello");
@@ -789,7 +920,9 @@ const CASES: Record<string, CaseSetup> = {
   },
   managedCli: { ...scene("hello"), source: "managed" },
   customEndpoint: {
-    options: { agentEnvironment: () => ({ ANTHROPIC_BASE_URL: "https://proxy.example.test/v1", ANTHROPIC_API_KEY: "stand-in" }) },
+    options: {
+      agentEnvironment: () => ({ ANTHROPIC_BASE_URL: "https://proxy.example.test/v1", ANTHROPIC_API_KEY: "stand-in" }),
+    },
     run: async (session) => {
       session.client.start();
       await session.call("account/read", {});
@@ -804,7 +937,12 @@ const CASES: Record<string, CaseSetup> = {
       await mkdir(setup, { recursive: true });
       await writeFile(
         join(setup, "settings.json"),
-        JSON.stringify({ apiKeyHelper: "/bin/echo key", env: { ANTHROPIC_BASE_URL: "https://proxy.example.test", OTHER: "1" }, model: "opus", permissions: { allow: ["Bash"] } }),
+        JSON.stringify({
+          apiKeyHelper: "/bin/echo key",
+          env: { ANTHROPIC_BASE_URL: "https://proxy.example.test", OTHER: "1" },
+          model: "opus",
+          permissions: { allow: ["Bash"] },
+        }),
       );
       session.client.start();
       await session.call("account/read", {});
@@ -814,7 +952,10 @@ const CASES: Record<string, CaseSetup> = {
     },
   },
   withoutStateDirectory: {
-    options: { stateDirectory: undefined, mcpServers: () => [{ ...NO_SERVER, id: "2", name: "Web", transport: "http", url: "https://mcp.example.test/" }] },
+    options: {
+      stateDirectory: undefined,
+      mcpServers: () => [{ ...NO_SERVER, id: "2", name: "Web", transport: "http", url: "https://mcp.example.test/" }],
+    },
     run: async (session) => {
       await session.start();
       await session.turn("#hello");
@@ -902,9 +1043,18 @@ function comparable(text: string, names: Map<string, string>, places: readonly (
   let shown = text;
   for (const [place, name] of places) shown = shown.replaceAll(place, name);
   shown = shown.replace(/"(?:started|ended)At":"[^"]+"/gu, (time) => `${time.slice(0, time.indexOf(":"))}:"<time>"`);
-  shown = shown.replace(/127\.0\.0\.1:\d+/gu, "127.0.0.1:<port>").replace(/[0-9a-f]{64}/gu, "<hash>").replace(/Bearer [\w-]{20,}/gu, "Bearer <token>");
+  shown = shown
+    .replace(/127\.0\.0\.1:\d+/gu, "127.0.0.1:<port>")
+    .replace(/[0-9a-f]{64}/gu, "<hash>")
+    .replace(/Bearer [\w-]{20,}/gu, "Bearer <token>");
   return shown.replace(GENERATED_ID, (id) => {
-    if (id.includes("-1111-4111-8111-") || id.startsWith("33333333-") || id.startsWith("00000000-") || id.startsWith("99999999-")) return id;
+    if (
+      id.includes("-1111-4111-8111-") ||
+      id.startsWith("33333333-") ||
+      id.startsWith("00000000-") ||
+      id.startsWith("99999999-")
+    )
+      return id;
     const known = names.get(id) ?? `<id${names.size + 1}>`;
     names.set(id, known);
     return known;
@@ -995,14 +1145,20 @@ export async function recordClaudeCase(name: string, createClient: CreateClaudeC
     await runCauseEffect(client.stop());
     const now = Date.now();
     const names = new Map<string, string>();
-    const places = [[root, "<root>"], [root.replaceAll("/", "-"), "<root-name>"], [process.cwd(), "<cwd>"], [homedir(), "<user>"], [process.execPath, "<bun>"]] as const;
+    const places = [
+      [root, "<root>"],
+      [root.replaceAll("/", "-"), "<root-name>"],
+      [process.cwd(), "<cwd>"],
+      [homedir(), "<user>"],
+      [process.execPath, "<bun>"],
+    ] as const;
     const record = {
       calls: session.calls,
       notifications: session.notifications,
       asked: session.asked,
       cli: await session.cliLog(),
     };
-    const shown: unknown = JSON.parse(comparable(JSON.stringify(withoutNearTimes(record, now)), names, places));
+    const shown: JsonValue = JSON.parse(comparable(textWithoutNearTimes(record, now), names, places));
     return isDynamicRecord(shown) ? { ...shown, cli: byProcess(partOf(shown, "cli").filter(isDynamicRecord)) } : {};
   } finally {
     await runCauseEffect(client.stop()).catch(() => undefined);
