@@ -1,5 +1,3 @@
-import type { ChannelHandoffCommand, ChannelServiceCommand } from "./channel-service-types";
-
 import { randomUUID } from "node:crypto";
 import { realpathSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, normalize, sep } from "node:path";
@@ -16,8 +14,9 @@ import { type ChannelOperationError, channelFailure, channelResult, channelSync 
 import * as n1 from "./channel-history";
 import type { ChannelImages } from "./channel-images";
 import * as n2 from "./channel-management";
-import { ChannelMemoryStore } from "./channel-memory-store";
+import { type ChannelMemoryStore, channelMemoryStore, deleteMemoryByText } from "./channel-memory-store";
 import { CHANNEL_REPLY_ID_PREFIX, isReplyTask } from "./channel-replies";
+import type { ChannelHandoffCommand, ChannelServiceCommand } from "./channel-service-types";
 import { type ChannelAssignment, type ChannelContext, ChannelStore } from "./channel-store";
 import type { DeliveryContext, MailboxStore } from "./mailbox-store";
 import { type MessageDeleteAccess, MessageDeleteRefused } from "./message-delete";
@@ -248,7 +247,7 @@ export class ChannelService {
   ) {
     this.store = new ChannelStore(ko, (su) => hooks.memberFoldersChanged?.(su));
     setChannelFolderSource((ua) => this.store.memberFolders(ua));
-    this.memories = new ChannelMemoryStore(ko);
+    this.memories = channelMemoryStore(ko);
     this.#history = new n1.ChannelHistory(this.store, hooks.generate, this.memories);
   }
   committed(ub: string, ls: string): boolean {
@@ -2647,7 +2646,8 @@ export class ChannelService {
       });
       if (!eu && !xs.trim()) return yield* l(new Error("Provide the memoryId of the memory."));
       const xt = yield* a(
-        () => (eu !== "" && this.memories.delete(e, eu)) || (xs.trim() !== "" && this.memories.deleteByText(e, xs)),
+        () =>
+          (eu !== "" && this.memories.delete(e, eu)) || (xs.trim() !== "" && deleteMemoryByText(this.memories, e, xs)),
       );
       if (!xt) return { accepted: false, reason: dw({ kind: "forgetNoMatch", hasMemoryId: Boolean(eu) }) };
       this.hooks.memoriesChanged?.(e);
@@ -2665,7 +2665,9 @@ export class ChannelService {
           accepted: false,
           reason: dw({ kind: "rememberTooLong", limit: INPUT_LIMITS.agentMemoryText, length: aaw.length }),
         };
-      yield* a(() => this.memories.saveFromTool(e, aaw, be, `channel-memory:${ao}`));
+      yield* a(() =>
+        this.memories.saveAutomatic(e, { text: aaw, sourceTurnId: be, commandId: `channel-memory:${ao}` }),
+      );
       this.hooks.memoriesChanged?.(e);
       return { accepted: true };
     }

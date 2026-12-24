@@ -1,6 +1,7 @@
 use crate::failure::{Failure, Outcome};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
+use serde::{Deserialize, Deserializer};
 use serde_json::Value;
 
 pub struct Args {
@@ -17,6 +18,10 @@ impl Args {
 
     pub fn value(&self, index: usize) -> &Value {
         self.values.get(index).unwrap_or(&Value::Null)
+    }
+
+    pub fn is_given(&self, index: usize) -> bool {
+        index < self.values.len()
     }
 
     pub fn is_missing(&self, index: usize) -> bool {
@@ -67,6 +72,10 @@ impl Args {
         serde_json::from_value(self.value(index).clone())
             .map_err(|error| Failure::Message(format!("Argument {index}: {error}")))
     }
+}
+
+pub fn given<'de, T: Deserialize<'de>, D: Deserializer<'de>>(input: D) -> Result<Option<Option<T>>, D::Error> {
+    Option::<T>::deserialize(input).map(Some)
 }
 
 fn wrong(index: usize, expected: &str) -> Failure {

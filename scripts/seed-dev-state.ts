@@ -24,10 +24,10 @@ import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { strToU8, zipSync } from "fflate";
 import { z } from "zod";
 import { agentNamesById, displayMessageReferences } from "../src/backend/agent/delivery-content";
-import { AgentMemoryStore } from "../src/backend/agent-memory-store";
+import { agentMemoryStore } from "../src/backend/agent-memory-store";
 import { AgentRoutineStore } from "../src/backend/agent-routine-store";
 import { AgentStore, DEFAULT_AGENT_PROVIDER } from "../src/backend/agent-store";
-import { ChannelMemoryStore } from "../src/backend/channel-memory-store";
+import { channelMemoryStore } from "../src/backend/channel-memory-store";
 import { ChannelRoutineStore } from "../src/backend/channel-routine-store";
 import { ChannelStore } from "../src/backend/channel-store";
 import { resolveClaudeCli } from "../src/backend/cli";
@@ -375,7 +375,7 @@ async function buildSeedProfile(
 }
 
 function seedMemories(agentStore: AgentStore): void {
-  const memories = new AgentMemoryStore(agentStore.database);
+  const memories = agentMemoryStore(agentStore.database);
   for (const fixture of [
     {
       agentId: "chief",
@@ -416,8 +416,7 @@ function seedMemories(agentStore: AgentStore): void {
     },
   ]) {
     if (fixture.origin === "automatic") {
-      memories.saveAutomatic({
-        agentId: fixture.agentId,
+      memories.saveAutomatic(fixture.agentId, {
         text: fixture.text,
         sourceTurnId: fixture.sourceTurnId,
       });
@@ -1352,15 +1351,14 @@ async function seedLaunchRoom(
   const blockedRun = routines.createRun(standup, null, "test", clock.at(4 * HOUR));
   routines.updateRunStatus(blockedRun.id, "failed", "Every member was busy when the routine fired.");
 
-  const memories = new ChannelMemoryStore(store.database);
+  const memories = channelMemoryStore(store.database);
   memories.createManual(channelId, "Name the owner and the evidence for every release claim.");
   memories.createManual(channelId, "Use Europe/Warsaw when presenting launch dates and times.");
-  memories.saveFromTool(
-    channelId,
-    "The retention claim has no primary source, so it stays out of the release note.",
-    "dev-seed-turn-channel-evidence",
-    "dev-seed:channel-memory:retention-claim",
-  );
+  memories.saveAutomatic(channelId, {
+    text: "The retention claim has no primary source, so it stays out of the release note.",
+    sourceTurnId: "dev-seed-turn-channel-evidence",
+    commandId: "dev-seed:channel-memory:retention-claim",
+  });
 }
 
 function seedBetaFeedbackChannel(store: ChannelStore, agents: Map<string, AgentSummary>, clock: SeedClock): void {

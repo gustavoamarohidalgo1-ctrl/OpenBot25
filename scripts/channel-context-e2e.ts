@@ -14,6 +14,7 @@ import {
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 import type { boundedHistoryPage, historyMessagePart } from "../src/backend/channel-history";
+import { deleteMemoryByText } from "../src/backend/channel-memory-store";
 
 type HistoryPage = ReturnType<typeof boundedHistoryPage>;
 type HistoryPart = ReturnType<typeof historyMessagePart>;
@@ -467,7 +468,11 @@ try {
 
   if (MEASURE) {
     for (let index = 0; index < MEASURE_MEMORIES; index++)
-      channels().memories.saveFromTool(channelId, measureMemory(index), randomUUID(), randomUUID());
+      channels().memories.saveAutomatic(channelId, {
+        text: measureMemory(index),
+        sourceTurnId: randomUUID(),
+        commandId: randomUUID(),
+      });
     const members = [lead, tester, writer ?? lead];
     const turns: { agent: string; threadId: string; characters: number; delta: boolean; memories: boolean }[] = [];
     for (let index = 0; index < MEASURE_TURNS; index++) {
@@ -591,7 +596,11 @@ try {
     );
 
     const remembered = "The release needs a signed build.";
-    const memory = channels().memories.saveFromTool(channelId, remembered, randomUUID(), randomUUID());
+    const memory = channels().memories.saveAutomatic(channelId, {
+      text: remembered,
+      sourceTurnId: randomUUID(),
+      commandId: randomUUID(),
+    });
     const withMemory = await send(channelId, lead.id, "Read the saved memory.");
     pass(
       "A delta after a new memory gives the memories, each after its id",
@@ -605,15 +614,19 @@ try {
       blocks(sameMemory).find((entry) => entry.includes("channel memories")),
     );
     const added = "The backup is tested on Thursday.";
-    channels().memories.saveFromTool(channelId, added, randomUUID(), randomUUID());
+    channels().memories.saveAutomatic(channelId, {
+      text: added,
+      sourceTurnId: randomUUID(),
+      commandId: randomUUID(),
+    });
     const changedMemory = await send(channelId, lead.id, "Read the new memory.");
     pass(
       "A delta after a memory change gives all memories again",
       changedMemory.includes(remembered) && changedMemory.includes(added),
       blocks(changedMemory).find((entry) => entry.includes("channel memories")),
     );
-    channels().memories.deleteByText(channelId, remembered);
-    channels().memories.deleteByText(channelId, added);
+    deleteMemoryByText(channels().memories, channelId, remembered);
+    deleteMemoryByText(channels().memories, channelId, added);
 
     const paragraph = (index: number) => `Note ${index}: ${"the release needs one more check. ".repeat(180)}`;
     const notes: string[] = [];

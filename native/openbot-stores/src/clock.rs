@@ -28,6 +28,32 @@ pub fn iso_from_millis(millis: i64) -> String {
     )
 }
 
+fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
+    let shifted_year = if month <= 2 { year - 1 } else { year };
+    let era = shifted_year.div_euclid(400);
+    let year_of_era = shifted_year.rem_euclid(400);
+    let day_of_year = (153 * (if month > 2 { month - 3 } else { month + 9 }) + 2) / 5 + day - 1;
+    era * 146_097 + year_of_era * 365 + year_of_era / 4 - year_of_era / 100 + day_of_year - 719_468
+}
+
+fn digits(text: &str, start: usize, end: usize) -> Option<i64> {
+    let part = text.get(start..end)?;
+    part.bytes().all(|byte| byte.is_ascii_digit()).then(|| part.parse().ok())?
+}
+
+pub fn millis_from_iso(text: &str) -> Option<i64> {
+    let marks = [(4, b'-'), (7, b'-'), (10, b'T'), (13, b':'), (16, b':'), (19, b'.'), (23, b'Z')];
+    let bytes = text.as_bytes();
+    if bytes.len() != 24 || marks.iter().any(|(index, mark)| bytes[*index] != *mark) {
+        return None;
+    }
+    let (month, day) = (digits(text, 5, 7)?, digits(text, 8, 10)?);
+    let days = days_from_civil(digits(text, 0, 4)?, month, day);
+    let (hour, minute, second) = (digits(text, 11, 13)?, digits(text, 14, 16)?, digits(text, 17, 19)?);
+    let millis = days * 86_400_000 + hour * 3_600_000 + minute * 60_000 + second * 1_000 + digits(text, 20, 23)?;
+    (iso_from_millis(millis) == text).then_some(millis)
+}
+
 pub fn now_iso() -> String {
     iso_from_millis(now_millis())
 }

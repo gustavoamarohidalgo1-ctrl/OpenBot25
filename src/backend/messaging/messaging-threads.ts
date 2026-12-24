@@ -1,5 +1,6 @@
 import { randomUUID as ay } from "node:crypto";
 import type { AgentProviderRef as at } from "@openbot/contracts/agent-providers";
+import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import type {
   ConversationSnapshot as al,
   MessagingPlatform as ar,
@@ -19,7 +20,7 @@ import { nativeDocument as ah, requireNative as aj } from "../native-request";
 import type { OpenBotDatabase as ae } from "../openbot-database";
 import { bridgeValue as ad } from "../rust-backend";
 import { MessagingHistoryStore as W } from "./messaging-history-store";
-import { MessagingMemoryStore as O } from "./messaging-memory-store";
+import { messagingMemoryStore, type MessagingMemoryStore as O } from "./messaging-memory-store";
 import { type MessagingPromptInput as am, REPLY_CHARACTERS as au } from "./messaging-prompt";
 import { messagingStoppedTextNative as P, messagingPromptTextNative as R } from "./messaging-prompt-native";
 import type { MessagingOperationFailed as E } from "./messaging-service";
@@ -42,7 +43,23 @@ import type {
 import { parseMessagingOutboundTool as ag, parseMessagingTool as aq } from "./messaging-tools";
 import * as n0 from "./messaging-types";
 
-export type { MessagingActivity, MessagingAnswerFile, MessagingDiscordMention, MessagingDiscordSend, MessagingHistory, MessagingHistoryScope, MessagingMentionResult, MessagingPostFailure, MessagingPostPing, MessagingReceiveInput, MessagingSlackMention, MessagingSlackSend, MessagingStopReason, MessagingTelegramMention, MessagingTelegramSend } from "./messaging-threads-types";
+export type {
+  MessagingActivity,
+  MessagingAnswerFile,
+  MessagingDiscordMention,
+  MessagingDiscordSend,
+  MessagingHistory,
+  MessagingHistoryScope,
+  MessagingMentionResult,
+  MessagingPostFailure,
+  MessagingPostPing,
+  MessagingReceiveInput,
+  MessagingSlackMention,
+  MessagingSlackSend,
+  MessagingStopReason,
+  MessagingTelegramMention,
+  MessagingTelegramSend,
+} from "./messaging-threads-types";
 
 export interface MessagingThreadsHooks {
   schedule(eP: string): void;
@@ -113,7 +130,7 @@ export class MessagingThreads {
 
   constructor(aT: ae, du: ac, ew: MessagingThreadsHooks) {
     this.store = new Z(aT);
-    this.memories = new O(aT);
+    this.memories = messagingMemoryStore(aT);
     this.history = new W(aT);
     this.#r = aT;
     this.#a = du;
@@ -394,7 +411,7 @@ export class MessagingThreads {
     }
     switch (aU.tool) {
       case "messaging_remember": {
-        const cV = aD<{ e: string | null; i: Parameters<O["saveFromTool"]>[1] }>("messagingRememberPlan", {
+        const cV = aD<{ e: string | null; i: Parameters<O["saveAutomatic"]>[1] }>("messagingRememberPlan", {
           l: bN,
           c: aU,
           t: dZ,
@@ -403,7 +420,7 @@ export class MessagingThreads {
         if (cV.e !== null) {
           return y(cV.e);
         }
-        const bn = aB.try(() => this.memories.saveFromTool(bN.connectionId, cV.i));
+        const bn = aB.try(() => this.memories.saveAutomatic(bN.connectionId, cV.i));
         if (aB.isFailure(bn)) {
           return y(bn.failure instanceof Error ? bn.failure.message : String(bn.failure));
         }
@@ -411,7 +428,7 @@ export class MessagingThreads {
           accepted: true,
           memoryId: bn.success.id,
           count: this.memories.count(bN.connectionId),
-          limit: this.memories.limit(),
+          limit: INPUT_LIMITS.messagingMemories,
         });
       }
       case "messaging_forget_memory":

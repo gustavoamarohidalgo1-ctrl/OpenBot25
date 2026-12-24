@@ -448,7 +448,7 @@ import type * as Ws from "ws";
 import { devinSignInPageRelayed } from "../backend/acp-sign-in";
 import { AgentSettingsRefused } from "../backend/agent/agent-settings-refused";
 import { AgentDuplicationFailed, duplicateAgentIntoLayout } from "../backend/agent/duplication-gate";
-import { AgentMemorySelectionError } from "../backend/agent-memory-store";
+import { isMemorySelectionError } from "../backend/agent-memory-store";
 import { AgentHostLimitError } from "../backend/agent-store";
 import { AgentThreadLimitError } from "../backend/agent-tasks/agent-tasks";
 import { runCauseEffect } from "../backend/effect-boundary";
@@ -1872,7 +1872,7 @@ export class TeamApiServer {
         error instanceof TeamStoreError ||
         error instanceof McpServerError ||
         error instanceof AnalyticsInputError ||
-        error instanceof AgentMemorySelectionError ||
+        isMemorySelectionError(error) ||
         error instanceof AgentThreadLimitError ||
         error instanceof AgentHostLimitError ||
         error instanceof AgentSettingsRefused;

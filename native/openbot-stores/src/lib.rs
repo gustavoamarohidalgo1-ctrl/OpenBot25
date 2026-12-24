@@ -17,6 +17,8 @@ mod conversation;
 mod history;
 mod mailbox;
 mod memories;
+mod memory_search;
+mod orchestration;
 mod reading;
 mod routines;
 mod user_files;
@@ -64,7 +66,6 @@ fn run_with_files(operation: &str, args: &Args) -> Outcome {
         "channels" => channels::run_files(name, args),
         "history" => history::run_files(name, args),
         "mailbox" => mailbox::run_files(name, args),
-        "memories" => memories::run_files(name, args),
         "reading" => reading::run_files(name, args),
         "routines" => routines::run_files(name, args),
         "userFiles" => user_files::run_files(name, args),

@@ -88,7 +88,7 @@ import { toToolOperationFailed } from "../backend/agent/tool-operation";
 import { AgentApiKeys } from "../backend/agent-api-keys";
 import { AgentDatabaseSupervisor } from "../backend/agent-data/agent-database-supervisor";
 import { AgentTables } from "../backend/agent-data/agent-tables";
-import { AgentMemoryStore } from "../backend/agent-memory-store";
+import { agentMemoryStore } from "../backend/agent-memory-store";
 import { AgentRoutineStore } from "../backend/agent-routine-store";
 import { AgentLifecycleFailed, AgentService } from "../backend/agent-service";
 import { AgentStore } from "../backend/agent-store";
@@ -108,6 +108,7 @@ import { runCauseEffect } from "../backend/effect-boundary";
 import { LIBRARY_FOLDERS_FILE, LibraryFoldersStore } from "../backend/library-folders-store";
 import { MailboxStore } from "../backend/mailbox-store";
 import { McpOAuth } from "../backend/mcp-oauth-provider";
+import { memorySitesForHost } from "../backend/memory-store";
 import { DiscordConnectFailed, toDiscordConnectFailed } from "../backend/messaging/discord/discord-connect";
 import { discordDriver, downloadDiscordAttachment } from "../backend/messaging/discord/discord-driver";
 import { MessagingOperationFailed, MessagingService } from "../backend/messaging/messaging-service";
@@ -1574,7 +1575,7 @@ export async function createApplicationServices({
   }
   const browserProfileStore = new BrowserProfileStore(store.database);
   const browserProxyStore = new BrowserProxyStore(store.database);
-  const siteMemoryStore = new AgentMemoryStore(store.database);
+  const siteMemoryStore = agentMemoryStore(store.database);
   const browserProxyCipher = safeStorageCipher("error.app.secretStorageUnavailable");
   const browsingMemory = new BrowsingMemoryPreferenceStore(
     join(app.getPath("userData"), BROWSING_MEMORY_PREFERENCE_FILE),
@@ -1615,7 +1616,7 @@ export async function createApplicationServices({
     siteMemories: (agentId, hostname) =>
       agentMemoryOn(agentId)
         ? siteMemoryStore
-            .forHost(agentId, hostname)
+            .forSites(agentId, memorySitesForHost(hostname))
             .flatMap(({ id, site, text }) => (site ? [{ id, site, text: redactSecrets(text) }] : []))
         : [],
     userBrowsing: {

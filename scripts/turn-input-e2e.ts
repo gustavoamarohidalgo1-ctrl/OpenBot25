@@ -233,7 +233,7 @@ try {
   const connection = threads.store.ensureConnection("discord", "guild-1", "Test server");
   threads.store.updateConnection(connection.connectionId, { enabled: true });
   const remember = (text: string, index: number) =>
-    threads.memories.saveFromTool(connection.connectionId, {
+    threads.memories.saveAutomatic(connection.connectionId, {
       text,
       sourceTurnId: `seed-${index}`,
       commandId: `seed-${index}`,

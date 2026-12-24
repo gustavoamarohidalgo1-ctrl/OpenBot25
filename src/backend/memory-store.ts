@@ -1,12 +1,34 @@
-// biome-ignore-all format assist/source/organizeImports: compact token layout
-import type{MemoryTables,SaveAutomaticMemory,SaveMemoryInput}from"./memory-store-types";export type{ MemoryTables, SaveMemoryInput }from"./memory-store-types";import{randomUUID}from"node:crypto";import type{DatabaseSync}from"node:sqlite";import{INPUT_LIMITS}from"@openbot/contracts/input-limits";import{MEMORY_SITE_MAX_LENGTH,type MemoryEntry}from"@openbot/contracts/ipc";import type{DynamicRecord}from"@openbot/contracts/runtime-values";import{sourceText}from"@openbot/i18n/source";import{prepareMutation}from"./database/mutation";import{readQuery}from"./database/read-query";import { nativeCall } from "./native-request";import type{OpenBotDatabase}from"./openbot-database";const request = nativeCall("openbot_native_memory_store_v1");export class MemoryStore{readonly#b:string;constructor(readonly database:OpenBotDatabase,protected readonly tables:MemoryTables){this.#b=`memory_id, text, origin, source_turn_id, created_at, updated_at${tables.siteColumn?", site":""}`;}list(a:string):MemoryEntry[]{return readQuery(this.database.connection,"memoryStore.list",this.#b,this.tables.table,this.tables.ownerColumn).rows(a).map(memoryFromRow);}get(a:string,c:string):MemoryEntry|null{const d=readQuery(this.database.connection,"memoryStore.get",this.#b,this.tables.table,this.tables.ownerColumn).row(a,c);return d?memoryFromRow(d):null;}count(a:string):number{const b=readQuery(this.database.connection,"memoryStore.count",this.tables.table,this.tables.ownerColumn).row(a);return Number(b?.count??0);}limit():number{return this.tables.limit();}createManual(a:string,b:string):MemoryEntry{return this.save(a,{text:b,origin:"manual",sourceTurnId:null});}duplicate(b:string,c:string):MemoryEntry[]{return this.list(b).map(a=>this.save(c,{text:a.text,origin:a.origin,sourceTurnId:null,uncapped:true,site:a.site??null}));}updateManual(a:string,b:string,c:string):MemoryEntry{return this.save(a,{memoryId:b,text:c,origin:"manual",sourceTurnId:null});}protected saveAutomaticEntry(b:string,c:SaveAutomaticMemory):MemoryEntry|null{if(c.memoryId&&c.expectedUpdatedAt!==undefined){const a=this.get(b,c.memoryId);if(!a||a.updatedAt!==c.expectedUpdatedAt)return null;}return this.save(b,{...(c.memoryId===undefined?{}:{memoryId:c.memoryId}),text:c.text,origin:"automatic",sourceTurnId:c.sourceTurnId,...(c.commandId===undefined?{}:{commandId:c.commandId}),...(c.site===undefined?{}:{site:c.site})});}delete(c:string,d:string,e?:string|null):boolean{const f=this.get(c,d);if(!f)return false;if(e!==undefined&&f.updatedAt!==e)return false;const{aggregateType:g,table:h,ownerColumn:i}=this.tables;this.database.dispatch(`${g}:delete:${randomUUID()}`,[{aggregateType:g,aggregateId:d,eventType:`${g}.deleted`,payload:{[this.tables.ownerKey]:c,memoryId:d}}],(a,b)=>{t(a,g,d,b[0]??0);prepareMutation(a,"memoryStore.deleteByOwnerAndId",h,i).run(c,d);return true;});return true;}clear(e:string):number{const f=this.list(e);if(f.length===0)return 0;const{aggregateType:g,table:h,ownerColumn:i,ownerKey:j}=this.tables;return this.database.dispatch(`${g}:clear:${randomUUID()}`,f.map(a=>({aggregateType:g,aggregateId:a.id,eventType:`${g}.deleted`,payload:{[j]:e,memoryId:a.id}})),(c,d)=>{for(const[a,b]of f.entries())t(c,g,b.id,d[a]??0);prepareMutation(c,"memoryStore.deleteByOwner",h,i).run(e);return f.length;});}protected save(c:string,d:SaveMemoryInput):MemoryEntry{const e=validateMemoryText(d.text);const f=normalizeMemoryText(e);const g=this.#a(c,f);if(g&&g.id!==d.memoryId){if(d.memoryId)this.delete(c,d.memoryId);if(this.tables.siteColumn&&d.site!==undefined&&(d.site??undefined)!==g.site)return this.save(c,{memoryId:g.id,text:g.text,origin:g.origin,sourceTurnId:g.sourceTurnId,site:d.site});return g;}const h=d.memoryId?this.get(c,d.memoryId):null;if(d.memoryId&&!h)throw new Error(sourceText("error.backend.memoryGone"));if(!h&&!d.uncapped){const a=this.tables.limit();if(this.count(c)>=a)throw new Error(this.tables.limitMessage(a));}const i=new Date().toISOString();const j=h&&i<=h.updatedAt?new Date(Date.parse(h.updatedAt)+1).toISOString():i;const k=this.tables.siteColumn?d.site===undefined?h?.site:d.site:undefined;const l:MemoryEntry={id:h?.id??randomUUID(),text:e,origin:d.origin,sourceTurnId:d.sourceTurnId,createdAt:h?.createdAt??i,updatedAt:j,...(k?{site:k}:{})};const{aggregateType:m,table:n,ownerColumn:o,siteColumn:p}=this.tables;const q=`${m}.${h?"updated":"created"}`;this.database.dispatch(d.commandId??`${m}:${q}:${randomUUID()}`,[{aggregateType:m,aggregateId:l.id,eventType:q,payload:{memory:{...l,[this.tables.ownerKey]:c}}}],(a,b)=>{(p?prepareMutation(a,"memoryStore.upsertWithSite",n,o):prepareMutation(a,"memoryStore.upsert",n,o)).run(l.id,c,l.text,f,l.origin,l.sourceTurnId,l.createdAt,l.updatedAt,b[0]??0,...(p?[l.site??null]:[]));return l;});return l;}#a(c:string,d:string):MemoryEntry|null{const e=readQuery(this.database.connection,"memoryStore.findByNormalizedText",this.#b,this.tables.table,this.tables.ownerColumn).row(c,d);return e?memoryFromRow(e):null;}}function t(a:DatabaseSync,b:string,c:string,d:number):void{prepareMutation(a,"memoryStore.deleteOrchestrationCommandReceipts").run(b,c,d);prepareMutation(a,"memoryStore.deleteOrchestrationEvents").run(b,c,d);}export function validateMemoryText(a:string):string{
-  const checked = request<{ kind: "ok"; text: string } | { kind: "required" | "tooLong" }>({
-    op: "validateText",
-    value: a,
-    limit: INPUT_LIMITS.agentMemoryText,
-  });
-  if (checked.kind === "ok") return checked.text;
-  throw new Error(
-    sourceText(checked.kind === "required" ? "error.backend.memoryTextRequired" : "error.backend.memoryTextTooLong"),
-  );
-}export function normalizeMemorySite(a:string):string|null{const b=a.trim();let c:string|null=null;try{c=new URL(/^[a-z][a-z0-9+.-]*:\/\//iu.test(b)?b:`https://${b}`).hostname;}catch{}return request<{ value: string | null }>({ op: "normalizeSite", trimmedLength: b.length, maxLength: MEMORY_SITE_MAX_LENGTH, hostname: c }).value;}export function memorySitesForHost(a:string):string[]{return request<{ sites: string[] }>({ op: "sitesForHost", site: normalizeMemorySite(a) }).sites;}export function memoryPromptLine(a:string,b:string):string{return request<{ value: string }>({ op: "promptLine", text: a, block: b }).value;}function normalizeMemoryText(a:string):string{return request<{ value: string }>({ op: "normalizeText", value: a }).value;}export function memoryFromRow(a:DynamicRecord):MemoryEntry{return request<{ memory: MemoryEntry }>({ op: "memoryRow", row: a }).memory;}
+import { MEMORY_SITE_MAX_LENGTH, type MemoryEntry } from "@openbot/contracts/ipc";
+import { nativeCall } from "./native-request";
+
+const request = nativeCall("openbot_native_memory_store_v1");
+
+export interface MemoryStore<Memory extends MemoryEntry = MemoryEntry> {
+  list(ownerId: string): Memory[];
+  get(ownerId: string, memoryId: string): Memory | null;
+  count(ownerId: string): number;
+  createManual(ownerId: string, text: string): Memory;
+  updateManual(ownerId: string, memoryId: string, text: string): Memory;
+  delete(ownerId: string, memoryId: string, expectedUpdatedAt?: string | null): boolean;
+  clear(ownerId: string): number;
+}
+
+export function normalizeMemorySite(value: string): string | null {
+  const text = value.trim();
+  let hostname: string | null = null;
+  try {
+    hostname = new URL(/^[a-z][a-z0-9+.-]*:\/\//iu.test(text) ? text : `https://${text}`).hostname;
+  } catch {}
+  return request<{ value: string | null }>({
+    op: "normalizeSite",
+    trimmedLength: text.length,
+    maxLength: MEMORY_SITE_MAX_LENGTH,
+    hostname,
+  }).value;
+}
+
+export const memorySitesForHost = (host: string): string[] =>
+  request<{ sites: string[] }>({ op: "sitesForHost", site: normalizeMemorySite(host) }).sites;
+
+export const memoryPromptLine = (text: string, block: string): string =>
+  request<{ value: string }>({ op: "promptLine", text, block }).value;

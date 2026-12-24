@@ -1,2 +1,37 @@
-// biome-ignore-all format assist/source/organizeImports: compact token layout
-import{INPUT_LIMITS}from"@openbot/contracts/input-limits";import type{ChannelMemory}from"@openbot/contracts/ipc";import{sourceText}from"@openbot/i18n/source";import{MemoryStore,type MemoryTables}from"./memory-store";import{operations as memoryStoreOps}from"./memory-store-native";import { requireNative } from "./native-request";import type{OpenBotDatabase}from"./openbot-database";const k:MemoryTables={table:"projection_channel_memories",ownerColumn:"channel_id",ownerKey:"channelId",aggregateType:"channel-memory",limit:()=>INPUT_LIMITS.channelMemories,limitMessage:a=>sourceText("error.backend.channelMemoryLimit",{limit:a})};export class ChannelMemoryStore extends MemoryStore{constructor(a:OpenBotDatabase){super(a,k);}override list(b:string):ChannelMemory[]{return super.list(b).map(a=>({...a,channelId:b}));}override get(a:string,b:string):ChannelMemory|null{const c=super.get(a,b);return c&&{...c,channelId:a};}override createManual(a:string,b:string):ChannelMemory{return{...super.createManual(a,b),channelId:a};}override updateManual(a:string,b:string,c:string):ChannelMemory{return{...super.updateManual(a,b,c),channelId:a};}saveFromTool(a:string,b:string,c:string,d:string):ChannelMemory{const e=this.saveAutomaticEntry(a,{text:b,sourceTurnId:c,commandId:d});if(!e)throw new Error(sourceText("error.backend.memoryGone"));return{...e,channelId:a};}deleteByText(b:string,c:string):boolean{const d=c.trim();const e=this.list(b);const f=e.find(a=>a.text===d);const g=f??e.find(a=>a.text.toLowerCase()===d.toLowerCase());const h=l(e,d);const i=memoryStoreOps.deleteByTextKindNative.from(f!==undefined,g!==undefined&&f===undefined,h!==undefined)??(f?"exact":g?"ci":h?"similar":"none");const j=i==="exact"?f:i==="ci"?g:i==="similar"?h:undefined;return j?this.delete(b,j.id):false;}}function l(b:ChannelMemory[],c:string):ChannelMemory|undefined{const d=m(c);const e=requireNative(memoryStoreOps.onlySimilarIndexNative(d,b.map(a=>m(a.text))));return e===null?undefined:b[e];}const m=(a:string):string=>requireNative(memoryStoreOps.foldMemoryTextNative(a.normalize("NFKC")));
+import type { ChannelMemory } from "@openbot/contracts/ipc";
+import type { MemoryStore } from "./memory-store";
+import { operations } from "./memory-store-native";
+import { requireNative } from "./native-request";
+import type { OpenBotDatabase } from "./openbot-database";
+import { databaseMethods } from "./rust-stores";
+
+export interface ChannelMemoryStore extends MemoryStore<ChannelMemory> {
+  saveAutomatic(
+    channelId: string,
+    input: { readonly text: string; readonly sourceTurnId: string; readonly commandId: string },
+  ): ChannelMemory;
+}
+
+export const channelMemoryStore = (database: OpenBotDatabase): ChannelMemoryStore =>
+  databaseMethods("memories", database, "channel");
+
+const folded = (text: string): string => requireNative(operations.foldMemoryTextNative(text.normalize("NFKC")));
+
+export function deleteMemoryByText(store: ChannelMemoryStore, channelId: string, text: string): boolean {
+  const wanted = text.trim();
+  const memories = store.list(channelId);
+  const similar = () => {
+    const index = requireNative(
+      operations.onlySimilarIndexNative(
+        folded(wanted),
+        memories.map((memory) => folded(memory.text)),
+      ),
+    );
+    return index === null ? undefined : memories[index];
+  };
+  const found =
+    memories.find((memory) => memory.text === wanted) ??
+    memories.find((memory) => memory.text.toLowerCase() === wanted.toLowerCase()) ??
+    similar();
+  return found ? store.delete(channelId, found.id) : false;
+}

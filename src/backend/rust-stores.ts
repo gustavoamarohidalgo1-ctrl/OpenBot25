@@ -4,7 +4,7 @@ import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { sourceTextByKey } from "@openbot/i18n/source";
 import { noteCommits } from "./database/sqlite-transaction";
 import { cachedStatement } from "./database/statement-cache";
-import { nativeLibraryPaths } from "./native-request";
+import { nativeJson, nativeLibraryPaths } from "./native-request";
 
 interface StoreFailure {
   readonly message?: string;
@@ -18,8 +18,8 @@ interface StoreFailure {
   readonly path?: string;
 }
 
-interface StoreReply {
-  readonly value: unknown;
+interface StoreReply<Value> {
+  readonly value: Value;
   readonly failure?: StoreFailure;
   readonly commits?: readonly number[];
 }
@@ -61,20 +61,23 @@ export function releaseStores(db: DatabaseSync): void {
   db.prepare("SELECT openbot_store_release()").get();
 }
 
-function valueOf(text: unknown, db?: DatabaseSync): unknown {
+function replyValue<Value>(text: unknown, db: DatabaseSync): Value {
   if (typeof text !== "string") throw new Error("Native operation is unavailable.");
-  const reply: StoreReply = JSON.parse(text);
-  if (db && reply.commits) noteCommits(db, reply.commits);
+  const reply: StoreReply<Value> = JSON.parse(text);
+  if (reply.commits) noteCommits(db, reply.commits);
   if (reply.failure) throw new StoreError(reply.failure);
   return reply.value;
 }
 
-function methods<Methods extends object>(call: (name: string, input: string) => unknown, first: readonly unknown[]): Methods {
+function methods<Methods extends object>(
+  call: (name: string, input: string) => unknown,
+  first: readonly unknown[],
+): Methods {
   const known = new Map<string | symbol, (...input: unknown[]) => unknown>();
   return new Proxy<Methods>(Object.create(null), {
     get(_target, name) {
       if (typeof name !== "string" || name === "then") return undefined;
-      const method = known.get(name) ?? ((...input) => call(name, JSON.stringify([...first, ...input])));
+      const method = known.get(name) ?? ((...input) => call(name, nativeJson([...first, ...input])));
       known.set(name, method);
       return method;
     },
@@ -89,6 +92,6 @@ export function databaseMethods<Methods extends object>(
   return methods((name, input) => {
     const db = owner.connection;
     const row = cachedStatement(db, "SELECT openbot_store(?, ?) AS reply").get(`${group}.${name}`, input);
-    return valueOf(isDynamicRecord(row) ? row.reply : null, db);
+    return replyValue(isDynamicRecord(row) ? row.reply : null, db);
   }, first);
 }

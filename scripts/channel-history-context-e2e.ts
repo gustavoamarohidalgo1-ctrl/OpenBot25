@@ -4,8 +4,14 @@ import { join, resolve } from "node:path";
 import type { AgentSummary, Channel, ChannelMessage, ChannelTask } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
 import { ChannelHistory } from "../src/backend/channel-history";
-import { conversationRows, operations, summaryBatch, taskGroup, taskSources } from "../src/backend/channel-history-native";
-import { ChannelMemoryStore } from "../src/backend/channel-memory-store";
+import {
+  conversationRows,
+  operations,
+  summaryBatch,
+  taskGroup,
+  taskSources,
+} from "../src/backend/channel-history-native";
+import { channelMemoryStore } from "../src/backend/channel-memory-store";
 import { CHANNEL_REPLY_ID_PREFIX } from "../src/backend/channel-replies";
 import { ChannelStore } from "../src/backend/channel-store";
 import { runCauseEffect } from "../src/backend/effect-boundary";
@@ -135,10 +141,10 @@ function selectionCases() {
   pending.message.itemType = "commentary";
   pending.message.turnId = "pendiente-🌎";
   const repeated = { ...pending, id: "also-checking", sequence: 11 };
-  assert.deepEqual(
-    conversationRows([repeated, closed, progress, pending, request], 2, [], CHANNEL_REPLY_ID_PREFIX),
-    { visible: [closed, pending, repeated], turns: [pending.message.turnId] },
-  );
+  assert.deepEqual(conversationRows([repeated, closed, progress, pending, request], 2, [], CHANNEL_REPLY_ID_PREFIX), {
+    visible: [closed, pending, repeated],
+    turns: [pending.message.turnId],
+  });
 }
 
 async function historyCases(database: OpenBotDatabase) {
@@ -160,7 +166,7 @@ async function historyCases(database: OpenBotDatabase) {
       prompts.push(prompt);
       return Effect.succeed("Summary of the earlier message.");
     },
-    new ChannelMemoryStore(database),
+    channelMemoryStore(database),
   );
   const before = await runCauseEffect(history.prepare(current, agent, undefined, null, []));
   assert.equal(before.throughSequence, 2);
