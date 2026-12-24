@@ -6,7 +6,7 @@ import { join, resolve } from "node:path";
 import { Effect } from "effect";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
-import { RoutineFlowStore } from "../src/backend/routine-flows/routine-flow-store";
+import { routineFlowStore } from "../src/backend/routine-flows/routine-flow-store";
 import { createRoutineFlows } from "../src/backend/routine-flows/routine-flows";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/routine-flow-sweep-e2e");
@@ -128,7 +128,14 @@ function checkTurnAnswerRead(database: OpenBotDatabase): string[] {
        ordinal, message_json, last_event_sequence) VALUES ('chief-chat', ?, ?, ?, 'completed', NULL, ?, ?, ?, 1)`,
   );
   const add = (id: string, turnId: string, author: string, second: number, ordinal: number) =>
-    message.run(id, turnId, author, at(second), ordinal, JSON.stringify({ id, turnId, author, text: id, status: "completed", createdAt: at(second) }));
+    message.run(
+      id,
+      turnId,
+      author,
+      at(second),
+      ordinal,
+      JSON.stringify({ id, turnId, author, text: id, status: "completed", createdAt: at(second) }),
+    );
   db.exec("BEGIN");
   turn.run("chat-turn", at(1), at(1));
   turn.run("routine-turn", at(10), at(12));
@@ -216,7 +223,7 @@ try {
   const handoffs: { runId: string; agentId: string }[] = [];
   const flows = await Effect.runPromise(
     createRoutineFlows({
-      store: new RoutineFlowStore({ database }),
+      store: routineFlowStore(database),
       routines: { list: () => [], get: () => null, listRuns: () => [] },
       delivery: (deliveryId) =>
         deliveryId.startsWith("handoff-")

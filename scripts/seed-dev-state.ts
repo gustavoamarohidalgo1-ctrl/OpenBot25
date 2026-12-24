@@ -25,10 +25,10 @@ import { strToU8, zipSync } from "fflate";
 import { z } from "zod";
 import { agentNamesById, displayMessageReferences } from "../src/backend/agent/delivery-content";
 import { agentMemoryStore } from "../src/backend/agent-memory-store";
-import { AgentRoutineStore } from "../src/backend/agent-routine-store";
+import { type AgentRoutineStore, agentRoutineStore } from "../src/backend/agent-routine-store";
 import { AgentStore, DEFAULT_AGENT_PROVIDER } from "../src/backend/agent-store";
 import { channelMemoryStore } from "../src/backend/channel-memory-store";
-import { ChannelRoutineStore } from "../src/backend/channel-routine-store";
+import { channelRoutineStore } from "../src/backend/channel-routine-store";
 import { ChannelStore } from "../src/backend/channel-store";
 import { resolveClaudeCli } from "../src/backend/cli";
 import { runCauseEffect } from "../src/backend/effect-boundary";
@@ -429,7 +429,7 @@ function seedMemories(agentStore: AgentStore): void {
 const SEED_WEBHOOK_SECRET_PLACEHOLDER = Buffer.from("openbot-dev-seed: regenerate this secret").toString("base64");
 
 async function seedRoutines(agentStore: AgentStore, mailbox: MailboxStore, clock: SeedClock): Promise<void> {
-  const routines = new AgentRoutineStore(agentStore.database);
+  const routines = agentRoutineStore(agentStore.database);
   const timezone = seedTimezone();
   const now = clock.now;
   const morningBrief = routines.create(
@@ -1191,7 +1191,7 @@ async function seedLaunchRoom(
   );
   transferDirectories.push(`generated/${draft.id}`);
 
-  const routines = new ChannelRoutineStore(store.database);
+  const routines = channelRoutineStore(store.database);
   const timezone = seedTimezone();
   const standup = routines.create(
     {

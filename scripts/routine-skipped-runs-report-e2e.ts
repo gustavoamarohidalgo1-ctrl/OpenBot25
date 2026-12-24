@@ -9,7 +9,7 @@ import { Effect } from "effect";
 import { ConversationRuntime } from "../src/backend/agent/conversation-runtime";
 import { deliveryPromptInput, type SkippedRoutineRuns } from "../src/backend/agent/delivery-content";
 import { RoutineScheduler } from "../src/backend/agent/routine-scheduler";
-import { AgentRoutineStore } from "../src/backend/agent-routine-store";
+import { type AgentRoutineStore, agentRoutineStore } from "../src/backend/agent-routine-store";
 import { AgentStore } from "../src/backend/agent-store";
 import { agentWaitStore } from "../src/backend/agent-waits/agent-wait-store";
 import { AgentWaits } from "../src/backend/agent-waits/agent-waits";
@@ -122,7 +122,7 @@ async function openFixture(): Promise<Fixture> {
     store,
     mailbox,
     scheduler,
-    runs: new AgentRoutineStore(database),
+    runs: agentRoutineStore(database),
     agentId: agent.id,
     errors,
     close() {

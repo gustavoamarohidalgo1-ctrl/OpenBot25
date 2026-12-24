@@ -1,2 +1,0 @@
-// biome-ignore-all format assist/source/organizeImports: compact token layout
-import * as n0 from "@openbot/contracts/ipc-events";import type { NativeRecord } from "./native-protocol-types";export type WebhookRouteOwner = n0 .EventRoutineOwner |{kind : "workflow";id : string } ;export type WebhookRoute = NativeRecord <"WebhookRoute", [WebhookRouteOwner ] >;export type WebhookReceipt = NativeRecord <"WebhookReceipt", [n0 .EventRoutineOwner ["kind"] , n0 .WebhookReceiptReason ] >;

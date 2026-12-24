@@ -8,7 +8,7 @@ import type { AgentEvent, Routine, UpdateRoutineInput } from "@openbot/contracts
 import { Effect } from "effect";
 import { ConversationRuntime } from "../src/backend/agent/conversation-runtime";
 import { RoutineScheduler } from "../src/backend/agent/routine-scheduler";
-import { AgentRoutineStore } from "../src/backend/agent-routine-store";
+import { type AgentRoutineStore, agentRoutineStore } from "../src/backend/agent-routine-store";
 import { AgentStore } from "../src/backend/agent-store";
 import { agentWaitStore } from "../src/backend/agent-waits/agent-wait-store";
 import { AgentWaits } from "../src/backend/agent-waits/agent-waits";
@@ -110,7 +110,7 @@ async function openFixture(root: string): Promise<Fixture> {
       database,
       mailbox,
       scheduler,
-      runs: new AgentRoutineStore(database),
+      runs: agentRoutineStore(database),
       agentId: agent.id,
       events,
       errors,

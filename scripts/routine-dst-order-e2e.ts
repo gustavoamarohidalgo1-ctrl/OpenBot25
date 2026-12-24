@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import type { RoutineSchedule } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
-import { AgentRoutineStore } from "../src/backend/agent-routine-store";
+import { agentRoutineStore } from "../src/backend/agent-routine-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
 interface ScheduleCase {
@@ -175,7 +175,7 @@ let failure: string | null = null;
 
 try {
   await Effect.runPromise(database.initialize());
-  const store = new AgentRoutineStore(database);
+  const store = agentRoutineStore(database);
   const saved = cases.map((fixture) => {
     const routine = store.create(
       {
@@ -193,7 +193,7 @@ try {
 
   database.close();
   await Effect.runPromise(database.initialize());
-  const reopenedStore = new AgentRoutineStore(database);
+  const reopenedStore = agentRoutineStore(database);
   for (const { fixture, routine } of saved) {
     const persisted = reopenedStore.get(fixture.name, routine.id)?.trigger.nextRunAt ?? null;
     results.push({

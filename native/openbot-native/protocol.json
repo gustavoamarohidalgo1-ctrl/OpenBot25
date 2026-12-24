@@ -5484,16 +5484,6 @@
         "fromPresent": { "boolean": true }
       }
     },
-    "RoutineFieldsTablesNative": {
-      "readonlyShape": {
-        "ownerColumn": { "text": true },
-        "runInColumn": { "boolean": true },
-        "checkScriptColumn": { "boolean": true }
-      }
-    },
-    "RoutineRunTablesNative": {
-      "readonlyShape": { "ownerColumn": { "text": true }, "handleColumn": { "text": true } }
-    },
     "RoutineWebhookTriggerNative": {
       "readonlyShape": {
         "kind": { "choice": { "webhook": true } },
@@ -5598,24 +5588,6 @@
         "routineId": { "text": true },
         "url": { "nullable": { "text": true } },
         "secretCiphertext": { "text": true }
-      }
-    },
-    "WebhookMismatchInput": {
-      "shape": {
-        "eventType": { "nullable": { "text": true } },
-        "eventTypeActual": { "text": true },
-        "alternateType": { "nullable": { "text": true } },
-        "filters": { "readonlyList": { "parameter": { "0": { "external": "EventFilter" } } } },
-        "data": { "parameter": { "1": { "external": "EventJsonValue" } } }
-      }
-    },
-    "WebhookRunInstructionInput": {
-      "shape": {
-        "instruction": { "text": true },
-        "envelope": { "parameter": { "0": { "external": "EventEnvelope" } } },
-        "dataFile": { "nullable": { "parameter": { "1": { "external": "WebhookEventFile" } } } },
-        "start": { "text": true },
-        "end": { "text": true }
       }
     },
     "CreditUploadPickNative": {
@@ -8923,14 +8895,6 @@
         "updatedAt": { "text": true }
       }
     },
-    "DueRoutine": {
-      "shape": {
-        "routine": { "parameter": { "0": { "external": "OwnedRoutine" } } },
-        "triggerId": { "text": true },
-        "nextRunAt": { "text": true },
-        "schedule": { "parameter": { "1": { "external": "RoutineSchedule" } } }
-      }
-    },
     "RoutineWebhookFields": {
       "shape": {
         "routeId": { "text": true },
@@ -11123,16 +11087,6 @@
     },
     "ModelTextCut": { "shape": { "text": { "text": true }, "note": { "text": true } } },
     "LaunchedProcessOutput": { "readonlyShape": { "stdout": { "text": true }, "stderr": { "text": true } } },
-    "RoutineFlowStoreAddStepInput": {
-      "shape": {
-        "runId": { "text": true },
-        "agentId": { "text": true },
-        "input": { "text": true },
-        "status": { "parameter": { "0": { "external": "RoutineFlowStepStatus" } } },
-        "output": { "optional": { "nullable": { "text": true } } },
-        "error": { "optional": { "nullable": { "text": true } } }
-      }
-    },
     "TeamChatStoreSendMessageInput": {
       "shape": {
         "clientMessageId": { "text": true },
@@ -11152,15 +11106,6 @@
         "bytesAfter": { "number": true },
         "batches": { "number": true },
         "failedThreads": { "dictionary": { "number": true } }
-      }
-    },
-    "WebhookRoute": {
-      "shape": {
-        "routeId": { "text": true },
-        "owner": { "parameter": { "0": { "external": "WebhookRouteOwner" } } },
-        "routineId": { "text": true },
-        "url": { "nullable": { "text": true } },
-        "secretCiphertext": { "text": true }
       }
     },
     "WebhookEventFile": {
@@ -11710,32 +11655,6 @@
         "items": { "choice": { "none": true, "full": true } },
         "providerOnly": { "optional": { "boolean": true } },
         "resumeKey": { "optional": { "text": true } }
-      }
-    },
-    "RoutineInputFields": {
-      "shape": {
-        "name": { "text": true },
-        "instruction": { "text": true },
-        "active": { "boolean": true },
-        "timezone": { "text": true },
-        "schedule": { "parameter": { "0": { "external": "RoutineSchedule" } } },
-        "limitPolicy": { "optional": { "parameter": { "1": { "external": "RoutineLimitPolicy" } } } },
-        "missedPolicy": { "optional": { "parameter": { "2": { "external": "RoutineMissedPolicy" } } } },
-        "runIn": { "optional": { "parameter": { "3": { "external": "RoutineRunPlace" } } } },
-        "checkScript": { "optional": { "text": true } }
-      }
-    },
-    "RoutineUpdateFields": {
-      "shape": {
-        "routineId": { "text": true },
-        "name": { "optional": { "text": true } },
-        "instruction": { "optional": { "text": true } },
-        "active": { "optional": { "boolean": true } },
-        "schedule": { "optional": { "parameter": { "0": { "external": "RoutineSchedule" } } } },
-        "limitPolicy": { "optional": { "parameter": { "1": { "external": "RoutineLimitPolicy" } } } },
-        "missedPolicy": { "optional": { "parameter": { "2": { "external": "RoutineMissedPolicy" } } } },
-        "runIn": { "optional": { "parameter": { "3": { "external": "RoutineRunPlace" } } } },
-        "checkScript": { "optional": { "nullable": { "text": true } } }
       }
     },
     "AgentThreadRecord": {
@@ -12317,14 +12236,6 @@
         "hasMore": { "boolean": true }
       }
     },
-    "DueRoutineTrigger": {
-      "shape": {
-        "routine": { "parameter": { "0": { "external": "Routine" } } },
-        "triggerId": { "text": true },
-        "nextRunAt": { "text": true },
-        "schedule": { "parameter": { "1": { "external": "DueRoutine[\"schedule\"]" } } }
-      }
-    },
     "AgentFolderCheck": {
       "union": {
         "0": { "shape": { "outcome": { "choice": { "ready": true } }, "path": { "text": true } } },
@@ -12708,14 +12619,6 @@
         "copy": true,
         "paste": true,
         "select-all": true
-      }
-    },
-    "DueChannelRoutine": {
-      "shape": {
-        "routine": { "parameter": { "0": { "external": "ChannelRoutine" } } },
-        "triggerId": { "text": true },
-        "nextRunAt": { "text": true },
-        "schedule": { "parameter": { "1": { "external": "DueRoutine[\"schedule\"]" } } }
       }
     },
     "ChannelContext": {
@@ -13571,25 +13474,6 @@
       }
     },
     "ProviderHistoryImportResult": { "shape": { "turns": { "number": true }, "messages": { "number": true } } },
-    "RoutineTables": {
-      "shape": {
-        "ownerKind": { "parameter": { "0": { "external": "EventRoutineOwner[\"kind\"]" } } },
-        "routineTable": { "text": true },
-        "triggerTable": { "text": true },
-        "webhookTable": { "text": true },
-        "runTable": { "text": true },
-        "ownerColumn": { "choice": { "agent_id": true, "channel_id": true } },
-        "handleColumn": { "choice": { "delivery_id": true, "request_message_id": true } },
-        "routineAggregate": { "choice": { "agent-routine": true, "channel-routine": true } },
-        "runAggregate": { "choice": { "routine-run": true, "channel-routine-run": true } },
-        "commandPrefix": { "text": true },
-        "eventPrefix": { "text": true },
-        "limit": { "number": true },
-        "limitMessage": { "text": true },
-        "runInColumn": { "boolean": true },
-        "checkScriptColumn": { "boolean": true }
-      }
-    },
     "RoutineRecordInput": {
       "shape": {
         "name": { "text": true },
@@ -13625,18 +13509,6 @@
         "frontmatterInvalid": true,
         "descriptionLength": true,
         "nameMismatch": true
-      }
-    },
-    "WebhookReceipt": {
-      "shape": {
-        "ownerKind": { "parameter": { "0": { "external": "EventRoutineOwner[\"kind\"]" } } },
-        "routineId": { "text": true },
-        "deliveryId": { "text": true },
-        "eventType": { "text": true },
-        "status": { "choice": { "started": true, "ignored": true } },
-        "reason": { "nullable": { "parameter": { "1": { "external": "WebhookReceiptReason" } } } },
-        "runId": { "nullable": { "text": true } },
-        "receivedAt": { "text": true }
       }
     },
     "CreditMediaAgentRequest": {
@@ -14922,27 +14794,6 @@
       "field": "action",
       "schema": { "choice": { "noop": true, "replaceTitle": true, "append": true } }
     },
-    "webhookRouteNative": {
-      "field": "route",
-      "schema": {
-        "shape": {
-          "routeId": { "text": true },
-          "owner": {
-            "shape": {
-              "kind": { "choice": { "agent": true, "channel": true, "workflow": true } },
-              "id": { "text": true }
-            }
-          },
-          "routineId": { "text": true },
-          "url": { "nullable": { "text": true } },
-          "secretCiphertext": { "text": true }
-        }
-      }
-    },
-    "webhookMismatchNative": {
-      "field": "mismatch",
-      "schema": { "nullable": { "choice": { "event-type": true, "filter": true } } }
-    },
     "websiteUrlKindNative": {
       "field": "value",
       "schema": { "shape": { "empty": { "boolean": true }, "hasScheme": { "boolean": true } } }
@@ -15045,43 +14896,9 @@
       "field": "",
       "schema": { "shape": { "olderCount": { "finite": true }, "oldestAt": { "nullable": { "text": true } } } }
     },
-    "routineRunStartNative": {
-      "field": "",
-      "schema": {
-        "union": {
-          "0": { "shape": { "kind": { "choice": { "scheduled": true } } } },
-          "1": {
-            "shape": {
-              "kind": { "choice": { "manual": true } },
-              "source": { "choice": { "test": true, "script": true, "webhook": true } }
-            }
-          }
-        }
-      }
-    },
     "routinePausedByRunNative": {
       "field": "pausedByRun",
       "schema": { "nullable": { "shape": { "scheduledFor": { "text": true } } } }
-    },
-    "routineFieldsNative": {
-      "field": "fields",
-      "schema": {
-        "shape": {
-          "id": { "text": true },
-          "ownerId": { "text": true },
-          "name": { "text": true },
-          "instruction": { "text": true },
-          "active": { "boolean": true },
-          "timezone": { "text": true },
-          "limitPolicy": { "choice": { "wait": true, "skip": true } },
-          "missedPolicy": { "choice": { "skip": true, "run-once": true } },
-          "runIn": { "optional": { "choice": { "chat": true, "thread": true } } },
-          "checkScript": { "optional": { "text": true } },
-          "pausedByRun": { "optional": { "shape": { "scheduledFor": { "text": true } } } },
-          "createdAt": { "text": true },
-          "updatedAt": { "text": true }
-        }
-      }
     },
     "routineRunNative": {
       "field": "run",
@@ -15112,20 +14929,6 @@
           "missed": {
             "optional": { "shape": { "count": { "finite": true }, "until": { "nullable": { "text": true } } } }
           },
-          "createdAt": { "text": true },
-          "updatedAt": { "text": true }
-        }
-      }
-    },
-    "routineWebhookTriggerNative": {
-      "field": "trigger",
-      "schema": {
-        "shape": {
-          "kind": { "choice": { "webhook": true } },
-          "routeId": { "text": true },
-          "url": { "nullable": { "text": true } },
-          "eventType": { "nullable": { "text": true } },
-          "filters": { "array": true },
           "createdAt": { "text": true },
           "updatedAt": { "text": true }
         }
@@ -19608,53 +19411,6 @@
           },
           "updatedAt": { "text": true },
           "sentAt": { "nullable": { "text": true } }
-        }
-      }
-    },
-    "routineResultPendingRunNative": {
-      "field": "",
-      "schema": {
-        "shape": {
-          "runId": { "text": true },
-          "routineId": { "text": true },
-          "agentId": { "text": true },
-          "routineName": { "text": true },
-          "deliveryId": { "nullable": { "text": true } },
-          "endedAt": { "text": true },
-          "destination": {
-            "shape": {
-              "connectionId": { "text": true },
-              "platform": {
-                "choice": { "slack": true, "discord": true, "telegram": true, "whatsapp": true, "whatsapp-agent": true }
-              },
-              "connectionName": { "text": true },
-              "placeId": { "text": true },
-              "placeName": { "text": true }
-            }
-          }
-        }
-      }
-    },
-    "routineResultOutgoingNative": {
-      "field": "",
-      "schema": {
-        "shape": {
-          "runId": { "text": true },
-          "agentId": { "text": true },
-          "destination": {
-            "shape": {
-              "connectionId": { "text": true },
-              "platform": {
-                "choice": { "slack": true, "discord": true, "telegram": true, "whatsapp": true, "whatsapp-agent": true }
-              },
-              "connectionName": { "text": true },
-              "placeId": { "text": true },
-              "placeName": { "text": true }
-            }
-          },
-          "text": { "text": true },
-          "attempts": { "finite": true },
-          "expiresAt": { "text": true }
         }
       }
     },

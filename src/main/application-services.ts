@@ -89,7 +89,7 @@ import { AgentApiKeys } from "../backend/agent-api-keys";
 import { AgentDatabaseSupervisor } from "../backend/agent-data/agent-database-supervisor";
 import { AgentTables } from "../backend/agent-data/agent-tables";
 import { agentMemoryStore } from "../backend/agent-memory-store";
-import { AgentRoutineStore } from "../backend/agent-routine-store";
+import { agentRoutineStore } from "../backend/agent-routine-store";
 import { AgentLifecycleFailed, AgentService } from "../backend/agent-service";
 import { AgentStore } from "../backend/agent-store";
 import { AgentThreadStore } from "../backend/agent-threads/agent-thread-store";
@@ -124,9 +124,9 @@ import { passwordVaultRouter } from "../backend/password-vault-router";
 import { perfTime } from "../backend/perf-probe-hooks";
 import { sweepProviderTemp } from "../backend/provider-temp";
 import { routineFlowRoutines } from "../backend/routine-flows/routine-flow-routines";
-import { RoutineFlowStore } from "../backend/routine-flows/routine-flow-store";
+import { routineFlowStore } from "../backend/routine-flows/routine-flow-store";
 import { createRoutineFlows, routineFlowNoticeEvent } from "../backend/routine-flows/routine-flows";
-import { RoutineResultStore } from "../backend/routine-results/routine-result-store";
+import { routineResultStore } from "../backend/routine-results/routine-result-store";
 import {
   createRoutineResults,
   type RoutineResultsHandle,
@@ -2704,8 +2704,8 @@ export async function createApplicationServices({
   };
   const routineFlowRuntime = await Effect.runPromise(
     createRoutineFlows({
-      store: new RoutineFlowStore({ database: store.database }),
-      routines: routineFlowRoutines(new AgentRoutineStore(store.database)),
+      store: routineFlowStore(store.database),
+      routines: routineFlowRoutines(agentRoutineStore(store.database)),
       delivery: (deliveryId) => {
         const found = mailbox.getDelivery(deliveryId)?.delivery;
         return found ? { status: found.status, turnId: found.turnId, error: found.error } : null;
@@ -2932,7 +2932,7 @@ export async function createApplicationServices({
   teardown.push(TEARDOWN_ORDER.email, "the email service", () => email.dispose());
   const routineResultRuntime = await Effect.runPromise(
     createRoutineResults({
-      store: new RoutineResultStore(store.database),
+      store: routineResultStore(store.database),
       runTurns: (deliveryId) => mailbox.routineRunTurns(deliveryId),
       turnAnswer,
       connection: (connectionId) => {

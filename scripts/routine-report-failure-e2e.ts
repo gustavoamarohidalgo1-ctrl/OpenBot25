@@ -29,15 +29,15 @@ process.env.OPENBOT_CODEX_PATH = fakeCodex;
 mkdirSync(home, { recursive: true });
 
 const { AgentService } = await import("../src/backend/agent-service");
-const { AgentRoutineStore } = await import("../src/backend/agent-routine-store");
+const { agentRoutineStore } = await import("../src/backend/agent-routine-store");
 const { AgentStore } = await import("../src/backend/agent-store");
 const { runCauseEffect } = await import("../src/backend/effect-boundary");
 const { MailboxStore } = await import("../src/backend/mailbox-store");
 const { OpenBotDatabase } = await import("../src/backend/openbot-database");
 const { routineFlowRoutines } = await import("../src/backend/routine-flows/routine-flow-routines");
-const { RoutineFlowStore } = await import("../src/backend/routine-flows/routine-flow-store");
+const { routineFlowStore } = await import("../src/backend/routine-flows/routine-flow-store");
 const { createRoutineFlows } = await import("../src/backend/routine-flows/routine-flows");
-const { RoutineResultStore } = await import("../src/backend/routine-results/routine-result-store");
+const { routineResultStore } = await import("../src/backend/routine-results/routine-result-store");
 
 const SECRET = "sk-ant-abcdefgh1234567890";
 const REASON = `ssh: connect to host 10.0.0.5 port 22: Connection refused (key ${SECRET})`;
@@ -290,11 +290,11 @@ const agents = new AgentService({
 });
 const turnAnswer = (agentId: string, turnId: string): string | null =>
   latestTurnAnswer(store.database.readTurnAssistantMessages(agentId, turnId), turnId)?.text ?? null;
-const flowStore = new RoutineFlowStore({ database: store.database });
+const flowStore = routineFlowStore(store.database);
 const flows = await Effect.runPromise(
   createRoutineFlows({
     store: flowStore,
-    routines: routineFlowRoutines(new AgentRoutineStore(store.database)),
+    routines: routineFlowRoutines(agentRoutineStore(store.database)),
     delivery: (deliveryId) => {
       const found = mailbox.getDelivery(deliveryId)?.delivery;
       return found ? { status: found.status, turnId: found.turnId, error: found.error } : null;
@@ -307,7 +307,7 @@ const flows = await Effect.runPromise(
     changed: () => {},
   }),
 );
-const results = new RoutineResultStore(store.database);
+const results = routineResultStore(store.database);
 const events: AgentEvent[] = [];
 agents.on("event", (event) => {
   events.push(event);
@@ -758,7 +758,7 @@ try {
     silentListed?.lastRun?.status === "failed" && silentListed.lastRun.reason === NO_REASON,
     silentListed?.lastRun ?? laterList,
   );
-  const olderRun = new AgentRoutineStore(store.database).updateRunStatus(silentRun.run.id, "failed", null);
+  const olderRun = agentRoutineStore(store.database).updateRunStatus(silentRun.run.id, "failed", null);
   const olderReceipt = await runCauseEffect(agents.sendMessage({ agentId: checker.id, text: "One more thing?" }));
   const olderId = olderReceipt.deliveries[0]?.id;
   assert.ok(olderId);
@@ -1120,7 +1120,7 @@ try {
   const reasons = {
     routine: pausedBy(agents.listRoutines(checker.id)),
     record: pausedBy(agents.routineRecords.list({ kind: "agent", id: checker.id })),
-    restarted: pausedBy(new AgentRoutineStore(store.database).list(checker.id)),
+    restarted: pausedBy(agentRoutineStore(store.database).list(checker.id)),
     run: stopped.ran.run.scheduledFor,
   };
   report.pauseReasons = reasons;

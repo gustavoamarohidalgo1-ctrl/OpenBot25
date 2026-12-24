@@ -15,8 +15,4 @@ export interface StoresRustContract {
   accountUsageTargets: Rule<{ providers: UsageProviderRow[] }, AgentProviderId[]>;
   startOrder: Rule<{ drivers: StartDriver[]; preferred: AgentProviderId }, StartOrder>;
   adoptThreads: Rule<AdoptInput, { adopted: { agentIndex: number; threadId: string }[]; unclaimed: number }>;
-  routineFieldIssue: Rule<
-    { name: string; instruction: string; nameLimit: number; instructionLimit: number },
-    "nameRequired" | "nameTooLong" | "instructionRequired" | "instructionTooLong" | null
-  >;
 }

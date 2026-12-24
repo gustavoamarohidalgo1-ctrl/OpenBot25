@@ -9,11 +9,11 @@ import { RoutineInputError } from "@openbot/team-client/routine-schedule";
 import { Effect } from "effect";
 import { ConversationRuntime } from "../src/backend/agent/conversation-runtime";
 import { RoutineScheduler } from "../src/backend/agent/routine-scheduler";
-import { AgentRoutineStore } from "../src/backend/agent-routine-store";
+import { type AgentRoutineStore, agentRoutineStore } from "../src/backend/agent-routine-store";
 import { AgentStore } from "../src/backend/agent-store";
 import { agentWaitStore } from "../src/backend/agent-waits/agent-wait-store";
 import { AgentWaits } from "../src/backend/agent-waits/agent-waits";
-import { ChannelRoutineStore } from "../src/backend/channel-routine-store";
+import { type ChannelRoutineStore, channelRoutineStore } from "../src/backend/channel-routine-store";
 import { ChannelStore } from "../src/backend/channel-store";
 import { databaseRows, requiredStringColumn } from "../src/backend/database/database-rows";
 import { runCauseEffect } from "../src/backend/effect-boundary";
@@ -47,7 +47,7 @@ const SOURCES = [
   "src/backend/agent-routine-store.ts",
   "src/backend/channel-routine-store.ts",
   "src/backend/channel-store.ts",
-  "src/backend/routine-tables.ts",
+  "native/openbot-stores/src/routines.rs",
   "packages/contracts/src/ipc-channel-routines.ts",
   "packages/contracts/src/ipc-chat-channels.ts",
   "src/backend/agent/routine-scheduler.ts",
@@ -205,10 +205,10 @@ async function openFixture(root: string): Promise<Fixture> {
       conversation: runtime,
       timer,
       scheduler,
-      runs: new AgentRoutineStore(database),
+      runs: agentRoutineStore(database),
       agentId: agent.id,
       channelId: channel.id,
-      channelRuns: new ChannelRoutineStore(database),
+      channelRuns: channelRoutineStore(database),
       errors,
       close() {
         timer.dispose();

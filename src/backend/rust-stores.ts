@@ -4,7 +4,8 @@ import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { sourceTextByKey } from "@openbot/i18n/source";
 import { noteCommits } from "./database/sqlite-transaction";
 import { cachedStatement } from "./database/statement-cache";
-import { nativeJson, nativeLibraryPaths } from "./native-request";
+import { nativeLibraryPaths } from "./native-request";
+import { timeZoneOffsetsJson } from "./time-zone-offsets";
 
 interface StoreFailure {
   readonly message?: string;
@@ -39,6 +40,18 @@ export class StoreError extends Error {
 export const isStoreRefusal = (error: unknown, reason: string): error is StoreError =>
   error instanceof StoreError && error.reason === reason;
 
+const refusalErrors = new Map<string, (text: string) => Error>();
+
+export function setRefusalError(reason: string, create: (text: string) => Error): void {
+  refusalErrors.set(reason, create);
+}
+
+function failureError(failure: StoreFailure): Error {
+  const error = new StoreError(failure);
+  const text = typeof error.data === "string" ? error.data : error.message;
+  return refusalErrors.get(error.reason ?? "")?.(text) ?? error;
+}
+
 function libraryPath(): string {
   const path = nativeLibraryPaths("openbot_stores").find((candidate) => existsSync(candidate));
   if (!path) throw new Error("Native operation is unavailable.");
@@ -50,6 +63,8 @@ export function openStoreDatabase(path: string): DatabaseSync {
   try {
     db.loadExtension(libraryPath());
     db.enableLoadExtension(false);
+    db.function("openbot_time_zone", { directOnly: true }, (zone) => timeZoneOffsetsJson(String(zone)));
+    db.function("openbot_date_millis", { directOnly: true }, (text) => Date.parse(String(text)));
     return db;
   } catch (error) {
     db.close();
@@ -65,9 +80,12 @@ function replyValue<Value>(text: unknown, db: DatabaseSync): Value {
   if (typeof text !== "string") throw new Error("Native operation is unavailable.");
   const reply: StoreReply<Value> = JSON.parse(text);
   if (reply.commits) noteCommits(db, reply.commits);
-  if (reply.failure) throw new StoreError(reply.failure);
+  if (reply.failure) throw failureError(reply.failure);
   return reply.value;
 }
+
+const argumentsJson = (values: readonly unknown[]): string =>
+  JSON.stringify(values.map((value) => (typeof value === "number" && !Number.isFinite(value) ? String(value) : value)));
 
 function methods<Methods extends object>(
   call: (name: string, input: string) => unknown,
@@ -77,7 +95,7 @@ function methods<Methods extends object>(
   return new Proxy<Methods>(Object.create(null), {
     get(_target, name) {
       if (typeof name !== "string" || name === "then") return undefined;
-      const method = known.get(name) ?? ((...input) => call(name, nativeJson([...first, ...input])));
+      const method = known.get(name) ?? ((...input) => call(name, argumentsJson([...first, ...input])));
       known.set(name, method);
       return method;
     },

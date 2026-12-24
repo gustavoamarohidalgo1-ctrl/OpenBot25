@@ -1,6 +1,7 @@
 use crate::catalog::{mutation, placeholders, query};
 use crate::clock;
 use crate::failure::{Failure, Outcome};
+use crate::js_json;
 use rusqlite::{Connection, OptionalExtension, params, params_from_iter};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -48,7 +49,7 @@ pub fn dispatch<T: Serialize + DeserializeOwned>(
                 clock::now_iso(),
                 sequences.first().copied().unwrap_or(0),
                 sequences.last().copied().unwrap_or(0),
-                serde_json::to_string(&result)?,
+                js_json::text(&result)?,
             ])?;
         }
         Ok(result)
@@ -68,7 +69,7 @@ fn append_events(db: &Connection, command_id: &str, events: &[Event<'_>]) -> Out
                     event.aggregate_id,
                     event.event_type,
                     event.occurred_at.clone().unwrap_or_else(clock::now_iso),
-                    serde_json::to_string(&event.payload)?,
+                    js_json::text(&event.payload)?,
                 ])
                 .map_err(Failure::from)
         })

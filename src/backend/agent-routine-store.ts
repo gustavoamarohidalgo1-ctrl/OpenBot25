@@ -1,4 +1,47 @@
-// biome-ignore-all format assist/source/organizeImports: compact token layout
-import type{DueRoutineTrigger}from"./agent-routine-store-types";import type*as n0 from"@openbot/contracts/ipc";import type{DynamicRecord}from"@openbot/contracts/runtime-values";import{prepareMutation}from"./database/mutation";import { nativeInlineAdapter, requireNative } from "./native-request";import type{OpenBotDatabase}from"./openbot-database";import*as n1 from"./routine-store";import{ROUTINE_TABLES}from"./routine-tables";
-const routinePublic = nativeInlineAdapter("agent-routine-public", "openbot_native_agent_routine_public_v1");
-const i="routine:hidden-agent-pause:v1";export class AgentRoutineStore extends n1.RoutineStore{constructor(a:OpenBotDatabase){super(a,ROUTINE_TABLES.agent);}list(a:string):n0.Routine[]{return this.listRoutines(a).map(l);}get(a:string,b:string):n0.Routine|null{const c=this.getRoutine(a,b);return c?l(c):null;}duplicate(b:string,c:string,d=new Date()):Map<string,n0.Routine>{const e=new Map<string,n0.Routine>();for(const a of this.list(b))e.set(a.id,this.create(k(a,c),d));return e;}create(a:n0.CreateRoutineInput,b=new Date()):n0.Routine{const{agentId:c,...d}=a;return l(this.createRoutine(c,d,b));}update(a:n0.UpdateRoutineInput,b=new Date()):n0.Routine{const{agentId:c,...d}=a;return l(this.updateRoutine(c,d,b));}pauseForAgentsHiddenBeforeWork(e:readonly string[],f=new Date()):string[]{if(this.database.commandResult(i)!==undefined)return[];const g=e.flatMap(b=>this.listRecords(b).flatMap(a=>a.active?[a.id]:[]));this.database.dispatch(i,[{aggregateType:"agent-hidden-routine-pause",aggregateId:i,eventType:"routine.hidden-agents-paused",payload:{agentIds:e,routineIds:g}}],(b,c)=>{const d=prepareMutation(b,"routineStore.pauseHiddenRoutines",this.tables.routineTable);for(const a of g)d.run(f.toISOString(),c[0]??0,a);return null;});return g;}importRuns(a:string,b:string,c:readonly n1.ImportedRoutineRun[]):string[]{return this.importRunRows(b,a,c);}listRuns(c:string,d:string,e=50,f=false):n0.RoutineRun[]{const g=this.listRunRows(c,d,e,f);return routinePublic.answer("agentRoutinePublicAll", { field: "toRuns", input: { runs: g } });}pendingRuns():n0.RoutineRun[]{return this.pendingRunRows().map(n);}activeRuns(a:string,b:string):n0.RoutineRun[]{return this.activeRunRows(a,b).map(n);}due(c=new Date(),d:ReadonlySet<string>=new Set()):DueRoutineTrigger[]{const e=this.dueRoutines(c,d);return routinePublic.answer("agentRoutinePublicAll", { field: "dueAll", input: { entries: e } });}createRun(a:Pick<n0.Routine,"id"|"agentId"|"name"|"instruction">,b:string|null,c:n1.RoutineRunStart,d:string):n0.RoutineRun{return n(this.createRunRow(m(a),b,c,d));}skipOccurrences(a:n0.Routine,b:Date,c:Date,d:Date,e:string):void{const f=requireNative(j("skipOccurrenceInput",{routine:a}));const g:n1.OwnedRoutine=JSON.parse(JSON.stringify(f));this.skipOccurrenceRow(g,b,c,d,e);}receiveWebhook(a:string,b:string,c:n1.ReceivedWebhookEvent):n1.WebhookReceiveResult<n0.RoutineRun>{const d=this.receiveWebhookRow(a,b,c);return d.kind==="started"?{kind:"started",run:n(d.run)}:d;}attachDelivery(a:string,b:string):n0.RoutineRun{return n(this.attachHandleRow(a,b));}updateRunStatus(a:string,b:n0.RoutineRunStatus,c:string|null=null):n0.RoutineRun{return n(this.updateRunRow(a,b,c));}skippedBefore(a:n0.RoutineRun):n1.SkippedRunRows{return this.skippedRowsBefore(a.agentId,a.routineId,a.id,a.createdAt);}runForDelivery(a:string):n0.RoutineRun|null{const b=this.runForHandleRow(a);return b?n(b):null;}run(a:string):n0.RoutineRun|null{const b=this.runRow(a);return b?n(b):null;}}function j(a:string,b:unknown):DynamicRecord|undefined{const c:DynamicRecord=JSON.parse(JSON.stringify(b??{}));return routinePublic.api.agentRoutinePublicAllNative(a,c);}function k(a:n0.Routine,b:string):n0.CreateRoutineInput{const c=requireNative(j("duplicateInput",{routine:a,targetAgentId:b}));return JSON.parse(JSON.stringify(c));}export function toRoutineDecision(a:n1.OwnedRoutine):n0.Routine{const b=requireNative(j("toRoutine",a));return JSON.parse(JSON.stringify(b));}const l=(a:n1.OwnedRoutine):n0.Routine=>toRoutineDecision(a);function m({id:a,agentId:b,name:c,instruction:d}:Pick<n0.Routine,"id"|"agentId"|"name"|"instruction">){const e=requireNative(j("runSource",{routine:{id:a,agentId:b,name:c,instruction:d}}));const f:{id:string;ownerId:string;name:string;instruction:string;}=JSON.parse(JSON.stringify(e));return f;}export function toRunDecision(a:n1.OwnedRoutineRun):n0.RoutineRun{const b=requireNative(j("toRun",a));return JSON.parse(JSON.stringify(b));}const n=(a:n1.OwnedRoutineRun):n0.RoutineRun=>toRunDecision(a);
+import type {
+  CreateRoutineInput,
+  Routine,
+  RoutineRun,
+  RoutineRunStatus,
+  UpdateRoutineInput,
+} from "@openbot/contracts/ipc";
+import type { OpenBotDatabase } from "./openbot-database";
+import {
+  type DueRoutine,
+  type ImportedRoutineRun,
+  type ReceivedWebhookEvent,
+  type RoutineRunStart,
+  type RoutineStore,
+  routineMethods,
+  type SkippedRunRows,
+  type WebhookReceiveResult,
+} from "./routine-store";
+
+export interface AgentRoutineStore extends RoutineStore {
+  list(agentId: string): Routine[];
+  get(agentId: string, routineId: string): Routine | null;
+  duplicate(fromAgentId: string, toAgentId: string, now?: Date): Array<[routineId: string, copy: Routine]>;
+  create(input: CreateRoutineInput, now?: Date): Routine;
+  update(input: UpdateRoutineInput, now?: Date): Routine;
+  pauseForAgentsHiddenBeforeWork(agentIds: readonly string[], now?: Date): string[];
+  importRuns(agentId: string, routineId: string, runs: readonly ImportedRoutineRun[]): string[];
+  listRuns(agentId: string, routineId: string, limit?: number, withSkipped?: boolean): RoutineRun[];
+  pendingRuns(): RoutineRun[];
+  activeRuns(agentId: string, routineId: string): RoutineRun[];
+  due(now?: Date, excludedAgentIds?: readonly string[]): Array<DueRoutine<Routine>>;
+  createRun(
+    routine: Pick<Routine, "id" | "agentId" | "name" | "instruction">,
+    triggerId: string | null,
+    start: RoutineRunStart,
+    scheduledFor: string,
+  ): RoutineRun;
+  skipOccurrences(routine: Routine, due: Date, scheduledFor: Date, nextRunAt: Date, reason: string): void;
+  receiveWebhook(agentId: string, routineId: string, event: ReceivedWebhookEvent): WebhookReceiveResult<RoutineRun>;
+  attachDelivery(runId: string, deliveryId: string): RoutineRun;
+  updateRunStatus(runId: string, status: RoutineRunStatus, error?: string | null): RoutineRun;
+  skippedBefore(run: RoutineRun): SkippedRunRows;
+  runForDelivery(deliveryId: string): RoutineRun | null;
+  run(runId: string): RoutineRun | null;
+}
+
+export const agentRoutineStore = (database: OpenBotDatabase): AgentRoutineStore => routineMethods("agent", database);

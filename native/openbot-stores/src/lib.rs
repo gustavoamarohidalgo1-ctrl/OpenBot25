@@ -3,6 +3,7 @@ mod catalog;
 mod clock;
 mod failure;
 mod instances;
+mod js_json;
 #[path = "../../openbot-backend-bridge/src/js_text.rs"]
 mod js_text;
 #[path = "../../openbot-sql/src/rows.rs"]
@@ -98,9 +99,7 @@ fn attach(database: ffi::Database) -> rusqlite::Result<()> {
             let operation: String = context.get(0)?;
             let input: String = context.get(1)?;
             let mut connection = unsafe { Connection::from_host(handle as ffi::Database) };
-            let outcome = serde_json::from_str(&input)
-                .map_err(Failure::from)
-                .and_then(|input| run_with_database(&mut connection, &operation, &Args::new(input)));
+            let outcome = Args::read(&input).and_then(|args| run_with_database(&mut connection, &operation, &args));
             Ok(reply(outcome, &take_commits()))
         },
     )?;
@@ -143,9 +142,7 @@ pub unsafe extern "C" fn openbot_stores_call_v1(operation: *const c_char, input:
     let answer = catch_unwind(|| {
         let operation = unsafe { CStr::from_ptr(operation) }.to_string_lossy();
         let input = unsafe { CStr::from_ptr(input) }.to_string_lossy();
-        let outcome = serde_json::from_str(&input)
-            .map_err(Failure::from)
-            .and_then(|input| run_with_files(&operation, &Args::new(input)));
+        let outcome = Args::read(&input).and_then(|args| run_with_files(&operation, &args));
         reply(outcome, &[])
     })
     .unwrap_or_else(|_| reply(Err(Failure::Message("The file operation stopped.".to_string())), &[]));

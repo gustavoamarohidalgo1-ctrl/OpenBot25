@@ -1,14 +1,13 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { RoutineSchedule } from "@openbot/contracts/ipc";
-import {
-  collapseMissedOccurrences,
-  nextRoutineOccurrence,
-  nextValidRoutineOccurrence,
-  routineOnceInstant,
-} from "@openbot/team-client/routine-schedule";
+import { collapseMissedOccurrences, nextValidRoutineOccurrence } from "@openbot/team-client/routine-schedule";
 
-import { callNativeRecord, collapseMissedOccurrencesNative, nextRoutineOccurrenceNative, nextValidRoutineOccurrenceNative, routineOnceInstantNative } from "../src/backend/routine-schedule-native";
+import {
+  callNativeRecord,
+  collapseMissedOccurrencesNative,
+  nextValidRoutineOccurrenceNative,
+} from "../src/backend/routine-schedule-native";
 
 function queuedRunReasonNative(hold: string, knownReasons: Record<string, string>) {
   return callNativeRecord.select("text", { op: "queuedRunReason", hold, knownReasons: Object.entries(knownReasons) });
@@ -152,30 +151,10 @@ for (const { id, schedule } of [...schedules, ...errorSchedules]) {
   for (const timezone of timezones) {
     for (const afterIso of afters) {
       const after = new Date(afterIso);
-      const expected = attempt(() => nextRoutineOccurrence(schedule, timezone, after));
-      const native = attempt(() => nextRoutineOccurrenceNative(schedule, timezone, after));
-      record(`next|${id}|${timezone}|${afterIso}`, expected, native);
-    }
-  }
-}
-
-for (const { id, schedule } of [...schedules, ...errorSchedules]) {
-  for (const timezone of timezones) {
-    for (const afterIso of afters) {
-      const after = new Date(afterIso);
       const expected = attempt(() => nextValidRoutineOccurrence(schedule, timezone, after));
       const native = attempt(() => nextValidRoutineOccurrenceNative(schedule, timezone, after));
       record(`nextValid|${id}|${timezone}|${afterIso}`, expected, native);
     }
-  }
-}
-
-for (const { id, schedule } of schedules) {
-  if (schedule.kind !== "once") continue;
-  for (const timezone of timezones) {
-    const expected = attempt(() => routineOnceInstant(schedule, timezone));
-    const native = attempt(() => routineOnceInstantNative(schedule, timezone));
-    record(`once|${id}|${timezone}`, expected, native);
   }
 }
 
@@ -253,7 +232,6 @@ for (const entry of collapseCases) {
       }),
     ),
   );
-  
 }
 
 const failed = cases.filter((entry) => !entry.pass);

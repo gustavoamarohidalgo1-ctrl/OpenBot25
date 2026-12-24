@@ -5,6 +5,7 @@ import { Effect } from "effect";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 import * as memories from "./rust-stores/memories";
 import { Recorder, type Scenario } from "./rust-stores/recorder";
+import * as routines from "./rust-stores/routines";
 
 interface Group<Stores> {
   readonly scenario: Scenario<Stores>;
@@ -31,6 +32,7 @@ async function record<Stores>({ scenario, stores }: Group<Stores>): Promise<stri
 
 const groups: Readonly<Record<string, () => Promise<string>>> = {
   memories: () => record(memories),
+  routines: () => record(routines),
 };
 
 const wanted = process.argv.slice(2);

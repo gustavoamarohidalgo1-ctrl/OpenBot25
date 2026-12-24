@@ -1,6 +1,46 @@
-// biome-ignore-all format assist/source/organizeImports: compact token layout
-import type{WebhookReceipt,WebhookRoute}from"./webhook-route-store-types";export type{WebhookRouteOwner}from"./webhook-route-store-types";import{randomUUID}from"node:crypto";import*as n0 from"@openbot/contracts/ipc-events";import{type DynamicRecord,isDynamicRecord}from"@openbot/contracts/runtime-values";import{sourceText}from"@openbot/i18n/source";import{RoutineInputError}from"@openbot/team-client/routine-schedule";import{requiredStringColumn}from"./database/database-rows";import{prepareMutation}from"./database/mutation";import{readQuery,readSql}from"./database/read-query";import { nativeAdapter } from "./native-request";import type{OpenBotDatabase}from"./openbot-database";import{ROUTINE_TABLES}from"./routine-tables";const { webhookRouteNative } = nativeAdapter("webhook-route-store").required;const k=Object.values(ROUTINE_TABLES).map(({ownerKind:a,routineTable:b,ownerColumn:c,webhookTable:d})=>`SELECT webhook.route_id, '${a}' AS owner_kind, routine.${c} AS owner_id, routine.routine_id,
-                   webhook.url, webhook.secret_ciphertext
-            FROM ${d} webhook JOIN ${b} routine ON routine.routine_id = webhook.routine_id`).concat(`SELECT route_id, 'workflow' AS owner_kind, workflow_id AS owner_id, node_id AS routine_id, url, secret_ciphertext
-     FROM workflow_trigger_webhooks`).join(" UNION ALL ");const l=[...Object.values(ROUTINE_TABLES).map(({webhookTable:a})=>a),"workflow_trigger_webhooks"];export class WebhookRouteStore{constructor(private readonly database:OpenBotDatabase){}find(a:string):WebhookRoute|null{const b=this.database.connection.prepare(readSql("webhookRouteStore.find",k)).get(a);return isDynamicRecord(b)?n(b):null;}list():WebhookRoute[]{return readQuery(this.database.connection,"webhookRouteStore.list",k).rows().map(n);}setUrl(b:string,c:string|null):void{for(const a of l)this.database.connection.prepare(`UPDATE ${a} SET url = ? WHERE route_id = ?`).run(c,b);}replaceRouteId(c:string,d=new Date()):string|null{const e=randomUUID();for(const b of l){const a=this.database.connection.prepare(`UPDATE ${b} SET route_id = ?, url = NULL, updated_at = ? WHERE route_id = ?`).run(e,d.toISOString(),c);if(a.changes>0)return e;}return null;}rotateSecret(a:n0.EventRoutineOwner,b:string,c:string,d=new Date()):void{const{routineTable:e,ownerColumn:f,webhookTable:g}=ROUTINE_TABLES[a.kind];const h=this.database.connection.prepare(`UPDATE ${g} SET secret_ciphertext = ?, updated_at = ?
-         WHERE routine_id = ? AND routine_id IN (SELECT routine_id FROM ${e} WHERE ${f} = ?)`).run(c,d.toISOString(),b,a.id);if(h.changes===0)throw new RoutineInputError(sourceText("error.backend.routineGone"));}hasWorkflowRoute(a:string,b:string):boolean{return isDynamicRecord(this.database.connection.prepare(readSql("webhookRouteStore.hasWorkflowRoute")).get(a,b));}rotateWorkflowSecret(a:string,b:string,c:string,d=new Date()):boolean{const e=d.toISOString();const f=prepareMutation(this.database.connection,"webhookRouteStore.upsertWorkflowTriggerWebhooks").run(randomUUID(),c,e,e,a,b);return Number(f.changes)>0;}pendingRevocations():string[]{return readQuery(this.database.connection,"webhookRouteStore.pendingRevocations").rows().map(a=>requiredStringColumn(a,"route_id"));}clearRevocation(a:string):void{prepareMutation(this.database.connection,"webhookRouteStore.deleteWebhookRouteRevocations").run(a);}listReceipts(b:n0.EventRoutineOwner["kind"],c:string,d:number):n0.EventActivity[]{return readQuery(this.database.connection,"webhookRouteStore.listReceipts").rows(b,c,d).map(a=>{if(!n0.isEventActivity(a))throw new Error("The stored webhook receipt is invalid.");return a;});}}export function hasWebhookReceipt(a:OpenBotDatabase["connection"],b:Pick<WebhookReceipt,"ownerKind"|"routineId"|"deliveryId"|"receivedAt">):boolean{return isDynamicRecord(a.prepare(readSql("webhookRouteStore.hasWebhookReceipt")).get(b.ownerKind,b.routineId,b.deliveryId,webhookReceiptCutoff(b.receivedAt)));}export function insertWebhookReceipt(a:OpenBotDatabase["connection"],b:WebhookReceipt):void{prepareMutation(a,"webhookRouteStore.deleteWebhookReceipts").run(webhookReceiptCutoff(b.receivedAt));prepareMutation(a,"webhookRouteStore.insertWebhookReceipts").run(randomUUID(),b.ownerKind,b.routineId,b.deliveryId,b.eventType,b.status,b.reason,b.runId,b.receivedAt);}export const { webhookReceiptCutoffNative: webhookReceiptCutoff } = nativeAdapter("webhook-receipt-cutoff").required;export function revokeRoutineWebhooks(b:OpenBotDatabase["connection"],c:n0.EventRoutineOwner["kind"],d:readonly string[],e:{forget:boolean;},f=new Date()):void{const{webhookTable:g}=ROUTINE_TABLES[c];const h=prepareMutation(b,"webhookRouteStore.insertWebhookRouteRevocations",g);const i=b.prepare(`DELETE FROM ${g} WHERE routine_id = ?`);for(const a of d){h.run(f.toISOString(),a);i.run(a);}if(!e.forget)return;const j=prepareMutation(b,"webhookRouteStore.deleteWebhookReceiptsForRevokeRoutineWebhooks");for(const a of d)j.run(c,a);}const n=(a:DynamicRecord):WebhookRoute=>webhookRouteNative(a);
+import type { EventActivity, EventRoutineOwner } from "@openbot/contracts/ipc-events";
+import { nativeAdapter } from "./native-request";
+import type { OpenBotDatabase } from "./openbot-database";
+import { routineMethods } from "./routine-store";
+
+export type WebhookRouteOwner = EventRoutineOwner | { kind: "workflow"; id: string };
+
+export interface WebhookRoute {
+  routeId: string;
+  owner: WebhookRouteOwner;
+  routineId: string;
+  url: string | null;
+  secretCiphertext: string;
+}
+
+export interface WebhookRouteStore {
+  find(routeId: string): WebhookRoute | null;
+  list(): WebhookRoute[];
+  setUrl(routeId: string, url: string | null): void;
+  replaceRouteId(routeId: string, now?: Date): string | null;
+  rotateSecret(owner: EventRoutineOwner, routineId: string, secretCiphertext: string, now?: Date): void;
+  hasWorkflowRoute(workflowId: string, nodeId: string): boolean;
+  rotateWorkflowSecret(workflowId: string, nodeId: string, secretCiphertext: string, now?: Date): boolean;
+  pendingRevocations(): string[];
+  clearRevocation(routeId: string): void;
+  listReceipts(ownerKind: EventRoutineOwner["kind"], routineId: string, limit: number): EventActivity[];
+}
+
+interface WebhookRevocations {
+  revoke(ownerKind: EventRoutineOwner["kind"], routineIds: readonly string[], forget: boolean, now?: Date): void;
+}
+
+export const webhookRouteStore = (database: OpenBotDatabase): WebhookRouteStore => routineMethods("webhooks", database);
+
+export const { webhookReceiptCutoffNative: webhookReceiptCutoff } = nativeAdapter("webhook-receipt-cutoff").required;
+
+export function revokeRoutineWebhooks(
+  connection: OpenBotDatabase["connection"],
+  ownerKind: EventRoutineOwner["kind"],
+  routineIds: readonly string[],
+  { forget }: { forget: boolean },
+  now?: Date,
+): void {
+  const revocations = routineMethods<WebhookRevocations>("webhooks", { connection });
+  revocations.revoke(ownerKind, routineIds, forget, now);
+}

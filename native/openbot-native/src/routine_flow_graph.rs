@@ -64,46 +64,6 @@ fn depths(owner: &str, links: &[Link]) -> Vec<(String, i64)> {
         .collect()
 }
 
-fn reaches(links: &[Link], start: &str, target: &str) -> bool {
-    let mut seen: HashSet<String> = HashSet::new();
-    let mut queue: VecDeque<String> = VecDeque::new();
-    queue.push_back(start.to_string());
-    while let Some(next) = queue.pop_front() {
-        if next == target {
-            return true;
-        }
-        if !seen.insert(next.clone()) {
-            continue;
-        }
-        for link in links {
-            if link.from == next {
-                queue.push_back(link.to.clone());
-            }
-        }
-    }
-    false
-}
-
-fn connect_problem(owner: &str, links: &[Link], from: &str, to: &str) -> Option<&'static str> {
-    if from == to {
-        return Some("same-agent");
-    }
-    if to == owner {
-        return Some("into-owner");
-    }
-    if !depths(owner, links).iter().any(|(id, _)| id == from) {
-        return Some("not-on-path");
-    }
-    if links.iter().any(|link| link.from == from && link.to == to) {
-        return Some("duplicate");
-    }
-    if reaches(links, to, from) {
-        Some("cycle")
-    } else {
-        None
-    }
-}
-
 fn parse_links(request: &Value) -> Option<Vec<Link>> {
     let values = request.get("links")?.as_array()?;
     let mut links = Vec::with_capacity(values.len());
@@ -205,54 +165,23 @@ fn flow_routine(request: &Value) -> Option<Value> {
     Some(Value::Object(result))
 }
 
-fn stranded_links(request: &Value) -> Option<Value> {
-    let owner = request.get("ownerAgentId")?.as_str()?;
-    let links = parse_links(request)?;
-    let reached: HashSet<String> = depths(owner, &links).into_iter().map(|(id, _)| id).collect();
-    let indices: Vec<Value> = links
-        .iter()
-        .enumerate()
-        .filter(|(_, link)| !reached.contains(&link.from))
-        .map(|(index, _)| Value::Number((index as u64).into()))
-        .collect();
-    let mut result = Map::new();
-    result.insert("indices".to_string(), Value::Array(indices));
-    Some(Value::Object(result))
-}
-
 fn dispatch(request: &Value) -> Option<Value> {
     let op = request.get("op")?.as_str()?;
     match op {
         "sweepWindow" => return sweep_window(request),
         "handoffText" => return handoff_text(request),
         "flowRoutine" => return flow_routine(request),
-        _ => {}
-    }
-    if op == "strandedLinks" {
-        return stranded_links(request);
+        "depths" => {}
+        _ => return None,
     }
     let owner = request.get("ownerAgentId")?.as_str()?;
     let links = parse_links(request)?;
+    let pairs: Vec<Value> = depths(owner, &links)
+        .into_iter()
+        .map(|(id, value)| Value::Array(vec![Value::String(id), Value::Number(value.into())]))
+        .collect();
     let mut result = Map::new();
-    match op {
-        "depths" => {
-            let pairs: Vec<Value> = depths(owner, &links)
-                .into_iter()
-                .map(|(id, value)| Value::Array(vec![Value::String(id), Value::Number(value.into())]))
-                .collect();
-            result.insert("depths".to_string(), Value::Array(pairs));
-        }
-        "connectProblem" => {
-            let from = request.get("fromAgentId")?.as_str()?;
-            let to = request.get("toAgentId")?.as_str()?;
-            let problem = connect_problem(owner, &links, from, to);
-            result.insert(
-                "problem".to_string(),
-                problem.map_or(Value::Null, |code| Value::String(code.to_string())),
-            );
-        }
-        _ => return None,
-    }
+    result.insert("depths".to_string(), Value::Array(pairs));
     Some(Value::Object(result))
 }
 
@@ -275,7 +204,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn depths_and_connect_problems_with_utf8_ids() {
+    fn depths_with_utf8_ids() {
         let links = vec![
             Link {
                 from: "líder".to_string(),
@@ -299,12 +228,6 @@ mod tests {
                 ("publicador".to_string(), 2),
             ]
         );
-        assert_eq!(connect_problem("líder", &links, "revisor", "revisor"), Some("same-agent"));
-        assert_eq!(connect_problem("líder", &links, "revisor", "líder"), Some("into-owner"));
-        assert_eq!(connect_problem("líder", &links, "ajeno", "revisor"), Some("not-on-path"));
-        assert_eq!(connect_problem("líder", &links, "líder", "revisor"), Some("duplicate"));
-        assert_eq!(connect_problem("líder", &links, "publicador", "revisor"), Some("cycle"));
-        assert_eq!(connect_problem("líder", &links, "publicador", "nuevo"), None);
     }
 
     #[test]
@@ -340,13 +263,6 @@ mod tests {
             serde_json::json!({"kind": "schedule", "schedule": {"kind": "daily", "time": "09:00"}})
         );
         assert!(routine["routine"].get("ownerId").is_none());
-
-        let links = serde_json::json!({"links": [
-            {"fromAgentId": "owner", "toAgentId": "a"},
-            {"fromAgentId": "ghost", "toAgentId": "b"}
-        ]});
-        let stranded = stranded_links(&serde_json::json!({"ownerAgentId": "owner", "links": links["links"]})).unwrap();
-        assert_eq!(stranded["indices"], serde_json::json!([1]));
 
         let text = handoff_text(&serde_json::json!({
             "op": "handoffText",

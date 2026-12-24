@@ -19,10 +19,10 @@ import type {
   AgentSummary as e3,
   Routine as f3,
   AgentWait as fA,
-  RoutineRunConversationEventStatus,
   AgentEvent as fr,
   RoutineRun as k,
   ConversationMessage as Q,
+  RoutineRunConversationEventStatus,
 } from "@openbot/contracts/ipc";
 import {
   routineRunConversationEventItemType as N,
@@ -34,7 +34,7 @@ import { sourceText as C } from "@openbot/i18n/source";
 import { redactText as h, createOpenBotLogger as l } from "@openbot/logging";
 import { RoutineInputError as j } from "@openbot/team-client/routine-schedule";
 import { Schema as i, Effect as q } from "effect";
-import { AgentRoutineStore as m } from "../agent-routine-store";
+import { agentRoutineStore, type AgentRoutineStore as m } from "../agent-routine-store";
 import type { AgentStore as fs } from "../agent-store";
 import type { AgentWaits as ft } from "../agent-waits/agent-waits";
 import { causeHelpers as n } from "../effect-boundary";
@@ -220,7 +220,7 @@ export class RoutineScheduler implements t {
     this.#b = J.conversation;
     this.#e = J.hooks;
     this.#M = J.timer;
-    this.#a = new m(J.store.database);
+    this.#a = agentRoutineStore(J.store.database);
     this.#p = new v({
       database: J.store.database,
     });
@@ -362,7 +362,7 @@ export class RoutineScheduler implements t {
     });
   }
   duplicate(bs: string, bt: string, gj: Date): Map<string, f3> {
-    return this.#a.duplicate(bs, bt, gj);
+    return new Map(this.#a.duplicate(bs, bt, gj));
   }
   skipMissed(gk: Date, f6?: n0.RoutineHoldWindow): void {
     this.#a.skipMissed(gk, f6);
@@ -376,11 +376,11 @@ export class RoutineScheduler implements t {
     this.#b.requireKnownAgent(bu.agentId);
     const eo =
       bv.recordConversationEvent === false
-        ? this.#a.create(bu)
+        ? this.#a.create(bu, new Date())
         : this.#f(
             bu.agentId,
             "created",
-            () => this.#a.create(bu),
+            () => this.#a.create(bu, new Date()),
             (ep) => ep,
             bv.turnId,
             undefined,
@@ -394,11 +394,11 @@ export class RoutineScheduler implements t {
     this.#b.requireKnownAgent(bw.agentId);
     const eq =
       bx.recordConversationEvent === false
-        ? this.#a.update(bw)
+        ? this.#a.update(bw, new Date())
         : this.#f(
             bw.agentId,
             "updated",
-            () => this.#a.update(bw),
+            () => this.#a.update(bw, new Date()),
             (er) => er,
             bx.turnId,
             undefined,
@@ -471,10 +471,10 @@ export class RoutineScheduler implements t {
         ? this.#f(
             ar,
             aD === undefined ? "created" : "updated",
-            () => this.#a.saveRecord(ar, aD, dm),
+            () => this.#a.saveRecord(ar, aD, dm, new Date()),
             (fN) => fN,
           )
-        : this.#a.saveRecord(ar, aD, dm);
+        : this.#a.saveRecord(ar, aD, dm, new Date());
     this.stateChanged(ar);
     this.arm();
     return ev;
@@ -942,7 +942,7 @@ export class RoutineScheduler implements t {
     this.#M.arm();
   }
   nextDueAt(): string | null {
-    return this.#a.nextDueAt(this.#e.excludedAgents());
+    return this.#a.nextDueAt([...this.#e.excludedAgents()]);
   }
   readonly processDue = q.fn(D(57))(function* (
     this: RoutineScheduler,
@@ -957,7 +957,7 @@ export class RoutineScheduler implements t {
           self: this,
         },
         function* () {
-          const cf = yield* b(() => this.#a.due(fR, this.#e.excludedAgents()));
+          const cf = yield* b(() => this.#a.due(fR, [...this.#e.excludedAgents()]));
           for (const eG of cf) {
             if (!fe()) break;
             if (this.#e.excludedAgents().has(eG.routine.agentId)) continue;

@@ -37,6 +37,7 @@ import { WhatsAppRefusedError } from "../src/backend/messaging/messaging-types";
 import { WhatsAppChatState } from "../src/backend/messaging/whatsapp/whatsapp-chats";
 import { whatsAppDriver } from "../src/backend/messaging/whatsapp/whatsapp-driver";
 import { whatsAppInbound } from "../src/backend/messaging/whatsapp/whatsapp-events";
+import { whatsAppTextNative } from "../src/backend/messaging/whatsapp/whatsapp-native";
 import { WhatsAppRuntime } from "../src/backend/messaging/whatsapp/whatsapp-runtime";
 import {
   MESSAGE_ACK,
@@ -44,15 +45,14 @@ import {
   WhatsAppSession,
   type WhatsAppSocket,
 } from "../src/backend/messaging/whatsapp/whatsapp-session";
+import type { WhatsAppAck } from "../src/backend/messaging/whatsapp/whatsapp-session-types";
+import { nativeLibrary } from "../src/backend/native-request";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
-import { RoutineResultStore } from "../src/backend/routine-results/routine-result-store";
-import { createRoutineResults, } from "../src/backend/routine-results/routine-results";
+import { resultTextNative as resultText } from "../src/backend/routine-results/result-text-native";
+import { routineResultStore } from "../src/backend/routine-results/routine-result-store";
+import { createRoutineResults } from "../src/backend/routine-results/routine-results";
 import { SidebarLayoutStore } from "../src/backend/sidebar-layout-store";
 import { parseStartWhatsAppLinkInput, parseWhatsAppSenderInput } from "../src/main/ipc/messaging-inputs";
-import { nativeLibrary } from "../src/backend/native-request";
-import { whatsAppTextNative } from "../src/backend/messaging/whatsapp/whatsapp-native";
-import type { WhatsAppAck } from "../src/backend/messaging/whatsapp/whatsapp-session-types";
-import { resultTextNative as resultText } from "../src/backend/routine-results/result-text-native";
 
 const WHATSAPP_TEXT_LIMIT = 4_000;
 
@@ -2462,7 +2462,7 @@ try {
         timezone: "UTC",
         schedule: { kind: "daily", time: "09:00" },
       });
-      const store = new RoutineResultStore(database);
+      const store = routineResultStore(database);
       const destination = {
         connectionId: connectionId(agents),
         platform: "whatsapp" as const,

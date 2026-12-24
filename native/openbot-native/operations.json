@@ -619,62 +619,6 @@
       "result": { "record": "value" }
     }
   },
-  "agent-routine-public": {
-    "retainedAllCheckNative": {
-      "op": "retainedAllCheck",
-      "fields": {
-        "completedCount": { "number": true },
-        "allCompletedCount": { "number": true },
-        "activeCount": { "number": true },
-        "totalCount": { "number": true }
-      },
-      "mutable": true,
-      "result": { "boolean": "value" }
-    },
-    "snapshotBytesAllNative": {
-      "op": "snapshotBytesAll",
-      "args": {
-        "0": { "name": "baseBytes", "type": { "number": true } },
-        "1": { "name": "sizes", "type": { "numbers": true } }
-      },
-      "copy": ["sizes"],
-      "result": { "finite": "value" }
-    },
-    "activePartitionAllNative": {
-      "op": "activePartitionAll",
-      "args": {
-        "0": {
-          "name": "messages",
-          "type": { "mutableRows": { "id": { "text": true }, "active": { "boolean": true } } }
-        }
-      },
-      "copy": ["messages"],
-      "shape": { "activeIds": { "strings": true }, "completedIds": { "strings": true } },
-      "result": { "record": "value" }
-    },
-    "oldestRemovalAllNative": {
-      "op": "oldestRemovalAll",
-      "fields": {
-        "messageIds": { "strings": true },
-        "bytesList": { "numbers": true },
-        "keptByCount": { "stringRows": true },
-        "excessBytes": { "number": true }
-      },
-      "mutable": true,
-      "pick": ["messageIds", "bytesList", "keptByCount", "excessBytes"],
-      "copy": ["messageIds", "bytesList"],
-      "copyRows": ["keptByCount"],
-      "result": { "filteredStrings": "value" }
-    },
-    "agentRoutinePublicAllNative": {
-      "op": "agentRoutinePublicAll",
-      "args": {
-        "0": { "name": "field", "type": { "text": true } },
-        "1": { "name": "input", "type": { "record": true } }
-      },
-      "result": { "record": "value" }
-    }
-  },
   "agent-service": {
     "withoutRuntimeFieldsNative": {
       "op": "withoutRuntimeFields",
@@ -17941,73 +17885,6 @@
       "result": { "text": "value" }
     }
   },
-  "routine-results/routine-result-store": {
-    "destination": {
-      "op": "destination",
-      "args": {
-        "0": { "name": "row", "type": { "record": true } },
-        "1": { "name": "platforms", "type": { "strings": true } }
-      },
-      "result": { "reply": { "routineResultDestinationNative": true } }
-    },
-    "delivery": {
-      "op": "delivery",
-      "args": {
-        "0": { "name": "row", "type": { "record": true } },
-        "1": { "name": "platforms", "type": { "strings": true } },
-        "2": { "name": "statuses", "type": { "strings": true } },
-        "3": { "name": "reasons", "type": { "strings": true } }
-      },
-      "result": { "reply": { "routineResultDeliveryNative": true } }
-    },
-    "runsWithoutDeliveryGuardNative": {
-      "op": "runsWithoutDeliveryGuard",
-      "fields": { "hasDestinations": { "boolean": true } },
-      "result": { "record": "value" }
-    }
-  },
-  "routine-store": {
-    "limitPolicy": {
-      "op": "limitPolicy",
-      "args": {
-        "0": { "name": "scheduleKind", "type": { "text": true } },
-        "1": { "name": "requestedPresent", "type": { "boolean": true } },
-        "2": { "name": "requested", "type": { "nullableText": true } }
-      },
-      "result": { "envelope": "" }
-    },
-    "pausedByRun": {
-      "op": "pausedByRun",
-      "args": { "0": { "name": "payload", "type": { "input": true } } },
-      "result": { "reply": { "routinePausedByRunNative": true } }
-    },
-    "run": {
-      "op": "run",
-      "args": {
-        "0": { "name": "row", "type": { "record": true } },
-        "1": { "name": "ownerColumn", "type": { "text": true } },
-        "2": { "name": "handleColumn", "type": { "text": true } },
-        "3": { "name": "sources", "type": { "strings": true } }
-      },
-      "result": { "reply": { "routineRunNative": true } }
-    },
-    "routineRunStatusNative": {
-      "op": "runStatus",
-      "args": { "0": { "name": "value", "type": { "text": true } } },
-      "result": { "boolean": "valid" }
-    },
-    "routineHoldUntilStartNative": {
-      "op": "routineHold",
-      "fields": {
-        "restart": { "boolean": true },
-        "untilMs": { "number": true },
-        "sinceMs": { "number": true },
-        "startedAtMs": { "number": true },
-        "limitMs": { "number": true }
-      },
-      "result": { "text": "value" }
-    }
-  },
   "routine-timer": {
     "routineArmDelay": {
       "op": "routineArmDelay",
@@ -18309,54 +18186,6 @@
       "op": "cutoff",
       "args": { "0": { "name": "receivedAt", "type": { "text": true } } },
       "result": { "text": "value" }
-    }
-  },
-  "webhook-route-store": {
-    "hasWebhookReceiptNative": {
-      "op": "hasWebhookReceipt",
-      "args": { "0": { "name": "rowPresent", "type": { "boolean": true } } },
-      "result": { "boolean": "value" }
-    },
-    "webhookRouteNative": {
-      "op": "route",
-      "args": { "0": { "name": "row", "type": { "schema": { "record": true } } } },
-      "result": { "reply": { "webhookRouteNative": true } },
-      "preflight": { "0": "finiteNumbers" }
-    }
-  },
-  "webhook-trigger": {
-    "eventWithDataFileNative": {
-      "op": "eventWithDataFile",
-      "args": {
-        "0": { "name": "envelope", "type": { "input": true } },
-        "1": { "name": "dataFile", "type": { "input": true } },
-        "2": { "name": "preview", "type": { "text": true } }
-      },
-      "result": { "strings": "value" }
-    },
-    "readPointerNative": {
-      "op": "readPointer",
-      "args": {
-        "0": { "name": "value", "type": { "input": true } },
-        "1": { "name": "pointer", "type": { "text": true } }
-      },
-      "result": { "text": "value" }
-    },
-    "validateWebhookTriggerNative": {
-      "op": "validateTrigger",
-      "args": {
-        "0": { "name": "eventType", "type": { "schema": { "nullable": { "text": true } } } },
-        "1": { "name": "filtersLength", "type": { "schema": { "nonnegative": true } } },
-        "2": { "name": "maxEventTypeLength", "type": { "schema": { "integer": true } } },
-        "3": { "name": "filtersLimit", "type": { "schema": { "integer": true } } }
-      },
-      "preflight": {
-        "0": { "nullable": { "text": true } },
-        "1": { "nonnegative": true },
-        "2": { "integer": true },
-        "3": { "integer": true }
-      },
-      "result": { "boolean": "valid" }
     }
   },
   "workflow-folders-store": {
@@ -21829,47 +21658,6 @@
       "pick": ["hasBufferFailure", "code", "signal"],
       "input": { "named": { "ProcessFinishInput": true } },
       "result": { "reply": { "processFinishNative": true } }
-    }
-  },
-  "routine-flows/routine-flow-store": {
-    "run": {
-      "op": "run",
-      "args": {
-        "0": { "name": "row", "type": { "record": true } },
-        "1": { "name": "sources", "type": { "strings": true } },
-        "2": { "name": "statuses", "type": { "inputs": true } }
-      },
-      "result": { "reply": { "routineFlowRunNative": true } }
-    },
-    "routineFlowDepths": {
-      "op": "routineFlowDepths",
-      "args": {
-        "0": { "name": "row", "type": { "input": true } },
-        "1": { "name": "ownerAgentId", "type": { "text": true } },
-        "2": { "name": "links", "type": { "inputs": true } }
-      },
-      "result": { "text": "value" }
-    },
-    "routineFlowLinkNative": {
-      "op": "link",
-      "args": { "0": { "name": "row", "type": { "schema": { "record": true } } } },
-      "shape": {
-        "id": { "text": true },
-        "routineId": { "text": true },
-        "fromAgentId": { "text": true },
-        "toAgentId": { "text": true },
-        "instruction": { "text": true },
-        "createdAt": { "text": true }
-      },
-      "result": { "record": "link" },
-      "preflight": { "0": "finiteNumbers" }
-    },
-    "routineFlowPositionNative": {
-      "op": "position",
-      "args": { "0": { "name": "row", "type": { "schema": { "record": true } } } },
-      "shape": { "nodeKey": { "text": true }, "x": { "finite": true }, "y": { "finite": true } },
-      "result": { "record": "" },
-      "preflight": { "0": "finiteNumbers" }
     }
   },
   "team-chat-store": {

@@ -13,7 +13,7 @@ import {
   routineScheduleToDraft,
 } from "@openbot/team-client/routine-schedule-draft";
 import { Effect } from "effect";
-import { AgentRoutineStore } from "../src/backend/agent-routine-store";
+import { agentRoutineStore } from "../src/backend/agent-routine-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
 type HourlyDraft = Extract<RoutineScheduleDraft, { kind: "hourly" }>;
@@ -138,7 +138,7 @@ let fatal: string | undefined;
 
 try {
   await Effect.runPromise(database.initialize());
-  const store = new AgentRoutineStore(database);
+  const store = agentRoutineStore(database);
   const saved = cases.map((fixture) => {
     const routine = store.create(
       {
@@ -156,7 +156,7 @@ try {
 
   database.close();
   await Effect.runPromise(database.initialize());
-  const reopened = new AgentRoutineStore(database);
+  const reopened = agentRoutineStore(database);
   for (const { fixture, routine } of saved) {
     const report: CaseReport = { name: fixture.name, passed: false };
     reports.push(report);

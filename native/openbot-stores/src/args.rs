@@ -1,4 +1,5 @@
 use crate::failure::{Failure, Outcome};
+use crate::js_text::stored_json;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Deserializer};
@@ -6,14 +7,27 @@ use serde_json::Value;
 
 pub struct Args {
     values: Vec<Value>,
+    has_lone_surrogates: bool,
 }
 
 impl Args {
     pub fn new(input: Value) -> Args {
-        match input {
-            Value::Array(values) => Args { values },
-            single => Args { values: vec![single] },
+        let values = match input {
+            Value::Array(values) => values,
+            single => vec![single],
+        };
+        Args { values, has_lone_surrogates: false }
+    }
+
+    pub fn read(text: &str) -> Outcome<Args> {
+        match serde_json::from_str(text) {
+            Ok(input) => Ok(Args::new(input)),
+            Err(_) => Ok(Args { has_lone_surrogates: true, ..Args::new(stored_json(text)?) }),
         }
+    }
+
+    pub fn has_lone_surrogates(&self) -> bool {
+        self.has_lone_surrogates
     }
 
     pub fn value(&self, index: usize) -> &Value {
@@ -49,7 +63,9 @@ impl Args {
     }
 
     pub fn number(&self, index: usize) -> Outcome<f64> {
-        self.value(index).as_f64().ok_or_else(|| wrong(index, "a number"))
+        let value = self.value(index);
+        let non_finite = || value.as_str()?.parse::<f64>().ok().filter(|number| !number.is_finite());
+        value.as_f64().or_else(non_finite).ok_or_else(|| wrong(index, "a number"))
     }
 
     pub fn flag(&self, index: usize) -> Outcome<bool> {

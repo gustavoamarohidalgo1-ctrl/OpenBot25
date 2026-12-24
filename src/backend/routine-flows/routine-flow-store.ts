@@ -1,9 +1,67 @@
-// biome-ignore-all format assist/source/organizeImports: compact token layout
-import type{RoutineFlowRun,RoutineFlowStoreOptions}from"./routine-flow-store-types";export type{ RoutineFlowRun }from"./routine-flow-store-types";import{INPUT_LIMITS}from"@openbot/contracts/input-limits";import*as n0 from"@openbot/contracts/ipc";import type{DynamicRecord}from"@openbot/contracts/runtime-values";import{sourceText}from"@openbot/i18n/source";import{placeholders}from"../database/database-rows";import{prepareMutation}from"../database/mutation";import{readQuery}from"../database/read-query";import{withTransaction}from"../database/sqlite-transaction";import type { NativeRecord } from "../native-protocol-types";import{finiteNumbers}from"../native-guards";import{nativeDocument,nativeStringFilter,requireTruthyNative}from"../native-request";import type{OpenBotDatabase}from"../openbot-database";import{callFlowGraph,routineFlowConnectProblemNative}from"../routine-flow-graph-native";
-const flowStore = nativeStringFilter("openbot_native_thread_and_flow_store_v1");
-function flowRow<T>(op: string, row: DynamicRecord, lists?: object): T {
-  const reply = finiteNumbers(row) && flowStore(JSON.stringify({ op, row, ...lists }));
-  return requireTruthyNative(nativeDocument<{ result: T }>("object", requireTruthyNative(reply))?.result);
+import type {
+  RoutineFlowLink,
+  RoutineFlowPosition,
+  RoutineFlowStep,
+  RoutineFlowStepStatus,
+} from "@openbot/contracts/ipc";
+import type { OpenBotDatabase } from "../openbot-database";
+import { databaseMethods, setRefusalError } from "../rust-stores";
+import type { RoutineFlowRun } from "./routine-flow-store-types";
+
+export type { RoutineFlowRun } from "./routine-flow-store-types";
+
+export class RoutineFlowError extends Error {}
+
+setRefusalError("routineFlow", (text) => new RoutineFlowError(text));
+
+interface NewRoutineFlowStep {
+  runId: string;
+  agentId: string;
+  input: string;
+  status: RoutineFlowStepStatus;
+  output?: string | null;
+  error?: string | null;
 }
-export const toPosition = (row: DynamicRecord) => flowRow<n0.RoutineFlowPosition>("position", row);
-export class RoutineFlowError extends Error{}const PROBLEM_TEXT={"same-agent":"error.backend.routineFlowSameAgent","into-owner":"error.backend.routineFlowIntoOwner","not-on-path":"error.backend.routineFlowNotOnPath",duplicate:"error.backend.routineFlowDuplicate",cycle:"error.backend.routineFlowCycle"}as const;const TERMINAL_RUN_STATUSES=["succeeded","failed","interrupted","cancelled"]as const;const RUN_STATUSES=["queued","running","needs-attention",...TERMINAL_RUN_STATUSES]as const satisfies readonly n0.RoutineRunStatus[];export class RoutineFlowStore{readonly#database:OpenBotDatabase;readonly#createId:()=>string;constructor(options:RoutineFlowStoreOptions){this.#database=options.database;this.#createId=options.createId??(()=>crypto.randomUUID());}linksForRoutines(routineIds:readonly string[]):n0.RoutineFlowLink[]{if(routineIds.length===0)return[];return readQuery(this.#database.connection,"routineFlowStore.linksForRoutines",placeholders(routineIds)).rows(...routineIds).map(toLink);}link(linkId:string):n0.RoutineFlowLink|null{const row=readQuery(this.#database.connection,"routineFlowStore.link").row(linkId);return row?toLink(row):null;}updateLinkInstruction(linkId:string,instruction:string):n0.RoutineFlowLink{prepareMutation(this.#database.connection,"routineFlowStore.updateRoutineFlowLinks").run(instruction.trim(),linkId);const link=this.link(linkId);if(!link)throw new RoutineFlowError(sourceText("error.backend.routineFlowLinkGone"));return link;}routineOwner(routineId:string):string|null{const row=readQuery(this.#database.connection,"routineFlowStore.routineOwner").row(routineId);return row?String(row.agent_id):null;}routineIdsTouching(agentId:string):string[]{return readQuery(this.#database.connection,"routineFlowStore.routineIdsTouching").rows(agentId,agentId).map(row=>String(row.routine_id));}createLink(ownerAgentId:string,input:{routineId:string;fromAgentId:string;toAgentId:string;instruction?:string;},now=new Date().toISOString()):n0.RoutineFlowLink{return this.#transaction(()=>{const links=this.linksForRoutines([input.routineId]);if(links.length>=INPUT_LIMITS.routineFlowLinks)throw new RoutineFlowError(sourceText("error.backend.routineFlowLinkLimit",{limit:INPUT_LIMITS.routineFlowLinks}));const problem=routineFlowConnectProblemNative(ownerAgentId,links,input.fromAgentId,input.toAgentId);if(problem)throw new RoutineFlowError(sourceText(PROBLEM_TEXT[problem]));const link:n0.RoutineFlowLink={id:this.#createId(),routineId:input.routineId,fromAgentId:input.fromAgentId,toAgentId:input.toAgentId,instruction:input.instruction?.trim()??"",createdAt:now};prepareMutation(this.#database.connection,"routineFlowStore.insertRoutineFlowLinks").run(link.id,link.routineId,link.fromAgentId,link.toAgentId,link.instruction,link.createdAt);return link;});}deleteLink(linkId:string,ownerAgentId:(routineId:string)=>string|null):n0.RoutineFlowLink[]{return this.#transaction(()=>{const row=readQuery(this.#database.connection,"routineFlowStore.link").row(linkId);if(!row)throw new RoutineFlowError(sourceText("error.backend.routineFlowLinkGone"));const link=toLink(row);const owner=ownerAgentId(link.routineId);let remaining=this.linksForRoutines([link.routineId]).filter(candidate=>candidate.id!==link.id);const removed=[link];for(let stranded=strandedLinks(owner,remaining);stranded.length>0;stranded=strandedLinks(owner,remaining)){removed.push(...stranded);remaining=remaining.filter(candidate=>!stranded.includes(candidate));}const remove=prepareMutation(this.#database.connection,"routineFlowStore.deleteRoutineFlowLinks");for(const gone of removed)remove.run(gone.id);return removed;});}positions(canvasAgentId:string):n0.RoutineFlowPosition[]{return readQuery(this.#database.connection,"routineFlowStore.positions").rows(canvasAgentId).map(toPosition);}savePosition(canvasAgentId:string,nodeKey:string,x:number,y:number,now=new Date().toISOString()):void{prepareMutation(this.#database.connection,"routineFlowStore.upsertRoutineFlowPositions").run(canvasAgentId,nodeKey,x,y,now);}removePosition(canvasAgentId:string,nodeKey:string):void{prepareMutation(this.#database.connection,"routineFlowStore.deleteRoutineFlowPositions").run(canvasAgentId,nodeKey);}steps(runId:string):n0.RoutineFlowStep[]{return readQuery(this.#database.connection,"routineFlowStore.steps").rows(runId).map(toStep);}stepForDelivery(deliveryId:string):n0.RoutineFlowStep|null{const row=readQuery(this.#database.connection,"routineFlowStore.stepForDelivery").row(deliveryId);return row?toStep(row):null;}runningSteps():n0.RoutineFlowStep[]{return readQuery(this.#database.connection,"routineFlowStore.runningSteps").rows().map(toStep);}addStep(input:NativeRecord<"RoutineFlowStoreAddStepInput",[n0.RoutineFlowStepStatus]>,now=new Date().toISOString()):n0.RoutineFlowStep|null{const id=this.#createId();const result=prepareMutation(this.#database.connection,"routineFlowStore.insertRoutineFlowSteps").run(id,input.runId,input.agentId,input.input,input.output??null,input.status,input.error??null,now,now);if(Number(result.changes)===0)return null;return this.steps(input.runId).find(step=>step.id===id)??null;}attachDelivery(stepId:string,deliveryId:string,now=new Date().toISOString()):void{prepareMutation(this.#database.connection,"routineFlowStore.updateRoutineFlowSteps").run(deliveryId,now,stepId);}settleStep(stepId:string,status:Exclude<n0.RoutineFlowStepStatus,"running">,output:string|null,error:string|null,now=new Date().toISOString()):boolean{const result=prepareMutation(this.#database.connection,"routineFlowStore.updateRoutineFlowStepsForSettleStep").run(status,output,error,now,stepId);return Number(result.changes)>0;}runIdsWithPendingHandoff(since:string):string[]{return readQuery(this.#database.connection,"routineFlowStore.runIdsWithPendingHandoff").rows(since).map(row=>String(row.run_id));}endedRunsWithoutOwnerStep(since:string):RoutineFlowRun[]{return readQuery(this.#database.connection,"routineFlowStore.endedRunsWithoutOwnerStep",placeholders(TERMINAL_RUN_STATUSES)).rows(...TERMINAL_RUN_STATUSES,since).map(toRun);}run(runId:string):RoutineFlowRun|null{const row=readQuery(this.#database.connection,"routineFlowStore.run").row(runId);return row?toRun(row):null;}#transaction<T>(work:()=>T):T{return withTransaction(this.#database.connection,work);}}function strandedLinks(owner:string|null,links:readonly n0.RoutineFlowLink[]):n0.RoutineFlowLink[]{if(owner===null)return[];const{indices}=callFlowGraph<{indices:number[]}>({op:"strandedLinks",ownerAgentId:owner,links});return links.filter((_link,index)=>indices.includes(index));}export const toLink=(row:DynamicRecord)=>requireTruthyNative(flowRow<{link:n0.RoutineFlowLink|null}>("link",row).link);export const toStep=(row:DynamicRecord)=>requireTruthyNative(flowRow<{step:n0.RoutineFlowStep|null}>("step",row,{statuses:n0.ROUTINE_FLOW_STEP_STATUSES}).step);export const toRun=(row:DynamicRecord)=>requireTruthyNative(flowRow<{run:RoutineFlowRun|null}>("run",row,{sources:n0.ROUTINE_RUN_SOURCES,statuses:RUN_STATUSES}).run);
+
+export interface RoutineFlowStore {
+  linksForRoutines(routineIds: readonly string[]): RoutineFlowLink[];
+  link(linkId: string): RoutineFlowLink | null;
+  updateLinkInstruction(linkId: string, instruction: string): RoutineFlowLink;
+  routineOwner(routineId: string): string | null;
+  routineIdsTouching(agentId: string): string[];
+  createLink(
+    ownerAgentId: string,
+    input: { routineId: string; fromAgentId: string; toAgentId: string; instruction?: string },
+    now?: string,
+  ): RoutineFlowLink;
+  deleteLink(linkId: string): RoutineFlowLink[];
+  positions(canvasAgentId: string): RoutineFlowPosition[];
+  savePosition(canvasAgentId: string, nodeKey: string, x: number, y: number, now?: string): void;
+  removePosition(canvasAgentId: string, nodeKey: string): void;
+  steps(runId: string): RoutineFlowStep[];
+  stepForDelivery(deliveryId: string): RoutineFlowStep | null;
+  runningSteps(): RoutineFlowStep[];
+  addStep(input: NewRoutineFlowStep, now?: string): RoutineFlowStep | null;
+  attachDelivery(stepId: string, deliveryId: string, now?: string): void;
+  settleStep(
+    stepId: string,
+    status: Exclude<RoutineFlowStepStatus, "running">,
+    output: string | null,
+    error: string | null,
+    now?: string,
+  ): boolean;
+  runIdsWithPendingHandoff(since: string): string[];
+  endedRunsWithoutOwnerStep(since: string): RoutineFlowRun[];
+  run(runId: string): RoutineFlowRun | null;
+}
+
+export function routineFlowStore(database: OpenBotDatabase): RoutineFlowStore {
+  const store = databaseMethods<RoutineFlowStore>("routines", database, "flows");
+  const createLink: RoutineFlowStore["createLink"] = (ownerAgentId, input, now) => ({
+    ...store.createLink(ownerAgentId, input, now),
+    fromAgentId: input.fromAgentId,
+    toAgentId: input.toAgentId,
+    instruction: input.instruction?.trim() ?? "",
+  });
+  return Object.create(store, { createLink: { value: createLink } });
+}

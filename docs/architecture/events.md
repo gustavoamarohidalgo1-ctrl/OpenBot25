@@ -34,8 +34,9 @@ runs do not change.
   `events-v1` encoders name routine owners only.
 - `RoutineRecords` (`src/backend/routine-records.ts`) is the one backend object that main uses. It
   selects the agent or channel scheduler by owner and holds the webhook route store.
-- `webhook-trigger.ts` has trigger validation, filter matching, the run instruction, and template
-  filling.
+- These stores are thin TypeScript faces. The rows, the events, trigger validation, filter matching and
+  the run instruction are in Rust: `native/openbot-stores/src/routines.rs` and `routines/`.
+  `webhook-trigger.ts` holds the limits and the event markers that other code also uses.
 - Main owns the secret cipher, signature checks, and the relay: `HostEventsService`
   (`src/main/host-events-service.ts`), `WebhookRelay`, `HostEventsRuntime`, and `webhook-security.ts`.
 

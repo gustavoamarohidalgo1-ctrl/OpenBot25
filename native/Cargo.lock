@@ -597,13 +597,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "openbot-agent-routine-public"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
 name = "openbot-agent-service"
 version = "0.1.0"
 dependencies = [
@@ -3259,20 +3252,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "openbot-routine-flow-graph"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
-name = "openbot-routine-flow-store"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
 name = "openbot-routine-quiet"
 version = "0.1.0"
 dependencies = [
@@ -3287,13 +3266,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "openbot-routine-result-store"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
 name = "openbot-routine-schedule"
 version = "0.1.0"
 dependencies = [
@@ -3302,13 +3274,6 @@ dependencies = [
 
 [[package]]
 name = "openbot-routine-start-retry"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
-name = "openbot-routine-store"
 version = "0.1.0"
 dependencies = [
  "serde_json",
@@ -4044,21 +4009,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "openbot-webhook-route-store"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
 name = "openbot-webhook-routine"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
-name = "openbot-webhook-trigger"
 version = "0.1.0"
 dependencies = [
  "serde_json",

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { ROUTINE_MISSED_COUNT_LIMIT, type RoutineMissedPolicy, type RoutineSchedule } from "@openbot/contracts/ipc";
 import { nextValidRoutineOccurrence } from "@openbot/team-client/routine-schedule";
 import { Effect } from "effect";
-import { AgentRoutineStore } from "../src/backend/agent-routine-store";
+import { agentRoutineStore } from "../src/backend/agent-routine-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
 const directory = join(import.meta.dir, "..", ".openbot-build", "routine-catch-up-e2e");
@@ -17,7 +17,7 @@ const interval: RoutineSchedule = { kind: "interval", amount: 5, unit: "minutes"
 const cap = ROUTINE_MISSED_COUNT_LIMIT + 1;
 try {
   await Effect.runPromise(database.initialize());
-  const store = new AgentRoutineStore(database);
+  const store = agentRoutineStore(database);
   function check(
     name: string,
     schedule: RoutineSchedule,
@@ -92,7 +92,7 @@ try {
   );
   database.close();
   await Effect.runPromise(database.initialize());
-  const reopened = new AgentRoutineStore(database);
+  const reopened = agentRoutineStore(database);
   for (const { name, next } of results) assert.equal(reopened.list(name)[0]?.trigger.nextRunAt, next);
   await writeFile(join(directory, "report.json"), JSON.stringify({ passed: true, results }, null, 2));
 } finally {

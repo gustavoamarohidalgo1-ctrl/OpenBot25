@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { rustLogic } from "../src/backend/rust-logic";
 
@@ -10,7 +9,6 @@ interface RecordedContract {
   accountUsageTargets: { input: DynamicRecord; output: unknown };
   startOrder: { input: DynamicRecord; output: unknown };
   adoptThreads: { input: DynamicRecord; output: unknown };
-  routineFieldIssue: { input: DynamicRecord; output: unknown };
 }
 
 interface CaseResult {
@@ -74,28 +72,6 @@ eachCase("adoptThreads", (entry) => {
   const threadIds = [...list(entry.before)];
   for (const { agentIndex, threadId } of adopted) threadIds[Number(agentIndex)] = threadId;
   assert.deepEqual({ threadIds, saved: adopted.length > 0, left: plan.unclaimed }, entry.expected);
-});
-
-function routineFieldIssue(name: unknown, instruction: unknown): unknown {
-  return storeRules("routineFieldIssue", {
-    name,
-    instruction,
-    nameLimit: INPUT_LIMITS.routineName,
-    instructionLimit: INPUT_LIMITS.routineInstruction,
-  });
-}
-
-eachCase("routineFields", (entry) => {
-  assert.equal(routineFieldIssue(entry.name, entry.instruction), entry.expected);
-});
-
-check("routine-instruction-limit", () => {
-  const limit = INPUT_LIMITS.routineInstruction;
-  assert.equal(routineFieldIssue("a", "b".repeat(limit)), null);
-  assert.equal(routineFieldIssue("a", "b".repeat(limit + 1)), "instructionTooLong");
-  assert.equal(routineFieldIssue("a", " ".repeat(limit + 1)), "instructionRequired");
-  assert.equal(routineFieldIssue("a", "😀".repeat(limit / 2)), null);
-  assert.equal(routineFieldIssue("a", `${"😀".repeat(limit / 2)}b`), "instructionTooLong");
 });
 
 const failed = results.filter((entry) => !entry.pass);

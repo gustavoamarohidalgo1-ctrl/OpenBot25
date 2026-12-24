@@ -1,6 +1,5 @@
 use crate::js_text::{
-    flag_field, input_fields, js_trim, list_field, number_field, optional_text, reply, text_field,
-    utf16_len,
+    flag_field, input_fields, list_field, number_field, optional_text, reply, text_field,
 };
 use serde_json::{Map, Value, json};
 
@@ -152,26 +151,6 @@ fn adopt_threads(input: &Fields) -> Result<Value, String> {
     Ok(json!({ "adopted": adopted, "unclaimed": unclaimed }))
 }
 
-fn routine_field_issue(input: &Fields) -> Result<Value, String> {
-    let name = text_field(input, "name")?;
-    let instruction = text_field(input, "instruction")?;
-    let too_long = |text: &str, key: &str| -> Result<bool, String> {
-        Ok(utf16_len(text) as f64 > number_field(input, key)?)
-    };
-    let issue = if js_trim(name).is_empty() {
-        Some("nameRequired")
-    } else if too_long(name, "nameLimit")? {
-        Some("nameTooLong")
-    } else if js_trim(instruction).is_empty() {
-        Some("instructionRequired")
-    } else if too_long(instruction, "instructionLimit")? {
-        Some("instructionTooLong")
-    } else {
-        None
-    };
-    Ok(json!(issue))
-}
-
 pub fn run(request: Value) -> Result<Value, String> {
     let input = input_fields(&request)?;
     let value = match request.get("op").and_then(Value::as_str).unwrap_or("") {
@@ -179,7 +158,6 @@ pub fn run(request: Value) -> Result<Value, String> {
         "storeRules.accountUsageTargets" => account_usage_targets(input)?,
         "storeRules.startOrder" => start_order(input)?,
         "storeRules.adoptThreads" => adopt_threads(input)?,
-        "storeRules.routineFieldIssue" => routine_field_issue(input)?,
         _ => return Err("unknownOperation".to_string()),
     };
     Ok(reply(value))

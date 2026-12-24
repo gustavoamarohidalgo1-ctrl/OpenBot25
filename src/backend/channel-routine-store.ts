@@ -1,2 +1,50 @@
-// biome-ignore-all format assist/source/organizeImports: compact token layout
-import type{DueChannelRoutine}from"./channel-routine-store-types";import type*as n0 from"@openbot/contracts/ipc";import type{OpenBotDatabase}from"./openbot-database";import*as n1 from"./routine-store";import{ROUTINE_TABLES}from"./routine-tables";export class ChannelRoutineStore extends n1.RoutineStore{constructor(a:OpenBotDatabase){super(a,ROUTINE_TABLES.channel);}list(a:string):n0.ChannelRoutine[]{return this.listRoutines(a).map(g);}get(a:string,b:string):n0.ChannelRoutine|null{const c=this.getRoutine(a,b);return c?g(c):null;}create(a:n0.CreateChannelRoutineInput,b=new Date()):n0.ChannelRoutine{const{channelId:c,...d}=a;return g(this.createRoutine(c,d,b));}update(a:n0.UpdateChannelRoutineInput,b=new Date()):n0.ChannelRoutine{const{channelId:c,...d}=a;return g(this.updateRoutine(c,d,b));}importRuns(a:string,b:string,c:readonly n1.ImportedRoutineRun[]):string[]{return this.importRunRows(b,a,c);}listRuns(a:string,b:string,c=50,d=false):n0.ChannelRoutineRun[]{return this.listRunRows(a,b,c,d).map(i);}pendingRuns():n0.ChannelRoutineRun[]{return this.queuedRunRows().map(i);}activeRuns(a:string,b:string):n0.ChannelRoutineRun[]{return this.activeRunRows(a,b).map(i);}due(b=new Date(),c:ReadonlySet<string>=new Set()):DueChannelRoutine[]{return this.dueRoutines(b,c).map(a=>({routine:g(a.routine),triggerId:a.triggerId,nextRunAt:a.nextRunAt,schedule:a.schedule}));}createRun(a:Pick<n0.ChannelRoutine,"id"|"channelId"|"name"|"instruction">,b:string|null,c:n1.RoutineRunStart,d:string):n0.ChannelRoutineRun{return i(this.createRunRow(h(a),b,c,d));}receiveWebhook(a:string,b:string,c:n1.ReceivedWebhookEvent):n1.WebhookReceiveResult<n0.ChannelRoutineRun>{const d=this.receiveWebhookRow(a,b,c);return d.kind==="started"?{kind:"started",run:i(d.run)}:d;}skipOccurrences({channelId:a,...b}:n0.ChannelRoutine,c:Date,d:Date,e:Date,f:string):void{this.skipOccurrenceRow({...b,ownerId:a},c,d,e,f);}attachRequest(a:string,b:string):n0.ChannelRoutineRun{return i(this.attachHandleRow(a,b));}updateRunStatus(a:string,b:n0.ChannelRoutineRunStatus,c:string|null=null):n0.ChannelRoutineRun{return i(this.updateRunRow(a,b,c));}openRuns(a:string):n0.ChannelRoutineRun[]{return this.openRunRows(a).map(i);}failedRunsForRequests(a:string,b:readonly string[]):n0.ChannelRoutineRun[]{return this.failedRunRowsForHandles(a,b).map(i);}channelsWithOpenRuns():string[]{return this.ownersWithOpenRuns();}runForRequest(a:string):n0.ChannelRoutineRun|null{const b=this.runForHandleRow(a);return b?i(b):null;}}const g=({ownerId:a,...b}:n1.OwnedRoutine):n0.ChannelRoutine=>({...b,channelId:a});const h=({id:a,channelId:b,name:c,instruction:d}:Pick<n0.ChannelRoutine,"id"|"channelId"|"name"|"instruction">)=>({id:a,ownerId:b,name:c,instruction:d});function i({ownerId:a,handleId:b,status:c,...d}:n1.OwnedRoutineRun):n0.ChannelRoutineRun{if(c==="interrupted")throw new Error("The stored channel routine run status is invalid.");return{...d,channelId:a,requestMessageId:b,status:c};}
+import type {
+  ChannelRoutine,
+  ChannelRoutineRun,
+  ChannelRoutineRunStatus,
+  CreateChannelRoutineInput,
+  UpdateChannelRoutineInput,
+} from "@openbot/contracts/ipc";
+import type { OpenBotDatabase } from "./openbot-database";
+import {
+  type DueRoutine,
+  type ImportedRoutineRun,
+  type ReceivedWebhookEvent,
+  type RoutineRunStart,
+  type RoutineStore,
+  routineMethods,
+  type WebhookReceiveResult,
+} from "./routine-store";
+
+export interface ChannelRoutineStore extends RoutineStore {
+  list(channelId: string): ChannelRoutine[];
+  get(channelId: string, routineId: string): ChannelRoutine | null;
+  create(input: CreateChannelRoutineInput, now?: Date): ChannelRoutine;
+  update(input: UpdateChannelRoutineInput, now?: Date): ChannelRoutine;
+  importRuns(channelId: string, routineId: string, runs: readonly ImportedRoutineRun[]): string[];
+  listRuns(channelId: string, routineId: string, limit?: number, withSkipped?: boolean): ChannelRoutineRun[];
+  pendingRuns(): ChannelRoutineRun[];
+  activeRuns(channelId: string, routineId: string): ChannelRoutineRun[];
+  due(now?: Date, excludedChannelIds?: readonly string[]): Array<DueRoutine<ChannelRoutine>>;
+  createRun(
+    routine: Pick<ChannelRoutine, "id" | "channelId" | "name" | "instruction">,
+    triggerId: string | null,
+    start: RoutineRunStart,
+    scheduledFor: string,
+  ): ChannelRoutineRun;
+  receiveWebhook(
+    channelId: string,
+    routineId: string,
+    event: ReceivedWebhookEvent,
+  ): WebhookReceiveResult<ChannelRoutineRun>;
+  skipOccurrences(routine: ChannelRoutine, due: Date, scheduledFor: Date, nextRunAt: Date, reason: string): void;
+  attachRequest(runId: string, requestMessageId: string): ChannelRoutineRun;
+  updateRunStatus(runId: string, status: ChannelRoutineRunStatus, error?: string | null): ChannelRoutineRun;
+  openRuns(channelId: string): ChannelRoutineRun[];
+  failedRunsForRequests(channelId: string, requestMessageIds: readonly string[]): ChannelRoutineRun[];
+  channelsWithOpenRuns(): string[];
+  runForRequest(requestMessageId: string): ChannelRoutineRun | null;
+}
+
+export const channelRoutineStore = (database: OpenBotDatabase): ChannelRoutineStore =>
+  routineMethods("channel", database);

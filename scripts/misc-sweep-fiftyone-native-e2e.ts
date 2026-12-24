@@ -3,10 +3,8 @@ import { join } from "node:path";
 
 const { workflowGitHubPayloadPickNative } = nativeAdapter("workflows/github-item-data").api;
 
-import { operations as slackMatchingOps } from "../src/backend/workflows/slack-matching-native";
 import { nativeAdapter } from "../src/backend/native-request";
-
-const { hasWebhookReceiptNative } = nativeAdapter("webhook-route-store").api;
+import { operations as slackMatchingOps } from "../src/backend/workflows/slack-matching-native";
 
 const outDir = join(import.meta.dir, "..", ".openbot-build", "misc-sweep-fiftyone-native-e2e");
 mkdirSync(outDir, { recursive: true });
@@ -58,8 +56,6 @@ push(
   workflowGitHubPayloadPickNative({ full: "FULL", shortenedFrame: "SHORT", tooLong: false }),
   "FULL",
 );
-push(results, "has-webhook-receipt", hasWebhookReceiptNative(true), true);
-push(results, "has-webhook-receipt-no", hasWebhookReceiptNative(false), false);
 
 const failed = results.filter((entry) => !entry.pass);
 const report = {

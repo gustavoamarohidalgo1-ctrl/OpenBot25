@@ -8,7 +8,7 @@ import type { Routine, RoutineSchedule } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
 import { ConversationRuntime } from "../src/backend/agent/conversation-runtime";
 import { RoutineScheduler } from "../src/backend/agent/routine-scheduler";
-import { AgentRoutineStore } from "../src/backend/agent-routine-store";
+import { agentRoutineStore } from "../src/backend/agent-routine-store";
 import { AgentStore } from "../src/backend/agent-store";
 import { agentWaitStore } from "../src/backend/agent-waits/agent-wait-store";
 import { AgentWaits } from "../src/backend/agent-waits/agent-waits";
@@ -79,7 +79,7 @@ const scheduler = new RoutineScheduler({
     },
   },
 });
-const runStore = new AgentRoutineStore(database);
+const runStore = agentRoutineStore(database);
 
 interface Step {
   name: string;

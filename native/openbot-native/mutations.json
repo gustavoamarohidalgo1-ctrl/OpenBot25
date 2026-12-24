@@ -2853,26 +2853,6 @@
       "0": true
     }
   },
-  "routineStore.advanceTriggerCompact": {
-    "kind": "UPDATE",
-    "lines": [
-      "UPDATE @{0} SET next_run_at = ?, updated_at = ?, last_event_sequence = ?",
-      "           WHERE trigger_id = ? AND routine_id = ?"
-    ],
-    "arguments": {
-      "0": true
-    }
-  },
-  "routineStore.advanceTriggerCompactWide": {
-    "kind": "UPDATE",
-    "lines": [
-      "UPDATE @{0} SET next_run_at = ?, updated_at = ?, last_event_sequence = ?",
-      "             WHERE trigger_id = ? AND routine_id = ?"
-    ],
-    "arguments": {
-      "0": true
-    }
-  },
   "routineStore.pauseHiddenRoutines": {
     "kind": "UPDATE",
     "lines": [
