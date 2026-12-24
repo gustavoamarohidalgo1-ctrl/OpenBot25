@@ -26,7 +26,7 @@ process.env.OPENBOT_FAKE_CODEX_CONTROL = controlPath;
 mkdirSync(home, { recursive: true });
 
 const { AgentService } = await import("../src/backend/agent-service");
-const { AgentThreadStore } = await import("../src/backend/agent-threads/agent-thread-store");
+const { agentThreadStore } = await import("../src/backend/agent-threads/agent-thread-store");
 const { AgentStore } = await import("../src/backend/agent-store");
 const { runCauseEffect } = await import("../src/backend/effect-boundary");
 const { MailboxStore } = await import("../src/backend/mailbox-store");
@@ -715,7 +715,7 @@ try {
   await runCase("h: a running turn row that no thread names is closed at restart", async (details) => {
     const agent = second.store.list()[0];
     if (!agent?.threadId) return "No agent thread survived the restart.";
-    const taskThreadId = new AgentThreadStore(second.database).create({
+    const taskThreadId = agentThreadStore(second.database).create({
       agentId: agent.id,
       origin: "user",
       title: "Stale turn task",

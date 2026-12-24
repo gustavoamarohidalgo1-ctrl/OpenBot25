@@ -1,5 +1,10 @@
 use serde_json::{Value, json};
 
+pub const AGENT_NAME: usize = 80;
+pub const AGENT_TITLE: usize = 120;
+pub const AGENT_DESCRIPTION: usize = 2000;
+pub const AGENT_TASKS: i64 = 50;
+pub const HOST_AGENTS: usize = 500;
 pub const AGENT_WAITS: i64 = 20;
 pub const AGENT_MEMORIES: i64 = 256;
 pub const CHANNEL_MEMORIES: i64 = 32;
@@ -15,6 +20,11 @@ pub const MESSAGE_TEXT: usize = 100_000;
 
 pub fn all() -> Value {
     json!({
+        "agentName": AGENT_NAME,
+        "agentTitle": AGENT_TITLE,
+        "agentDescription": AGENT_DESCRIPTION,
+        "hostAgents": HOST_AGENTS,
+        "agentTasks": AGENT_TASKS,
         "agentWaits": AGENT_WAITS,
         "agentMemories": AGENT_MEMORIES,
         "channelMemories": CHANNEL_MEMORIES,

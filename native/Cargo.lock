@@ -571,13 +571,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "openbot-agent-history-transfer"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
 name = "openbot-agent-interrupt-tool"
 version = "0.1.0"
 dependencies = [
@@ -613,13 +606,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "openbot-agent-store"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
 name = "openbot-agent-tables-sql"
 version = "0.1.0"
 dependencies = [
@@ -628,13 +614,6 @@ dependencies = [
 
 [[package]]
 name = "openbot-agent-tasks"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
-name = "openbot-agent-thread-store"
 version = "0.1.0"
 dependencies = [
  "serde_json",
@@ -1569,13 +1548,6 @@ dependencies = [
 
 [[package]]
 name = "openbot-conversation-writer-keys"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
-name = "openbot-copy-branch-messages"
 version = "0.1.0"
 dependencies = [
  "serde_json",
@@ -2873,13 +2845,6 @@ dependencies = [
 
 [[package]]
 name = "openbot-process-output"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
-name = "openbot-profile-creation-recovery"
 version = "0.1.0"
 dependencies = [
  "serde_json",

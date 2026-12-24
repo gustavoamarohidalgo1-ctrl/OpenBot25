@@ -8,7 +8,6 @@ interface RecordedContract {
   usageTargets: { input: DynamicRecord; output: unknown };
   accountUsageTargets: { input: DynamicRecord; output: unknown };
   startOrder: { input: DynamicRecord; output: unknown };
-  adoptThreads: { input: DynamicRecord; output: unknown };
 }
 
 interface CaseResult {
@@ -64,14 +63,6 @@ eachCase("accountUsageTargets", (entry) => {
 
 eachCase("startOrder", (entry) => {
   assert.deepEqual(storeRules("startOrder", record(entry.input)), entry.expected);
-});
-
-eachCase("adoptThreads", (entry) => {
-  const plan = record(storeRules("adoptThreads", record(entry.input)));
-  const adopted = list(plan.adopted).map(record);
-  const threadIds = [...list(entry.before)];
-  for (const { agentIndex, threadId } of adopted) threadIds[Number(agentIndex)] = threadId;
-  assert.deepEqual({ threadIds, saved: adopted.length > 0, left: plan.unclaimed }, entry.expected);
 });
 
 const failed = results.filter((entry) => !entry.pass);

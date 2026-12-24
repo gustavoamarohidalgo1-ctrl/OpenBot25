@@ -4,11 +4,10 @@ import { join } from "node:path";
 import { operations as turnLifecycleOps } from "../src/backend/agent/turn-lifecycle-native";
 import { nativeInlineAdapter } from "../src/backend/native-request";
 
-const callNativeObject = nativeInlineAdapter("agent-history-transfer", "openbot_native_agent_history_transfer_v1");
-
-const { readThreadsDecisionNative } = callNativeObject.api;
-
-const conversationReadStoreNativeOperations = nativeInlineAdapter("conversation-read-store", "openbot_native_conversation_read_store_v1").api;
+const conversationReadStoreNativeOperations = nativeInlineAdapter(
+  "conversation-read-store",
+  "openbot_native_conversation_read_store_v1",
+).api;
 
 const providerRuntimeOps = nativeInlineAdapter(
   "agent/provider-runtime",
@@ -83,10 +82,6 @@ push(
 push(results, "migration-cursor", conversationReadStoreOps.migrationCursorNative({ cursorFound: true, cursor: "m1" }), {
   cursorFound: true,
   cursor: "m1",
-});
-
-push(results, "read-threads-main", readThreadsDecisionNative({ mainThreadIdPresent: true, mainMessagesCount: 2 }), {
-  includeMain: true,
 });
 
 const failed = results.filter((entry) => !entry.pass);

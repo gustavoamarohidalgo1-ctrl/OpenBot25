@@ -27,6 +27,10 @@ fn write(connection: &mut Connection, request: &Value) -> Outcome {
     }
 }
 
+pub fn refresh_thread_order(db: &Connection, thread_id: &str) -> Outcome<usize> {
+    Ok(db.execute(&writer::refresh_order_sql(""), [thread_id, thread_id])?)
+}
+
 pub fn run(db: &mut Connection, name: &str, args: &Args) -> Outcome {
     match name {
         "write" => write(db, args.value(0)),

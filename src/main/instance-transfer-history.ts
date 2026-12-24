@@ -19,7 +19,8 @@ import type {
   HistoryThread,
   ImportHistoryThreadInput,
 } from "../backend/agent-history-transfer";
-import { messageFiles, withRoutineCopies } from "../backend/agent-history-transfer";
+import { messageFiles } from "../backend/agent-history-transfer";
+import { messageCopies } from "../backend/agent-threads/agent-thread-store";
 import type { MailboxStore } from "../backend/mailbox-store";
 import { type ArchiveFile, extractEntryEffect, readEntriesEffect, withArchive } from "./agent-archive";
 import { type ArchiveOperationError, archiveCall, archiveFailure } from "./archive-effects";
@@ -415,7 +416,11 @@ const importChannelParts = Effect.fn("InstanceTransfer.importChannelParts")(func
           senderAgentId: _sender,
           replyToMessageId: _reply,
           ...rest
-        } = withRoutineCopies(message, input.routineIds, input.runIds);
+        } = messageCopies.routineCopies(
+          message,
+          Object.fromEntries(input.routineIds),
+          Object.fromEntries(input.runIds),
+        );
         return [
           {
             id,

@@ -8526,14 +8526,6 @@
         "read": { "nullable": { "parameter": { "2": { "external": "DynamicRecord" } } } }
       }
     },
-    "AgentDuplicationMarker": { "shape": { "operationId": { "text": true }, "sourceAgentId": { "text": true } } },
-    "StoredState": {
-      "shape": {
-        "version": { "constant": { "2": true } },
-        "examplesInitialized": { "boolean": true },
-        "agents": { "list": { "parameter": { "0": { "external": "StoredAgent" } } } }
-      }
-    },
     "LegacyStoredAgent": { "shape": { "avatarShape": { "text": true }, "avatarColor": { "text": true } } },
     "ReadStoredAgent": {
       "shape": {
@@ -8541,7 +8533,6 @@
         "repaired": { "list": { "text": true } }
       }
     },
-    "UnreadableStoredAgent": { "shape": { "unreadable": { "text": true }, "id": { "nullable": { "text": true } } } },
     "SkippedRoutineRuns": {
       "shape": {
         "count": { "number": true },
@@ -8931,34 +8922,6 @@
         "prompt": { "text": true },
         "images": { "readonlyList": { "text": true } },
         "outputSchema": { "optional": { "parameter": { "0": { "external": "DynamicRecord" } } } }
-      }
-    },
-    "ThreadListPosition": { "shape": { "updatedAt": { "text": true }, "threadId": { "text": true } } },
-    "AgentThreadBranch": {
-      "shape": {
-        "sourceThreadId": { "text": true },
-        "sourceMessageId": { "text": true },
-        "throughMessageId": { "text": true }
-      }
-    },
-    "AgentThreadBranchInput": {
-      "shape": {
-        "agentId": { "text": true },
-        "requestId": { "text": true },
-        "threadId": { "text": true },
-        "title": { "text": true },
-        "sourceThreadId": { "text": true },
-        "sourceMessageId": { "text": true },
-        "messages": { "readonlyList": { "parameter": { "0": { "external": "ConversationMessage" } } } }
-      }
-    },
-    "AgentThreadInput": {
-      "shape": {
-        "agentId": { "text": true },
-        "origin": { "parameter": { "0": { "external": "AgentThreadOrigin" } } },
-        "title": { "text": true },
-        "titleSource": { "parameter": { "1": { "external": "Exclude<AgentThreadTitleSource, \"user\">" } } },
-        "routineId": { "optional": { "text": true } }
       }
     },
     "ThreadContextBudget": {
@@ -9996,19 +9959,6 @@
         "usesModelReasoningEffort": { "nullable": { "boolean": true } }
       }
     },
-    "HistoryThread": {
-      "shape": {
-        "main": { "boolean": true },
-        "title": { "text": true },
-        "titleSource": { "choice": { "auto": true, "agent": true, "user": true } },
-        "origin": { "choice": { "user": true, "agent": true } },
-        "archived": { "boolean": true },
-        "routineId": { "nullable": { "text": true } },
-        "messages": { "list": { "parameter": { "0": { "external": "ConversationMessage" } } } },
-        "preview": { "optional": { "text": true } }
-      }
-    },
-    "HistoryFile": { "shape": { "path": { "text": true }, "name": { "text": true }, "mimeType": { "text": true } } },
     "BrowserUploadRoot": {
       "shape": {
         "path": { "text": true },
@@ -11640,23 +11590,6 @@
         "items": { "choice": { "none": true, "full": true } },
         "providerOnly": { "optional": { "boolean": true } },
         "resumeKey": { "optional": { "text": true } }
-      }
-    },
-    "AgentThreadRecord": {
-      "shape": {
-        "taskId": { "text": true },
-        "agentId": { "text": true },
-        "threadId": { "text": true },
-        "origin": { "parameter": { "0": { "external": "AgentThreadOrigin" } } },
-        "title": { "text": true },
-        "titleSource": { "parameter": { "1": { "external": "AgentThreadTitleSource" } } },
-        "outcome": { "nullable": { "parameter": { "2": { "external": "AgentTaskOutcome" } } } },
-        "error": { "nullable": { "text": true } },
-        "createdAt": { "text": true },
-        "updatedAt": { "text": true },
-        "closedAt": { "nullable": { "text": true } },
-        "branch": { "nullable": { "parameter": { "3": { "record": "AgentThreadBranch" } } } },
-        "routineId": { "nullable": { "text": true } }
       }
     },
     "CodexPromptSettings": {
@@ -16420,34 +16353,6 @@
         }
       }
     },
-    "agentThreadNative": {
-      "field": "thread",
-      "schema": {
-        "shape": {
-          "taskId": { "text": true },
-          "agentId": { "text": true },
-          "threadId": { "text": true },
-          "origin": { "choice": { "user": true, "agent": true } },
-          "title": { "text": true },
-          "titleSource": { "choice": { "auto": true, "agent": true, "user": true } },
-          "outcome": { "nullable": { "choice": { "completed": true, "failed": true, "interrupted": true } } },
-          "error": { "nullable": { "text": true } },
-          "createdAt": { "text": true },
-          "updatedAt": { "text": true },
-          "closedAt": { "nullable": { "text": true } },
-          "branch": {
-            "nullable": {
-              "shape": {
-                "sourceThreadId": { "text": true },
-                "sourceMessageId": { "text": true },
-                "throughMessageId": { "text": true }
-              }
-            }
-          },
-          "routineId": { "nullable": { "text": true } }
-        }
-      }
-    },
     "routineEventRunNative": {
       "field": "run",
       "schema": {
@@ -19691,15 +19596,6 @@
         "shape": { "verificationUrl": { "text": true }, "loginId": { "text": true }, "userCode": { "text": true } }
       }
     },
-    "duplicateAgentNameNative": {
-      "field": "",
-      "schema": {
-        "union": {
-          "0": { "shape": { "kind": { "choice": { "failed": true } } } },
-          "1": { "shape": { "kind": { "choice": { "ok": true } }, "name": { "text": true } } }
-        }
-      }
-    },
     "parseAgentAvatarUrlNative": {
       "field": "candidate",
       "schema": {
@@ -21522,40 +21418,6 @@
             }
           },
           "secretCiphertext": {
-            "text": true
-          }
-        }
-      }
-    },
-    "columns.executionThreads": {
-      "field": "values",
-      "columns": {
-        "id": "agent_id",
-        "threadId": "thread_id"
-      },
-      "schema": {
-        "shape": {
-          "id": {
-            "text": true
-          },
-          "threadId": {
-            "text": true
-          }
-        }
-      }
-    },
-    "columns.openExecutionThreads": {
-      "field": "values",
-      "columns": {
-        "id": "agent_id",
-        "threadId": "thread_id"
-      },
-      "schema": {
-        "shape": {
-          "id": {
-            "text": true
-          },
-          "threadId": {
             "text": true
           }
         }

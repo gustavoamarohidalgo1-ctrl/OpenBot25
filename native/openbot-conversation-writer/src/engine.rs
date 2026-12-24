@@ -420,7 +420,7 @@ fn read_order_inputs(
     Ok(out)
 }
 
-fn refresh_order_sql(filter: &str) -> String {
+pub fn refresh_order_sql(filter: &str) -> String {
     format!(
         "WITH ranked AS (
   SELECT message_id, created_at, ordinal, NULLIF(turn_id, '') AS turn, {ROLE_RANK_SQL} AS role_rank,

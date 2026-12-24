@@ -12,10 +12,6 @@ const providerRuntimeOps = nativeInlineAdapter(
 const agentServiceOps = nativeInlineAdapter("agent-service", "openbot_native_agent_service_v1").api;
 const antigravityUsageOps = nativeInlineAdapter("antigravity-usage", "openbot_native_antigravity_usage_v1").api;
 const { writesNoAnswerNative } = nativeAdapter("agent/kept-quiet-answer").api;
-const { withFilesNative } = nativeInlineAdapter(
-  "agent-history-transfer",
-  "openbot_native_agent_history_transfer_v1",
-).api;
 const browserPolicyOps = nativeInlineAdapter("browser-policy", "openbot_native_browser_policy_v1").api;
 const conversationSnapshotsOps = nativeInlineAdapter(
   "conversation-snapshots",
@@ -107,31 +103,6 @@ push(
   agentServiceOps.codexCommandCertificatesNative({ hasCertFile: true, hasCertDir: false, file: "/certs/ca.pem" }),
   {},
 );
-push(
-  results,
-  "with-files",
-  withFilesNative(
-    {
-      id: "m1",
-      attachments: [
-        { id: "a1", name: "old.png" },
-        { id: "a2", name: "keep.png" },
-      ],
-    },
-    { a1: { id: "a1", name: "new.png" } },
-  ),
-  {
-    id: "m1",
-    attachments: [
-      { id: "a1", name: "new.png" },
-      { id: "a2", name: "keep.png" },
-    ],
-  },
-);
-const transfer = { text: "ñ".repeat(40_000) };
-push(results, "with-files-utf8-retry", withFilesNative(transfer, {}), transfer);
-const longTransfer = { text: "ñ".repeat(540_000) };
-push(results, "with-files-long-text", withFilesNative(longTransfer, {}), longTransfer);
 push(results, "writes-no-answer", writesNoAnswerNative([{ ok: true }, { ok: true }]), true);
 push(results, "writes-no-answer-false", writesNoAnswerNative([{ ok: true }, { ok: false }]), false);
 

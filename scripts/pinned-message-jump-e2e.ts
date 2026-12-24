@@ -40,14 +40,14 @@ async function seed(): Promise<void> {
   const { isDevelopmentProfileActive } = await import("./seed-dev-state");
   assert.equal(await isDevelopmentProfileActive(profile), false, "Stop the app first: bun run dev:stop");
   const { OpenBotDatabase } = await import("../src/backend/openbot-database");
-  const { AgentThreadStore } = await import("../src/backend/agent-threads/agent-thread-store");
+  const { agentThreadStore } = await import("../src/backend/agent-threads/agent-thread-store");
   const { runCauseEffect } = await import("../src/backend/effect-boundary");
   const database = new OpenBotDatabase(profile);
   await runCauseEffect(database.initialize());
   try {
     const agent = database.listAgents()[0];
     assert.ok(agent, "The profile has no agent.");
-    const thread = new AgentThreadStore(database).create({
+    const thread = agentThreadStore(database).create({
       agentId: agent.id,
       origin: "user",
       title: THREAD_TITLE,

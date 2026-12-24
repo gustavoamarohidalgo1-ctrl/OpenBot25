@@ -1,2 +1,0 @@
-// biome-ignore-all format assist/source/organizeImports: compact token layout
-import * as n1 from "@openbot/contracts/ipc";import type { NativeRecord } from "./native-protocol-types";export type StoredAgent = n1 .AgentSummary &{access : n1 .AgentAccess ;computerUse : boolean } ;export type AgentDuplicationMarker = NativeRecord <"AgentDuplicationMarker">;export type StoredState = NativeRecord <"StoredState", [StoredAgent ] >;export type UnreadableStoredAgent = NativeRecord <"UnreadableStoredAgent">;

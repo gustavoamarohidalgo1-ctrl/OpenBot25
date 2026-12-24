@@ -1,6 +1,741 @@
-// biome-ignore-all format assist/source/organizeImports: compact token layout
-let $_:string[]|null=null;const $=(i:number):string=>{$_??=logic<string[]>("texts",{k:"s"});const v=$_[i];if(v===undefined)throw new Error("Native operation is unavailable.");return v;};
-import {createHash as H , randomUUID as J } from "node:crypto";import {type CopyOptions , promises as nodeFsPromises } from "node:fs";import * as n0 from "node:fs/promises";import {createRequire } from "node:module";import {dirname , isAbsolute , join , relative , resolve } from "node:path";import {avatarFileExtension , isValidAvatarImage } from "@openbot/contracts/avatar-images";import {INPUT_LIMITS } from "@openbot/contracts/input-limits";import type {AgentProfileDraft as PD } from "@openbot/contracts/ipc";import * as n1 from "@openbot/contracts/ipc";import type {DynamicRecord } from "@openbot/contracts/runtime-values";import {isUuidV4 } from "@openbot/contracts/validation";import {sourceText as X } from "@openbot/i18n/source";import {createOpenBotLogger , toLogValue as G } from "@openbot/logging";import {Effect , Result , Semaphore } from "effect";import {ProfileCreationRecovery } from "./agent/profile-creation-recovery";import * as agentNative from "./agent-store-native";import type {AgentDuplicationMarker as DM , StoredAgent as TG , StoredState as SS , UnreadableStoredAgent as UB , } from "./agent-store-types";import {writeFileAtomicallyNative as writeFileAtomically } from "./atomic-json-file";import {isEmptyStoredFile , isHeldTargetError , parseStoredJson } from "./atomic-json-file";import {automationRoot } from "./automation-command";import type {AgentModelChange as MC } from "./database/agent-roster";import { nativeDocument as D, requireNative as N, requireTruthyNative as O } from "./native-request";import {bridgeValue as V } from "./rust-backend";import {rustLogic } from "./rust-logic";import type {StoresRustContract } from "./stores-rust-contract";import {type OpenBotDatabase , stableThreadId } from "./openbot-database";import {isPathInside } from "./path-containment";import {isRecord as R } from "./protocol";import {StoredStateFailure as F , storedIO as I , storedSync as Y } from "./stored-state-effects";import { wholeTextSlice } from "./whole-text-slice";export const DEFAULT_AGENT_PROVIDER : n1 .AgentProviderId = "codex";const CLAUDE_FAST_MODE_RESET_COMMAND_ID = "agent-fast-mode:claude-reset:v1";const logger = createOpenBotLogger ("agent-store") ;const storeRules=rustLogic<StoresRustContract>("storeRules");type AS=n1.AgentSummary;type AI=n1.AvatarImageInput;type SL=n1.SidebarLayoutSnapshot;type UI=n1.UpdateAgentInput;type CI=n1.CreateAgentInput;type SO=n1.AgentSessionSettingOverrides;type UL=n1.AgentUsageLimitReturn;type PR=n1.AgentPendingRuntime;type AP=n1.AgentProviderId;type AD=n1.AgentDefaults;type AH=n1.AvatarHue;type AC=n1.AvatarColor;const {fn:K,result:M,all:Q,uninterruptible:S}=Effect;const {isFailure:z,isSuccess:Z}=Result;const W=()=>new Date().toISOString();const win=process.platform==="win32";const ho=(x:unknown):boolean=>R(x)&&(x.hiddenAt===undefined||n1.isHiddenAt(x.hiddenAt));function logic<T>(op:string,fields:DynamicRecord){return N(D<T>("json",JSON.stringify(V({op:`agentStoreLogic.${op}`,...fields}))));}
-const V1={recursive:true,force:true}as const;const V2={recursive:true,mode:0o700}as const;const V3={withFileTypes:true}as const;const V4={force:true}as const;const Z1:typeof nodeFsPromises=process.versions.electron?createRequire(import.meta.url)("original-fs").promises:nodeFsPromises;const {rm}=Z1;const R4={recursive:true,force:true,maxRetries:10,retryDelay:150}as const;const Z2=0o700;async function Hd(a:string){try{await rm(a,R4);}catch(e){if(win||!Hf(e))throw e;await He(a).catch(()=>{throw e;});await rm(a,R4);}}function Hf(e:unknown){const c=e instanceof Error&&"code"in e?e.code:null;return agentNative.permissionRefusalCodeNative(typeof c==="string"?c:null);}async function He(a:string){const e=await Z1.lstat(a).catch((x:unknown)=>{if(x instanceof Error&&"code"in x&&x.code==="ENOENT")return null;throw x;});if(!e?.isDirectory())return;if((e.mode&Z2)!==Z2)await Z1.chmod(a,e.mode|Z2);for(const c of await Z1.readdir(a,V3))if(c.isDirectory())await He(join(a,c.name));}const Hg:readonly number[]=[10,50,100,250,500,1000,1000,2000,2000,3000];export class AgentHostLimitError extends Error{constructor(a:number){super(X("error.agent.hostLimit",{limit:a}));}}async function pd(a:string){try{return (await n0.lstat(a)).isDirectory();}catch(e){logger.warn($(78),G(e));return null;}}async function fe(a:string){try{return (await n0.lstat(a)).isFile();}catch(e){if(R(e)&&e.code==="ENOENT")return false;throw e;}}export class AgentStore{readonly #h:string;readonly #a:string;readonly #l:string;readonly #S:string;readonly #g:string;readonly #v:string;readonly channelImagesRoot:string;readonly #u:string;readonly #D:string;readonly #c:ProfileCreationRecovery;readonly #d:OpenBotDatabase;#s:SS={version:2,examplesInitialized:false,agents:[]};readonly #Q=Semaphore.makeUnsafe(1);readonly #j=Semaphore.makeUnsafe(1);readonly #G:()=>AD;readonly #L:()=>number;constructor(userDataPath:string,homePath:string,database:OpenBotDatabase,agentDefaults:()=>AD=()=>n1.DEFAULT_AGENT_DEFAULTS,openbotRoot=join(homePath,"OpenBot"),agentLimit:()=>number=()=>n1.HOST_AGENT_LIMIT_DEFAULT){this.#h=join(userDataPath,"bots.json");this.#a=join(openbotRoot,"Agents");this.#l=join(openbotRoot,"Bots");this.#S=join(openbotRoot,"Shared");this.#g=join(openbotRoot,"Downloads");this.#v=join(userDataPath,"avatars","agents");this.channelImagesRoot=join(userDataPath,"avatars","channels");this.#u=join(userDataPath,"agent-duplications");this.#D=automationRoot(userDataPath);this.#d=database;this.#G=agentDefaults;this.#L=agentLimit;this.#c=new ProfileCreationRecovery(join(userDataPath,"agent-profile-creations"),this.#a);}agentDefaults(){return this.#G();}agentLimit(){return this.#L();}agentCount(){return this.#s.agents.length;}#r(){const a=this.#L();if(this.#s.agents.length>=a)throw new AgentHostLimitError(a);}get database(){return this.#d;}get sharedRoot(){return this.#S;}get downloadsRoot(){return this.#g;}get automationRoot(){return this.#D;}initialize=K($(100))(function*(this:AgentStore){try{yield*Q([I(()=>n0.mkdir(this.#a,V2)),I(()=>n0.mkdir(this.#S,V2)),I(()=>n0.mkdir(this.#g,V2)),I(()=>n0.mkdir(this.#v,V2)),I(()=>n0.mkdir(this.#u,V2)),I(()=>n0.mkdir(dirname(this.#h),V2))],{concurrency:"unbounded"});yield*this.#d.initialize();const a=this.#d.listAgents();if(a.length>0||this.#d.hasAggregateEvents("agents","agents")){const r=logic<{s:"ok";a:TG[];r:string[]}|{s:"u";u:UB["unreadable"];id:string|null}|{s:"e";m:string}>($(32),{v:a,h:a.map(x=>ho(x)),t:W(),w:win,k:false});if(r.s==="u")throw new Error(Hc({unreadable:r.u,id:r.id}));if(r.s==="e")throw new Error(r.m);this.#s={version:2,examplesInitialized:true,agents:r.a};this.#t();if(r.r.length>0){logger.warn($(66),G(r.r));this.#p($(86));}}else{const b=yield*this.#E();yield*this.#d.backupLegacyFile(this.#h);const c:Array<{agent:TG;externalSessionId:string}>=[];
-b.agents=b.agents.map(x=>{if(!x.threadId)return x;c.push({agent:x,externalSessionId:x.threadId});return{...x,threadId:stableThreadId(x.id)};});b.examplesInitialized=true;this.#s=b;this.#d.replaceAgents("legacy-import:bots:v1",b.agents,"agents.legacy-imported");for(const{agent:x,externalSessionId:e}of c){const t=stableThreadId(x.id);const u=yield*M(this.#d.bindProviderSessionAsync({threadId:t,provider:x.provider,externalSessionId:e,model:x.model,effort:x.reasoningEffort}));if(z(u))return yield*new F({cause:u.failure});const v=yield*M(this.#d.deactivateProviderSessionsAsync(t));if(z(v))return yield*new F({cause:v.failure});}}
-this.#C();yield*I(()=>this.#i());yield*I(()=>this.#o());yield*this.#c.recover(this.#d,a=>this.deleteAgent(a).pipe(Effect.asVoid));this.#n();}catch(cause){return yield*new F({cause});}},S).bind(this);list(){return this.#s.agents.map(a=>({...a}));}get(a:string){const b=this.#s.agents.find(x=>x.id===a);return b?{...b}:undefined;}has(a:string){return this.#s.agents.some(x=>x.id===a);}createAgent(a:Omit<CI,"initialMessage">,b?:string){return this.#j.withPermit(this.#A(a,b));}#A=K($(0))(function*(this:AgentStore,input:Omit<CI,"initialMessage">,profileOperationId?:string){try{const r=yield*I(async()=>{this.#r();const p=logic<{ok:true;n:string;d:string;s:string;h:AH|null;c:AC|null}|{ok:false;e:string}>($(55),{i:input,l:[INPUT_LIMITS.agentName,INPUT_LIMITS.agentDescription]});if(!p.ok)throw new Error(p.e);const r=this.#f(`agent-${J()}`,p.n,"",p.d);r.avatarSeed=p.s;r.avatarHue=p.h;if(p.c!==null)r.avatarColor=p.c;return r;});if(profileOperationId)yield*this.#c.begin(r.id,profileOperationId);yield*I(async()=>{await n0.mkdir(r.workspacePath,V2);this.#s.agents.unshift(r);try{this.#p($(87));}catch(e){this.#s.agents=this.#s.agents.filter(x=>x.id!==r.id);await rm(r.workspacePath,V1);throw e;}});return{...r};}catch(cause){return yield*new F({cause});}},S);duplicateAgent(a:string,b:string=J()){return this.#j.withPermit(this.#B(a,b));}async #DD(a:string,b:string){if(!isUuidV4(b))throw new Error($(79));if(this.#d.commandResult(Hh(b))!==undefined)throw new Error($(80));this.#r();const c=this.#q(a);const d=duplicationProfileSignature(c);const e=await h5(c.workspacePath);const f=this.resolveAvatar(c.id);const g=f?await h6(f.path):null;const h=`agent-${J()}`;const i=O(agentNative.duplicateAgentName(c.name,this.#s.agents.map(x=>x.name)));const j=this.#f(h,i,c.title,c.description);const k=c.excludedFolders?.map(x=>isPathInside(c.workspacePath,x)?join(j.workspacePath,relative(c.workspacePath,x)):x);Object.assign(j,logic<TG>($(58),{r:j,s:c,e:k??null}));const l=`${j.workspacePath}.openbot-stage`,m=join(this.#v,j.id),n=`${m}.openbot-stage`,o=this.#m(j.id);let p:string|null=null;const q:string[]=[];try{await n0.writeFile(o,`${JSON.stringify({operationId:b,sourceAgentId:a})}\n`,{encoding:"utf8",mode:0o600,flag:"wx"});await n0.cp(c.workspacePath,l,{recursive:true,dereference:false,errorOnExist:true,force:false,verbatimSymlinks:true,filter:H2(c.workspacePath,q)});if(f){await n0.mkdir(n,V2);const r=avatarFileExtension(f.mimeType);const s=join(n,`${f.version}.${r}`);p=s;await n0.copyFile(f.path,s);j.avatarUrl=agentAvatarUrl(j.id,f.version,f.mimeType);}if(duplicationProfileSignature(c)!==d||(await h5(c.workspacePath))!==e||(p?await h6(p):null)!==g||(f?await h6(f.path):null)!==g)throw new Error(X("error.agent.changedWhileDuplicating"));await h0(c.workspacePath,l,j.workspacePath);await h3(q,c.workspacePath,l,j.workspacePath);this.#r();j.name=O(agentNative.duplicateAgentName(c.name,this.#s.agents.map(x=>x.name)));await h4(l,j.workspacePath);if(f)await h4(n,m);this.#s.agents.unshift(j);try{this.#p($(88));}catch(e){this.#s.agents=this.#s.agents.filter(x=>x.id!==j.id);throw e;}return{...j};}catch(e){await Promise.all([rm(l,V1),rm(j.workspacePath,V1),rm(n,V1),rm(m,V1),rm(o,V4)]);throw e;}}#B=K($(1))(function*(this:AgentStore,a:string,b:string){return yield*I(()=>this.#DD(a,b));},S);committedAgentDuplication(a:string,b:string){if(!isUuidV4(a))throw new Error($(79));const v=this.#d.commandResult(Hh(a));const r=R(v)&&R(v.result)?v.result:null;const g=r?(r.agent??r.bot):null;const q=logic<{s:"nf"|"bad"|"ok";id?:string;lay?:SL}>($(59),{h:v!==undefined,v:v??null,src:b,l:r!==null&&n1.isSidebarLayoutSnapshot(r.layout),w:win,hid:R(g)&&(g.hiddenAt===undefined||n1.isHiddenAt(g.hiddenAt))});if(q.s==="nf")return null;if(q.s==="bad")throw new Error($(81));const k=q.id!==undefined?this.#s.agents.find(x=>x.id===q.id):undefined;if(!k||q.lay===undefined)throw new Error(X("error.agent.duplicatedAgentGone"));return{agent:{...k},layout:structuredClone(q.lay)};}async #cd(id:string,op:string,src:string,lay:SL){const a=this.#q(id);const m=await this.#e(id);if(!m||m.operationId!==op||m.sourceAgentId!==src)throw new Error($(82));const r={agent:{...a},layout:structuredClone(lay)};const c=this.#d.dispatch(Hh(op),[{aggregateType:"agent-duplications",aggregateId:id,eventType:"agent-duplication.committed",payload:{sourceAgentId:src,duplicateAgentId:id}}],()=>({sourceAgentId:src,result:r}));try{await rm(this.#m(id),V4);}catch{}const o=logic<{ok:true;a:TG;lay:SL}|{ok:false}>($(33),{r:c??null,l:R(c)&&R(c.result)&&n1.isSidebarLayoutSnapshot(c.result.layout),h:R(c)&&R(c.result)&&R(c.result.agent)&&(c.result.agent.hiddenAt===undefined||n1.isHiddenAt(c.result.agent.hiddenAt)),w:win});if(!o.ok)throw new Error($(81));return{agent:{...o.a},layout:structuredClone(o.lay)};}commitAgentDuplication=K($(2))(function*(this:AgentStore,id:string,op:string,src:string,lay:SL){return yield*I(()=>this.#cd(id,op,src,lay));},S).bind(this);saveReviewedProfile(a:string,d:PD){d=n1.decodeAgentProfileDraft(d);const g=this.#q(a);const p={...g};const n=logic<{a:TG;rm:string[]}>($(60),{a:g,d,t:W()});for(const k of n.rm)Reflect.deleteProperty(g,k);Object.assign(g,n.a);try{this.#p($(89));}catch(e){for(const k of Object.keys(g))if(!(k in p))Reflect.deleteProperty(g,k);Object.assign(g,p);throw e;}return{...g};}commitReviewedProfile(a:string,d:PD,c:string,l:SL){const p={...this.#q(a)};try{const r=this.#d.dispatch(c,[{aggregateType:"agent-profiles",aggregateId:a,eventType:"agent-profile.saved",payload:{agentId:a}}],()=>{const g=this.saveReviewedProfile(a,d);return{agent:g,layout:l};});return n1.decodeSaveAgentProfileResult(r);}catch(e){Object.assign(this.#q(a),p);throw e;}}setSessionSettingOverrides(a:string,o:SO,r?:string){const n=logic<{ok:true;o:SO;r:string[]|null}|{ok:false}>($(61),{o,r:this.#s.agents.find(x=>x.id===a)?.sessionSettingResets??null,i:r??null});if(!n.ok)throw new Error(X("error.provider.sessionSettingInvalid"));const g=this.#q(a);const p=g.sessionSettingOverrides;const q=g.sessionSettingResets;g.sessionSettingOverrides=n.o;if(n.r!==null)g.sessionSettingResets=n.r;try{this.#p($(89));}catch(e){if(p===undefined)Reflect.deleteProperty(g,$(61));else g.sessionSettingOverrides=p;if(q===undefined)Reflect.deleteProperty(g,"sessionSettingResets");else g.sessionSettingResets=q;throw e;}return{...g};}clearSessionSettingReset(a:string,i:string){const g=this.#q(a);const p=g.sessionSettingResets;const r=logic<{c:boolean;r:string[]|null}>($(62),{r:p??null,i});if(!r.c)return;g.sessionSettingResets=r.r??[];try{this.#p($(89));}catch(e){g.sessionSettingResets=p;throw e;}}updateAgent=K($(3))(function*(this:AgentStore,input:UI&{usageLimitReturn?:UL|null;pendingRuntime?:PR|null;pinnedAccountId?:string|null;ownBrowserSession?:boolean;browserProfileId?:string|null;additionalFolders?:string[];excludedFolders?:string[];},initiatingAgentId?:string){try{const g=this.#q(input.agentId);const p={...g};const r=logic<{ok:true;a:TG;rm:string[];rs:string[];ev:string;mc:MC|null}|{ok:false;e:string}>($(57),{a:g,i:input,t:W(),n:initiatingAgentId??null,l:[INPUT_LIMITS.agentName,INPUT_LIMITS.agentTitle,INPUT_LIMITS.agentDescription],d:n1.DEFAULT_PROVIDER_ACCOUNT_ID});if(!r.ok)throw new Error(r.e);for(const k of r.rm)Reflect.deleteProperty(g,k);Object.assign(g,r.a);try{this.#p(r.ev,r.mc??undefined);}catch(e){for(const k of r.rs)Reflect.deleteProperty(g,k);for(const k of Object.keys(g))if(!(k in p))Reflect.deleteProperty(g,k);Object.assign(g,p);throw e;}return{...g};}catch(cause){return yield*new F({cause});}},S).bind(this);setHidden(a:string,h:string|null){const g=this.#q(a);const p=g.hiddenAt;if(h===null&&p===undefined||h!==null&&p!==undefined)return{...g};if(h!==null&&!n1.isHiddenAt(h))throw new Error($(83));if(h===null)Reflect.deleteProperty(g,"hiddenAt");else g.hiddenAt=h;try{this.#p(h===null?"agent.restored":"agent.hidden");}catch(e){if(p===undefined)Reflect.deleteProperty(g,"hiddenAt");else g.hiddenAt=p;throw e;}return{...g};}isHidden(a:string){return this.#s.agents.some(x=>x.id===a&&x.hiddenAt!==undefined);}setMarketplaceSource(a:string,s:NonNullable<AS["marketplaceSource"]>){const g=this.#q(a);g.marketplaceSource=structuredClone(s);g.updatedAt=W();this.#p($(90));return{...g,marketplaceSource:structuredClone(s)};}setAvatar(a:string,i:AI|null){return this.#Q.withPermit(this.#P(a,i));}#P=K($(4))(function*(this:AgentStore,a:string,i:AI|null){try{const g=this.#q(a);const p=this.resolveAvatar(a);const u=g.avatarUrl;const t=g.updatedAt;if(i===null){g.avatarUrl=null;g.updatedAt=W();try{this.#p($(91));}catch(e){g.avatarUrl=u;g.updatedAt=t;throw e;}if(p)yield*I(()=>rm(p.path,V4).catch(()=>undefined));return{...g};}if(!isValidAvatarImage(i.mimeType,i.bytes))throw new Error(X("error.team.logoInvalid"));const v=J();const q=logic<{d:string;t:string;u:string}>($(41),{aid:g.id,r:this.#v,v,m:i.mimeType});yield*I(()=>n0.mkdir(q.d,V2));yield*writeFileAtomically(q.t,i.bytes).pipe(Effect.mapError(({cause})=>new F({cause})));g.avatarUrl=q.u;g.updatedAt=W();try{this.#p($(92));}catch(e){g.avatarUrl=u;g.updatedAt=t;yield*I(()=>rm(q.t,V4));throw e;}if(p)yield*I(()=>rm(p.path,V4).catch(()=>undefined));return{...g};}catch(cause){return yield*new F({cause});}},S);resolveAvatar(a:string):{path:string;mimeType:AI["mimeType"];version:string}|null{const g=this.#q(a);return logic<{path:string;mimeType:AI["mimeType"];version:string}|null>($(42),{u:g.avatarUrl??null,id:g.id,r:this.#v});}async #del(id:string){H7(id);const g=this.#s.agents.find(x=>x.id===id);const p=logic<{a:string[];m:string;l:string[]}>($(44),{id,a:this.#a,v:this.#v,l:this.#l,u:this.#u,ids:this.#s.agents.map(x=>x.id)});for(const x of p.a)await Hd(x);await rm(p.m,V4);for(const x of p.l)await Hd(x);const r=this.#s.agents.filter(x=>x.id!==id);this.#d.hardDeleteAgent(`agents:hard-delete:${J()}`,id,g?.threadId??null,r);this.#s.agents=r;return g?{...g}:null;}deleteAgent=K($(5))(function*(this:AgentStore,id:string){return yield*I(()=>this.#del(id));},S).bind(this);existing=K($(6))(function*(this:AgentStore,id:string){const g=yield*Y(()=>this.#q(id));yield*I(()=>n0.mkdir(g.workspacePath,V2));return{...g};}).bind(this);getOrCreate=K($(7))(function*(this:AgentStore,id:string,name?:string,title?:string){yield*Y(()=>H7(id));const e=this.#s.agents.find(a=>a.id===id);if(e){yield*I(()=>n0.mkdir(e.workspacePath,V2));return{...e};}return yield*this.#j.withPermit(this.#O(id,name,title));}).bind(this);#O=K($(7))(function*(this:AgentStore,id:string,name?:string,title?:string){try{H7(id);const e=this.#s.agents.find(a=>a.id===id);if(e){yield*I(()=>n0.mkdir(e.workspacePath,V2));return{...e};}this.#r();const r=this.#f(id,name??titleFromId(id),title??"Local teammate");this.#s.agents.push(r);yield*I(()=>n0.mkdir(r.workspacePath,V2));this.#p($(87));return{...r};}catch(cause){return yield*new F({cause});}},S);async #i(){let r=false;for(const a of this.#s.agents){r=(await this.#w(a))||r;r=(await this.#z(a))||r;await this.#y(a);}if(r)this.#p($(93));await this.#x();}async #w(a:TG){const s=logic<{skip:true}|{skip:false;tp:string;lp:string}>($(35),{id:a.id,wp:a.workspacePath,a:this.#a,l:this.#l,ids:this.#s.agents.map(x=>x.id)});if(s.skip)return false;const c=await pd(s.tp);const l=await pd(s.lp);const d=logic<{a:"none"|"set"|"rename";p?:string}>($(36),{c,l,wp:a.workspacePath,tp:s.tp,lp:s.lp});if(d.a==="none")return false;if(d.a==="set"){a.workspacePath=d.p??a.workspacePath;return true;}let ok=false;try{await n0.rename(s.lp,s.tp);ok=true;}catch(e){logger.warn($(67),G(e));}const o=logic<{r:boolean;p:string|null}>($(37),{ok,wp:a.workspacePath,tp:s.tp,lp:s.lp});if(o.p!==null)a.workspacePath=o.p;return o.r;}async #z(a:TG){const s=a.workspacePath;const p=logic<{skip:true}|{skip:false;tp:string}>($(38),{wp:s,id:a.id,a:this.#a,inside:isPathInside(dirname(this.#a),s)});if(p.skip)return false;try{await n0.lstat(s);return false;}catch(e){if(!R(e)||e.code!=="ENOENT")return false;}try{await n0.mkdir(p.tp,V2);}catch(e){logger.warn($(68),G(e));}logger.warn($(69));if(a.excludedFolders)a.excludedFolders=a.excludedFolders.map(x=>Hb(x,s,p.tp));a.workspacePath=p.tp;return true;}async #y(a:TG){const s=logic<{skip:true}|{skip:false;cp:string;lp:string}>($(39),{id:a.id,r:this.#v,ids:this.#s.agents.map(x=>x.id)});if(s.skip)return;if((await pd(s.lp))!==true)return;const c=await pd(s.cp);if(c===true){await this.#k(a,s.lp,s.cp);return;}if(c!==false)return;try{await n0.rename(s.lp,s.cp);}catch(e){logger.warn($(70),G(e));}}async #k(a:TG,legacyPath:string,currentPath:string){const n=logic<string|null>($(40),{u:a.avatarUrl??null,id:a.id});if(n===null)return;const t=join(currentPath,n);try{if(await fe(t))return;await n0.rename(join(legacyPath,n),t);}catch(e){logger.warn($(70),G(e));}}async #x(){let l:string[];try{l=await n0.readdir(this.#l);}catch(e){if(!R(e)||e.code!=="ENOENT")logger.warn($(71),G(e));return;}const p=logic<{s:string[];c:boolean}>($(43),{e:l});for(const e of p.s){try{await rm(join(this.#l,e),V1);}catch(cause){logger.warn($(72),G(cause));}}if(!p.c)return;try{await n0.rmdir(this.#l);}catch(cause){logger.warn($(73),G(cause));}}async #o(){const e=await n0.readdir(this.#u,V3);const a=logic<Array<{i:string;n:string}>>($(46),{e:e.map(x=>({name:x.name,isFile:x.isFile()}))});for(const x of a){const g=this.#b(x.i);const m=await this.#e(x.i);const i=g?.id??x.i;if(g&&m){const c=this.committedAgentDuplication(m.operationId,m.sourceAgentId);if(c?.agent.id===i){await rm(join(this.#u,x.n),V4);continue;}}if(g){this.#s.agents=this.#s.agents.filter(y=>y.id!==i);this.#d.hardDeleteAgent(`agents:duplicate-recovery:${J()}`,i,g.threadId,this.#s.agents);}const p=logic<{p:string[];m:string}>($(47),{id:x.i,aid:i,fn:x.n,a:this.#a,l:this.#l,v:this.#v,u:this.#u});await Promise.all([...p.p.map(q=>rm(q,V1)),rm(p.m,V4)]);}}#n(){const a=this.#d.unclaimedThreads();if(a.length===0)return;const p=storeRules("adoptThreads",{threads:a,agents:this.#s.agents.map(x=>({id:x.id,hasThread:Boolean(x.threadId)}))});for(const t of p.adopted){const g=this.#s.agents[t.agentIndex];if(g)g.threadId=t.threadId;}if(p.adopted.length>0)this.#p($(94));if(p.unclaimed>0)logger.warn($(74),p.unclaimed);}#b(a:string){const m=logic<string|null>($(45),{ids:this.#s.agents.map(x=>x.id),w:a});return m===null?undefined:this.#s.agents.find(x=>x.id===m);}#m(a:string){return join(this.#u,`${a}.pending`);}async #e(id:string){try{const v=JSON.parse(await n0.readFile(this.#m(id),"utf8"));return logic<DM|null>($(63),{v,ids:this.#s.agents.map(x=>x.id)});}catch{return null;}}ensureThreadId=K($(16))(function*(this:AgentStore,id:string){try{return this.ensureThreadIdNow(id);}catch(cause){return yield*new F({cause});}},S).bind(this);ensureThreadIdNow(a:string){const g=this.#q(a);if(g.threadId)return g.threadId;g.threadId=stableThreadId(a);g.updatedAt=W();this.#p($(95));return g.threadId;}restoreThreadIdentity(a:string,t:string|null,u:string|null){const g=this.#q(a);g.threadId=t;g.updatedAt=u;}providerOf(a:string){return this.#s.agents.find(x=>x.id===a)?.provider;}ownsThread(a:string){return this.#s.agents.some(x=>x.threadId===a);}mainThreadAgentId(a:string){return this.#s.agents.find(x=>x.threadId===a)?.id??null;}activeProviderSession(a:string){const g=this.#q(a);if(!g.threadId)return null;return this.#d.activeProviderSession(g.threadId,g.provider);}readonly bindProviderSessionAsync=K($(17))(function*(this:AgentStore,id:string,provider:AP,externalSessionId:string){let g:TG;try{g=this.#q(id);}catch(cause){return yield*new F({cause});}if(!g.threadId)return yield*new F({cause:new Error(`Agent ${id} does not have an OpenBot thread.`)});const b=yield*M(this.#d.bindProviderSessionAsync({threadId:g.threadId,provider,externalSessionId,model:g.model,effort:g.reasoningEffort}));if(Z(b))return b.success;return yield*new F({cause:b.failure});}).bind(this);updatePreview=K($(18))(function*(this:AgentStore,id:string,preview:string){try{const g=this.#q(id);g.preview=wholeTextSlice(preview,180);g.updatedAt=W();this.#p($(96));}catch(cause){return yield*new F({cause});}},S).bind(this);clearPreview=K($(19))(function*(this:AgentStore,id:string){try{this.#q(id).preview="";this.#p($(96));}catch(cause){return yield*new F({cause});}},S).bind(this);async #readState(){const e:SS={version:2,examplesInitialized:false,agents:[]};try{const c=await n0.readFile(this.#h,"utf8");if(isEmptyStoredFile(c))return e;const p=parseStoredJson(this.#h,c,v=>R(v)?v:null);const b=R(p)&&Array.isArray(p.bots)?p.bots:[];const o=logic<{s:"ok";v:SS}|{s:"m";m:string}|{s:"o"}|{s:"d"}|{s:"c"}>($(34),{p,h:b.map(v=>R(v)&&(v.hiddenAt===undefined||n1.isHiddenAt(v.hiddenAt))),w:win});if(o.s==="ok")return o.v;if(o.s==="m")throw new Error(o.m);if(o.s==="o")throw new Error(X("error.agent.oldRoleField"));if(o.s==="d")throw new Error(X("error.agent.duplicateIds"));throw new Error(X("error.agent.stateCorrupt"));}catch(cause){if(R(cause)&&cause.code==="ENOENT")return e;throw cause;}}#E=K($(20))(function*(this:AgentStore){return yield*I(()=>this.#readState());},S);#t(){const a=this.#d.latestRosterAgents();if(a.length===0)return;const r=logic<{s:"ok";a:TG[];d:number;p:boolean}|{s:"e";m:string}>("restoreRosterRead",{v:a,h:a.map(x=>ho(x)),t:W(),w:win,ids:this.#s.agents.map(x=>x.id)});if(r.s==="e")throw new Error(r.m);if(!r.p)return;if(r.d>0)logger.warn($(75),r.d);this.#s={...this.#s,agents:[...this.#s.agents,...r.a]};this.#p($(97));logger.warn($(76),r.a.length);}#C(){const p=this.#s.agents;const r=logic<{c:string;ids:string[];na:TG[]}>($(65),{done:this.#d.commandResult(CLAUDE_FAST_MODE_RESET_COMMAND_ID)!==undefined,a:p});if(r.c==="alreadyDone")return;try{this.#d.dispatch(CLAUDE_FAST_MODE_RESET_COMMAND_ID,[{aggregateType:"agent-fast-mode",aggregateId:"claude-reset",eventType:"agent-fast-mode.claude-reset",payload:{agentIds:r.ids}}],()=>{if(r.ids.length===0)return null;this.#s.agents=r.na;this.#p($(98));return null;});}catch(cause){this.#s.agents=p;throw cause;}if(r.ids.length>0)logger.info($(77),{count:r.ids.length});}#p(e:string,m?:MC){this.#d.replaceAgents(`agents:${e}:${J()}`,this.#s.agents,e,m);}#f(id:string,n:string,t:string,d=""){H7(id);return logic<TG>($(56),{id,n,t,d,a:this.#a});}#q(id:string){const a=this.#s.agents.find(x=>x.id===id);if(!a)throw new Error(X("error.agent.unknown",{id}));return a;} } export const duplicationProfileSignature = (a : AS ) : string => logic<string>($(53),{a});const Hh = (operationId : string ) : string => logic<string>($(54),{i:operationId});function H2(a:string,b:string[]):CopyOptions["filter"]{if(process.platform!=="win32")return undefined;return async(p)=>{if(p===a||!(await n0.lstat(p)).isSymbolicLink())return true;const f=await n0.stat(p).then(s=>s.isDirectory(),()=>false);if(f)b.push(p);return!f;};}async function h1(a:string,b:string,c:string,d:string,e:string){const f=resolve(dirname(d),e);try{const r=await n0.realpath(f);if(!isPathInside(a,r))return null;return join(c,relative(a,r));}catch{if(!isPathInside(b,f))return null;return join(c,relative(b,f));}}async function h0(a:string,b:string,c:string){const d=await n0.realpath(a);async function v(e:string,f:string,g:string){for(const x of await n0.readdir(e,V3)){const y=join(e,x.name),j=join(f,x.name),k=join(g,x.name);if(x.isSymbolicLink()){const t=await n0.readlink(y);const u=await h1(d,a,c,j,t);if(u===null)continue;const r=isAbsolute(t)?u:relative(dirname(k),u)||".";await rm(y);await n0.symlink(r,y);}else if(x.isDirectory())await v(y,j,k);}}await v(b,a,c);}async function h3(a:readonly string[],b:string,c:string,d:string){if(a.length===0)return;const e=await n0.realpath(b);for(const f of a){const g=relative(b,f),h=join(c,g);const t=await n0.readlink(f);const i=await h1(e,b,d,f,t);const j=i===null?t:isAbsolute(t)?i:relative(dirname(join(d,g)),i)||".";try{await n0.symlink(j,h,"dir");continue;}catch(x){if(!R(x)||x.code!=="EPERM")throw x;}const l=i??resolve(dirname(f),t);await n0.symlink(l,h,"junction");}}async function h4(a:string,b:string){for(let i=0;;i++){try{await n0.rename(a,b);return;}catch(e){const w=Hg[i];if(w===undefined||!isHeldTargetError(e))throw e;await new Promise(r=>setTimeout(r,w));}}}async function h5(a:string){const h=H("sha256");async function v(d:string,p:string){const e=await n0.readdir(d,V3);e.sort((l,r)=>l.name.localeCompare(r.name));for(const x of e){const q=join(d,x.name),r=p?`${p}/${x.name}`:x.name;const s=await n0.lstat(q,{bigint:true});h.update(`${r}\0${s.mode}\0${s.size}\0${s.mtimeNs}\0${s.ctimeNs}\0`);if(s.isSymbolicLink())h.update(`link\0${await n0.readlink(q)}\0`);else if(s.isDirectory()){h.update("directory\0");await v(q,r);}else if(s.isFile())h.update("file\0");else h.update("other\0");}}await v(a,"");return h.digest("hex");}async function h6(a:string){const s=await n0.lstat(a);const h=H("sha256");h.update(`${s.mode}\0`);h.update(await n0.readFile(a));return h.digest("hex");}function H7(a:string){if(!isValidAgentId(a))throw new Error($(85));}export const isValidAgentId=(a:string):boolean=>logic<boolean>($(49),{i:a});function Hb(a:string,b:string,c:string){const d=isPathInside(b,a),e=b.split(/[\\/]+/),f=a.split(/[\\/]+/),g=f.length>e.length&&e.every((p,i)=>p===f[i]);return agentNative.rebasedFolderNative({insideByPath:d,insideByParts:g,joined:d?join(c,relative(b,a)):null,joinedParts:g?join(c,...f.slice(e.length)):null,folder:a});}export const titleFromId=(a:string):string=>logic<string>($(50),{i:a});function Hc({unreadable,id}:UB){return id===null?X("error.agent.storedProfileUnreadable",{field:unreadable}):X("error.agent.storedProfileUnreadableId",{id,field:unreadable});}export const agentAvatarUrl=(a:string,b:string,c:string):string=>logic<string>($(51),{a,v:b,m:c});
+import { randomUUID } from "node:crypto";
+import { mkdir, readFile, rm, symlink } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { isValidAvatarImage } from "@openbot/contracts/avatar-images";
+import {
+  type AgentAccess,
+  type AgentDefaults,
+  type AgentPendingRuntime,
+  type AgentProfileDraft,
+  type AgentProviderId,
+  type AgentSessionSettingOverrides,
+  type AgentSummary,
+  type AgentUsageLimitReturn,
+  type AvatarImageInput,
+  type CreateAgentInput,
+  DEFAULT_AGENT_DEFAULTS,
+  decodeAgentProfileDraft,
+  decodeSaveAgentProfileResult,
+  HOST_AGENT_LIMIT_DEFAULT,
+  isHiddenAt,
+  isSidebarLayoutSnapshot,
+  type SidebarLayoutSnapshot,
+  type UpdateAgentInput,
+} from "@openbot/contracts/ipc";
+import { isDynamicRecord } from "@openbot/contracts/runtime-values";
+import { sourceText } from "@openbot/i18n/source";
+import { createOpenBotLogger } from "@openbot/logging";
+import { Effect, Semaphore } from "effect";
+import {
+  isEmptyStoredFile,
+  parseStoredJson,
+  writeFileAtomicallyNative as writeFileAtomically,
+} from "./atomic-json-file";
+import { automationRoot } from "./automation-command";
+import type { AgentModelChange } from "./database/agent-roster";
+import { type OpenBotDatabase, stableThreadId } from "./openbot-database";
+import { databaseMethods, fileMethods, fileTasks } from "./rust-stores";
+import { StoredStateFailure, storedIO, storedSync, toStoredStateFailure } from "./stored-state-effects";
+import { wholeTextSlice } from "./whole-text-slice";
+
+export const DEFAULT_AGENT_PROVIDER: AgentProviderId = "codex";
+const FAST_MODE_RESET = "agent-fast-mode:claude-reset:v1";
+const PREVIEW_LENGTH = 180;
+const PRIVATE_FOLDER = { recursive: true, mode: 0o700 } as const;
+const logger = createOpenBotLogger("agent-store");
+
+type StoredAgent = AgentSummary & { access: AgentAccess; computerUse: boolean };
+
+interface StoredAvatar {
+  readonly path: string;
+  readonly mimeType: AvatarImageInput["mimeType"];
+  readonly version: string;
+}
+
+interface Duplication {
+  readonly agent: StoredAgent;
+  readonly layout: SidebarLayoutSnapshot;
+}
+
+interface DuplicationMarker {
+  readonly operationId: string;
+  readonly sourceAgentId: string;
+}
+
+interface DuplicateFiles {
+  readonly id: string;
+  readonly source: string;
+  readonly target: string;
+  readonly avatar: string | null;
+}
+
+interface StartupWarning {
+  readonly message: string;
+  readonly error: string | null;
+}
+
+interface ProviderSessionInput {
+  threadId: string;
+  provider: AgentProviderId;
+  externalSessionId: string;
+  model: string;
+  effort: string;
+}
+
+type AgentChanges = UpdateAgentInput & {
+  usageLimitReturn?: AgentUsageLimitReturn | null;
+  pendingRuntime?: AgentPendingRuntime | null;
+  pinnedAccountId?: string | null;
+  ownBrowserSession?: boolean;
+  browserProfileId?: string | null;
+  additionalFolders?: string[];
+  excludedFolders?: string[];
+};
+
+const rules = fileMethods<{
+  create(input: Omit<CreateAgentInput, "initialMessage">, agentsRoot: string): StoredAgent;
+  localAgent(id: string, name: string | undefined, title: string | undefined, agentsRoot: string): StoredAgent;
+  update(
+    agent: StoredAgent,
+    input: AgentChanges,
+    initiatingAgentId?: string,
+  ): { agent: StoredAgent; event: string; change: AgentModelChange | null };
+  reviewed(agent: StoredAgent, draft: AgentProfileDraft): StoredAgent;
+  withOverrides(
+    agent: StoredAgent | undefined,
+    id: string,
+    overrides: AgentSessionSettingOverrides,
+    resetIdentity?: string,
+  ): StoredAgent;
+  duplicate(
+    source: StoredAgent,
+    names: readonly string[],
+    agentsRoot: string,
+    avatarsRoot: string,
+  ): { agent: StoredAgent; files: DuplicateFiles };
+  duplicateName(name: string, names: readonly string[]): string;
+  avatar(agent: StoredAgent, avatarsRoot: string): StoredAvatar | null;
+  newAvatar(id: string, avatarsRoot: string, mimeType: string): { folder: string; path: string; url: string };
+  readStored(values: readonly unknown[], hidden: boolean[]): { agents: StoredAgent[]; repairs: string[] };
+  readRoster(
+    values: readonly unknown[],
+    hidden: boolean[],
+    ids: readonly string[],
+  ): { agents: StoredAgent[]; unreadable: number };
+  readLegacy(state: unknown, hidden: boolean[]): { agents: StoredAgent[]; sessions: ProviderSessionInput[] };
+  adoptThreads(
+    threads: readonly { threadId: string; agentId: string }[],
+    agents: readonly StoredAgent[],
+  ): { agents: StoredAgent[]; adopted: number; unclaimed: number };
+}>("agents");
+
+interface AgentFiles {
+  stageDuplicate(
+    files: DuplicateFiles,
+    marker: DuplicationMarker,
+  ): Promise<{ path: string; target: string; folder: string }[]>;
+  placeDuplicate(files: DuplicateFiles): Promise<void>;
+  discardDuplicate(files: DuplicateFiles): Promise<void>;
+  pendingDuplications(
+    ids: readonly string[],
+  ): Promise<{ id: string; agentId: string | null; marker: DuplicationMarker | null }[]>;
+  removeDuplicate(id: string, agentId: string): Promise<void>;
+  beginCreation(agentId: string, operationId: string): Promise<void>;
+  pendingCreations(): Promise<{ agentId: string; operationId: string; file: string }[]>;
+  endCreation(file: string, unfinishedAgentId: string | null): Promise<void>;
+  deleteFiles(id: string, ids: readonly string[]): Promise<void>;
+  reconcile(
+    agents: readonly StoredAgent[],
+  ): Promise<{ agents: StoredAgent[]; moved: boolean; warnings: StartupWarning[] }>;
+  clearLegacyRoot(): Promise<StartupWarning[]>;
+}
+
+type AgentFolders = Readonly<Record<"agents" | "legacy" | "avatars" | "duplications" | "creations", string>>;
+
+interface DuplicationReceipts {
+  isDuplicationCommitted(operationId: string): boolean;
+  committedDuplication(operationId: string, sourceAgentId: string): Duplication | null;
+  commitDuplication(
+    folders: AgentFolders,
+    agent: StoredAgent,
+    layout: SidebarLayoutSnapshot,
+    operationId: string,
+    sourceAgentId: string,
+    ids: readonly string[],
+  ): Duplication;
+}
+
+export class AgentHostLimitError extends Error {
+  constructor(limit: number) {
+    super(sourceText("error.agent.hostLimit", { limit }));
+  }
+}
+
+export const duplicationProfileSignature = (agent: AgentSummary) =>
+  JSON.stringify({ ...agent, preview: undefined, updatedAt: undefined, threadId: undefined });
+
+const now = () => new Date().toISOString();
+
+const hasReadableHiddenTime = (agent: unknown): boolean =>
+  isDynamicRecord(agent) && (agent.hiddenAt === undefined || isHiddenAt(agent.hiddenAt));
+
+function readableReceipt(receipt: Duplication): Duplication {
+  if (isSidebarLayoutSnapshot(receipt.layout) && hasReadableHiddenTime(receipt.agent)) return receipt;
+  throw new Error("The agent duplication receipt is invalid.");
+}
+
+const hasCode = (error: unknown, code: string) => isDynamicRecord(error) && error.code === code;
+
+const report = (warnings: readonly StartupWarning[]) => {
+  for (const { message, error } of warnings) logger.warn(message, error);
+};
+
+export class AgentStore {
+  readonly #legacyFile: string;
+  readonly #folders: AgentFolders;
+  readonly #files: AgentFiles;
+  readonly #receipts: DuplicationReceipts;
+  readonly channelImagesRoot: string;
+  readonly database: OpenBotDatabase;
+  readonly sharedRoot: string;
+  readonly downloadsRoot: string;
+  readonly automationRoot: string;
+  readonly agentDefaults: () => AgentDefaults;
+  readonly agentLimit: () => number;
+  readonly #avatarLock = Semaphore.makeUnsafe(1);
+  readonly #creationLock = Semaphore.makeUnsafe(1);
+  #agents: readonly StoredAgent[] = [];
+
+  constructor(
+    userDataPath: string,
+    homePath: string,
+    database: OpenBotDatabase,
+    agentDefaults: () => AgentDefaults = () => DEFAULT_AGENT_DEFAULTS,
+    openbotRoot = join(homePath, "OpenBot"),
+    agentLimit: () => number = () => HOST_AGENT_LIMIT_DEFAULT,
+  ) {
+    this.#legacyFile = join(userDataPath, "bots.json");
+    this.#folders = {
+      agents: join(openbotRoot, "Agents"),
+      legacy: join(openbotRoot, "Bots"),
+      avatars: join(userDataPath, "avatars", "agents"),
+      duplications: join(userDataPath, "agent-duplications"),
+      creations: join(userDataPath, "agent-profile-creations"),
+    };
+    this.#files = fileTasks("agents", this.#folders);
+    this.#receipts = databaseMethods("agents", database);
+    this.channelImagesRoot = join(userDataPath, "avatars", "channels");
+    this.database = database;
+    this.sharedRoot = join(openbotRoot, "Shared");
+    this.downloadsRoot = join(openbotRoot, "Downloads");
+    this.automationRoot = automationRoot(userDataPath);
+    this.agentDefaults = agentDefaults;
+    this.agentLimit = agentLimit;
+  }
+
+  agentCount() {
+    return this.#agents.length;
+  }
+
+  readonly initialize = Effect.fn("AgentStore.initialize")(function* (this: AgentStore) {
+    const { agents, avatars, duplications } = this.#folders;
+    const folders = [agents, this.sharedRoot, this.downloadsRoot, avatars, duplications, dirname(this.#legacyFile)];
+    yield* storedIO(() => Promise.all(folders.map((folder) => mkdir(folder, PRIVATE_FOLDER))));
+    yield* this.database.initialize();
+    const stored = yield* storedSync(() => this.database.listAgents());
+    if (stored.length > 0 || (yield* storedSync(() => this.database.hasAggregateEvents("agents", "agents")))) {
+      yield* storedSync(() => this.#readAgents(stored));
+    } else {
+      yield* this.#importLegacyAgents();
+    }
+    yield* storedSync(() => this.#resetClaudeFastMode());
+    yield* storedIO(() => this.#reconcileFolders());
+    yield* storedIO(() => this.#recoverDuplications());
+    yield* this.#recoverCreations();
+    yield* storedSync(() => this.#adoptThreads());
+  }, Effect.uninterruptible).bind(this);
+
+  list(): StoredAgent[] {
+    return this.#agents.map((agent) => ({ ...agent }));
+  }
+
+  get(id: string): StoredAgent | undefined {
+    const agent = this.#find(id);
+    return agent && { ...agent };
+  }
+
+  has(id: string) {
+    return this.#find(id) !== undefined;
+  }
+
+  createAgent(input: Omit<CreateAgentInput, "initialMessage">, profileOperationId?: string) {
+    return this.#creationLock.withPermit(this.#create(input, profileOperationId));
+  }
+
+  readonly #create = Effect.fn("AgentStore.createAgent")(function* (
+    this: AgentStore,
+    input: Omit<CreateAgentInput, "initialMessage">,
+    profileOperationId?: string,
+  ) {
+    const agent = yield* storedSync(() => {
+      this.#requireRoom();
+      return rules.create(input, this.#folders.agents);
+    });
+    if (profileOperationId) yield* storedIO(() => this.#files.beginCreation(agent.id, profileOperationId));
+    yield* storedIO(async () => {
+      await mkdir(agent.workspacePath, PRIVATE_FOLDER);
+      try {
+        this.#save("agent.created", [agent, ...this.#agents]);
+      } catch (error) {
+        await rm(agent.workspacePath, { recursive: true, force: true });
+        throw error;
+      }
+    });
+    return { ...agent };
+  }, Effect.uninterruptible);
+
+  duplicateAgent(sourceId: string, operationId: string = randomUUID()) {
+    return this.#creationLock.withPermit(this.#duplicate(sourceId, operationId));
+  }
+
+  readonly #duplicate = Effect.fn("AgentStore.duplicateAgent")(function* (
+    this: AgentStore,
+    sourceId: string,
+    operationId: string,
+  ) {
+    return yield* storedIO(() => this.#copyAgent(sourceId, operationId));
+  }, Effect.uninterruptible);
+
+  async #copyAgent(sourceId: string, operationId: string): Promise<StoredAgent> {
+    if (this.#receipts.isDuplicationCommitted(operationId)) {
+      throw new Error("This agent duplication operation is already committed.");
+    }
+    this.#requireRoom();
+    const source = this.#require(sourceId);
+    const { agents, avatars } = this.#folders;
+    const { agent, files } = rules.duplicate(source, this.#names(), agents, avatars);
+    try {
+      const links = await this.#files.stageDuplicate(files, { operationId, sourceAgentId: sourceId });
+      const current = this.#find(sourceId) ?? source;
+      if (duplicationProfileSignature(current) !== duplicationProfileSignature(source)) {
+        throw new Error(sourceText("error.agent.changedWhileDuplicating"));
+      }
+      for (const { path, target, folder } of links) {
+        await symlink(target, path, "dir").catch((error: unknown) => {
+          if (!hasCode(error, "EPERM")) throw error;
+          return symlink(folder, path, "junction");
+        });
+      }
+      this.#requireRoom();
+      agent.name = rules.duplicateName(current.name, this.#names());
+      await this.#files.placeDuplicate(files);
+      this.#save("agent.duplicated", [agent, ...this.#agents]);
+      return { ...agent };
+    } catch (error) {
+      await this.#files.discardDuplicate(files);
+      throw error;
+    }
+  }
+
+  committedAgentDuplication(operationId: string, sourceAgentId: string): Duplication | null {
+    const receipt = this.#receipts.committedDuplication(operationId, sourceAgentId);
+    if (!receipt) return null;
+    const { agent, layout } = readableReceipt(receipt);
+    const current = this.get(agent.id);
+    if (!current) throw new Error(sourceText("error.agent.duplicatedAgentGone"));
+    return { agent: current, layout };
+  }
+
+  readonly commitAgentDuplication = Effect.fn("AgentStore.commitAgentDuplication")(function* (
+    this: AgentStore,
+    id: string,
+    operationId: string,
+    sourceAgentId: string,
+    layout: SidebarLayoutSnapshot,
+  ) {
+    return yield* storedSync(() => {
+      const [agent, folders, ids] = [this.#require(id), this.#folders, this.#ids()];
+      return readableReceipt(this.#receipts.commitDuplication(folders, agent, layout, operationId, sourceAgentId, ids));
+    });
+  }, Effect.uninterruptible).bind(this);
+
+  saveReviewedProfile(id: string, draft: AgentProfileDraft): StoredAgent {
+    const profile = decodeAgentProfileDraft(draft);
+    return this.#change("agent.updated", rules.reviewed(this.#require(id), profile));
+  }
+
+  commitReviewedProfile(id: string, draft: AgentProfileDraft, commandId: string, layout: SidebarLayoutSnapshot) {
+    const before = this.#agents;
+    this.#require(id);
+    const event = {
+      aggregateType: "agent-profiles",
+      aggregateId: id,
+      eventType: "agent-profile.saved",
+      payload: { agentId: id },
+    };
+    try {
+      return decodeSaveAgentProfileResult(
+        this.database.dispatch(commandId, [event], () => ({ agent: this.saveReviewedProfile(id, draft), layout })),
+      );
+    } catch (error) {
+      this.#agents = before;
+      throw error;
+    }
+  }
+
+  setSessionSettingOverrides(id: string, overrides: AgentSessionSettingOverrides, resetIdentity?: string) {
+    return this.#change("agent.updated", rules.withOverrides(this.#find(id), id, overrides, resetIdentity));
+  }
+
+  clearSessionSettingReset(id: string, identity: string) {
+    const agent = this.#require(id);
+    const resets = agent.sessionSettingResets;
+    if (!resets?.includes(identity)) return;
+    this.#change("agent.updated", { ...agent, sessionSettingResets: resets.filter((reset) => reset !== identity) });
+  }
+
+  readonly updateAgent = Effect.fn("AgentStore.updateAgent")(function* (
+    this: AgentStore,
+    input: AgentChanges,
+    initiatingAgentId?: string,
+  ) {
+    return yield* storedSync(() => {
+      const { agent, event, change } = rules.update(this.#require(input.agentId), input, initiatingAgentId);
+      return this.#change(event, agent, change ?? undefined);
+    });
+  }, Effect.uninterruptible).bind(this);
+
+  setHidden(id: string, hiddenAt: string | null): StoredAgent {
+    const { hiddenAt: before, ...shown } = this.#require(id);
+    if ((hiddenAt === null) === (before === undefined)) return { ...this.#require(id) };
+    if (hiddenAt === null) return this.#change("agent.restored", shown);
+    if (!isHiddenAt(hiddenAt)) throw new Error("Invalid hidden agent time.");
+    return this.#change("agent.hidden", { ...shown, hiddenAt });
+  }
+
+  isHidden(id: string) {
+    return this.#find(id)?.hiddenAt !== undefined;
+  }
+
+  setMarketplaceSource(id: string, source: NonNullable<AgentSummary["marketplaceSource"]>): StoredAgent {
+    const marketplaceSource = structuredClone(source);
+    this.#keep({ ...this.#require(id), marketplaceSource, updatedAt: now() });
+    this.#save("agent.marketplace-source-updated");
+    return { ...this.#require(id), marketplaceSource: structuredClone(source) };
+  }
+
+  setAvatar(id: string, image: AvatarImageInput | null) {
+    return this.#avatarLock.withPermit(this.#replaceAvatar(id, image));
+  }
+
+  readonly #replaceAvatar = Effect.fn("AgentStore.setAvatar")(function* (
+    this: AgentStore,
+    id: string,
+    image: AvatarImageInput | null,
+  ) {
+    const agent = yield* storedSync(() => this.#require(id));
+    const previous = yield* storedSync(() => this.resolveAvatar(id));
+    const change = (event: string, avatarUrl: string | null) =>
+      storedSync(() => this.#change(event, { ...(this.#find(id) ?? agent), avatarUrl, updatedAt: now() }));
+    const removePrevious = Effect.promise(async () => {
+      if (previous) await rm(previous.path, { force: true }).catch(() => undefined);
+    });
+    if (image === null) {
+      const changed = yield* change("agent.avatar-removed", null);
+      yield* removePrevious;
+      return changed;
+    }
+    const { folder, path, url } = yield* storedSync(() => {
+      if (!isValidAvatarImage(image.mimeType, image.bytes)) throw new Error(sourceText("error.team.logoInvalid"));
+      return rules.newAvatar(id, this.#folders.avatars, image.mimeType);
+    });
+    yield* storedIO(() => mkdir(folder, PRIVATE_FOLDER));
+    yield* toStoredStateFailure(writeFileAtomically(path, image.bytes));
+    const changed = yield* change("agent.avatar-updated", url).pipe(
+      Effect.tapError(() => storedIO(() => rm(path, { force: true }))),
+    );
+    yield* removePrevious;
+    return changed;
+  }, Effect.uninterruptible);
+
+  resolveAvatar(id: string): StoredAvatar | null {
+    return rules.avatar(this.#require(id), this.#folders.avatars);
+  }
+
+  readonly deleteAgent = Effect.fn("AgentStore.deleteAgent")(function* (this: AgentStore, id: string) {
+    const agent = this.#find(id);
+    yield* storedIO(() => this.#files.deleteFiles(id, this.#ids()));
+    return yield* storedSync(() => this.#remove("hard-delete", id, this.#find(id) ?? agent));
+  }, Effect.uninterruptible).bind(this);
+
+  readonly existing = Effect.fn("AgentStore.existing")(function* (this: AgentStore, id: string) {
+    return yield* this.#withWorkspace(yield* storedSync(() => this.#require(id)));
+  }).bind(this);
+
+  readonly getOrCreate = Effect.fn("AgentStore.getOrCreate")(function* (
+    this: AgentStore,
+    id: string,
+    name?: string,
+    title?: string,
+  ) {
+    const agent = this.#find(id);
+    if (agent) return yield* this.#withWorkspace(agent);
+    return yield* this.#creationLock.withPermit(this.#createLocal(id, name, title));
+  }).bind(this);
+
+  readonly #createLocal = Effect.fn("AgentStore.getOrCreate")(function* (
+    this: AgentStore,
+    id: string,
+    name?: string,
+    title?: string,
+  ) {
+    const existing = this.#find(id);
+    if (existing) return yield* this.#withWorkspace(existing);
+    const agent = yield* storedSync(() => {
+      const created = rules.localAgent(id, name, title, this.#folders.agents);
+      this.#requireRoom();
+      return created;
+    });
+    this.#agents = [...this.#agents, agent];
+    const created = yield* this.#withWorkspace(agent);
+    yield* storedSync(() => this.#save("agent.created"));
+    return created;
+  }, Effect.uninterruptible);
+
+  readonly #withWorkspace = (agent: StoredAgent) =>
+    storedIO(async () => {
+      await mkdir(agent.workspacePath, PRIVATE_FOLDER);
+      return { ...(this.#find(agent.id) ?? agent) };
+    });
+
+  readonly ensureThreadId = Effect.fn("AgentStore.ensureThreadId")(function* (this: AgentStore, id: string) {
+    return yield* storedSync(() => this.ensureThreadIdNow(id));
+  }, Effect.uninterruptible).bind(this);
+
+  ensureThreadIdNow(id: string): string {
+    const agent = this.#require(id);
+    if (agent.threadId) return agent.threadId;
+    const threadId = stableThreadId(id);
+    this.#keep({ ...agent, threadId, updatedAt: now() });
+    this.#save("thread.created");
+    return threadId;
+  }
+
+  restoreThreadIdentity(id: string, threadId: string | null, updatedAt: string | null) {
+    this.#keep({ ...this.#require(id), threadId, updatedAt });
+  }
+
+  providerOf(id: string) {
+    return this.#find(id)?.provider;
+  }
+
+  ownsThread(threadId: string) {
+    return this.mainThreadAgentId(threadId) !== null;
+  }
+
+  mainThreadAgentId(threadId: string) {
+    return this.#agents.find((agent) => agent.threadId === threadId)?.id ?? null;
+  }
+
+  activeProviderSession(id: string) {
+    const { threadId, provider } = this.#require(id);
+    return threadId ? this.database.activeProviderSession(threadId, provider) : null;
+  }
+
+  readonly bindProviderSessionAsync = Effect.fn("AgentStore.bindProviderSessionAsync")(function* (
+    this: AgentStore,
+    id: string,
+    provider: AgentProviderId,
+    externalSessionId: string,
+  ) {
+    const { threadId, model, reasoningEffort } = yield* storedSync(() => this.#require(id));
+    if (!threadId) {
+      const cause = new Error(`Agent ${id} does not have an OpenBot thread.`);
+      return yield* new StoredStateFailure({ cause });
+    }
+    const session = { threadId, provider, externalSessionId, model, effort: reasoningEffort };
+    return yield* this.database
+      .bindProviderSessionAsync(session)
+      .pipe(Effect.mapError((cause) => new StoredStateFailure({ cause })));
+  }).bind(this);
+
+  updatePreview = Effect.fn("AgentStore.updatePreview")(function* (this: AgentStore, id: string, text: string) {
+    yield* storedSync(() => {
+      this.#keep({ ...this.#require(id), preview: wholeTextSlice(text, PREVIEW_LENGTH), updatedAt: now() });
+      this.#save("agent.preview-updated");
+    });
+  }, Effect.uninterruptible).bind(this);
+
+  readonly clearPreview = Effect.fn("AgentStore.clearPreview")(function* (this: AgentStore, id: string) {
+    yield* storedSync(() => {
+      this.#keep({ ...this.#require(id), preview: "" });
+      this.#save("agent.preview-updated");
+    });
+  }, Effect.uninterruptible).bind(this);
+
+  #readAgents(stored: readonly unknown[]) {
+    const { agents, repairs } = rules.readStored(stored, stored.map(hasReadableHiddenTime));
+    this.#agents = agents;
+    const roster = this.database.latestRosterAgents();
+    const restored = rules.readRoster(roster, roster.map(hasReadableHiddenTime), this.#ids());
+    if (restored.agents.length > 0) {
+      if (restored.unreadable > 0) {
+        logger.warn("Agent profiles in the roster event log cannot be read.", restored.unreadable);
+      }
+      this.#agents = [...agents, ...restored.agents];
+      this.#save("agents.replaced");
+      logger.warn("Agents were restored to the roster from the event log.", restored.agents.length);
+    }
+    if (repairs.length > 0) {
+      logger.warn("Stored agent profile fields could not be read and were reset.", repairs);
+      this.#save("agents.repaired");
+    }
+  }
+
+  readonly #importLegacyAgents = Effect.fn("AgentStore.readState")(function* (this: AgentStore) {
+    const state = yield* storedIO(() => this.#readLegacyFile());
+    const { agents, sessions } = yield* storedSync(() => {
+      const stored = isDynamicRecord(state) && Array.isArray(state.bots) ? state.bots : [];
+      return rules.readLegacy(state, stored.map(hasReadableHiddenTime));
+    });
+    yield* this.database.backupLegacyFile(this.#legacyFile);
+    this.#agents = agents;
+    yield* storedSync(() => this.database.replaceAgents("legacy-import:bots:v1", agents, "agents.legacy-imported"));
+    for (const session of sessions) {
+      yield* this.database.bindProviderSessionAsync(session).pipe(
+        Effect.andThen(this.database.deactivateProviderSessionsAsync(session.threadId)),
+        Effect.mapError((cause) => new StoredStateFailure({ cause })),
+      );
+    }
+  });
+
+  async #readLegacyFile(): Promise<unknown> {
+    const empty = { version: 2, examplesInitialized: false, bots: [] };
+    const content = await readFile(this.#legacyFile, "utf8").catch((error: unknown) => {
+      if (hasCode(error, "ENOENT")) return "";
+      throw error;
+    });
+    return isEmptyStoredFile(content) ? empty : parseStoredJson(this.#legacyFile, content, (state) => state);
+  }
+
+  #resetClaudeFastMode() {
+    if (this.database.commandResult(FAST_MODE_RESET) !== undefined) return;
+    const before = this.#agents;
+    const isFast = ({ provider, fastMode }: StoredAgent) => provider === "claude" && fastMode;
+    const agentIds = before.filter(isFast).map((agent) => agent.id);
+    const event = {
+      aggregateType: "agent-fast-mode",
+      aggregateId: "claude-reset",
+      eventType: "agent-fast-mode.claude-reset",
+      payload: { agentIds },
+    };
+    try {
+      this.database.dispatch(FAST_MODE_RESET, [event], () => {
+        const agents = before.map((agent) => (isFast(agent) ? { ...agent, fastMode: false } : agent));
+        if (agentIds.length > 0) this.#save("agents.claude-fast-mode-reset", agents);
+        return null;
+      });
+    } catch (error) {
+      this.#agents = before;
+      throw error;
+    }
+    if (agentIds.length > 0) logger.info("Fast mode was turned off for Claude agents.", { count: agentIds.length });
+  }
+
+  async #reconcileFolders() {
+    const { agents, moved, warnings } = await this.#files.reconcile(this.#agents);
+    report(warnings);
+    this.#agents = agents;
+    if (moved) this.#save("agent.workspace-relocated");
+    report(await this.#files.clearLegacyRoot());
+  }
+
+  async #recoverDuplications() {
+    for (const { id, agentId, marker } of await this.#files.pendingDuplications(this.#ids())) {
+      const agent = agentId ? this.#find(agentId) : undefined;
+      const receipt = agent && marker && this.committedAgentDuplication(marker.operationId, marker.sourceAgentId);
+      if (receipt && receipt.agent.id === agent.id) {
+        await rm(join(this.#folders.duplications, `${id}.pending`), { force: true });
+        continue;
+      }
+      if (agent) this.#remove("duplicate-recovery", agent.id, agent);
+      await this.#files.removeDuplicate(id, agent?.id ?? id);
+    }
+  }
+
+  readonly #recoverCreations = Effect.fn("ProfileCreationRecovery.recover")(function* (this: AgentStore) {
+    for (const { agentId, operationId, file } of yield* storedIO(() => this.#files.pendingCreations())) {
+      const [receipt, isListed] = yield* storedSync(() => [
+        this.database.commandResult(`agent-profile:${operationId}`),
+        this.database.listAgents().some((agent) => agent.id === agentId),
+      ]);
+      const isFinished = receipt !== undefined && isListed;
+      if (isFinished) {
+        yield* storedSync(() => {
+          if (decodeSaveAgentProfileResult(receipt).agent.id === agentId) return;
+          throw new Error("Profile creation receipt does not match its agent.");
+        });
+      } else if (isListed) {
+        yield* this.deleteAgent(agentId);
+      }
+      yield* storedIO(() => this.#files.endCreation(file, isFinished ? null : agentId));
+    }
+  });
+
+  #adoptThreads() {
+    const threads = this.database.unclaimedThreads();
+    if (threads.length === 0) return;
+    const { agents, adopted, unclaimed } = rules.adoptThreads(threads, this.#agents);
+    this.#agents = agents;
+    if (adopted > 0) this.#save("thread.reclaimed");
+    if (unclaimed > 0) logger.warn("Threads remain that no agent claims.", unclaimed);
+  }
+
+  #find(id: string) {
+    return this.#agents.find((agent) => agent.id === id);
+  }
+
+  #require(id: string): StoredAgent {
+    const agent = this.#find(id);
+    if (!agent) throw new Error(sourceText("error.agent.unknown", { id }));
+    return agent;
+  }
+
+  #requireRoom() {
+    const limit = this.agentLimit();
+    if (this.#agents.length >= limit) throw new AgentHostLimitError(limit);
+  }
+
+  #ids() {
+    return this.#agents.map((agent) => agent.id);
+  }
+
+  #names() {
+    return this.#agents.map((agent) => agent.name);
+  }
+
+  #with(changed: StoredAgent) {
+    return this.#agents.map((agent) => (agent.id === changed.id ? changed : agent));
+  }
+
+  #keep(agent: StoredAgent) {
+    this.#agents = this.#with(agent);
+  }
+
+  #change(event: string, agent: StoredAgent, change?: AgentModelChange): StoredAgent {
+    this.#save(event, this.#with(agent), change);
+    return { ...agent };
+  }
+
+  #save(event: string, agents = this.#agents, change?: AgentModelChange) {
+    this.database.replaceAgents(`agents:${event}:${randomUUID()}`, [...agents], event, change);
+    this.#agents = agents;
+  }
+
+  #remove(reason: string, id: string, agent: StoredAgent | undefined): StoredAgent | null {
+    const agents = this.#agents.filter((other) => other.id !== id);
+    this.database.hardDeleteAgent(`agents:${reason}:${randomUUID()}`, id, agent?.threadId ?? null, agents);
+    this.#agents = agents;
+    return agent ? { ...agent } : null;
+  }
+}

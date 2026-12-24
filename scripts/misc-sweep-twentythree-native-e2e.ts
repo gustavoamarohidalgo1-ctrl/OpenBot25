@@ -5,10 +5,6 @@ import { nativeAdapter, nativeInlineAdapter, nativeLibrary } from "../src/backen
 import { operations as opencodeConfigOps } from "../src/backend/opencode-config-native";
 
 const { parseChannelImageUrlNative } = nativeAdapter("channel-images").api;
-const { importedMessagesNative } = nativeInlineAdapter(
-  "agent-history-transfer",
-  "openbot_native_agent_history_transfer_v1",
-).api;
 const { withWorkspaceOnlyHintNative } = nativeInlineAdapter(
   "custom-acp-agents",
   "openbot_native_custom_acp_agents_v1",
@@ -169,21 +165,6 @@ push(
     secret: "SECRET",
     secretKey: "KEYTEXT",
   },
-);
-push(
-  results,
-  "imported-messages",
-  importedMessagesNative([
-    {
-      copy: { id: "m1", status: "streaming", exchange: { a: 1 }, senderAgentId: "a1", text: "hi" },
-      senderMapped: "agent-9",
-    },
-    { copy: { id: "m2", status: "done", senderAgentId: "a2", text: "yo" }, senderMapped: null },
-  ]),
-  [
-    { id: "m1", status: "interrupted", text: "hi", senderAgentId: "agent-9" },
-    { id: "m2", status: "done", text: "yo" },
-  ],
 );
 push(
   results,

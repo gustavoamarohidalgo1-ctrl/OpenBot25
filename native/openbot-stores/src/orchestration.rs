@@ -29,6 +29,10 @@ pub fn command_result(db: &Connection, command_id: &str) -> Outcome<Option<Strin
     Ok(db.prepare_cached(RECEIPT)?.query_row([command_id], |row| row.get("result_json")).optional()?)
 }
 
+pub fn command_value(db: &Connection, command_id: &str) -> Outcome<Option<Value>> {
+    Ok(command_result(db, command_id)?.map(|stored| serde_json::from_str(&stored)).transpose()?)
+}
+
 pub fn dispatch<T: Serialize + DeserializeOwned>(
     db: &Connection,
     command_id: &str,

@@ -8,7 +8,7 @@ import { Effect } from "effect";
 import { ConversationRuntime } from "../src/backend/agent/conversation-runtime";
 import { AgentStore } from "../src/backend/agent-store";
 import { AgentTasks, MESSAGE_TASK_TOOL, START_TASK_TOOL } from "../src/backend/agent-tasks/agent-tasks";
-import { AgentThreadStore } from "../src/backend/agent-threads/agent-thread-store";
+import { agentThreadStore } from "../src/backend/agent-threads/agent-thread-store";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { MailboxStore } from "../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
@@ -25,7 +25,7 @@ const conversation = new ConversationRuntime(
   () => {},
   () => store.list(),
 );
-const threads = new AgentThreadStore(database);
+const threads = agentThreadStore(database);
 const archived: string[] = [];
 const reported: Effect.Effect<void>[] = [];
 const announced: string[] = [];

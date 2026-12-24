@@ -6,7 +6,7 @@ import { join, resolve } from "node:path";
 import type { ConversationMessage, ConversationSnapshot } from "@openbot/contracts/ipc";
 import { ConversationRuntime } from "../src/backend/agent/conversation-runtime";
 import { AgentStore } from "../src/backend/agent-store";
-import { AgentThreadStore } from "../src/backend/agent-threads/agent-thread-store";
+import { agentThreadStore } from "../src/backend/agent-threads/agent-thread-store";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
@@ -63,7 +63,7 @@ async function runCase(name: CaseName, result: CaseReport): Promise<void> {
       store.createAgent({ name: "Worker", description: "Works", avatarSeed: "side-eviction", avatarHue: null }),
     );
     const mainThreadId = store.ensureThreadIdNow(agent.id);
-    const threads = new AgentThreadStore(database);
+    const threads = agentThreadStore(database);
     const newThread = (title: string) =>
       threads.create({ agentId: agent.id, origin: "user", title, titleSource: "auto" }).threadId;
     const sideThread = newThread("Long task");

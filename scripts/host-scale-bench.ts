@@ -294,7 +294,7 @@ process.env.OPENBOT_LOG_LEVEL = "error";
 const { AgentService } = await import("../src/backend/agent-service");
 const { AgentStore } = await import("../src/backend/agent-store");
 const { ProviderAccountStore } = await import("../src/backend/agent/provider-account-store");
-const { AgentThreadStore } = await import("../src/backend/agent-threads/agent-thread-store");
+const { agentThreadStore } = await import("../src/backend/agent-threads/agent-thread-store");
 const { runCauseEffect } = await import("../src/backend/effect-boundary");
 const { createConversationSearch } = await import("../src/backend/conversation-search");
 const { MailboxStore } = await import("../src/backend/mailbox-store");
@@ -715,7 +715,7 @@ async function buildSeed(): Promise<void> {
   }
   progress(`seed: ${sizes.history} completed deliveries in ${Math.round(performance.now() - historyStarted)} ms`);
 
-  const threads = new AgentThreadStore(database);
+  const threads = agentThreadStore(database);
   const bigAgentIds = sizes.bigMessages.map((_, index) => agentIds[index] ?? "");
   const taskIds: Record<string, string[]> = {};
   let threadMessages = 0;

@@ -1,33 +1,11 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import { type AttachmentSummary, type ConversationMessage, type ConversationReactionActor, isAttachmentSummary } from "@openbot/contracts/ipc";
+import type { ConversationReactionActor } from "@openbot/contracts/ipc";
 import type { DynamicRecord } from "@openbot/contracts/runtime-values";
 import type { StoredAttachment, StoredDraft } from "../src/backend/attachment-files";
-import {
-  type MessagingOrigin,
-  keptDraftExpired,
-  messageFiles,
-  normalizeStoredState,
-} from "../src/backend/mailbox-store";
+import { keptDraftExpired, type MessagingOrigin, normalizeStoredState } from "../src/backend/mailbox-store";
 import { operations as engineOperations } from "../src/backend/mailbox-store-native";
-
-import { nativeInlineAdapter } from "../src/backend/native-request";
-
-const callNativeObject = nativeInlineAdapter("agent-history-transfer", "openbot_native_agent_history_transfer_v1");
-
-function messageFilesNative(message: ConversationMessage): AttachmentSummary[] | undefined {
-  const result = callNativeObject({ op: "messageFiles", message });
-  if (!result || !Array.isArray(result.files))
-    return undefined;
-  const files: AttachmentSummary[] = [];
-  for (const file of result.files) {
-    if (!isAttachmentSummary(file))
-      return undefined;
-    files.push(file);
-  }
-  return files;
-}
 
 const mailboxStoreOps = engineOperations;
 
@@ -295,13 +273,6 @@ push(
   mailboxStoreOps.isFinishedEditOutcomesNative(outcomes),
   isFinishedEditOutcomes(outcomes),
 );
-
-const withVoice: ReplyShape & { readonly voiceRecording: AttachmentShape } = {
-  ...replyMessage,
-  attachments: [attachment],
-  voiceRecording: { ...attachment, id: "att-voice" },
-};
-push(results, "message-files", messageFilesNative(withVoice), messageFiles(withVoice));
 
 const deliveriesByMessage = new Map<string, DeliveryShape[]>([
   [

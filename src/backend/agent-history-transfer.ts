@@ -1,2 +1,132 @@
-// biome-ignore-all format assist/source/organizeImports: compact token layout
-import type{AgentHistoryTransferOptions,HistoryThread,ImportHistoryThreadInput}from"./agent-history-transfer-types";export type{ HistoryFile, HistoryThread, ImportHistoryThreadInput }from"./agent-history-transfer-types";import type{AttachmentSummary,ConversationMessage}from"@openbot/contracts/ipc";import{isConversationMessage}from"@openbot/contracts/ipc";import{Effect,Schema}from"effect";import type{AgentThreadRecord}from"./agent-threads/agent-thread-store";import{copyBranchMessages}from"./agent-threads/agent-thread-store";import{decodeConversationMessageJson,requiredStringColumn}from"./database/database-rows";import{readQuery}from"./database/read-query";import { nativeInlineAdapter, requireNative } from "./native-request";const native = nativeInlineAdapter("agent-history-transfer", "openbot_native_agent_history_transfer_v1");const p="thread.history-imported";export{p as HISTORY_IMPORTED_EVENT};const q=200;export class AgentHistoryTransferFailed extends Schema.TaggedError<AgentHistoryTransferFailed>()("AgentHistoryTransferFailed",{cause:Schema.Defect()}){}export class AgentHistoryTransfer{readonly#a:AgentHistoryTransferOptions;constructor(b:AgentHistoryTransferOptions){this.#a=b;}readThreads(d:string,e:string|null):HistoryThread[]{const f:HistoryThread[]=[];const g=e?this.#b(e):[];if(g.length>0)f.push({main:true,title:"",titleSource:"auto",origin:"user",archived:false,routineId:null,messages:g});for(const c of this.#a.threads.list(d)){const a=this.#b(c.threadId);if(a.length===0)continue;f.push(r(c,a));}return f;}readonly resolveFile=Effect.fn("AgentHistoryTransfer.resolveFile")(function*(this:AgentHistoryTransfer,b:string){return yield*this.#a.mailbox.resolveAttachment(b).pipe(Effect.mapError(a=>new AgentHistoryTransferFailed({cause:a.cause})));});readonly importThread=Effect.fn("AgentHistoryTransfer.importThread")(function*(this:AgentHistoryTransfer,j:ImportHistoryThreadInput){const{agentId:k,thread:l}=j;const m=this.#a;const n=yield*v(()=>{if(l.main)return m.mainThread(k);const a=l.routineId?j.routineIds.get(l.routineId):undefined;const b=m.threads.create({agentId:k,origin:l.origin,title:l.title,titleSource:l.titleSource==="user"?"agent":l.titleSource,...(a?{routineId:a}:{})});if(l.titleSource==="user")m.threads.rename(b.threadId,l.title);if(l.archived)m.threads.close(b.taskId);m.registerTaskThread(k,b.threadId);return b.threadId;});const o=s(l.messages,j.agentIds,j.routineIds,j.runIds);for(let i=0;i<o.length;i+=q){const g=o.slice(i,i+q);const h:string[]=[];yield*Effect.gen(function*(){const e=new Map<string,AttachmentSummary>();for(const d of g.flatMap(t)){const b=j.files.get(d.id);if(!b||e.has(d.id))continue;const c=yield*m.mailbox.stageGeneratedCopy({...b,sourcePath:b.path,ownerAgentId:k,ownerThreadId:n}).pipe(Effect.mapError(a=>new AgentHistoryTransferFailed({cause:a.cause})));h.push(c.id);e.set(d.id,c);}const f=g.map(a=>u(a,e));yield*v(()=>m.mailbox.persistGeneratedAttachmentsWith(h,"attachment.history-imported",()=>m.database.persistConversationChanges({agentId:k,threadId:n,activeTurnId:null,changedMessages:f,eventType:p})));}).pipe(Effect.onError(()=>m.mailbox.discardStagedGeneratedAttachments(h).pipe(Effect.ignore)));}return{threadId:n,lastMessageId:o.at(-1)?.id??null};});#b(c:string):ConversationMessage[]{const d=readQuery(this.#a.database.connection,"agentHistoryTransfer.messages").rows(c);return d.map(a=>decodeConversationMessageJson(requiredStringColumn(a,"message_json")));}}const r=(a:AgentThreadRecord,b:ConversationMessage[]):HistoryThread=>({main:false,title:a.title,titleSource:a.titleSource,origin:a.origin,archived:a.closedAt!==null,routineId:a.routineId,messages:b});function s(b:readonly ConversationMessage[],c:ReadonlyMap<string,string>,d:ReadonlyMap<string,string>,e:ReadonlyMap<string,string>):ConversationMessage[]{const f=copyBranchMessages(b,new Map()).map(a=>withRoutineCopies(a,d,e));return native.request<{value:ConversationMessage[]}>("importedMessages",{items:f.map(a=>({copy:a,senderMapped:a.senderAgentId?c.get(a.senderAgentId)??null:null}))}).value;}export function withRoutineCopies(b:ConversationMessage,c:ReadonlyMap<string,string>,d:ReadonlyMap<string,string>):ConversationMessage{const{message}=native.request<{message:unknown}>("withRoutineCopies",{message:b,routineIds:[...c],runIds:[...d]});return requireNative(isConversationMessage(message)?message:undefined);}const t=(a:ConversationMessage):AttachmentSummary[]=>native.request<{files:AttachmentSummary[]}>("messageFiles",{message:a}).files;export{t as messageFiles};function u(a:ConversationMessage,b:ReadonlyMap<string,AttachmentSummary>):ConversationMessage{return native.request<{value:ConversationMessage}>("withFiles",{message:a,copies:Object.fromEntries(b)}).value;}const v=<T,>(b:()=>T):Effect.Effect<T,AgentHistoryTransferFailed>=>Effect.try({try:b,catch:a=>new AgentHistoryTransferFailed({cause:a})});
+import type { AttachmentSummary, ConversationMessage } from "@openbot/contracts/ipc";
+import { Effect, Schema } from "effect";
+import { type AgentThreadStore, messageCopies, type StoredHistoryThread } from "./agent-threads/agent-thread-store";
+import { decodeConversationMessageJson } from "./database/database-rows";
+import type { MailboxStore } from "./mailbox-store";
+import type { OpenBotDatabase } from "./openbot-database";
+
+export const HISTORY_IMPORTED_EVENT = "thread.history-imported";
+const IMPORT_BATCH = 200;
+
+export interface HistoryThread extends Omit<StoredHistoryThread, "messages"> {
+  messages: ConversationMessage[];
+  preview?: string;
+}
+
+export interface HistoryFile {
+  path: string;
+  name: string;
+  mimeType: string;
+}
+
+export interface ImportHistoryThreadInput {
+  agentId: string;
+  thread: HistoryThread;
+  files: ReadonlyMap<string, HistoryFile>;
+  agentIds: ReadonlyMap<string, string>;
+  routineIds: ReadonlyMap<string, string>;
+  runIds: ReadonlyMap<string, string>;
+}
+
+interface AgentHistoryTransferOptions {
+  database: OpenBotDatabase;
+  threads: AgentThreadStore;
+  mailbox: Pick<
+    MailboxStore,
+    "resolveAttachment" | "stageGeneratedCopy" | "persistGeneratedAttachmentsWith" | "discardStagedGeneratedAttachments"
+  >;
+  mainThread(agentId: string): string;
+  registerTaskThread(agentId: string, threadId: string): void;
+}
+
+export class AgentHistoryTransferFailed extends Schema.TaggedError<AgentHistoryTransferFailed>()(
+  "AgentHistoryTransferFailed",
+  { cause: Schema.Defect() },
+) {}
+
+export const messageFiles = ({ attachments = [], voiceRecording }: ConversationMessage): AttachmentSummary[] =>
+  voiceRecording ? [...attachments, voiceRecording] : attachments;
+
+const failed = ({ cause }: { readonly cause: unknown }) => new AgentHistoryTransferFailed({ cause });
+
+const stored = <A>(work: () => A) =>
+  Effect.try({ try: work, catch: (cause) => new AgentHistoryTransferFailed({ cause }) });
+
+export class AgentHistoryTransfer {
+  readonly #options: AgentHistoryTransferOptions;
+
+  constructor(options: AgentHistoryTransferOptions) {
+    this.#options = options;
+  }
+
+  readThreads(agentId: string, mainThreadId: string | null): HistoryThread[] {
+    return this.#options.threads.history(agentId, mainThreadId).map((thread) => ({
+      ...thread,
+      messages: thread.messages.map(decodeConversationMessageJson),
+    }));
+  }
+
+  readonly resolveFile = Effect.fn("AgentHistoryTransfer.resolveFile")(function* (
+    this: AgentHistoryTransfer,
+    attachmentId: string,
+  ) {
+    return yield* this.#options.mailbox.resolveAttachment(attachmentId).pipe(Effect.mapError(failed));
+  });
+
+  readonly importThread = Effect.fn("AgentHistoryTransfer.importThread")(function* (
+    this: AgentHistoryTransfer,
+    input: ImportHistoryThreadInput,
+  ) {
+    const { agentId, thread } = input;
+    const { database, mailbox } = this.#options;
+    const threadId = yield* stored(() => this.#targetThread(input));
+    const messages = messageCopies.importedMessages(
+      thread.messages,
+      Object.fromEntries(input.agentIds),
+      Object.fromEntries(input.routineIds),
+      Object.fromEntries(input.runIds),
+    );
+    for (let start = 0; start < messages.length; start += IMPORT_BATCH) {
+      const batch = messages.slice(start, start + IMPORT_BATCH);
+      const staged: string[] = [];
+      yield* Effect.gen(function* () {
+        const copies: Record<string, AttachmentSummary> = {};
+        for (const { id } of batch.flatMap(messageFiles)) {
+          const file = input.files.get(id);
+          if (!file || Object.hasOwn(copies, id)) continue;
+          const copy = yield* mailbox
+            .stageGeneratedCopy({ ...file, sourcePath: file.path, ownerAgentId: agentId, ownerThreadId: threadId })
+            .pipe(Effect.mapError(failed));
+          staged.push(copy.id);
+          copies[id] = copy;
+        }
+        const changedMessages = messageCopies.withFiles(batch, copies);
+        yield* stored(() =>
+          mailbox.persistGeneratedAttachmentsWith(staged, "attachment.history-imported", () =>
+            database.persistConversationChanges({
+              agentId,
+              threadId,
+              activeTurnId: null,
+              changedMessages,
+              eventType: HISTORY_IMPORTED_EVENT,
+            }),
+          ),
+        );
+      }).pipe(Effect.onError(() => mailbox.discardStagedGeneratedAttachments(staged).pipe(Effect.ignore)));
+    }
+    return { threadId, lastMessageId: messages.at(-1)?.id ?? null };
+  });
+
+  #targetThread({ agentId, thread, routineIds }: ImportHistoryThreadInput): string {
+    const options = this.#options;
+    if (thread.main) return options.mainThread(agentId);
+    const { origin, title } = thread;
+    const routineId = thread.routineId ? routineIds.get(thread.routineId) : undefined;
+    const titleSource = thread.titleSource === "auto" ? "auto" : "agent";
+    const { taskId, threadId } = options.threads.create({ agentId, origin, title, titleSource, routineId });
+    if (thread.titleSource === "user") options.threads.rename(threadId, title);
+    if (thread.archived) options.threads.close(taskId);
+    options.registerTaskThread(agentId, threadId);
+    return threadId;
+  }
+}

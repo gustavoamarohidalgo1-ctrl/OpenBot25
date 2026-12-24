@@ -5,7 +5,6 @@ type ProviderFlag = "off" | "connecting" | "signInPending" | "available" | "acco
 type UsageProviderRow = Record<ProviderFlag, boolean> & { id: AgentProviderId; order: number };
 type StartDriver = { id: AgentProviderId; cliProvider: AgentProviderId | null; starts: boolean };
 type StartOrder = { first: AgentProviderId | null; rest: AgentProviderId[]; othersFollow: boolean };
-type AdoptInput = { threads: { agentId: string; threadId: string }[]; agents: { id: string; hasThread: boolean }[] };
 
 export interface StoresRustContract {
   usageTargets: Rule<
@@ -14,5 +13,4 @@ export interface StoresRustContract {
   >;
   accountUsageTargets: Rule<{ providers: UsageProviderRow[] }, AgentProviderId[]>;
   startOrder: Rule<{ drivers: StartDriver[]; preferred: AgentProviderId }, StartOrder>;
-  adoptThreads: Rule<AdoptInput, { adopted: { agentIndex: number; threadId: string }[]; unclaimed: number }>;
 }

@@ -92,7 +92,7 @@ import { agentMemoryStore } from "../backend/agent-memory-store";
 import { agentRoutineStore } from "../backend/agent-routine-store";
 import { AgentLifecycleFailed, AgentService } from "../backend/agent-service";
 import { AgentStore } from "../backend/agent-store";
-import { AgentThreadStore } from "../backend/agent-threads/agent-thread-store";
+import { type AgentThreadStore, agentThreadStore } from "../backend/agent-threads/agent-thread-store";
 import { type BrowserAgentChat, BrowserHost } from "../backend/browser-host";
 import { BrowserProfileStore } from "../backend/browser-profiles/browser-profile-store";
 import { BrowserProxyStore } from "../backend/browser-profiles/browser-proxy-store";
@@ -1593,7 +1593,7 @@ export async function createApplicationServices({
   let browserProxyStatusChanged = () => {};
   let agentBrowserProfiles: BrowserProfileService | null = null;
   let crmHandle: CrmHandle | null = null;
-  const agentThreads = new AgentThreadStore(store.database);
+  const agentThreads = agentThreadStore(store.database);
   const agentMemoryOn = (agentId: string) => {
     const agent = store.get(agentId);
     return agent === undefined || agentMemoryEnabled(agent);

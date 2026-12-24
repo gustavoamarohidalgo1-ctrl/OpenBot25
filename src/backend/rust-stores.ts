@@ -1,9 +1,12 @@
+import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
+import { setTimeout as delay } from "node:timers/promises";
 import { isMessageReaction } from "@openbot/contracts/ipc";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { isConversationUiBlock } from "@openbot/contracts/ui-blocks";
 import { sourceTextByKey } from "@openbot/i18n/source";
+import koffi from "koffi";
 import { noteCommits } from "./database/sqlite-transaction";
 import { cachedStatement } from "./database/statement-cache";
 import { nativeLibraryPaths } from "./native-request";
@@ -26,6 +29,12 @@ interface StoreReply<Value> {
   readonly failure?: StoreFailure;
   readonly commits?: readonly number[];
 }
+
+interface FinishedTask extends StoreReply<unknown> {
+  readonly task: number;
+}
+
+const BUSY_WAIT = 10;
 
 export class StoreError extends Error {
   readonly reason: string | null;
@@ -82,12 +91,16 @@ export function releaseStores(db: DatabaseSync): void {
   db.prepare("SELECT openbot_store_release()").get();
 }
 
-function replyValue<Value>(text: unknown, db: DatabaseSync): Value {
-  if (typeof text !== "string") throw new Error("Native operation is unavailable.");
-  const reply: StoreReply<Value> = JSON.parse(text);
-  if (reply.commits) noteCommits(db, reply.commits);
+function replied<Value>(reply: StoreReply<Value>): Value {
   if (reply.failure) throw failureError(reply.failure);
   return reply.value;
+}
+
+function replyValue<Value>(text: unknown, db?: DatabaseSync): Value {
+  if (typeof text !== "string") throw new Error("Native operation is unavailable.");
+  const reply: StoreReply<Value> = JSON.parse(text);
+  if (db && reply.commits) noteCommits(db, reply.commits);
+  return replied(reply);
 }
 
 const argumentsJson = (values: readonly unknown[]): string =>
@@ -119,3 +132,55 @@ export function databaseMethods<Methods extends object>(
     return replyValue(isDynamicRecord(row) ? row.reply : null, db);
   }, first);
 }
+
+function openFileCall() {
+  const library = koffi.load(libraryPath());
+  const text = koffi.disposable("str", library.func("void openbot_stores_release_v1(void *)"));
+  return library.func("openbot_stores_call_v1", text, ["str", "str"]);
+}
+
+let openedFileCall: ReturnType<typeof openFileCall> | undefined;
+
+function fileCall() {
+  openedFileCall ??= openFileCall();
+  return openedFileCall;
+}
+
+const callFiles = <Value>(operation: string, input: string): Value => replyValue(fileCall()(operation, input));
+
+export const fileMethods = <Methods extends object>(group: string, ...first: readonly unknown[]): Methods =>
+  methods((name, input) => callFiles(`${group}.${name}`, input), first);
+
+const taskOwner = randomUUID();
+const runningTasks = new Map<number, (reply: FinishedTask) => void>();
+let lastTask = 0;
+
+const waitForTasks = () =>
+  new Promise<string>((resolve, reject) => {
+    fileCall().async("tasks.wait", argumentsJson([taskOwner]), (error: Error | null, reply: string) =>
+      error ? reject(error) : resolve(reply),
+    );
+  });
+
+async function deliverTasks(): Promise<void> {
+  while (runningTasks.size > 0) {
+    const finished = await waitForTasks().catch(() => delay(BUSY_WAIT));
+    if (finished === undefined) continue;
+    for (const reply of replyValue<readonly FinishedTask[]>(finished)) {
+      runningTasks.get(reply.task)?.(reply);
+      runningTasks.delete(reply.task);
+    }
+  }
+}
+
+async function runTask(operation: string, input: string): Promise<FinishedTask> {
+  lastTask += 1;
+  const task = lastTask;
+  callFiles("tasks.start", `["${taskOwner}",${task},"${operation}",${input}]`);
+  const finished = new Promise<FinishedTask>((resolve) => runningTasks.set(task, resolve));
+  if (runningTasks.size === 1) void deliverTasks();
+  return finished;
+}
+
+export const fileTasks = <Methods extends object>(group: string, ...first: readonly unknown[]): Methods =>
+  methods(async (name, input) => replied(await runTask(`${group}.${name}`, input)), first);

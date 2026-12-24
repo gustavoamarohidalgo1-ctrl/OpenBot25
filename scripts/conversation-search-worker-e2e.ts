@@ -24,7 +24,7 @@ const TASK_START_AT = Date.parse("2026-12-01T00:00:00.000Z");
 const WORDS = ["kalo", "miren", "tusa", "vebor", "lanit", "quorra", "sefi", "dalom", "pirex", "zuna", "hobri", "ex"];
 
 const { AgentStore } = await import("../src/backend/agent-store");
-const { AgentThreadStore } = await import("../src/backend/agent-threads/agent-thread-store");
+const { agentThreadStore } = await import("../src/backend/agent-threads/agent-thread-store");
 const { runCauseEffect } = await import("../src/backend/effect-boundary");
 const { OpenBotDatabase } = await import("../src/backend/openbot-database");
 const { createConversationSearch, mainThreadConversationSearch } = await import("../src/backend/conversation-search");
@@ -220,7 +220,7 @@ try {
   const database = new OpenBotDatabase(userData);
   const store = new AgentStore(userData, home, database, undefined, undefined, () => 500);
   await runCauseEffect(store.initialize());
-  const threads = new AgentThreadStore(database);
+  const threads = agentThreadStore(database);
   const next = random(20_261_205);
   const agentIds: string[] = [];
   for (let index = 0; index < AGENTS; index += 1) {

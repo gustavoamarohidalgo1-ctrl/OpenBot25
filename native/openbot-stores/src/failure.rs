@@ -47,8 +47,12 @@ impl Failure {
         Failure::File { code, syscall, path, message }
     }
 
+    pub fn has_code(&self, codes: &[&str]) -> bool {
+        matches!(self, Failure::File { code, .. } if codes.contains(&code.as_str()))
+    }
+
     pub fn is_missing_file(&self) -> bool {
-        matches!(self, Failure::File { code, .. } if code == "ENOENT")
+        self.has_code(&["ENOENT"])
     }
 
     pub fn to_value(&self) -> Value {
@@ -70,7 +74,7 @@ fn file_error_code(error: &std::io::Error) -> String {
     use std::io::ErrorKind;
     match error.kind() {
         ErrorKind::NotFound => "ENOENT",
-        ErrorKind::PermissionDenied if error.raw_os_error() == Some(1) => "EPERM",
+        ErrorKind::PermissionDenied if cfg!(windows) || error.raw_os_error() == Some(1) => "EPERM",
         ErrorKind::PermissionDenied => "EACCES",
         ErrorKind::AlreadyExists => "EEXIST",
         ErrorKind::NotADirectory => "ENOTDIR",
@@ -83,6 +87,9 @@ fn file_error_code(error: &std::io::Error) -> String {
         ErrorKind::ResourceBusy => "EBUSY",
         ErrorKind::QuotaExceeded => "EDQUOT",
         ErrorKind::InvalidInput => "EINVAL",
+        _ if cfg!(windows) && matches!(error.raw_os_error(), Some(32 | 33)) => "EBUSY",
+        _ if cfg!(unix) && error.raw_os_error() == Some(23) => "ENFILE",
+        _ if cfg!(unix) && error.raw_os_error() == Some(24) => "EMFILE",
         _ if matches!(error.raw_os_error(), Some(40 | 62)) => "ELOOP",
         _ => "EIO",
     }

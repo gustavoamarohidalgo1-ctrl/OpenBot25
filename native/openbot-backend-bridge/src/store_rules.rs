@@ -15,12 +15,6 @@ struct UsageRow<'a> {
     accounts: bool,
 }
 
-struct ThreadOwner<'a> {
-    id: &'a str,
-    legacy_id: String,
-    has_thread: bool,
-}
-
 fn records<'a>(input: &'a Fields, key: &str) -> Result<Vec<&'a Fields>, String> {
     list_field(input, key)?
         .iter()
@@ -103,61 +97,12 @@ fn start_order(input: &Fields) -> Result<Value, String> {
     Ok(json!({ "first": first, "rest": rest, "othersFollow": others_follow }))
 }
 
-fn is_uuid_v4(text: &str) -> bool {
-    text.len() == 36
-        && text.bytes().enumerate().all(|(index, byte)| match index {
-            8 | 13 | 18 | 23 => byte == b'-',
-            14 => byte == b'4',
-            19 => matches!(byte, b'8' | b'9' | b'a' | b'b' | b'A' | b'B'),
-            _ => byte.is_ascii_hexdigit(),
-        })
-}
-
-fn legacy_agent_id(id: &str) -> String {
-    match id.strip_prefix("agent-").filter(|rest| is_uuid_v4(rest)) {
-        Some(rest) => format!("bot-{rest}"),
-        None => id.to_string(),
-    }
-}
-
-fn adopt_threads(input: &Fields) -> Result<Value, String> {
-    let mut owners = records(input, "agents")?
-        .into_iter()
-        .map(|agent| {
-            let id = text_field(agent, "id")?;
-            Ok(ThreadOwner {
-                id,
-                legacy_id: legacy_agent_id(id),
-                has_thread: flag_field(agent, "hasThread")?,
-            })
-        })
-        .collect::<Result<Vec<_>, String>>()?;
-    let threads = records(input, "threads")?;
-    let mut adopted = Vec::new();
-    for thread in &threads {
-        let wanted = text_field(thread, "agentId")?;
-        let thread_id = text_field(thread, "threadId")?;
-        let found = owners
-            .iter()
-            .position(|owner| owner.id == wanted)
-            .or_else(|| owners.iter().position(|owner| owner.legacy_id == wanted));
-        let Some(index) = found.filter(|index| !owners[*index].has_thread) else {
-            continue;
-        };
-        owners[index].has_thread = !thread_id.is_empty();
-        adopted.push(json!({ "agentIndex": index, "threadId": thread_id }));
-    }
-    let unclaimed = threads.len() - adopted.len();
-    Ok(json!({ "adopted": adopted, "unclaimed": unclaimed }))
-}
-
 pub fn run(request: Value) -> Result<Value, String> {
     let input = input_fields(&request)?;
     let value = match request.get("op").and_then(Value::as_str).unwrap_or("") {
         "storeRules.usageTargets" => usage_targets(input)?,
         "storeRules.accountUsageTargets" => account_usage_targets(input)?,
         "storeRules.startOrder" => start_order(input)?,
-        "storeRules.adoptThreads" => adopt_threads(input)?,
         _ => return Err("unknownOperation".to_string()),
     };
     Ok(reply(value))

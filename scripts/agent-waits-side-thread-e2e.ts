@@ -12,7 +12,7 @@ import { RoutineScheduler } from "../src/backend/agent/routine-scheduler";
 import type { OpenBotToolResponse } from "../src/backend/agent/routine-tools";
 import { AgentStore } from "../src/backend/agent-store";
 import { AgentTasks } from "../src/backend/agent-tasks/agent-tasks";
-import { AgentThreadStore } from "../src/backend/agent-threads/agent-thread-store";
+import { agentThreadStore } from "../src/backend/agent-threads/agent-thread-store";
 import { agentWaitStore } from "../src/backend/agent-waits/agent-wait-store";
 import { AgentWaits, AWAIT_EVENT_TOOL } from "../src/backend/agent-waits/agent-waits";
 import { runCauseEffect } from "../src/backend/effect-boundary";
@@ -63,7 +63,7 @@ const conversation = new ConversationRuntime(
   () => {},
   () => store.list(),
 );
-const threads = new AgentThreadStore(database);
+const threads = agentThreadStore(database);
 const events: AgentEvent[] = [];
 const tasks = new AgentTasks({
   store: threads,

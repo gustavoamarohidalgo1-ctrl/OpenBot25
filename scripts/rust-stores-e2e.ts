@@ -3,6 +3,8 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { Effect } from "effect";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
+import * as agents from "./rust-stores/agents";
+import * as agentThreads from "./rust-stores/agentThreads";
 import * as channels from "./rust-stores/channels";
 import * as memories from "./rust-stores/memories";
 import { Recorder, type Scenario } from "./rust-stores/recorder";
@@ -32,6 +34,8 @@ async function record<Stores>({ scenario, stores }: Group<Stores>): Promise<stri
 }
 
 const groups: Readonly<Record<string, () => Promise<string>>> = {
+  agents: () => record(agents),
+  agentThreads: () => record(agentThreads),
   channels: () => record(channels),
   memories: () => record(memories),
   routines: () => record(routines),

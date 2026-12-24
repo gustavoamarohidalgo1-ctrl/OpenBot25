@@ -12,6 +12,9 @@ mod limits;
 mod text_functions;
 
 mod agent_data;
+mod agent_files;
+mod agent_profiles;
+mod agent_threads;
 mod agents;
 mod channel_rules;
 mod channels;
@@ -23,6 +26,7 @@ mod memory_search;
 mod orchestration;
 mod reading;
 mod routines;
+mod tasks;
 mod user_files;
 mod waits;
 
@@ -46,6 +50,7 @@ fn run_with_database(db: &mut Connection, operation: &str, args: &Args) -> Outco
     let (group, name) = split(operation);
     let value = match group {
         "agentData" => agent_data::run(db, name, args),
+        "agentThreads" => agent_threads::run(db, name, args),
         "agents" => agents::run(db, name, args),
         "channels" => return channels::run(db, name, args),
         "conversation" => conversation::run(db, name, args),
@@ -65,6 +70,7 @@ fn run_with_files(operation: &str, args: &Args) -> Outcome {
     let (group, name) = split(operation);
     match group {
         "agentData" => agent_data::run_files(name, args),
+        "agentThreads" => agent_threads::run_files(name, args),
         "agents" => agents::run_files(name, args),
         "channels" => channels::run_files(name, args),
         "history" => history::run_files(name, args),
@@ -72,9 +78,21 @@ fn run_with_files(operation: &str, args: &Args) -> Outcome {
         "reading" => reading::run_files(name, args),
         "routines" => routines::run_files(name, args),
         "userFiles" => user_files::run_files(name, args),
+        "tasks" => tasks::run_files(name, args),
         "limits" => Ok(limits::all()),
         _ => Err(Failure::unknown(operation)),
     }
+}
+
+fn answer(outcome: Outcome) -> Value {
+    match outcome {
+        Ok(value) => json!({ "value": value }),
+        Err(failure) => json!({ "failure": failure.to_value() }),
+    }
+}
+
+fn stopped() -> Failure {
+    Failure::message("The file operation stopped.")
 }
 
 fn reply(outcome: Outcome<String>, commits: &[f64]) -> String {
@@ -148,7 +166,7 @@ pub unsafe extern "C" fn openbot_stores_call_v1(operation: *const c_char, input:
             .map(|value| value.to_string());
         reply(outcome, &[])
     })
-    .unwrap_or_else(|_| reply(Err(Failure::Message("The file operation stopped.".to_string())), &[]));
+    .unwrap_or_else(|_| reply(Err(stopped()), &[]));
     CString::new(answer).map_or(std::ptr::null_mut(), CString::into_raw)
 }
 

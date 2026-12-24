@@ -17,6 +17,7 @@ import {
   openBotToolFailure as u,
 } from "../agent/routine-tools";
 import * as n1 from "../agent-threads/agent-thread-store";
+import { decodeConversationMessageJson } from "../database/database-rows";
 import type { MailboxStore as ap } from "../mailbox-store";
 import type { EnqueueInput as W } from "../mailbox-store-types";
 import { requireTruthyNative as ah, requireNative as F, nativeDocument as L } from "../native-request";
@@ -409,7 +410,7 @@ export class AgentTasks implements au {
     const i = yield* ab("message-not-found", () => {
       const b = this.#a.branchSource(h.threadId, f.messageId);
       if (!b) throw new Error(x("error.backend.branchMessageNotFound"));
-      return b;
+      return b.map(decodeConversationMessageJson);
     });
     const k = aR(h.title, i, h.title === null ? [] : this.#a.titles(f.agentId));
     const l = `openbot-thread-${ar()}`;
@@ -440,7 +441,7 @@ export class AgentTasks implements au {
               title: k,
               sourceThreadId: h.threadId,
               sourceMessageId: f.messageId,
-              messages: n1.copyBranchMessages(i, e),
+              messages: n1.messageCopies.copiedMessages(i, Object.fromEntries(e)),
             }),
           ),
         );
@@ -669,7 +670,7 @@ export class AgentTasks implements au {
       open: r,
       finished: r.map((a) => a.routineId !== null || this.#u(a)),
       held: r.map((a) => s && this.#c.openRequestsHeldByTask(i, a.taskId).length > 0),
-      userWritten: r.map((a) => t?.has(a.threadId) ?? false),
+      userWritten: r.map((a) => t?.includes(a.threadId) ?? false),
       limit: p.agentTasks,
       unfinishedLimit: Q,
       openCount: q.length,
