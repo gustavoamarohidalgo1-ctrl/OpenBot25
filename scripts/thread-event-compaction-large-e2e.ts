@@ -8,9 +8,9 @@ import type { ConversationMessage } from "@openbot/contracts/ipc";
 import { type DynamicRecord, isDynamicRecord, isNumber } from "@openbot/contracts/runtime-values";
 import { Duration, Effect } from "effect";
 import { AgentStore } from "../src/backend/agent-store";
+import type { ThreadEventCompactionBatch } from "../src/backend/database/thread-event-compaction";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
-import type { ThreadEventCompactionBatch } from "../src/backend/database/thread-event-compaction-types";
 import { compactThreadEvents } from "../src/backend/thread-event-compaction-run";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/thread-event-compaction-large");

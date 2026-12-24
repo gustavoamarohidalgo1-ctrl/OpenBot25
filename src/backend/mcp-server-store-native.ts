@@ -1,13 +1,12 @@
 import { isMcpKeyValue, isMcpServerConfig } from "@openbot/contracts/ipc";
 import { type DynamicRecord, isString } from "@openbot/contracts/runtime-values";
 import type { DecodedList, McpServerReadNative } from "./mcp-server-store-native-types";
-import { attemptNative, nativeInlineAdapter } from "./native-request";
+import { attemptNative, nativeCall } from "./native-request";
 
-const { read, required } = nativeInlineAdapter("mcp-server-store", "openbot_native_mcp_server_store_v1");
-export const { catalogNpxRowNative } = required;
+const read = nativeCall("openbot_native_mcp_server_store_v1");
 
 function decodeList(text: unknown, valid: (value: unknown) => boolean): DecodedList {
-  const values: unknown = isString(text) ? attemptNative(() => JSON.parse(text)) : null;
+  const values = isString(text) ? attemptNative((): unknown => JSON.parse(text)) : null;
   return Array.isArray(values) && values.every(valid) ? { ok: true, values } : { ok: false, values: [] };
 }
 
@@ -26,7 +25,6 @@ export function mcpServerReadNative(row: DynamicRecord): McpServerReadNative | n
   const fields = { command, workingDirectory, url, ...Object.fromEntries(values) };
   const fits = Object.entries(fields).map(([key, value]) => [key, isMcpServerConfig({ ...bare, [key]: value })]);
   return read({
-    op: "readServer",
     id,
     name,
     transport,

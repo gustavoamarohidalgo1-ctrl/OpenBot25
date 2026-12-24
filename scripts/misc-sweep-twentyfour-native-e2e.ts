@@ -4,7 +4,6 @@ import { nullStructuredItemPaths } from "../src/backend/agent/schema-typed-argum
 import { chatTranscript } from "../src/backend/agent/side-question";
 import { toolGuidance } from "../src/backend/agent/tool-guidance";
 import { OPENBOT_BROWSER_NAMESPACE } from "../src/backend/browser-tools";
-import { catalogNpxRowNative } from "../src/backend/mcp-server-store-native";
 import { nativeInlineAdapter } from "../src/backend/native-request";
 
 const agentServiceOps = nativeInlineAdapter("agent-service", "openbot_native_agent_service_v1").api;
@@ -34,12 +33,7 @@ function push(results: CaseResult[], name: string, native: unknown, expected: un
 const results: CaseResult[] = [];
 
 const guidance = toolGuidance(OPENBOT_BROWSER_NAMESPACE, "read", { passwordVault: false });
-push(
-  results,
-  "browser-guidance-core",
-  guidance.length === 1 && guidance[0]?.startsWith("Describe only a tool"),
-  true,
-);
+push(results, "browser-guidance-core", guidance.length === 1 && guidance[0]?.startsWith("Describe only a tool"), true);
 const guidanceVault = toolGuidance(OPENBOT_BROWSER_NAMESPACE, "fill_card", { passwordVault: true });
 push(
   results,
@@ -82,24 +76,11 @@ const modelsApply = (steersTurns: boolean, data: readonly object[]): object[] =>
   const fields = { instance: acpState, configId: "cfg", configName: "My Agent", steersTurns, data };
   return JSON.parse(customAgents.answer("modelsApply", fields)).models;
 };
-push(
-  results,
-  "routed-models",
-  modelsApply(true, [{ model: " raw ", displayName: "Raw" }]),
-  [{ model: "cfg/raw", displayName: "My Agent/Raw", steersTurns: true }],
-);
-push(results, "routed-models-empty", modelsApply(false, []), [
-  { model: "cfg/default", displayName: "My Agent" },
+push(results, "routed-models", modelsApply(true, [{ model: " raw ", displayName: "Raw" }]), [
+  { model: "cfg/raw", displayName: "My Agent/Raw", steersTurns: true },
 ]);
+push(results, "routed-models-empty", modelsApply(false, []), [{ model: "cfg/default", displayName: "My Agent" }]);
 customAgents({ op: "stateDrop", instance: acpState });
-const catalogRow = (args: readonly string[]) =>
-  catalogNpxRowNative(
-    { name: "apps", transport: "stdio", command: "npx", args_json: JSON.stringify(args) },
-    "apps",
-    ["a", "b"],
-  );
-push(results, "string-list-yes", catalogRow(["a", "b"]), true);
-push(results, "string-list-no", catalogRow(["a"]), false);
 push(
   results,
   "unlisted-endpoints",

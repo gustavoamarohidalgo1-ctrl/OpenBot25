@@ -3780,15 +3780,6 @@
         "deadlineMs": { "optional": { "number": true } }
       }
     },
-    "StagedProviderHistoryQuery": {
-      "shape": {
-        "sessionId": { "text": true },
-        "turnId": { "text": true },
-        "afterIndex": { "optional": { "number": true } },
-        "limit": { "optional": { "number": true } },
-        "pendingOnly": { "optional": { "boolean": true } }
-      }
-    },
     "PrepareBindInput": {
       "shape": {
         "threadId": { "text": true },
@@ -7362,24 +7353,6 @@
         "resumeCursor": { "optional": { "nullable": { "text": true } } }
       }
     },
-    "OpenBotDatabaseStagedProviderHistoryItemsInput": {
-      "shape": {
-        "sessionId": { "text": true },
-        "turnId": { "text": true },
-        "afterIndex": { "optional": { "number": true } },
-        "limit": { "optional": { "number": true } },
-        "pendingOnly": { "optional": { "boolean": true } }
-      }
-    },
-    "OpenBotDatabaseStagedProviderHistoryItemsAsyncInput": {
-      "shape": {
-        "sessionId": { "text": true },
-        "turnId": { "text": true },
-        "afterIndex": { "optional": { "number": true } },
-        "limit": { "optional": { "number": true } },
-        "pendingOnly": { "optional": { "boolean": true } }
-      }
-    },
     "FinishCheckPending": {
       "shape": {
         "kind": { "choice": { "check": true } },
@@ -9477,20 +9450,6 @@
       }
     },
     "MessageUpdate": { "shape": { "sequence": { "number": true }, "keys": { "list": { "text": true } } } },
-    "ThreadProgress": {
-      "shape": {
-        "threadId": { "text": true },
-        "cutoff": { "number": true },
-        "fold": { "parameter": { "0": { "external": "ThreadMessageFold" } } },
-        "through": { "number": true },
-        "count": { "number": true },
-        "sequenceSum": { "number": true },
-        "lastSequence": { "number": true },
-        "deletedMessages": { "number": true },
-        "restarts": { "number": true },
-        "updates": { "parameter": { "1": { "external": "SupersededUpdates" } } }
-      }
-    },
     "StoredThreadSummary": {
       "shape": {
         "id": { "text": true },
@@ -10207,13 +10166,6 @@
         "clientId": { "text": true },
         "clientSecret": { "nullable": { "text": true } },
         "scope": { "text": true }
-      }
-    },
-    "CatalogPinMoves": {
-      "shape": {
-        "name": { "text": true },
-        "earlier": { "readonlyList": { "readonlyList": { "text": true } } },
-        "current": { "readonlyList": { "text": true } }
       }
     },
     "StoredServer": {
@@ -14171,22 +14123,6 @@
       "field": "value",
       "schema": { "list": { "shape": { "threadId": { "text": true }, "agentId": { "text": true } } } }
     },
-    "retentionFinalNextNative": {
-      "field": "next",
-      "schema": {
-        "nullable": {
-          "shape": {
-            "scope": { "choice": { "thread": true, "channel": true } },
-            "afterOwnerId": { "nullable": { "text": true } }
-          }
-        }
-      }
-    },
-    "retentionStopNative": {
-      "field": "kind",
-      "schema": { "choice": { "rows": true, "time": true, "continue": true } }
-    },
-    "keptChangedMessagesNative": { "field": "kept", "schema": { "nullable": { "array": true } } },
     "threadMessageFoldBranchNative": {
       "field": "branch",
       "schema": { "choice": { "snapshot": true, "streamed": true, "message": true, "changes": true, "none": true } }
@@ -15800,45 +15736,6 @@
       "schema": {
         "list": {
           "shape": { "providerSessionId": { "nullable": { "text": true } }, "beforeReset": { "boolean": true } }
-        }
-      }
-    },
-    "turnPageNative": {
-      "field": "",
-      "schema": {
-        "shape": {
-          "turns": {
-            "list": {
-              "shape": {
-                "sessionId": { "text": true },
-                "turnId": { "text": true },
-                "status": { "nullable": { "text": true } },
-                "startedAt": { "nullable": { "number": true } },
-                "complete": { "boolean": true },
-                "imported": { "boolean": true },
-                "updatedAt": { "text": true }
-              }
-            }
-          },
-          "nextCursor": {
-            "nullable": { "shape": { "startedAt": { "nullable": { "number": true } }, "turnId": { "text": true } } }
-          }
-        }
-      }
-    },
-    "stagedItemsNative": {
-      "field": "items",
-      "schema": {
-        "list": {
-          "shape": {
-            "sessionId": { "text": true },
-            "turnId": { "text": true },
-            "itemKey": { "text": true },
-            "itemIndex": { "number": true },
-            "item": { "retain": { "type": { "text": true } } },
-            "imported": { "boolean": true },
-            "updatedAt": { "text": true }
-          }
         }
       }
     },
@@ -19045,7 +18942,6 @@
       }
     },
     "summaryNative": { "field": "value", "schema": { "nullable": { "named": { "StoredThreadSummary": true } } } },
-    "mergeHistoryItemNative": { "field": "item", "schema": { "retain": { "type": { "text": true } } } },
     "conversationSnapshotValueNative": {
       "field": "snapshot",
       "schema": {
@@ -19077,18 +18973,6 @@
     "countIdsNative": {
       "field": "counts",
       "schema": { "list": { "tuple": { "0": { "text": true }, "1": { "finite": true } } } }
-    },
-    "trackSupersededNative": {
-      "field": "",
-      "schema": {
-        "shape": {
-          "done": { "list": { "finite": true } },
-          "lastUpdate": {
-            "list": { "shape": { "id": { "text": true }, "sequence": { "finite": true }, "keys": { "strings": true } } }
-          },
-          "openItems": { "list": { "tuple": { "0": { "finite": true }, "1": { "finite": true } } } }
-        }
-      }
     },
     "loginStartNative": {
       "field": "",

@@ -254,7 +254,7 @@ fn merge_replayed(existing: &Value, imported: &Value) -> Result<Value, String> {
     Ok(Value::Object(result))
 }
 
-fn merge_live(existing: &Value, updated: &Value) -> Result<Value, String> {
+pub fn merge_live(existing: &Value, updated: &Value) -> Result<Value, String> {
     let existing_object = object_of(existing)?;
     let updated_object = object_of(updated)?;
     let mut result = existing_object.clone();
@@ -289,7 +289,7 @@ fn count_field(record: &Map<String, Value>, key: &str) -> Result<u64, String> {
     }
 }
 
-fn branch(record: &Map<String, Value>) -> Result<Value, String> {
+fn branch(record: &Map<String, Value>) -> Result<&'static str, String> {
     let has_latest = bool_field(record, "hasLatest")?;
     let branch = if bool_field(record, "hasSnapshot")? {
         "snapshot"
@@ -305,9 +305,13 @@ fn branch(record: &Map<String, Value>) -> Result<Value, String> {
     } else {
         "none"
     };
+    Ok(branch)
+}
+
+fn branch_reply(branch: &str) -> Value {
     let mut out = Map::new();
     out.insert("branch".to_string(), Value::String(branch.to_string()));
-    Ok(Value::Object(out))
+    Value::Object(out)
 }
 
 fn null_snapshot_result() -> Value {
@@ -430,6 +434,10 @@ fn branch_event(record: &Map<String, Value>) -> Result<Value, String> {
         .get("event")
         .and_then(Value::as_object)
         .ok_or_else(|| "invalidRequest".to_string())?;
+    Ok(branch_reply(event_branch(has_latest, event)?))
+}
+
+pub fn event_branch(has_latest: bool, event: &Map<String, Value>) -> Result<&'static str, String> {
     let present = |key: &str| !matches!(event.get(key), Some(Value::Null));
     let changed_count = event
         .get("changedMessages")
@@ -476,64 +484,53 @@ fn valid_fold_snapshot(value: &Value) -> bool {
         && record.get("messages").and_then(Value::as_array).is_some()
 }
 
-fn apply_merged_fold_event(request: &Value) -> Result<Value, String> {
-    let record = request.as_object().ok_or_else(|| "invalidRequest".to_string())?;
-    let branch_name = record
+fn apply_merged_fold_event(mut request: Value) -> Result<Value, String> {
+    let record = request.as_object_mut().ok_or_else(|| "invalidRequest".to_string())?;
+    let latest = record.remove("latest").unwrap_or(Value::Null);
+    let branch = record
         .get("branch")
         .and_then(Value::as_str)
-        .ok_or_else(|| "invalidRequest".to_string())?
-        .to_string();
-    let latest = record.get("latest").cloned().unwrap_or(Value::Null);
+        .ok_or_else(|| "invalidRequest".to_string())?;
     let event = record
         .get("event")
         .and_then(Value::as_object)
         .ok_or_else(|| "invalidRequest".to_string())?;
-    let (active_present, active_turn_id) = match event.get("activeTurnId") {
-        Some(Value::String(text)) => (true, Value::String(text.clone())),
-        Some(Value::Null) => (true, Value::Null),
-        _ => (false, Value::Null),
-    };
-    let nullable = |key: &str| match event.get(key) {
-        Some(Value::Null) | None => Value::Null,
-        Some(value) => value.clone(),
-    };
-    let mut fields = Map::new();
-    fields.insert("branch".to_string(), Value::String(branch_name));
-    fields.insert("latest".to_string(), latest);
-    fields.insert("activeTurnPresent".to_string(), Value::Bool(active_present));
-    fields.insert("activeTurnId".to_string(), active_turn_id);
-    for key in [
-        "snapshot",
-        "streamedMessage",
-        "appendedMessage",
-        "importedMessage",
-    ] {
-        fields.insert(key.to_string(), nullable(key));
-    }
-    fields.insert(
-        "removedIds".to_string(),
-        event
-            .get("removedMessageIds")
-            .cloned()
-            .unwrap_or(Value::Null),
-    );
-    fields.insert(
-        "changedMessages".to_string(),
-        event.get("changedMessages").cloned().unwrap_or(Value::Null),
-    );
-    let folded = tf_op_apply_fold(Value::Object(fields), FoldMerge::Compute)?;
-    let mut outer = folded.as_object().cloned().ok_or_else(|| "invalidRequest".to_string())?;
-    let value = outer.remove("value").ok_or_else(|| "invalidRequest".to_string())?;
-    let inner = value.as_object().ok_or_else(|| "invalidRequest".to_string())?;
-    if !valid_fold_snapshot(inner.get("latest").unwrap_or(&Value::Null)) {
-        return Err("invalidRequest".to_string());
-    }
-    let mut result = Map::new();
-    result.insert("value".to_string(), value);
-    Ok(Value::Object(result))
+    let (latest, applied) = fold_event(branch, latest, event)?;
+    Ok(fold_reply(latest, applied))
 }
 
-fn snapshot_value_record(request: &Value) -> Result<Value, String> {
+fn fold_reply(latest: Value, applied: bool) -> Value {
+    let mut out = Map::new();
+    out.insert("latest".to_string(), latest);
+    out.insert("applied".to_string(), Value::Bool(applied));
+    let mut result = Map::new();
+    result.insert("value".to_string(), Value::Object(out));
+    Value::Object(result)
+}
+
+pub fn fold_event(branch: &str, latest: Value, event: &Map<String, Value>) -> Result<(Value, bool), String> {
+    let active_turn = event.get("activeTurnId").filter(|value| value.is_string() || value.is_null());
+    let mut fields = Map::new();
+    fields.insert("activeTurnPresent".to_string(), Value::Bool(active_turn.is_some()));
+    fields.insert("activeTurnId".to_string(), active_turn.cloned().unwrap_or(Value::Null));
+    for (field, key) in [
+        ("snapshot", "snapshot"),
+        ("streamedMessage", "streamedMessage"),
+        ("appendedMessage", "appendedMessage"),
+        ("importedMessage", "importedMessage"),
+        ("removedIds", "removedMessageIds"),
+        ("changedMessages", "changedMessages"),
+    ] {
+        fields.insert(field.to_string(), event.get(key).cloned().unwrap_or(Value::Null));
+    }
+    let (latest, applied) = fold(&fields, branch, latest, FoldMerge::Compute)?;
+    if !valid_fold_snapshot(&latest) {
+        return Err("invalidRequest".to_string());
+    }
+    Ok((latest, applied))
+}
+
+pub fn snapshot_value_record(request: &Value) -> Result<Value, String> {
     let record = request
         .get("value")
         .and_then(Value::as_object)
@@ -593,7 +590,7 @@ fn snapshot_value_record(request: &Value) -> Result<Value, String> {
     snapshot_value(&fields)
 }
 
-fn assemble_event_from_record(request: &Value) -> Result<Value, String> {
+pub fn assemble_event_from_record(request: &Value) -> Result<Value, String> {
     let record_value = request.get("record").cloned().unwrap_or(Value::Null);
     let record_present = !record_value.is_null();
     let record_object = record_value.as_object();
@@ -789,8 +786,18 @@ fn apply_fold_changes(
 
 fn tf_op_apply_fold(mut request: Value, mode: FoldMerge) -> Result<Value, String> {
     let record = request.as_object_mut().ok_or_else(|| "invalidRequest".to_string())?;
-    let mut latest = record.remove("latest").unwrap_or(Value::Null);
+    let latest = record.remove("latest").unwrap_or(Value::Null);
     let branch = record.get("branch").and_then(Value::as_str).unwrap_or("");
+    let (latest, applied) = fold(record, branch, latest, mode)?;
+    Ok(fold_reply(latest, applied))
+}
+
+fn fold(
+    record: &Map<String, Value>,
+    branch: &str,
+    mut latest: Value,
+    mode: FoldMerge,
+) -> Result<(Value, bool), String> {
     let mut applied = false;
     let set_active_turn = |latest: &mut Value| {
         if record.get("activeTurnPresent") == Some(&Value::Bool(true))
@@ -844,12 +851,7 @@ fn tf_op_apply_fold(mut request: Value, mode: FoldMerge) -> Result<Value, String
         }
         _ => {}
     }
-    let mut out = Map::new();
-    out.insert("latest".to_string(), latest);
-    out.insert("applied".to_string(), Value::Bool(applied));
-    let mut result = Map::new();
-    result.insert("value".to_string(), Value::Object(out));
-    Ok(Value::Object(result))
+    Ok((latest, applied))
 }
 
 fn run(request: Value) -> Result<Value, String> {
@@ -857,8 +859,8 @@ fn run(request: Value) -> Result<Value, String> {
     match record.get("op").and_then(Value::as_str) {
         Some("applyFold") => tf_op_apply_fold(request, FoldMerge::Supplied),
         Some("applyMergedFold") => tf_op_apply_fold(request, FoldMerge::Compute),
-        Some("applyMergedFoldEvent") => apply_merged_fold_event(&request),
-        Some("branch") => branch(record),
+        Some("applyMergedFoldEvent") => apply_merged_fold_event(request),
+        Some("branch") => Ok(branch_reply(branch(record)?)),
         Some("branchEvent") => branch_event(record),
         Some("snapshotValue") => snapshot_value(record),
         Some("snapshotValueRecord") => snapshot_value_record(&request),

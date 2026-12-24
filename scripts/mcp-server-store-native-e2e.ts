@@ -1,22 +1,12 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import type { DynamicRecord } from "@openbot/contracts/runtime-values";
 import { readServer } from "../src/backend/mcp-server-store";
-import { catalogNpxRowNative, mcpServerReadNative } from "../src/backend/mcp-server-store-native";
+import { mcpServerReadNative } from "../src/backend/mcp-server-store-native";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/mcp-server-store-native-e2e");
-
-function libraryFile():
-  | "openbot_mcp_server_store.dll"
-  | "libopenbot_mcp_server_store.dylib"
-  | "libopenbot_mcp_server_store.so" {
-  if (process.platform === "win32") return "openbot_mcp_server_store.dll";
-  if (process.platform === "darwin") return "libopenbot_mcp_server_store.dylib";
-  return "libopenbot_mcp_server_store.so";
-}
 
 interface CaseResult {
   readonly name: string;
@@ -30,10 +20,9 @@ interface ReadOutcome {
   readonly reports: ReadonlyArray<{ readonly message: string; readonly reason: string }>;
 }
 
-type Decoded = ReadOutcome | boolean;
-type Outcome = { readonly value: Decoded } | { readonly error: string };
+type Outcome = { readonly value: ReadOutcome } | { readonly error: string };
 
-function outcome(run: () => Decoded): Outcome {
+function outcome(run: () => ReadOutcome): Outcome {
   try {
     return { value: run() };
   } catch (cause) {
@@ -77,26 +66,78 @@ const SKIPPED: ReadOutcome = {
 };
 
 const EXPECTED: Readonly<Record<string, Outcome>> = {
-  "server-blob-folder": {"value": SKIPPED},
-  "server-normal": {"value": {"result": {"config": {"id": "server-1", "name": "Local", "transport": "stdio", "enabled": true, "command": "npx", "args": ["-y", "pkg"], "env": [{"key": "A", "value": "1"}], "envPassthrough": ["HOME"], "workingDirectory": "", "url": "", "headers": []}, "unreadable": []}, "reports": []}},
-  "server-invalid-transport": {"value": SKIPPED},
-  "server-args-decode-fail": {"value": {"result": {"config": {"id": "server-1", "name": "Local", "transport": "stdio", "enabled": false, "command": "npx", "args": [], "env": [{"key": "A", "value": "1"}], "envPassthrough": ["HOME"], "workingDirectory": "", "url": "", "headers": []}, "unreadable": ["args_json"]}, "reports": [{"message": "An MCP server row has columns that cannot be read, so it is turned off.", "reason": "args_json"}]}},
-  "server-command-too-long": {"value": {"result": {"config": {"id": "server-1", "name": "Local", "transport": "stdio", "enabled": false, "command": "", "args": ["-y", "pkg"], "env": [{"key": "A", "value": "1"}], "envPassthrough": ["HOME"], "workingDirectory": "", "url": "", "headers": []}, "unreadable": ["command"]}, "reports": [{"message": "An MCP server row has columns that cannot be read, so it is turned off.", "reason": "command"}]}},
-  "server-name-too-long": {"value": SKIPPED},
-  "server-missing-name": {"value": SKIPPED},
-  "catalog-row-match": {"value": true},
-  "catalog-row-wrong-args": {"value": false},
-  "catalog-row-nonstring-args": {"value": false},
+  "server-blob-folder": { value: SKIPPED },
+  "server-normal": {
+    value: {
+      result: {
+        config: {
+          id: "server-1",
+          name: "Local",
+          transport: "stdio",
+          enabled: true,
+          command: "npx",
+          args: ["-y", "pkg"],
+          env: [{ key: "A", value: "1" }],
+          envPassthrough: ["HOME"],
+          workingDirectory: "",
+          url: "",
+          headers: [],
+        },
+        unreadable: [],
+      },
+      reports: [],
+    },
+  },
+  "server-invalid-transport": { value: SKIPPED },
+  "server-args-decode-fail": {
+    value: {
+      result: {
+        config: {
+          id: "server-1",
+          name: "Local",
+          transport: "stdio",
+          enabled: false,
+          command: "npx",
+          args: [],
+          env: [{ key: "A", value: "1" }],
+          envPassthrough: ["HOME"],
+          workingDirectory: "",
+          url: "",
+          headers: [],
+        },
+        unreadable: ["args_json"],
+      },
+      reports: [
+        { message: "An MCP server row has columns that cannot be read, so it is turned off.", reason: "args_json" },
+      ],
+    },
+  },
+  "server-command-too-long": {
+    value: {
+      result: {
+        config: {
+          id: "server-1",
+          name: "Local",
+          transport: "stdio",
+          enabled: false,
+          command: "",
+          args: ["-y", "pkg"],
+          env: [{ key: "A", value: "1" }],
+          envPassthrough: ["HOME"],
+          workingDirectory: "",
+          url: "",
+          headers: [],
+        },
+        unreadable: ["command"],
+      },
+      reports: [
+        { message: "An MCP server row has columns that cannot be read, so it is turned off.", reason: "command" },
+      ],
+    },
+  },
+  "server-name-too-long": { value: SKIPPED },
+  "server-missing-name": { value: SKIPPED },
 };
-
-const catalogRow = (args: unknown, expectedArgs: readonly string[]): Outcome =>
-  outcome(() =>
-    catalogNpxRowNative(
-      { name: "apple-apps", transport: "stdio", command: "npx", args_json: args },
-      "apple-apps",
-      expectedArgs,
-    ),
-  );
 
 const CASES: readonly DecodeCase[] = [
   { name: "server-normal", run: () => outcome(() => readWithReports(serverRow())) },
@@ -127,15 +168,6 @@ const CASES: readonly DecodeCase[] = [
     name: "server-blob-folder",
     run: () => outcome(() => readWithReports(serverRow({ working_directory: new Uint8Array([0]) }))),
   },
-  {
-    name: "catalog-row-match",
-    run: () => catalogRow('["-y","mcp-icloud@2.1.3"]', ["-y", "mcp-icloud@2.1.3"]),
-  },
-  {
-    name: "catalog-row-wrong-args",
-    run: () => catalogRow('["-y","other"]', ["-y", "mcp-icloud@2.1.3"]),
-  },
-  { name: "catalog-row-nonstring-args", run: () => catalogRow(5, ["-y"]) },
 ];
 
 function compare(entry: DecodeCase): void {
@@ -150,16 +182,12 @@ function compare(entry: DecodeCase): void {
 
 async function main(): Promise<void> {
   await mkdir(OUT, { recursive: true });
-  const configured = process.env.OPENBOT_MCP_SERVER_STORE_PATH;
-  const libraryPath = configured ?? resolve(import.meta.dirname, "../native/target/release", libraryFile());
-  assert.ok(existsSync(libraryPath), `mcp server store library not found at ${libraryPath}`);
-
   for (const entry of CASES) compare(entry);
 
   results.push({ name: "direct-native", pass: mcpServerReadNative(serverRow())?.config.id === "server-1" });
 
   const failed = results.filter((entry) => !entry.pass);
-  const report = { ok: failed.length === 0, libraryPath, total: results.length, failed: failed.length, results };
+  const report = { ok: failed.length === 0, total: results.length, failed: failed.length, results };
   await writeFile(join(OUT, "report.json"), `${JSON.stringify(report, null, 2)}\n`);
   process.stdout.write(`${JSON.stringify({ total: report.total, failed: report.failed })}\n`);
   if (failed.length > 0) process.exit(1);

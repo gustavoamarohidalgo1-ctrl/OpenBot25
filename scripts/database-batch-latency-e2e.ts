@@ -6,9 +6,9 @@ import { Effect } from "effect";
 import { AgentStore } from "../src/backend/agent-store";
 import { FIRST_RETENTION_PRUNE_CURSOR, type RetentionPruneCursor } from "../src/backend/database/retention-pruner";
 import { drainCommitDurations } from "../src/backend/database/sqlite-transaction";
+import type { ThreadEventCompactionBatch } from "../src/backend/database/thread-event-compaction";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
-import type { ThreadEventCompactionBatch } from "../src/backend/database/thread-event-compaction-types";
 import { compactThreadEvents } from "../src/backend/thread-event-compaction-run";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/database-batch-latency");

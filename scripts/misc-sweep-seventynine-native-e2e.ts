@@ -8,7 +8,6 @@ const providerRuntimeOps = nativeInlineAdapter(
   "OPENBOT_PROVIDER_RUNTIME_DISABLED",
 ).api;
 const { ensureChildGuardNative } = nativeAdapter("instructions-daemon-client").api;
-const threadEventCompactionOps = nativeAdapter("database/thread-event-compaction").api;
 
 const outDir = join(import.meta.dir, "..", ".openbot-build", "misc-sweep-seventynine-native-e2e");
 mkdirSync(outDir, { recursive: true });
@@ -33,19 +32,6 @@ function push(results: CaseResult[], name: string, native: unknown, expected: un
 
 const results: CaseResult[] = [];
 
-push(
-  results,
-  "batch-limit-stop",
-  threadEventCompactionOps.batchLimitNative({
-    events: 10,
-    bytes: 0,
-    elapsedMs: 0,
-    batchEvents: 10,
-    batchBytes: 1000,
-    batchMilliseconds: 1000,
-  }),
-  { stop: true },
-);
 push(
   results,
   "own-process-confined-account",

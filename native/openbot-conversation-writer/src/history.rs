@@ -1,44 +1,48 @@
 use openbot_provider_history_store::staging::{self, Context, Fragment, PriorTurn, Stored};
-use openbot_sql::error_parts;
-use rusqlite::{Connection, OptionalExtension, Transaction, TransactionBehavior, params};
+use rusqlite::{Connection, OptionalExtension, params};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub(super) struct Stage {
+struct Input {
     session_id: String,
+    fragment: Value,
+}
+
+pub struct Stage {
+    pub session_id: String,
     fragment: Fragment,
-    now: String,
 }
 
-fn committed(
-    connection: &mut Connection,
-    work: impl FnOnce(&Transaction) -> Result<Value, String>,
-) -> Result<Value, String> {
-    let tx = connection
-        .transaction_with_behavior(TransactionBehavior::Immediate)
-        .map_err(sql_error)?;
-    let result = work(&tx)?;
-    tx.commit().map_err(sql_error)?;
-    Ok(result)
+impl Stage {
+    pub fn parse(text: &str) -> Result<Stage, HistoryError> {
+        let Input { session_id, fragment } = serde_json::from_str(text).map_err(|_| "invalidRequest".to_string())?;
+        Ok(Stage { session_id, fragment: Fragment::parse(&fragment)? })
+    }
 }
 
-pub(super) fn stage_history(connection: &mut Connection, input: Stage) -> Result<Value, String> {
-    committed(connection, |tx| {
-        stage(tx, &input.session_id, input.fragment, &input.now)
-    })
+pub enum HistoryError {
+    Sql(rusqlite::Error),
+    Text(String),
 }
 
-pub(super) fn compact_history(connection: &mut Connection, after: i64) -> Result<Value, String> {
-    committed(connection, |tx| compact_batch(tx, after).map_err(sql_error))
+impl From<rusqlite::Error> for HistoryError {
+    fn from(error: rusqlite::Error) -> HistoryError {
+        HistoryError::Sql(error)
+    }
 }
 
-fn sql_error(error: rusqlite::Error) -> String {
-    error_parts(&error).0
+impl From<String> for HistoryError {
+    fn from(message: String) -> HistoryError {
+        HistoryError::Text(match message.as_str() {
+            "invalidRequest" => "Native operation is unavailable.".to_string(),
+            _ => message,
+        })
+    }
 }
 
-fn has_compacted(tx: &Transaction, session: &str, turn: &str) -> rusqlite::Result<bool> {
+fn has_compacted(tx: &Connection, session: &str, turn: &str) -> rusqlite::Result<bool> {
     tx.prepare_cached(
         "SELECT 1 FROM provider_history_staging WHERE session_id = ? AND turn_id = ?
          AND substr(item_json, 1, 8) = '\"sha256:' LIMIT 1",
@@ -46,31 +50,28 @@ fn has_compacted(tx: &Transaction, session: &str, turn: &str) -> rusqlite::Resul
     .exists([session, turn])
 }
 
-fn context(tx: &Transaction, session: &str, turn: &str) -> Result<Context, String> {
+fn context(tx: &Connection, session: &str, turn: &str) -> Result<Context, HistoryError> {
     let state = tx
         .prepare_cached(
             "SELECT state,cursor_json FROM provider_history_imports WHERE session_id = ?",
-        )
-        .map_err(sql_error)?
+        )?
         .query_row([session], |row| {
             Ok((row.get::<_, String>(0)?, row.get::<_, Option<String>>(1)?))
         })
-        .optional()
-        .map_err(sql_error)?
+        .optional()?
         .ok_or_else(|| format!("Unknown provider history session: {session}"))?;
     let (state, cursor) = state;
     if !matches!(state.as_str(), "pending" | "active" | "complete" | "failed") {
-        return Err(format!("Invalid provider history import state: {state}"));
+        return Err(format!("Invalid provider history import state: {state}").into());
     }
     if let Some(text) = cursor {
-        serde_json::from_str::<Value>(&text).map_err(|_| "Invalid provider history cursor.")?;
+        serde_json::from_str::<Value>(&text).map_err(|_| "Invalid provider history cursor.".to_string())?;
     }
     let prior = tx
         .prepare_cached(
             "SELECT complete, imported, turn_status FROM provider_history_turns
              WHERE session_id = ? AND turn_id = ?",
-        )
-        .map_err(sql_error)?
+        )?
         .query_row([session, turn], |row| {
             Ok(PriorTurn {
                 complete: row.get(0)?,
@@ -78,17 +79,14 @@ fn context(tx: &Transaction, session: &str, turn: &str) -> Result<Context, Strin
                 turn_status: row.get(2)?,
             })
         })
-        .optional()
-        .map_err(sql_error)?;
+        .optional()?;
     let max_index = tx
         .prepare_cached(
             "SELECT MAX(item_index) FROM provider_history_staging
              WHERE session_id = ? AND turn_id = ?",
-        )
-        .map_err(sql_error)?
-        .query_row([session, turn], |row| row.get(0))
-        .map_err(sql_error)?;
-    let compacted = prior.is_some() && has_compacted(tx, session, turn).map_err(sql_error)?;
+        )?
+        .query_row([session, turn], |row| row.get(0))?;
+    let compacted = prior.is_some() && has_compacted(tx, session, turn)?;
     Ok(Context {
         prior,
         max_index,
@@ -98,25 +96,30 @@ fn context(tx: &Transaction, session: &str, turn: &str) -> Result<Context, Strin
     })
 }
 
-fn stage(tx: &Transaction, session: &str, fragment: Fragment, now: &str) -> Result<Value, String> {
+pub fn stage(
+    tx: &Connection,
+    Stage { session_id, fragment }: &Stage,
+    cursor: Option<&Value>,
+    now: &str,
+) -> Result<Value, HistoryError> {
+    let session = session_id.as_str();
     let turn = fragment.turn_id.as_str();
-    let prior = context(tx, session, turn)?;
+    let mut prior = context(tx, session, turn)?;
+    prior.has_cursor = cursor.is_some();
     let compacted = prior.compacted;
     let mut find = tx
         .prepare_cached(
             "SELECT item_index, item_json FROM provider_history_staging
          WHERE session_id = ? AND turn_id = ? AND item_key = ?",
-        )
-        .map_err(sql_error)?;
-    let plan = staging::plan(&fragment, prior, |_, key| {
-        find.query_row([session, turn, key], |row| {
+        )?;
+    let plan = staging::plan(fragment, prior, |key| {
+        let stored = find.query_row([session, turn, key], |row| {
             Ok(Stored {
                 item_index: row.get(0)?,
                 item_json: row.get(1)?,
             })
-        })
-        .optional()
-        .map_err(sql_error)
+        });
+        Ok::<_, HistoryError>(stored.optional()?)
     })?;
     tx.prepare_cached(
         "INSERT INTO provider_history_turns
@@ -132,12 +135,10 @@ fn stage(tx: &Transaction, session: &str, fragment: Fragment, now: &str) -> Resu
          OR provider_history_turns.turn_started_at
          IS NOT COALESCE(excluded.turn_started_at, provider_history_turns.turn_started_at)
          OR provider_history_turns.complete < excluded.complete",
-    )
-    .map_err(sql_error)?
+    )?
     .execute(params![
         session, turn, fragment.status, fragment.started_at, fragment.complete, now
-    ])
-    .map_err(sql_error)?;
+    ])?;
     let mut insert = tx
         .prepare_cached(
             "INSERT INTO provider_history_staging
@@ -149,8 +150,7 @@ fn stage(tx: &Transaction, session: &str, fragment: Fragment, now: &str) -> Resu
          THEN provider_history_staging.imported ELSE 0 END,
          item_json = excluded.item_json,
          updated_at = excluded.updated_at",
-        )
-        .map_err(sql_error)?;
+        )?;
     for write in &plan.writes {
         insert
             .execute(params![
@@ -158,28 +158,25 @@ fn stage(tx: &Transaction, session: &str, fragment: Fragment, now: &str) -> Resu
                 turn,
                 write.key,
                 write.index,
-                write.text(&fragment),
+                write.text(fragment),
                 now
-            ])
-            .map_err(sql_error)?;
+            ])?;
     }
     if plan.changed {
         tx.execute(
             "UPDATE provider_history_turns SET imported = 0, updated_at = ?
              WHERE session_id = ? AND turn_id = ?",
             [now, session, turn],
-        )
-        .map_err(sql_error)?;
+        )?;
     }
     if let Some(state) = plan.state {
         tx.execute(
-            "UPDATE provider_history_imports SET cursor_json = NULLIF(cursor_json, 'null'),
+            "UPDATE provider_history_imports SET cursor_json = COALESCE(?, NULLIF(cursor_json, 'null')),
              state = ?, updated_at = ? WHERE session_id = ?",
-            [state, now, session],
-        )
-        .map_err(sql_error)?;
+            params![cursor.map(staging::encode_js_json).transpose()?, state, now, session],
+        )?;
     }
-    let remaining = compacted && has_compacted(tx, session, turn).map_err(sql_error)?;
+    let remaining = compacted && has_compacted(tx, session, turn)?;
     Ok(json!({"turnImported":plan.turn_imported,
         "rewroteItems":plan.rewrote_items,"compactedItems":remaining}))
 }
@@ -198,7 +195,7 @@ struct Compaction {
 }
 
 fn select(
-    tx: &Transaction,
+    tx: &Connection,
     scope: Option<(&str, &str)>,
     after: i64,
 ) -> rusqlite::Result<Compaction> {
@@ -238,7 +235,7 @@ fn select(
     Ok(batch)
 }
 
-fn replace(tx: &Transaction, batch: &Compaction) -> rusqlite::Result<()> {
+fn replace(tx: &Connection, batch: &Compaction) -> rusqlite::Result<()> {
     if batch.rows.is_empty() {
         return Ok(());
     }
@@ -269,14 +266,14 @@ fn replace(tx: &Transaction, batch: &Compaction) -> rusqlite::Result<()> {
     Ok(())
 }
 
-pub(super) fn compact_turn(tx: &Transaction, session: &str, turn: &str) -> Result<(), String> {
-    let batch = select(tx, Some((session, turn)), 0).map_err(sql_error)?;
-    replace(tx, &batch).map_err(sql_error)
+pub fn compact_turn(tx: &Connection, session: &str, turn: &str) -> Result<(), HistoryError> {
+    let batch = select(tx, Some((session, turn)), 0)?;
+    Ok(replace(tx, &batch)?)
 }
 
-fn compact_batch(tx: &Transaction, after: i64) -> rusqlite::Result<Value> {
+pub fn compact_batch(tx: &Connection, after: i64) -> rusqlite::Result<Value> {
     let batch = select(tx, None, after)?;
     replace(tx, &batch)?;
-    Ok(json!({"rows":batch.rows.len(),"bytes":batch.bytes,
-        "lastRowId":batch.rows.last().map(|(id,_)|id)}))
+    Ok(json!({"lastRowId":batch.rows.last().map(|(id,_)|id),
+        "rows":batch.rows.len(),"bytes":batch.bytes}))
 }

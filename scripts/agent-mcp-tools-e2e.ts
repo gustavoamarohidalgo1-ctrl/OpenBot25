@@ -27,13 +27,16 @@ import {
   mcpToolCallResponse,
 } from "../src/backend/agent/mcp-tools";
 import { runCauseEffect } from "../src/backend/effect-boundary";
-import { CATALOG_PIN_MOVES, McpServerStore } from "../src/backend/mcp-server-store";
+import { McpServerStore } from "../src/backend/mcp-server-store";
 import { startStdioMcpRelay } from "../src/backend/mcp-stdio-relay";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { NO_PROVIDER_CREDENTIALS } from "../src/backend/provider-drivers";
 import { catalogPluginSlug, loadCatalogPluginServers } from "../src/main/analytics-plugin-catalog";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/agent-mcp-tools-e2e");
+const CATALOG_PIN_MOVES = [
+  { name: "apple-apps", earlier: [["-y", "mcp-icloud@2.1.3"]], current: ["-y", "mcp-icloud@2.1.4"] },
+];
 const URL_SECRET = "url-secret-7f3a91";
 const HEADER_SECRET = "header-secret-2c8d40";
 

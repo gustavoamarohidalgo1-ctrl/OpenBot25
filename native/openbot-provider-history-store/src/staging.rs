@@ -1,10 +1,7 @@
-use super::{field_bool, field_num, invalid};
-use serde::{Deserialize, Serialize};
+use super::invalid;
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
-
-const INLINE_REPLY_BYTES: usize = 15 * 1024 * 1024;
 
 pub fn digest(text: &str) -> String {
     format!("\"sha256:{:x}\"", Sha256::digest(text.as_bytes()))
@@ -14,8 +11,6 @@ pub(super) fn is_compacted(text: &str) -> bool {
     text.starts_with("\"sha256:")
 }
 
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
 pub struct Fragment {
     pub turn_id: String,
     pub complete: bool,
@@ -25,28 +20,23 @@ pub struct Fragment {
     pub items: Vec<Item>,
 }
 
-#[derive(Deserialize)]
 pub struct Item {
     pub id: Option<String>,
     pub kind: String,
     pub json: String,
 }
 
-#[derive(Deserialize)]
 pub struct PriorTurn {
     pub imported: i64,
     pub complete: i64,
     pub turn_status: Option<String>,
 }
 
-#[derive(Deserialize)]
 pub struct Stored {
     pub item_index: i64,
     pub item_json: String,
 }
 
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
 pub struct Context {
     pub prior: Option<PriorTurn>,
     pub max_index: Option<i64>,
@@ -55,14 +45,11 @@ pub struct Context {
     pub has_cursor: bool,
 }
 
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
 pub struct Write {
     pub key: String,
     pub index: i64,
     pub position: usize,
     pub merged: Option<String>,
-    deferred_merge: bool,
 }
 
 impl Write {
@@ -73,8 +60,6 @@ impl Write {
     }
 }
 
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
 pub struct Plan {
     pub writes: Vec<Write>,
     pub changed: bool,
@@ -106,7 +91,7 @@ fn merged_text(old: &str, incoming: &str) -> Result<String, String> {
     Ok(text)
 }
 
-pub(super) fn encode_js_json(value: &Value) -> Result<String, String> {
+pub fn encode_js_json(value: &Value) -> Result<String, String> {
     let mut text = String::new();
     stringify(&mut text, value)?;
     Ok(text)
@@ -156,11 +141,57 @@ fn stringify(out: &mut String, value: &Value) -> Result<(), String> {
     Ok(())
 }
 
-pub fn plan(
+fn optional<'a>(fields: &'a Map<String, Value>, key: &str) -> Option<&'a Value> {
+    fields.get(key).filter(|value| !value.is_null())
+}
+
+fn typed<'a, T>(value: Option<&'a Value>, read: fn(&'a Value) -> Option<T>) -> Result<Option<T>, String> {
+    value.map(|value| read(value).ok_or_else(invalid)).transpose()
+}
+
+fn whole_number(value: &Value) -> Option<i64> {
+    value
+        .as_i64()
+        .or_else(|| value.as_f64().filter(|number| number.fract() == 0.0).map(|number| number as i64))
+}
+
+impl Fragment {
+    pub fn parse(value: &Value) -> Result<Fragment, String> {
+        let fields = value.as_object().ok_or_else(invalid)?;
+        let text = |key: &str| typed(optional(fields, key), Value::as_str);
+        Ok(Fragment {
+            turn_id: text("turnId")?.ok_or_else(invalid)?.to_string(),
+            complete: fields.get("complete").and_then(Value::as_bool).ok_or_else(invalid)?,
+            status: text("status")?.map(str::to_string),
+            started_at: typed(optional(fields, "startedAt"), Value::as_f64)?,
+            item_offset: typed(optional(fields, "itemOffset"), whole_number)?,
+            items: fields
+                .get("items")
+                .and_then(Value::as_array)
+                .ok_or_else(invalid)?
+                .iter()
+                .map(Item::parse)
+                .collect::<Result<_, _>>()?,
+        })
+    }
+}
+
+impl Item {
+    fn parse(value: &Value) -> Result<Item, String> {
+        let fields = value.as_object().ok_or_else(invalid)?;
+        Ok(Item {
+            id: typed(optional(fields, "id"), Value::as_str)?.map(str::to_string),
+            kind: fields.get("type").and_then(Value::as_str).ok_or_else(invalid)?.to_string(),
+            json: encode_js_json(value)?,
+        })
+    }
+}
+
+pub fn plan<E: From<String>>(
     fragment: &Fragment,
     context: Context,
-    mut lookup: impl FnMut(usize, &str) -> Result<Option<Stored>, String>,
-) -> Result<Plan, String> {
+    mut lookup: impl FnMut(&str) -> Result<Option<Stored>, E>,
+) -> Result<Plan, E> {
     let imported = context.prior.as_ref().is_some_and(|row| row.imported == 1);
     let mut changed = context.prior.as_ref().is_none_or(|row| {
         (fragment.complete && row.complete != 1)
@@ -191,7 +222,7 @@ pub fn plan(
             let row = &writes[slot];
             Some((row.index, row.text(fragment)))
         } else {
-            stored = lookup(position, &key)?;
+            stored = lookup(&key)?;
             stored
                 .as_ref()
                 .map(|row| (row.item_index, row.item_json.as_str()))
@@ -213,7 +244,6 @@ pub fn plan(
                         index,
                         position,
                         merged,
-                        deferred_merge: false,
                     });
                     continue;
                 }
@@ -234,7 +264,6 @@ pub fn plan(
             index,
             position,
             merged,
-            deferred_merge: false,
         });
         changed = true;
     }
@@ -252,68 +281,4 @@ pub fn plan(
         turn_imported: !changed && imported,
         rewrote_items: context.compacted && (changed || !imported),
     })
-}
-
-#[derive(Deserialize)]
-struct Request {
-    fragment: Fragment,
-    context: Context,
-    previous: Vec<Option<Stored>>,
-}
-
-pub(super) fn plan_fragment(request: Value) -> Result<Value, String> {
-    let Request {
-        fragment,
-        context,
-        mut previous,
-    } = serde_json::from_value(request).map_err(|_| invalid())?;
-    if previous.len() != fragment.items.len() {
-        return Err(invalid());
-    }
-    let mut result = plan(&fragment, context, |pos, _| Ok(previous[pos].take()))?;
-    let reply_bound: usize = result
-        .writes
-        .iter()
-        .map(|row| 160 + 6 * row.key.len() + 2 * row.merged.as_ref().map_or(0, String::len))
-        .sum();
-    if reply_bound > INLINE_REPLY_BYTES {
-        for row in &mut result.writes {
-            row.deferred_merge = row.merged.take().is_some();
-        }
-    }
-    serde_json::to_value(result).map_err(|_| invalid())
-}
-
-pub(super) fn turn_query(input: &Value) -> Result<Value, String> {
-    let mut predicate = String::from("session_id = ?");
-    let mut params = Vec::new();
-    if let Some(after) = input.get("after").filter(|after| !after.is_null()) {
-        if after["startedAt"].is_null() {
-            predicate.push_str(" AND turn_started_at IS NULL AND turn_id < ?");
-        } else {
-            predicate.push_str(" AND (turn_started_at IS NULL OR turn_started_at < ? OR (turn_started_at = ? AND turn_id < ?))");
-            params.push(&after["startedAt"]);
-            params.push(&after["startedAt"]);
-        }
-        params.push(&after["turnId"]);
-    }
-    let value = json!({ "predicate": predicate, "params": params });
-    let encoded = encode_js_json(&value)?;
-    let mut result = value.as_object().cloned().ok_or_else(invalid)?;
-    result.insert("json".to_string(), Value::String(encoded));
-    Ok(Value::Object(result))
-}
-
-pub(super) fn item_query(input: &Value) -> Result<Value, String> {
-    let filter = if field_bool(input, "pendingOnly").unwrap_or(false) {
-        " AND imported = 0"
-    } else {
-        ""
-    };
-    let after = field_num(input, "afterIndex").unwrap_or(-1.0);
-    let value = json!({ "predicate": filter, "params": [after] });
-    let encoded = encode_js_json(&value)?;
-    let mut result = value.as_object().cloned().ok_or_else(invalid)?;
-    result.insert("json".to_string(), Value::String(encoded));
-    Ok(Value::Object(result))
 }

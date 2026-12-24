@@ -19,7 +19,7 @@ import type { MailboxStore as ac, MessagingOrigin as C } from "../mailbox-store"
 import { nativeDocument as ah, requireNative as aj } from "../native-request";
 import type { OpenBotDatabase as ae } from "../openbot-database";
 import { bridgeValue as ad } from "../rust-backend";
-import { MessagingHistoryStore as W } from "./messaging-history-store";
+import { type MessagingHistoryStore, messagingHistoryStore } from "./messaging-history-store";
 import { messagingMemoryStore, type MessagingMemoryStore as O } from "./messaging-memory-store";
 import { type MessagingPromptInput as am, REPLY_CHARACTERS as au } from "./messaging-prompt";
 import { messagingStoppedTextNative as P, messagingPromptTextNative as R } from "./messaging-prompt-native";
@@ -111,7 +111,7 @@ export const PLATFORM_NAMES: Record<ar, string> = {
 export class MessagingThreads {
   readonly store: Z;
   readonly memories: O;
-  readonly history: W;
+  readonly history: MessagingHistoryStore;
   #r: ae;
   #a: ac;
   #d: MessagingThreadsHooks;
@@ -131,7 +131,7 @@ export class MessagingThreads {
   constructor(aT: ae, du: ac, ew: MessagingThreadsHooks) {
     this.store = new Z(aT);
     this.memories = messagingMemoryStore(aT);
-    this.history = new W(aT);
+    this.history = messagingHistoryStore(aT);
     this.#r = aT;
     this.#a = du;
     this.#d = ew;

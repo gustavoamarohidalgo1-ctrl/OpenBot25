@@ -2,7 +2,7 @@ import type { AgentSummary, ConversationMessage, ConversationSnapshot } from "@o
 import type { NativeRecord } from "../native-protocol-types";
 import type { AgentModelChange } from "./agent-roster";
 import type { MailboxProjectionState } from "./mailbox-projection";
-import type { RetentionPruneBatch, RetentionPruneCursor } from "./retention-pruner-types";
+import type { RetentionPruneBatch, RetentionPruneCursor } from "./retention-pruner";
 export type PersistConversationChangesNativeInput = NativeRecord<
   "PersistConversationChangesNativeInput",
   [ConversationMessage]
@@ -67,7 +67,7 @@ export interface WriterCommands {
     )[],
   ];
   stageHistory: [
-    { readonly sessionId: string; readonly fragment: unknown; readonly now: string },
+    { readonly staged: string; readonly now: string },
     NativeRecord<"ProviderHistoryImportDatabaseStageProviderHistoryFragment">,
   ];
   compactHistory: [number, NativeRecord<"ProviderHistoryCompactionBatch">];

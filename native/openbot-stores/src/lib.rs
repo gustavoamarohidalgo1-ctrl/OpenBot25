@@ -32,7 +32,7 @@ mod waits;
 
 extern crate self as openbot_sql;
 
-pub(crate) use rows::{error_parts, sql_value};
+pub(crate) use rows::{error_parts, query_json, sql_value};
 
 use args::Args;
 use failure::{Failure, Outcome};

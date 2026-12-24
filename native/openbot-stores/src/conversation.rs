@@ -1,7 +1,7 @@
 #[path = "../../openbot-provider-sessions/src/engine.rs"]
 mod sessions;
 #[path = "../../openbot-conversation-writer/src/engine.rs"]
-mod writer;
+pub mod writer;
 
 use crate::args::Args;
 use crate::failure::{Failure, Outcome};

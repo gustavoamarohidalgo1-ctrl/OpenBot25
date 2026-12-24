@@ -1,5 +1,5 @@
 use crate::js_text::{
-    js_number_text, list_field, number_field, number_value, optional_text, text_field, utf16_len,
+    js_number_text, number_field, number_value, optional_text, text_field, utf16_len,
 };
 use serde_json::{Map, Value, json};
 
@@ -56,61 +56,3 @@ pub fn direct_page_info(input: &Fields) -> Result<Value, String> {
     Ok(Value::Object(info))
 }
 
-pub fn history_query(input: &Fields) -> Result<Value, String> {
-    let mut conditions = vec!["connection_id = ?", "platform_channel_id = ?"];
-    let mut values = vec![
-        text_field(input, "connectionId")?,
-        text_field(input, "platformChannelId")?,
-    ];
-    if let Some(thread_key) = optional_text(input, "threadKey")? {
-        conditions.push("thread_key = ?");
-        values.push(thread_key);
-    }
-    if let Some(before) = optional_text(input, "before")?.filter(|text| !text.is_empty()) {
-        conditions.push("sent_at < ?");
-        values.push(before);
-    }
-    Ok(json!({ "conditions": conditions.join(" AND "), "values": values }))
-}
-
-pub fn trim_count(input: &Fields) -> Result<Value, String> {
-    let limit = number_field(input, "limit")?;
-    let sizes = list_field(input, "sizes")?
-        .iter()
-        .map(|size| {
-            size.as_f64()
-                .ok_or_else(|| "invalidField:sizes".to_string())
-        })
-        .collect::<Result<Vec<_>, _>>()?;
-    let mut total = sizes.iter().fold(0.0, |total, size| total + size);
-    let mut count = 0;
-    for size in sizes {
-        if total <= limit {
-            break;
-        }
-        total -= size;
-        count += 1;
-    }
-    Ok(Value::from(count))
-}
-
-pub fn saved_files(input: &Fields) -> Result<Value, String> {
-    let file_id = text_field(input, "fileId")?;
-    let path = text_field(input, "path")?;
-    let size = number_value(number_field(input, "size")?);
-    let mut found = false;
-    let mut files = list_field(input, "files")?.to_vec();
-    for file in files.iter_mut().filter_map(Value::as_object_mut) {
-        if file.get("id").and_then(Value::as_str) != Some(file_id) {
-            continue;
-        }
-        found = true;
-        file.insert("path".to_string(), Value::from(path));
-        file.insert("size".to_string(), size.clone());
-    }
-    Ok(if found {
-        Value::Array(files)
-    } else {
-        Value::Null
-    })
-}

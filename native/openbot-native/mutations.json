@@ -1593,54 +1593,6 @@
     ],
     "arguments": {}
   },
-  "providerHistoryStore.upsertProviderHistoryTurns": {
-    "kind": "INSERT",
-    "lines": [
-      "INSERT INTO provider_history_turns",
-      "           (session_id, turn_id, turn_status, turn_started_at, complete, imported, updated_at)",
-      "         VALUES (?, ?, ?, ?, ?, 0, ?)",
-      "         ON CONFLICT(session_id, turn_id) DO UPDATE SET",
-      "           turn_status = COALESCE(excluded.turn_status, provider_history_turns.turn_status),",
-      "           turn_started_at = COALESCE(excluded.turn_started_at, provider_history_turns.turn_started_at),",
-      "           complete = MAX(provider_history_turns.complete, excluded.complete),",
-      "           imported = provider_history_turns.imported,",
-      "           updated_at = excluded.updated_at",
-      "         WHERE provider_history_turns.turn_status IS NOT COALESCE(excluded.turn_status, provider_history_turns.turn_status)",
-      "            OR provider_history_turns.turn_started_at",
-      "                 IS NOT COALESCE(excluded.turn_started_at, provider_history_turns.turn_started_at)",
-      "            OR provider_history_turns.complete < excluded.complete"
-    ],
-    "arguments": {}
-  },
-  "providerHistoryStore.upsertProviderHistoryStaging": {
-    "kind": "INSERT",
-    "lines": [
-      "INSERT INTO provider_history_staging",
-      "           (session_id, turn_id, item_key, item_index, item_json, updated_at)",
-      "         VALUES (?, ?, ?, ?, ?, ?)",
-      "         ON CONFLICT(session_id, turn_id, item_key) DO UPDATE SET",
-      "           item_index = excluded.item_index,",
-      "           imported = CASE WHEN provider_history_staging.item_json = excluded.item_json",
-      "                           THEN provider_history_staging.imported ELSE 0 END,",
-      "           item_json = excluded.item_json,",
-      "           updated_at = excluded.updated_at"
-    ],
-    "arguments": {}
-  },
-  "providerHistoryStore.updateProviderHistoryTurns": {
-    "kind": "UPDATE",
-    "lines": ["UPDATE provider_history_turns SET imported = 0, updated_at = ? WHERE session_id = ? AND turn_id = ?"],
-    "arguments": {}
-  },
-  "providerHistoryStore.updateProviderHistoryImports": {
-    "kind": "UPDATE",
-    "lines": [
-      "UPDATE provider_history_imports",
-      "           SET cursor_json = ?, state = ?, updated_at = ?",
-      "           WHERE session_id = ?"
-    ],
-    "arguments": {}
-  },
   "providerHistoryStore.updateProviderHistoryImportsForMarkImportState": {
     "kind": "UPDATE",
     "lines": [
@@ -1674,20 +1626,6 @@
     "arguments": {
       "0": true
     }
-  },
-  "providerHistoryStore.deleteProviderHistoryStagingForCompactRows": {
-    "kind": "DELETE",
-    "lines": ["DELETE FROM provider_history_staging WHERE rowid = ?"],
-    "arguments": {}
-  },
-  "providerHistoryStore.insertProviderHistoryStaging": {
-    "kind": "INSERT",
-    "lines": [
-      "INSERT INTO provider_history_staging",
-      "       (rowid, session_id, turn_id, item_key, item_index, item_json, imported, updated_at)",
-      "     VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
-    ],
-    "arguments": {}
   },
   "providerSessions.updateProviderSessions": {
     "kind": "UPDATE",
@@ -1723,43 +1661,6 @@
     "lines": [
       "UPDATE projection_provider_sessions",
       "           SET model = ?, effort = ?, updated_at = ?, last_event_sequence = ? WHERE id = ?"
-    ],
-    "arguments": {}
-  },
-  "retentionPruner.deleteThreadActivities": {
-    "kind": "DELETE",
-    "lines": [
-      "DELETE FROM projection_thread_activities",
-      "         WHERE rowid IN (",
-      "           SELECT rowid FROM projection_thread_activities",
-      "           WHERE thread_id = ? AND last_event_sequence < ? AND created_at < ?",
-      "           LIMIT ?",
-      "         )"
-    ],
-    "arguments": {}
-  },
-  "retentionPruner.deleteSyncMessageChanges": {
-    "kind": "DELETE",
-    "lines": [
-      "DELETE FROM sync_message_changes",
-      "         WHERE sequence IN (",
-      "           SELECT sequence FROM sync_message_changes",
-      "           WHERE scope = ? AND owner_id = ?",
-      "           ORDER BY sequence DESC",
-      "           LIMIT ?",
-      "         )"
-    ],
-    "arguments": {}
-  },
-  "retentionPruner.deleteSyncMessageChangesForPruneSyncTombstones": {
-    "kind": "DELETE",
-    "lines": [
-      "DELETE FROM sync_message_changes",
-      "         WHERE sequence IN (",
-      "           SELECT sequence FROM sync_message_changes",
-      "           WHERE scope = ? AND owner_id = ? AND sequence < ? AND deleted = 1",
-      "           LIMIT ?",
-      "         )"
     ],
     "arguments": {}
   },

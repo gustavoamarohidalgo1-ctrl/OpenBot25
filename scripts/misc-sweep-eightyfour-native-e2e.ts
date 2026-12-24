@@ -2,9 +2,6 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { operations as mailboxStoreOps } from "../src/backend/mailbox-store-native";
-import { nativeAdapter } from "../src/backend/native-request";
-
-const threadEventCompactionOps = nativeAdapter("database/thread-event-compaction").api;
 
 const outDir = join(import.meta.dir, "..", ".openbot-build", "misc-sweep-eightyfour-native-e2e");
 mkdirSync(outDir, { recursive: true });
@@ -42,9 +39,6 @@ push(
   }),
   { selectedIndices: [2, 1] },
 );
-push(results, "batch-completion-record", threadEventCompactionOps.batchCompletionGuardNative({ reachedEnd: true }), {
-  recordCompletion: true,
-});
 
 const failed = results.filter((entry) => !entry.pass);
 const report = {

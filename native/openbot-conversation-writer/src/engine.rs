@@ -1,6 +1,7 @@
 mod current;
-mod history;
+pub mod history;
 mod maintenance;
+pub mod retention;
 
 use openbot_sql::{error_parts, js_json, js_text, sql_value};
 use rusqlite::{
@@ -274,16 +275,22 @@ struct ReplaceAgentsInput {
 }
 
 #[derive(Deserialize)]
+struct StageInput {
+    staged: String,
+    now: String,
+}
+
+#[derive(Deserialize)]
 #[serde(tag = "kind", content = "input", rename_all = "camelCase")]
 enum Command {
     PersistConversationChanges(ChangesInput),
     AppendConversationMessage(AppendInput),
     PersistStreamingMessage(StreamInput),
     WriteStreamUpdates(Vec<StreamInput>),
-    StageHistory(history::Stage),
+    StageHistory(StageInput),
     CompactHistory(i64),
     IndexMessages(usize),
-    PruneRetention(maintenance::Cursor),
+    PruneRetention(retention::Cursor),
     SaveSnapshot(current::Save),
     PersistConversation(SnapshotInput),
     UpsertProviderHistoryMessage(UpsertInput),
@@ -4040,6 +4047,27 @@ fn persist_with_mailbox(
     Ok(revision)
 }
 
+impl From<history::HistoryError> for String {
+    fn from(error: history::HistoryError) -> String {
+        match error {
+            history::HistoryError::Sql(error) => error_parts(&error).0,
+            history::HistoryError::Text(message) => message,
+        }
+    }
+}
+
+fn committed(
+    connection: &mut Connection,
+    work: impl FnOnce(&Transaction) -> Result<Value, history::HistoryError>,
+) -> Result<Value, String> {
+    let transaction = connection
+        .transaction_with_behavior(TransactionBehavior::Immediate)
+        .map_err(|error| error_parts(&error).0)?;
+    let result = work(&transaction)?;
+    transaction.commit().map_err(|error| error_parts(&error).0)?;
+    Ok(result)
+}
+
 fn maintained(result: rusqlite::Result<Value>) -> Result<Value, String> {
     result.map_err(|error| error_parts(&error).0)
 }
@@ -4065,13 +4093,18 @@ fn run(
         Command::WriteStreamUpdates(mut inputs) => {
             return stream_batch(connection, &mut inputs, state).map(Value::Array);
         }
-        Command::StageHistory(input) => return history::stage_history(connection, input),
-        Command::CompactHistory(after) => return history::compact_history(connection, after),
+        Command::StageHistory(StageInput { staged, now }) => {
+            let staged = history::Stage::parse(&staged)?;
+            return committed(connection, |tx| history::stage(tx, &staged, None, &now));
+        }
+        Command::CompactHistory(after) => {
+            return committed(connection, |tx| Ok(history::compact_batch(tx, after)?));
+        }
         Command::IndexMessages(limit) => {
             return maintained(maintenance::index_batch(connection, limit));
         }
         Command::PruneRetention(cursor) => {
-            return maintained(maintenance::prune_batch(connection, cursor));
+            return maintained(retention::prune_batch(connection, cursor));
         }
         Command::SaveSnapshot(input) => return current::save(connection, input),
         Command::ImportProviderHistoryMessages(input) => {

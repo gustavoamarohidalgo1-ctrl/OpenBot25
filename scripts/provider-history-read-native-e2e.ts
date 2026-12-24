@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { chmodSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { Effect } from "effect";
-import { readProviderHistoryStagedItemsInNativeProcess, readProviderHistoryStagedTurnPageInNativeProcess } from "../src/backend/database/provider-history-native";
-import type { ProviderHistoryNativeSource } from "../src/backend/database/provider-history-native-types";
 import {
-  compactedItemJson,
   type ProviderHistoryStagedTurnPage,
   type ProviderHistoryTurnCursor,
+  readStagedItemsInNativeProcess,
+  readStagedTurnsInNativeProcess,
 } from "../src/backend/database/provider-history-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
@@ -92,7 +92,11 @@ insertItem.run(
   "t-compact",
   "kc",
   0,
-  compactedItemJson(JSON.stringify({ type: "userMessage", text: "hidden" })),
+  JSON.stringify(
+    `sha256:${createHash("sha256")
+      .update(JSON.stringify({ type: "userMessage", text: "hidden" }))
+      .digest("hex")}`,
+  ),
   1,
   NOW,
 );
@@ -180,41 +184,38 @@ assert.deepEqual(
 
 database.close();
 
-const source: ProviderHistoryNativeSource = { databasePath: join(root, "openbot.db"), nativePath: BINARY };
+const source = { databasePath: join(root, "openbot.db"), nativePath: BINARY };
 
 assert.deepEqual(
-  await Effect.runPromise(readProviderHistoryStagedTurnPageInNativeProcess(source, SESSION)),
+  await Effect.runPromise(readStagedTurnsInNativeProcess(source, SESSION)),
   syncTurnsDefault,
   "the native turn page differs from the sync turn page",
 );
 assert.deepEqual(
-  await Effect.runPromise(readProviderHistoryStagedTurnPageInNativeProcess(source, SESSION, { limit: 2 })),
+  await Effect.runPromise(readStagedTurnsInNativeProcess(source, SESSION, { limit: 2 })),
   syncTurnsLimit2,
 );
 assert.deepEqual(
   await Effect.runPromise(
-    readProviderHistoryStagedTurnPageInNativeProcess(source, SESSION, { after: { startedAt: null, turnId: "t-old" } }),
+    readStagedTurnsInNativeProcess(source, SESSION, { after: { startedAt: null, turnId: "t-old" } }),
   ),
   syncTurnsAfterNull,
 );
 assert.deepEqual(
-  await Effect.runPromise(readProviderHistoryStagedTurnPageInNativeProcess(source, SESSION, { limit: 0 })),
+  await Effect.runPromise(readStagedTurnsInNativeProcess(source, SESSION, { limit: 0 })),
   syncTurnsLimit0,
 );
 assert.deepEqual(
-  await Effect.runPromise(readProviderHistoryStagedTurnPageInNativeProcess(source, SESSION, { limit: 9999 })),
+  await Effect.runPromise(readStagedTurnsInNativeProcess(source, SESSION, { limit: 9999 })),
   syncTurnsLimitHuge,
 );
-assert.deepEqual(
-  await Effect.runPromise(readProviderHistoryStagedTurnPageInNativeProcess(source, "no-such-session")),
-  syncTurnsMissing,
-);
+assert.deepEqual(await Effect.runPromise(readStagedTurnsInNativeProcess(source, "no-such-session")), syncTurnsMissing);
 
 const nativePages: ProviderHistoryStagedTurnPage[] = [];
 let nativeCursor: ProviderHistoryTurnCursor | undefined;
 for (;;) {
   const page = await Effect.runPromise(
-    readProviderHistoryStagedTurnPageInNativeProcess(source, SESSION, {
+    readStagedTurnsInNativeProcess(source, SESSION, {
       ...(nativeCursor === undefined ? {} : { after: nativeCursor }),
       limit: 2,
     }),
@@ -225,8 +226,8 @@ for (;;) {
 }
 assert.deepEqual(nativePages, syncPages, "the native cursor walk differs from the sync cursor walk");
 
-const nativeItems = async (input: Parameters<typeof readProviderHistoryStagedItemsInNativeProcess>[1]) =>
-  Effect.runPromise(readProviderHistoryStagedItemsInNativeProcess(source, input));
+const nativeItems = async (input: Parameters<typeof readStagedItemsInNativeProcess>[1]) =>
+  Effect.runPromise(readStagedItemsInNativeProcess(source, input));
 assert.deepEqual(await nativeItems({ sessionId: SESSION, turnId: TURN }), syncItemsDefault);
 assert.deepEqual(await nativeItems({ sessionId: SESSION, turnId: TURN, afterIndex: 1, limit: 2 }), syncItemsPage);
 assert.deepEqual(await nativeItems({ sessionId: SESSION, turnId: TURN, pendingOnly: true }), syncItemsPending);
@@ -240,7 +241,7 @@ assert.deepEqual(await nativeItems({ sessionId: "no-such-session", turnId: TURN 
 assert.deepEqual(await nativeItems({ sessionId: SESSION, turnId: "no-such-turn" }), syncItemsMissingTurn);
 
 const compactedNative = await Effect.runPromise(
-  Effect.result(readProviderHistoryStagedItemsInNativeProcess(source, { sessionId: SESSION, turnId: "t-compact" })),
+  Effect.result(readStagedItemsInNativeProcess(source, { sessionId: SESSION, turnId: "t-compact" })),
 );
 assert.equal(compactedNative._tag, "Failure", "a compacted item must fail in the native bridge");
 if (compactedNative._tag === "Failure") assert.equal(compactedNative.failure.message, compactedSyncMessage);
@@ -248,14 +249,12 @@ if (compactedNative._tag === "Failure") assert.equal(compactedNative.failure.mes
 const corruptPath = join(root, "corrupt.db");
 writeFileSync(corruptPath, "not a database");
 const corruptTurns = await Effect.runPromise(
-  Effect.result(
-    readProviderHistoryStagedTurnPageInNativeProcess({ databasePath: corruptPath, nativePath: BINARY }, SESSION),
-  ),
+  Effect.result(readStagedTurnsInNativeProcess({ databasePath: corruptPath, nativePath: BINARY }, SESSION)),
 );
 assert.equal(corruptTurns._tag, "Failure", "a corrupt database must fail closed for turns");
 const corruptItems = await Effect.runPromise(
   Effect.result(
-    readProviderHistoryStagedItemsInNativeProcess(
+    readStagedItemsInNativeProcess(
       { databasePath: corruptPath, nativePath: BINARY },
       { sessionId: SESSION, turnId: TURN },
     ),
@@ -264,16 +263,13 @@ const corruptItems = await Effect.runPromise(
 assert.equal(corruptItems._tag, "Failure", "a corrupt database must fail closed for items");
 const missingDb = await Effect.runPromise(
   Effect.result(
-    readProviderHistoryStagedTurnPageInNativeProcess(
-      { databasePath: join(root, "missing.db"), nativePath: BINARY },
-      SESSION,
-    ),
+    readStagedTurnsInNativeProcess({ databasePath: join(root, "missing.db"), nativePath: BINARY }, SESSION),
   ),
 );
 assert.equal(missingDb._tag, "Failure", "a missing database must fail in the native process");
 const missingBinary = await Effect.runPromise(
   Effect.result(
-    readProviderHistoryStagedItemsInNativeProcess(
+    readStagedItemsInNativeProcess(
       { databasePath: source.databasePath, nativePath: join(root, "no-such-binary") },
       { sessionId: SESSION, turnId: TURN },
     ),
@@ -287,7 +283,7 @@ chmodSync(sleeperPath, 0o755);
 const startedAt = Date.now();
 const killed = await Effect.runPromise(
   Effect.result(
-    readProviderHistoryStagedTurnPageInNativeProcess(
+    readStagedTurnsInNativeProcess(
       { databasePath: source.databasePath, nativePath: sleeperPath, deadlineMs: 150 },
       SESSION,
     ),

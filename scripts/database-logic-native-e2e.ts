@@ -384,46 +384,6 @@ check("mailboxProjection", () => {
   ]);
 });
 
-check("providerHistory", () => {
-  assert.equal(call<string | null>("providerHistoryCursorJson", { previous: null, hasCursor: false }), null);
-  assert.equal(call<string>("providerHistoryCursorJson", { previous: { a: 1 }, hasCursor: false }), '{"a":1}');
-  assert.equal(
-    call<string>("providerHistoryCompactedItemJson", { itemJson: "{}" }),
-    '"sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"',
-  );
-  const row = call<DynamicRecord>("providerHistoryImportRow", {
-    base: { sessionId: "s", threadId: "t", provider: "codex", externalSessionId: "e" },
-    cursorJson: '{"x":1}',
-    state: "active",
-    created: { createdAt: "c", updatedAt: "u" },
-  });
-  assert.deepEqual(row, {
-    sessionId: "s",
-    threadId: "t",
-    provider: "codex",
-    externalSessionId: "e",
-    cursor: { x: 1 },
-    state: "active",
-    createdAt: "c",
-    updatedAt: "u",
-  });
-  const invalid = call<{ readonly error?: string }>("providerHistoryImportRow", {
-    base: {},
-    cursorJson: null,
-    state: "bad",
-    created: {},
-  });
-  assert.equal(invalid.error, "Invalid provider history import state: bad");
-  const keys = call<readonly string[]>("providerHistoryStagingKeys", {
-    fragment: {
-      itemOffset: 3,
-      items: [{ id: "a", kind: "userMessage" }, { kind: "assistantMessage" }],
-    },
-    maxIndex: 1,
-  });
-  assert.deepEqual(keys, ["a", "assistantMessage:4"]);
-});
-
 check("conversationPrepared", () => {
   const append = call<DynamicRecord>("conversationAppendMeta", {
     commandId: null,

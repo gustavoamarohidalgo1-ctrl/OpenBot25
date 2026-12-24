@@ -2281,13 +2281,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "openbot-mcp-server-store"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
 name = "openbot-mcp-shapes"
 version = "0.1.0"
 dependencies = [
@@ -2388,13 +2381,6 @@ dependencies = [
 
 [[package]]
 name = "openbot-message-recipients"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
-name = "openbot-message-run-ids"
 version = "0.1.0"
 dependencies = [
  "serde_json",
@@ -2891,7 +2877,6 @@ name = "openbot-provider-history-store"
 version = "0.1.0"
 dependencies = [
  "openbot-protocol",
- "serde",
  "serde_json",
  "sha2",
 ]
@@ -3105,13 +3090,6 @@ dependencies = [
 
 [[package]]
 name = "openbot-result-text"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
-name = "openbot-retention-pruner"
 version = "0.1.0"
 dependencies = [
  "serde_json",
@@ -3453,6 +3431,7 @@ dependencies = [
  "openbot-conversation-queries",
  "openbot-host-sqlite",
  "openbot-provider-history-store",
+ "openbot-thread-message-fold",
  "regex",
  "serde",
  "serde_json",

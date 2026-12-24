@@ -2,9 +2,6 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { operations as mailboxStoreOps } from "../src/backend/mailbox-store-native";
-import { nativeAdapter } from "../src/backend/native-request";
-
-const threadEventCompactionOps = nativeAdapter("database/thread-event-compaction").api;
 
 const outDir = join(import.meta.dir, "..", ".openbot-build", "misc-sweep-seventythree-native-e2e");
 mkdirSync(outDir, { recursive: true });
@@ -29,17 +26,6 @@ function push(results: CaseResult[], name: string, native: unknown, expected: un
 
 const results: CaseResult[] = [];
 
-push(
-  results,
-  "compact-batch-restart-limit",
-  threadEventCompactionOps.compactBatchGuardNative({
-    threadFound: true,
-    earlierUnchanged: false,
-    restarts: 5,
-    maxRestarts: 3,
-  }),
-  { code: "restartLimit" },
-);
 push(
   results,
   "awaited-candidates",

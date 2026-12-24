@@ -11865,21 +11865,6 @@
     }
   },
   "database/provider-history-store": {
-    "compactedItemJsonNative": {
-      "op": "compactedItemJson",
-      "args": { "0": { "name": "itemJson", "type": { "text": true } } },
-      "result": { "text": "value" }
-    },
-    "isCompactedItemJsonNative": {
-      "op": "isCompactedItemJson",
-      "args": { "0": { "name": "itemJson", "type": { "text": true } } },
-      "result": { "boolean": "value" }
-    },
-    "boundedLimitNative": {
-      "op": "boundedLimit",
-      "args": { "0": { "name": "value", "type": { "number": true } } },
-      "result": { "number": "value" }
-    },
     "agentRowChangedNative": {
       "slots": {
         "0": { "hasStored": true },
@@ -11899,18 +11884,6 @@
       "result": { "boolean": "value" }
     },
     "distinctAggregateTypesSqlNative": { "op": "distinctAggregateTypesSql", "args": {}, "result": { "text": "sql" } },
-    "readStoredTurnMessagesNative": {
-      "op": "storedTurnMessages",
-      "fields": {
-        "turnId": { "text": true },
-        "identityIds": { "strings": true },
-        "importedIds": { "strings": true },
-        "decoded": { "inputs": true }
-      },
-      "pick": ["turnId", "identityIds", "importedIds", "decoded"],
-      "copy": ["identityIds", "importedIds", "decoded"],
-      "result": { "text": "value" }
-    },
     "pruneRosterSqlNative": {
       "op": "pruneRosterSql",
       "args": {},
@@ -11930,110 +11903,6 @@
       },
       "copy": ["storedIds", "keptIds"],
       "result": { "strings": "ids" }
-    },
-    "decodeStoredThreadItemNative": {
-      "op": "decodeStoredThreadItem",
-      "args": {
-        "0": { "name": "value", "type": { "input": true } },
-        "1": { "name": "decoded", "type": { "input": true } }
-      },
-      "result": { "record": "value" }
-    },
-    "mergeHistoryItem": {
-      "op": "mergeHistoryItem",
-      "args": {
-        "0": { "name": "previousOk", "type": { "boolean": true } },
-        "1": { "name": "previous", "type": { "nullable": { "record": true } } },
-        "2": { "name": "next", "type": { "record": true } }
-      },
-      "preflight": { "1": "isPlainJsonValue", "2": "isPlainJsonValue" },
-      "result": { "reply": { "mergeHistoryItemNative": true } }
-    }
-  },
-  "database/retention-pruner": {
-    "prunePlanNative": {
-      "op": "prunePlan",
-      "args": {
-        "0": { "name": "kind", "type": { "text": true } },
-        "1": { "name": "boundarySequence", "type": { "nullableNumber": true } }
-      },
-      "result": { "text": "value" }
-    },
-    "retentionOwnersSqlNative": {
-      "op": "ownersSql",
-      "args": {
-        "0": { "name": "scope", "type": { "choice": { "thread": true, "channel": true } } },
-        "1": { "name": "hasAfter", "type": { "boolean": true } }
-      },
-      "shape": { "sql": { "text": true }, "column": { "text": true } },
-      "result": { "record": "" }
-    }
-  },
-  "database/thread-event-compaction": {
-    "keptChanged": {
-      "op": "keptChanged",
-      "args": {
-        "0": { "name": "latest", "type": { "input": true } },
-        "1": { "name": "recordChanged", "type": { "input": true } },
-        "2": { "name": "messages", "type": { "input": true } }
-      },
-      "result": { "reply": { "keptChangedMessagesNative": true } }
-    },
-    "compactCurrentGuardNative": {
-      "op": "compactCurrentGuard",
-      "fields": { "currentPresent": { "boolean": true } },
-      "result": { "record": "value" }
-    },
-    "compactBatchGuardNative": {
-      "slots": {
-        "0": { "threadFound": true },
-        "1": { "earlierUnchanged": true },
-        "2": { "restarts": true },
-        "3": { "maxRestarts": true }
-      },
-      "op": "compactBatchGuard",
-      "fields": {
-        "threadFound": { "boolean": true },
-        "earlierUnchanged": { "boolean": true },
-        "restarts": { "number": true },
-        "maxRestarts": { "number": true }
-      },
-      "result": { "record": "value" }
-    },
-    "batchLimitNative": {
-      "slots": {
-        "0": { "events": true },
-        "1": { "bytes": true },
-        "2": { "elapsedMs": true },
-        "3": { "batchEvents": true },
-        "4": { "batchBytes": true },
-        "5": { "batchMilliseconds": true }
-      },
-      "op": "batchLimit",
-      "fields": {
-        "events": { "number": true },
-        "bytes": { "number": true },
-        "elapsedMs": { "number": true },
-        "batchEvents": { "number": true },
-        "batchBytes": { "number": true },
-        "batchMilliseconds": { "number": true }
-      },
-      "result": { "record": "value" }
-    },
-    "compactRowDecisionNative": {
-      "op": "compactRowDecision",
-      "fields": {
-        "eventTypeIsConversationUpdated": { "boolean": true },
-        "generatedCommandMatches": { "boolean": true },
-        "hasRecord": { "boolean": true },
-        "branchIsChanges": { "boolean": true }
-      },
-      "result": { "record": "value" }
-    },
-    "batchCompletionGuardNative": {
-      "op": "batchCompletionGuard",
-      "fields": { "reachedEnd": { "boolean": true } },
-      "result": { "record": "value" }
     }
   },
   "database/thread-message-fold": {
@@ -14260,35 +14129,6 @@
       "result": { "text": "value" }
     }
   },
-  "mcp-server-store": {
-    "isStringListNative": {
-      "slots": {
-        "0": { "isStringValue": true },
-        "1": { "parseOk": true },
-        "2": { "items": true },
-        "3": { "expected": true }
-      },
-      "op": "isStringList",
-      "fields": {
-        "isStringValue": { "boolean": true },
-        "parseOk": { "boolean": true },
-        "items": { "strings": true },
-        "expected": { "strings": true }
-      },
-      "copy": ["items", "expected"],
-      "result": { "boolean": "value" }
-    },
-    "catalogNpxRowNative": {
-      "op": "catalogNpxRow",
-      "args": {
-        "0": { "name": "row", "type": { "schema": { "record": true } } },
-        "1": { "name": "name", "type": { "schema": { "text": true } } },
-        "2": { "name": "args", "type": { "schema": { "readonlyList": { "text": true } } } }
-      },
-      "result": { "boolean": "matches" },
-      "preflight": { "0": "finiteNumbers" }
-    }
-  },
   "mcp-shapes": {
     "agentServers": {
       "op": "agentServers",
@@ -14568,22 +14408,6 @@
       "op": "committedChanges",
       "input": { "named": { "CommittedChangesPrep": true } },
       "result": { "reply": { "memoryChanges": true } }
-    }
-  },
-  "message-run-ids": {
-    "untakenRunIdNative": {
-      "op": "untaken",
-      "args": {
-        "0": { "name": "id", "type": { "text": true } },
-        "1": { "name": "taken", "type": { "strings": true } }
-      },
-      "copy": ["taken"],
-      "result": { "nullableText": "value" }
-    },
-    "runIdOriginsNative": {
-      "op": "origins",
-      "args": { "0": { "name": "id", "type": { "text": true } } },
-      "result": { "strings": "ids" }
     }
   },
   "messaging/discord/discord-events": {
@@ -16825,22 +16649,6 @@
         "isNoUpdate": { "boolean": true }
       },
       "result": { "text": "value" }
-    },
-    "importResumeKeyNative": {
-      "slots": {
-        "0": { "stateComplete": true },
-        "1": { "waiting": true },
-        "2": { "sessionId": true },
-        "3": { "createdAt": true }
-      },
-      "op": "importResumeKey",
-      "fields": {
-        "stateComplete": { "boolean": true },
-        "waiting": { "boolean": true },
-        "sessionId": { "text": true },
-        "createdAt": { "text": true }
-      },
-      "result": { "nullableText": "value" }
     }
   },
   "provider-history-page": {

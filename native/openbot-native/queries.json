@@ -1409,95 +1409,10 @@
     ],
     "arguments": {}
   },
-  "providerHistoryStore.stageProviderHistoryFragmentProviderHistoryStaging": {
-    "lines": [
-      "SELECT MAX(item_index) AS max_item_index FROM provider_history_staging",
-      "             WHERE session_id = ? AND turn_id = ?"
-    ],
-    "arguments": {}
-  },
-  "providerHistoryStore.stageProviderHistoryFragmentProviderHistoryStaging2": {
-    "lines": [
-      "SELECT item_index, item_json FROM provider_history_staging",
-      "         WHERE session_id = ? AND turn_id = ? AND item_key = ?"
-    ],
-    "arguments": {}
-  },
-  "providerHistoryStore.readStagedTurnPage": {
-    "lines": [
-      "SELECT session_id, turn_id, turn_status, turn_started_at, complete, imported, updated_at",
-      "           FROM provider_history_turns",
-      "           WHERE @{0}",
-      "           ORDER BY CASE WHEN turn_started_at IS NULL THEN 1 ELSE 0 END,",
-      "                    turn_started_at DESC,",
-      "                    turn_id DESC",
-      "           LIMIT ?"
-    ],
-    "arguments": {
-      "0": true
-    }
-  },
-  "providerHistoryStore.readStagedItems": {
-    "lines": [
-      "SELECT session_id, turn_id, item_key, item_index, item_json, imported, updated_at",
-      "           FROM provider_history_staging WHERE session_id = ? AND turn_id = ? AND item_index > ?@{0}",
-      "           ORDER BY turn_id, item_index, item_key LIMIT ?"
-    ],
-    "arguments": {
-      "0": true
-    }
-  },
-  "providerHistoryStore.compactImportedTurn": {
-    "lines": [
-      "SELECT s.rowid AS row_id, s.item_json FROM provider_history_staging s",
-      "             JOIN provider_history_turns t ON t.session_id = s.session_id AND t.turn_id = s.turn_id",
-      "             JOIN provider_history_imports i ON i.session_id = s.session_id",
-      "             WHERE s.session_id = ? AND s.turn_id = ? AND s.imported = 1 AND NOT @{0}",
-      "               AND t.complete = 1 AND t.imported = 1 AND i.provider IN @{1}"
-    ],
-    "arguments": {
-      "0": true,
-      "1": true
-    }
-  },
-  "providerHistoryStore.compactImportedItems": {
-    "lines": [
-      "SELECT s.rowid AS row_id, s.item_json FROM provider_history_staging s",
-      "         CROSS JOIN provider_history_turns t ON t.session_id = s.session_id AND t.turn_id = s.turn_id",
-      "         CROSS JOIN provider_history_imports i ON i.session_id = s.session_id",
-      "         WHERE s.rowid > ? AND s.imported = 1 AND NOT @{0}",
-      "           AND t.complete = 1 AND t.imported = 1 AND i.provider IN @{1}",
-      "         ORDER BY s.rowid"
-    ],
-    "arguments": {
-      "0": true,
-      "1": true
-    }
-  },
-  "providerHistoryStore.hasCompactedItems": {
-    "lines": [
-      "SELECT 1 AS found FROM provider_history_staging",
-      "             WHERE session_id = ? AND turn_id = ? AND @{0} LIMIT 1"
-    ],
-    "arguments": {
-      "0": true
-    }
-  },
   "providerHistoryStore.readImport": {
     "lines": [
       "SELECT session_id, thread_id, provider, external_session_id, cursor_json, state, created_at, updated_at",
       "           FROM provider_history_imports WHERE session_id = ?"
-    ],
-    "arguments": {}
-  },
-  "providerHistoryStore.hasCompactionSchema": {
-    "lines": ["SELECT 1 AS found FROM schema_migrations WHERE version = ?"],
-    "arguments": {}
-  },
-  "providerHistoryStore.compactRows": {
-    "lines": [
-      "SELECT session_id, turn_id, item_key, item_index, imported, updated_at",
-      "     FROM provider_history_staging WHERE rowid = ?"
     ],
     "arguments": {}
   },
@@ -1535,24 +1450,6 @@
       "           FROM projection_provider_sessions session",
       "           JOIN projection_threads thread ON thread.thread_id = session.thread_id",
       "           WHERE thread.agent_id = ? AND session.state = 'active'"
-    ],
-    "arguments": {}
-  },
-  "retentionPruner.pruneThreadActivities": {
-    "lines": [
-      "SELECT last_event_sequence FROM projection_thread_activities",
-      "         WHERE thread_id = ?",
-      "         ORDER BY last_event_sequence DESC",
-      "         LIMIT 1 OFFSET ?"
-    ],
-    "arguments": {}
-  },
-  "retentionPruner.pruneSyncTombstones": {
-    "lines": [
-      "SELECT sequence FROM sync_message_changes",
-      "         WHERE scope = ? AND owner_id = ?",
-      "         ORDER BY sequence DESC",
-      "         LIMIT 1 OFFSET ?"
     ],
     "arguments": {}
   },
@@ -3030,6 +2927,15 @@
     "arguments": {
       "0": true
     }
+  },
+  "providerHistoryImport.storedTurnReport": {
+    "lines": [
+      "SELECT 1 AS found FROM projection_thread_messages",
+      "       WHERE thread_id = ? AND turn_id = ? AND author = 'assistant'",
+      "         AND (item_type = 'question_prompt' OR json_array_length(message_json, '$.attachments') > 0)",
+      "       LIMIT 1"
+    ],
+    "arguments": {}
   },
   "providerHistoryImport.turnNarrationId": {
     "lines": [

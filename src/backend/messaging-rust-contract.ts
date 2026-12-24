@@ -78,16 +78,4 @@ export interface MessagingRulesContract {
     input: { firstSequence: number; olderCount: number; oldestAt: string | null };
     output: DirectConversationPage["pageInfo"];
   };
-  historyQuery: {
-    input: { connectionId: string; platformChannelId: string; threadKey: string | null; before: string | null };
-    output: { conditions: string; values: string[] };
-  };
-  trimCount: {
-    input: { sizes: number[]; limit: number };
-    output: number;
-  };
-  savedFiles: {
-    input: { files: InboundFile[]; fileId: string; path: string; size: number };
-    output: InboundFile[] | null;
-  };
 }

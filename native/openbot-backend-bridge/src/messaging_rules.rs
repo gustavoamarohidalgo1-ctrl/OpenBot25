@@ -24,9 +24,6 @@ pub fn run(request: Value) -> Result<Value, String> {
         "messagingRules.reconnectRoute" => links::reconnect_route(input)?,
         "messagingRules.directMessageProblem" => storage::direct_message_problem(input)?,
         "messagingRules.directPageInfo" => storage::direct_page_info(input)?,
-        "messagingRules.historyQuery" => storage::history_query(input)?,
-        "messagingRules.trimCount" => storage::trim_count(input)?,
-        "messagingRules.savedFiles" => storage::saved_files(input)?,
         _ => return Err("unknownOperation".to_string()),
     };
     Ok(reply(value))

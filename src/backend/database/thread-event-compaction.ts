@@ -1,14 +1,30 @@
-// biome-ignore-all format assist/source/organizeImports: compact token layout
-import type{SupersededUpdates,ThreadEventCompactionBatch,ThreadEventCompactionOptions,ThreadProgress}from"./thread-event-compaction-types";export type{ ThreadEventCompactionBatch }from"./thread-event-compaction-types";import type{DatabaseSync}from"node:sqlite";import type{DynamicRecord}from"@openbot/contracts/runtime-values";import { nativeAdapter, requireTruthyNative } from "../native-request";import{CONVERSATION_UPDATED,GENERATED_UPDATE_COMMAND}from"./conversation-writer";import{type DatabaseCore,deleteReceiptsOf}from"./database-core";import{databaseRow,objectValue,requiredNumberColumn,requiredStringColumn}from"./database-rows";import{prepareMutation}from"./mutation";import{readQuery,readSql}from"./read-query";import{withTransaction}from"./sqlite-transaction";import{ThreadMessageFold,threadEventMessages}from"./thread-message-fold";const callNative = nativeAdapter("database/thread-event-compaction"); const D = 256;const E=1000;const F=4*1024*1024;const G=25;const H=3;const I=5*60*60*1000;const J=():SupersededUpdates=>({ lastUpdate: [], openItems: [] });export class ThreadEventCompaction{readonly#f:DatabaseCore;#c:ThreadProgress|null=null;#b="";constructor(a:ThreadEventCompactionOptions){this.#f=a.core;}compactNext():ThreadEventCompactionBatch{const g=this.#f.connection;const h:ThreadEventCompactionBatch={done:false,events:0,rewritten:0,deleted:0,bytesBefore:0,bytesAfter:0,completedThread:false,failedThread:null};const i=this.#c??this.#d(g);if(!i){this.#b="";return{...h,done:true};}this.#c=i;try{return withTransaction(g,()=>this.#e(g,i));}catch(a){this.#c=null;return{...h,failedThread:a instanceof Error?a.name:typeof a};}}#d(a:DatabaseSync):ThreadProgress|null{const c=Date.now();const e=readQuery(a,"threadEventCompaction.startNextThread").row(this.#b,new Date(c-I).toISOString(),new Date(c).toISOString(),E);if(!e)return null;const f=requiredStringColumn(e,"thread_id");this.#b=f;const g=M(a,f);return{threadId:f,cutoff:g,fold:new ThreadMessageFold(requiredStringColumn(e,"agent_id"),f),through:0,count:0,sequenceSum:0,lastSequence:g,deletedMessages:N(a,f),restarts:0,updates:J()};}#e(p:DatabaseSync,q:ThreadProgress):ThreadEventCompactionBatch{const r=performance.now();const s:ThreadEventCompactionBatch={done:false,events:0,rewritten:0,deleted:0,bytesBefore:0,bytesAfter:0,completedThread:false,failedThread:null};const t=readQuery(p,"threadEventCompaction.compactBatch").row(q.threadId);if (!t) {
-        this.#c = null;
-        return s;
-    } if (!this.#a(p, q)) {
-        if (q.restarts >= H) {
-            this.#c = null;
-            return { ...s, failedThread: "RestartLimit" };
-        }const a=M(p,q.threadId);Object.assign(q,{cutoff:a,fold:new ThreadMessageFold(requiredStringColumn(t,"agent_id"),q.threadId),through:0,count:0,sequenceSum:0,lastSequence:a,deletedMessages:N(p,q.threadId),restarts:q.restarts+1,updates:J()});}const v=p.prepare(readSql("threadEventCompaction.compactBatchOrchestrationEvents"));const w:Array<{row:DynamicRecord;payload:string;}>=[];const x:number[]=[];let y=0;let z=true;for(const o of v.iterate(q.threadId,q.through,q.cutoff)){if (s.events >= D || y >= F || (s.events > 0 && performance.now() - r >= G)) {
-            z = false;
-            break;
-        }const e=databaseRow(o);if(!e)continue;const f=requiredNumberColumn(e,"sequence");const g=requiredStringColumn(e,"payload_json");y+=g.length;s.events+=1;const h=objectValue(JSON.parse(g));const i=threadEventMessages(h);const j=q.fold.branchOf(i);const l = requiredStringColumn(e,"event_type")===CONVERSATION_UPDATED&&GENERATED_UPDATE_COMMAND.test(requiredStringColumn(e,"command_id"));let m=i;if (h !== null && j === "changes"){const c = callNative.required.keptChanged(q.fold.latest, h.changedMessages ?? null, { ...i, snapshot: undefined });if(c){const a={...h,changedMessages:c};const b=JSON.stringify(a);w.push({row:e,payload:b});s.bytesBefore+=Buffer.byteLength(g);s.bytesAfter+=Buffer.byteLength(b);m=threadEventMessages(a);}}const { done, ...updates } = requireTruthyNative(callNative.decode("trackSupersededNative", { op: "trackSuperseded", ...q.updates, latestMessages: q.fold.latest?.messages ?? [], sequence: f, branch: j, deletable: l, messages: { ...m, snapshot: undefined, activeTurnIdPresent: m.activeTurnId !== undefined } }));
-        q.updates = updates;
-        x.push(...done);q.fold.apply(f,i);q.through=f;q.count+=1;q.sequenceSum+=f;}const A=prepareMutation(p,"conversationWriter.deleteOrchestrationEvents");const B=prepareMutation(p,"threadEventCompaction.insertOrchestrationEvents");for(const{row:a,payload:b}of w){A.run(requiredNumberColumn(a,"sequence"));B.run(requiredNumberColumn(a,"sequence"),requiredStringColumn(a,"event_id"),requiredStringColumn(a,"command_id"),requiredStringColumn(a,"aggregate_type"),requiredStringColumn(a,"aggregate_id"),requiredStringColumn(a,"event_type"),requiredStringColumn(a,"occurred_at"),b);}s.rewritten=w.length;s.deleted=K(p,q,x);q.lastSequence=M(p,q.threadId);q.deletedMessages=N(p,q.threadId);if (z){prepareMutation(p,"threadEventCompaction.upsertThreadEventCompaction").run(q.threadId,q.cutoff,new Date().toISOString());this.#c=null;s.completedThread=true;}return s;}#a(b:DatabaseSync,c:ThreadProgress):boolean{if(N(b,c.threadId)!==c.deletedMessages)return false;if(M(b,c.threadId)===c.lastSequence)return true;const d=readQuery(b,"threadEventCompaction.earlierEventsUnchanged").row(c.threadId,c.through);return d!==null&&requiredNumberColumn(d,"events")===c.count&&requiredNumberColumn(d,"sequences")===c.sequenceSum;}}function K(c:DatabaseSync,d:ThreadProgress,e:readonly number[]):number{const f=prepareMutation(c,"threadEventCompaction.deleteOrchestrationEvents");const g=prepareMutation(c,"threadEventCompaction.deleteThreadActivities");const h:string[]=[];for(const b of e){const a=databaseRow(f.get(b,d.threadId,CONVERSATION_UPDATED));if(!a)continue;h.push(requiredStringColumn(a,"command_id"));g.run(d.threadId,b);d.count-=1;d.sequenceSum-=b;}deleteReceiptsOf(c,h);return h.length;}function M(a:DatabaseSync,b:string):number{const c=readQuery(a,"threadEventCompaction.threadLastSequence").row(b);return c?requiredNumberColumn(c,"last"):0;}function N(a:DatabaseSync,b:string):number{const c=readQuery(a,"threadEventCompaction.deletedMessageCount").row(b);return c?requiredNumberColumn(c,"deleted"):0;}
+import type { DatabaseSync } from "node:sqlite";
+import type { NativeRecord } from "../native-protocol-types";
+import { databaseMethods } from "../rust-stores";
+
+export type ThreadEventCompactionBatch = NativeRecord<"ThreadEventCompactionBatch">;
+
+interface CompactionRows {
+  compactThreadEvents(run: number | null): { run: number; batch: ThreadEventCompactionBatch };
+  endThreadEventCompaction(run: number): void;
+}
+
+export class ThreadEventCompaction {
+  readonly #rows: CompactionRows;
+  #run: number | null = null;
+
+  constructor(owner: { readonly connection: DatabaseSync }) {
+    this.#rows = databaseMethods("history", owner);
+  }
+
+  compactNext(): ThreadEventCompactionBatch {
+    const { run, batch } = this.#rows.compactThreadEvents(this.#run);
+    this.#run = run;
+    return batch;
+  }
+
+  end(): void {
+    if (this.#run !== null) this.#rows.endThreadEventCompaction(this.#run);
+    this.#run = null;
+  }
+}

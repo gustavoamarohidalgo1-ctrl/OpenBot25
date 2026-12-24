@@ -7,9 +7,10 @@ import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { isConversationUiBlock } from "@openbot/contracts/ui-blocks";
 import { sourceTextByKey } from "@openbot/i18n/source";
 import koffi from "koffi";
+import { currentConversationMessagesJson } from "./database/legacy-conversation-message";
 import { noteCommits } from "./database/sqlite-transaction";
 import { cachedStatement } from "./database/statement-cache";
-import { nativeLibraryPaths } from "./native-request";
+import { attemptNative, nativeLibraryPaths, requireNative } from "./native-request";
 import { timeZoneOffsetsJson } from "./time-zone-offsets";
 
 interface StoreFailure {
@@ -84,6 +85,7 @@ export function openStoreDatabase(path: string, options?: DatabaseSyncOptions): 
     db.function("openbot_is_ui_block", { directOnly: true }, (block) =>
       Number(isConversationUiBlock(JSON.parse(String(block)))),
     );
+    db.function("openbot_current_messages", { directOnly: true }, currentConversationMessagesJson);
     return db;
   } catch (error) {
     db.close();
@@ -118,7 +120,9 @@ function methods<Methods extends object>(
   return new Proxy<Methods>(Object.create(null), {
     get(_target, name) {
       if (typeof name !== "string" || name === "then") return undefined;
-      const method = known.get(name) ?? ((...input) => call(name, argumentsJson([...first, ...input])));
+      const method =
+        known.get(name) ??
+        ((...input) => call(name, requireNative(attemptNative(() => argumentsJson([...first, ...input])))));
       known.set(name, method);
       return method;
     },

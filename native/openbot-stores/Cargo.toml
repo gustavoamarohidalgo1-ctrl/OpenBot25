@@ -14,6 +14,7 @@ getrandom = "0.4"
 indexmap = { version = "2", features = ["serde"] }
 openbot-conversation-queries = { path = "../openbot-conversation-queries" }
 openbot-provider-history-store = { path = "../openbot-provider-history-store" }
+openbot-thread-message-fold = { path = "../openbot-thread-message-fold" }
 regex = "1"
 rusqlite = { package = "openbot-host-sqlite", path = "../openbot-host-sqlite" }
 serde = { version = "1", features = ["derive"] }

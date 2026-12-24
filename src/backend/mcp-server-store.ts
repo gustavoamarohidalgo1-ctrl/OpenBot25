@@ -1,10 +1,127 @@
-// biome-ignore-all format assist/source/organizeImports: compact token layout
-import{INPUT_LIMITS}from"@openbot/contracts/input-limits";import*as n0 from"@openbot/contracts/ipc";import{type DynamicRecord,isString}from"@openbot/contracts/runtime-values";import{sourceText}from"@openbot/i18n/source";import{createOpenBotLogger,type Logger}from"@openbot/logging";import{databaseRow,requiredNumberColumn,requiredStringColumn}from"./database/database-rows";import{prepareMutation}from"./database/mutation";import{readQuery,readSql}from"./database/read-query";import{withTransaction}from"./database/sqlite-transaction";import{registerMcpSecretValues}from"./mcp-redaction";import{catalogNpxRowNative,mcpServerReadNative}from"./mcp-server-store-native";import type{ReportRow,StoredServer}from"./mcp-server-store-types";import type { NativeRecord } from "./native-protocol-types";import type{OpenBotDatabase}from"./openbot-database";export class McpServerError extends Error{}const j:ReadonlyArray<{name:string;remoteUrl:string;url:string;}>=[{name:"canva",remoteUrl:"https://mcp.canva.com/mcp",url:"https://mcp.canva.com/mcp"},{name:"linear",remoteUrl:"https://mcp.linear.app/sse",url:"https://mcp.linear.app/mcp"},{name:"notion",remoteUrl:"https://mcp.notion.com/mcp",url:"https://mcp.notion.com/mcp"},{name:"figma",remoteUrl:"https://mcp.figma.com/mcp",url:"https://mcp.figma.com/mcp"},{name:"sentry",remoteUrl:"https://mcp.sentry.dev/mcp",url:"https://mcp.sentry.dev/mcp"},{name:"stripe",remoteUrl:"https://mcp.stripe.com",url:"https://mcp.stripe.com"}];const k=(a:string):string[]=>["-y","mcp-remote@latest",a];export{l as CATALOG_PIN_MOVES};const l:ReadonlyArray<NativeRecord<"CatalogPinMoves">>=[{name:"apple-apps",earlier:[["-y","mcp-icloud@2.1.3"]],current:["-y","mcp-icloud@2.1.4"]}];const m = catalogNpxRowNative;export class McpServerStore{private readonly reported=new Set<string>();constructor(private readonly database:OpenBotDatabase,private readonly logger:Pick<Logger,"warn">=createOpenBotLogger("mcp-server-store")){}list():n0.McpServerConfig[]{return readQuery(this.database.connection,"mcpServerStore.list").rows().flatMap(a=>readServer(a,this.report)?.config??[]);}listEnabled():n0.McpServerConfig[]{return this.list().filter(a=>a.enabled);}get(a:string):n0.McpServerConfig|null{return this.read(a)?.config??null;}save(c:n0.McpServerConfig,d=new Date().toISOString()):n0.McpServerConfig{const e=n0.normalizeMcpConfig(c);const f=n0.mcpConfigErrors(e);const g=f.name??f.command??f.url??f.headers;if(g)throw new McpServerError(g);if(!n0.isMcpServerConfig(e))throw new McpServerError(sourceText("error.backend.mcpServerInvalid"));const h=this.database.connection;return withTransaction(h,()=>{const a=e.id?this.get(e.id):null;if(e.id&&!a)throw new McpServerError(sourceText("error.backend.mcpServerGone"));if(!a&&this.count()>=INPUT_LIMITS.mcpServers)throw new McpServerError(sourceText("error.backend.mcpServerLimit",{limit:INPUT_LIMITS.mcpServers}));if(this.nameTaken(e.name,a?.id??null))throw new McpServerError(sourceText("error.backend.mcpServerNameTaken",{name:e.name}));const b:n0.McpServerConfig={...e,id:a?.id||n0.createMcpServerId()};prepareMutation(h,"mcpServerStore.upsertMcpServers").run(b.id,b.name,b.transport,b.enabled?1:0,b.command,JSON.stringify(b.args),JSON.stringify(b.env),JSON.stringify(b.envPassthrough),b.workingDirectory,b.url,JSON.stringify(b.headers),a?this.positionOf(b.id):this.nextPosition(),d,d);return b;});}remove(a:string):void{prepareMutation(this.database.connection,"mcpServerStore.deleteMcpServers").run(a);}setEnabled(a:string,b:boolean,c=new Date().toISOString()):n0.McpServerConfig{const d=this.read(a);if(!d)throw new McpServerError(sourceText("error.backend.mcpServerGone"));const e=d.config;if(b&&d.unreadable.length>0)return this.save({...e,enabled:b},c);prepareMutation(this.database.connection,"mcpServerStore.updateMcpServers").run(b?1:0,c,a);return{...e,enabled:b};}migrateCatalogRows(g=new Date().toISOString()):number{const h=this.database.connection;let i=0;return withTransaction(h,()=>{const f=readQuery(h,"mcpServerStore.migrateCatalogRows").rows();for(const e of f){const c=l.find(b=>b.earlier.some(a=>m(e,b.name,a)));if(c){prepareMutation(h,"mcpServerStore.updateMcpServersForMigrateCatalogRows").run(JSON.stringify(c.current),g,requiredStringColumn(e,"mcp_server_id"));i+=1;continue;}const d=j.find(a=>m(e,a.name,k(a.remoteUrl)));if(!d)continue;prepareMutation(h,"mcpServerStore.switchServerToHttp").run(d.url,g,requiredStringColumn(e,"mcp_server_id"));i+=1;}return i;});}private read(a:string):StoredServer|null{const b=readQuery(this.database.connection,"mcpServerStore.read").row(a);return b?readServer(b,this.report):null;}private readonly report:ReportRow=(a,b,c)=>{const d=isString(a.mcp_server_id)?a.mcp_server_id:null;const e=`${d}\u0000${c}`;if(this.reported.has(e))return;this.reported.add(e);this.logger.warn(b,{mcpServerId:d,reason:c});};private count():number{const a=readQuery(this.database.connection,"mcpServerStore.count").row();return a?requiredNumberColumn(a,"count"):0;}private nameTaken(a:string,b:string|null):boolean{if(n0.isReservedMcpServerName(a))return true;const c=this.database.connection.prepare(readSql("mcpServerStore.nameTaken")).get(a,b);return databaseRow(c)!==null;}private positionOf(a:string):number{const b=readQuery(this.database.connection,"mcpServerStore.positionOf").row(a);return b?requiredNumberColumn(b,"position"):this.nextPosition();}private nextPosition():number{const a=readQuery(this.database.connection,"mcpServerStore.nextPosition").row();return a?requiredNumberColumn(a,"position"):0;}}export function readServer(a:DynamicRecord,b:ReportRow):StoredServer|null{const c = mcpServerReadNative(a);
-    if (!c) {
-        b(a, "An MCP server row cannot be read, so it is skipped.", "required columns");
-        return null;
+import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import {
+  createMcpServerId,
+  isMcpServerConfig,
+  isReservedMcpServerName,
+  type McpServerConfig,
+  mcpConfigErrors,
+  normalizeMcpConfig,
+} from "@openbot/contracts/ipc";
+import { type DynamicRecord, isString } from "@openbot/contracts/runtime-values";
+import { sourceText } from "@openbot/i18n/source";
+import { createOpenBotLogger, type Logger } from "@openbot/logging";
+import { readQuery } from "./database/read-query";
+import { registerMcpSecretValues } from "./mcp-redaction";
+import { mcpServerReadNative } from "./mcp-server-store-native";
+import type { NativeRecord } from "./native-protocol-types";
+import type { OpenBotDatabase } from "./openbot-database";
+import { databaseMethods, isStoreRefusal } from "./rust-stores";
+
+export type StoredServer = NativeRecord<"StoredServer", [McpServerConfig]>;
+type ReportRow = (row: DynamicRecord, message: string, reason: string) => void;
+
+export class McpServerError extends Error {}
+
+interface ServerRows {
+  save(input: {
+    server: McpServerConfig;
+    lists: string[];
+    isNew: boolean;
+    nameReserved: boolean;
+    limit: number;
+    now: string;
+  }): void;
+  remove(id: string): void;
+  setEnabled(id: string, enabled: boolean, now: string): void;
+  migrateCatalogRows(now: string): number;
+}
+
+const gone = () => new McpServerError(sourceText("error.backend.mcpServerGone"));
+
+export class McpServerStore {
+  readonly #rows: ServerRows;
+  readonly #reported = new Set<string>();
+
+  constructor(
+    private readonly database: OpenBotDatabase,
+    private readonly logger: Pick<Logger, "warn"> = createOpenBotLogger("mcp-server-store"),
+  ) {
+    this.#rows = databaseMethods("history.mcpServers", database);
+  }
+
+  list(): McpServerConfig[] {
+    const rows = readQuery(this.database.connection, "mcpServerStore.list").rows();
+    return rows.flatMap((row) => readServer(row, this.#report)?.config ?? []);
+  }
+
+  listEnabled(): McpServerConfig[] {
+    return this.list().filter((server) => server.enabled);
+  }
+
+  get(id: string): McpServerConfig | null {
+    return this.#read(id)?.config ?? null;
+  }
+
+  save(config: McpServerConfig, now = new Date().toISOString()): McpServerConfig {
+    const server = normalizeMcpConfig(config);
+    const errors = mcpConfigErrors(server);
+    const invalid = errors.name ?? errors.command ?? errors.url ?? errors.headers;
+    if (invalid) throw new McpServerError(invalid);
+    if (!isMcpServerConfig(server)) throw new McpServerError(sourceText("error.backend.mcpServerInvalid"));
+    const isNew = !server.id;
+    if (!isNew && !this.get(server.id)) throw gone();
+    const saved = { ...server, id: server.id || createMcpServerId() };
+    const lists = [saved.args, saved.env, saved.envPassthrough, saved.headers].map((list) => JSON.stringify(list));
+    const nameReserved = isReservedMcpServerName(saved.name);
+    try {
+      this.#rows.save({ server: saved, lists, isNew, nameReserved, limit: INPUT_LIMITS.mcpServers, now });
+    } catch (error) {
+      throw isStoreRefusal(error, "mcpServer") ? new McpServerError(error.message) : error;
     }
-    if (c.unreadable.length > 0)
-        b(a, "An MCP server row has columns that cannot be read, so it is turned off.", c.unreadable.join(", "));
-    registerMcpSecretValues(c.config);
-    return c;}
+    return saved;
+  }
+
+  remove(id: string): void {
+    this.#rows.remove(id);
+  }
+
+  setEnabled(id: string, enabled: boolean, now = new Date().toISOString()): McpServerConfig {
+    const stored = this.#read(id);
+    if (!stored) throw gone();
+    const server = { ...stored.config, enabled };
+    if (enabled && stored.unreadable.length > 0) return this.save(server, now);
+    this.#rows.setEnabled(id, enabled, now);
+    return server;
+  }
+
+  migrateCatalogRows(now = new Date().toISOString()): number {
+    return this.#rows.migrateCatalogRows(now);
+  }
+
+  #read(id: string): StoredServer | null {
+    const row = readQuery(this.database.connection, "mcpServerStore.read").row(id);
+    return row ? readServer(row, this.#report) : null;
+  }
+
+  readonly #report: ReportRow = (row, message, reason) => {
+    const mcpServerId = isString(row.mcp_server_id) ? row.mcp_server_id : null;
+    const key = `${mcpServerId}\u0000${reason}`;
+    if (this.#reported.has(key)) return;
+    this.#reported.add(key);
+    this.logger.warn(message, { mcpServerId, reason });
+  };
+}
+
+export function readServer(row: DynamicRecord, report: ReportRow): StoredServer | null {
+  const stored = mcpServerReadNative(row);
+  if (!stored) {
+    report(row, "An MCP server row cannot be read, so it is skipped.", "required columns");
+    return null;
+  }
+  if (stored.unreadable.length > 0) {
+    const reason = stored.unreadable.join(", ");
+    report(row, "An MCP server row has columns that cannot be read, so it is turned off.", reason);
+  }
+  registerMcpSecretValues(stored.config);
+  return stored;
+}

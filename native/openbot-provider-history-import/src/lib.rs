@@ -376,28 +376,6 @@ fn ph_op_kept_routine_message(request: &Value) -> Result<Value, String> {
     ph_value_result(Value::String(action.to_string()))
 }
 
-fn pi_op_resume_key(request: &Value) -> Result<Value, String> {
-    let record = request.as_object().cloned().unwrap_or_default();
-    let flag = |key: &str| record.get(key) == Some(&Value::Bool(true));
-    let text_of = |key: &str| {
-        record
-            .get(key)
-            .and_then(Value::as_str)
-            .unwrap_or("")
-            .to_string()
-    };
-    let mut result = Map::new();
-    if flag("stateComplete") && !flag("waiting") {
-        result.insert(
-            "value".to_string(),
-            Value::String(format!("{}:{}", text_of("sessionId"), text_of("createdAt"))),
-        );
-    } else {
-        result.insert("value".to_string(), Value::Null);
-    }
-    Ok(Value::Object(result))
-}
-
 fn ph_op_fragment_route(request: &Value) -> Result<Value, String> {
     let record = request.as_object().ok_or_else(invalid)?;
     let seen_before = ph_flag(record, "seen");
@@ -443,26 +421,6 @@ fn ph_op_mark_state(request: &Value) -> Result<Value, String> {
         "complete"
     };
     ph_value_result(Value::String(state.to_string()))
-}
-
-fn ph_op_stored_report_sql() -> Result<Value, String> {
-    ph_value_result(Value::String(
-        "SELECT 1 AS found FROM projection_thread_messages\n       WHERE thread_id = ? AND turn_id = ? AND author = 'assistant'\n         AND (item_type = 'question_prompt' OR json_array_length(message_json, '$.attachments') > 0)\n       LIMIT 1".to_string(),
-    ))
-}
-
-fn ph_op_live_turn_id(request: &Value) -> Result<Value, String> {
-    let record = request.as_object().ok_or_else(invalid)?;
-    if let Some(live) = ph_text(record, "fragmentLiveTurnId") {
-        return ph_value_result(Value::String(live.to_string()));
-    }
-    if ph_flag(record, "providerClaude")
-        && let Some(stored) = ph_text(record, "storedPromptTurnId")
-    {
-        return ph_value_result(Value::String(stored.to_string()));
-    }
-    let fallback = ph_text(record, "fragmentTurnId").unwrap_or("").to_string();
-    ph_value_result(Value::String(fallback))
 }
 
 fn ph_op_page_plan(request: &Value) -> Result<Value, String> {
@@ -624,77 +582,6 @@ fn ph_op_compaction_step(request: &Value) -> Result<Value, String> {
             "afterRowId": after_row_id,
         }))
     }
-}
-
-fn ph_string_ids(record: &Map<String, Value>, key: &str) -> Result<Vec<String>, String> {
-    match record.get(key) {
-        None | Some(Value::Null) => Ok(Vec::new()),
-        Some(Value::Array(items)) => items
-            .iter()
-            .map(|item| item.as_str().map(str::to_string).ok_or_else(invalid))
-            .collect(),
-        _ => Err(invalid()),
-    }
-}
-
-fn ph_push_unique(ids: &mut Vec<String>, id: String) {
-    if !ids.contains(&id) {
-        ids.push(id);
-    }
-}
-
-fn ph_op_stored_turn_query(request: &Value) -> Result<Value, String> {
-    let record = request.as_object().ok_or_else(invalid)?;
-    let turn_id = ph_text(record, "turnId").ok_or_else(invalid)?;
-    let identity_ids = ph_string_ids(record, "identityIds")?;
-    let imported_ids = ph_string_ids(record, "importedIds")?;
-    let mut ids: Vec<String> = Vec::new();
-    ph_push_unique(&mut ids, format!("{turn_id}:assistant"));
-    ph_push_unique(&mut ids, format!("{turn_id}:reasoning"));
-    for id in identity_ids {
-        ph_push_unique(&mut ids, id);
-    }
-    for id in imported_ids {
-        ph_push_unique(&mut ids, id);
-    }
-    let placeholders = ids
-        .iter()
-        .map(|_| "?")
-        .collect::<Vec<&str>>()
-        .join(", ");
-    ph_value_result(serde_json::json!({
-        "ids": ids,
-        "placeholders": placeholders,
-    }))
-}
-
-fn ph_op_stored_turn_plan(request: &Value) -> Result<Value, String> {
-    let record = request.as_object().ok_or_else(invalid)?;
-    let decoded = record
-        .get("decoded")
-        .and_then(Value::as_array)
-        .ok_or_else(invalid)?;
-    let mut order: Vec<(String, usize)> = Vec::new();
-    for (index, message) in decoded.iter().enumerate() {
-        let Some(entry) = message.as_object() else {
-            continue;
-        };
-        let id = entry
-            .get("id")
-            .and_then(Value::as_str)
-            .unwrap_or("")
-            .to_string();
-        if let Some(found) = order.iter_mut().find(|(known, _)| known == &id) {
-            found.1 = index;
-        } else {
-            order.push((id, index));
-        }
-    }
-    let indexes: Vec<Value> = order
-        .into_iter()
-        .map(|(_, index)| Value::from(index))
-        .collect();
-    ph_value_result(Value::Array(indexes))
 }
 
 fn ph_op_turn_messages_plan(request: &Value) -> Result<Value, String> {
@@ -969,21 +856,16 @@ fn ph_op_routine_answer_decision(request: &Value) -> Result<Value, String> {
 fn run(request: Value) -> Result<Value, String> {
     let op = request.get("op").and_then(Value::as_str).unwrap_or("");
     match op {
-        "importResumeKey" => pi_op_resume_key(&request),
         "routinePage" => ph_op_routine_page(&request),
         "routineDecision" => ph_op_routine_decision(&request),
         "keptRoutineMessage" => ph_op_kept_routine_message(&request),
         "fragmentRoute" => ph_op_fragment_route(&request),
         "markState" => ph_op_mark_state(&request),
-        "storedReportSql" => ph_op_stored_report_sql(),
-        "liveTurnId" => ph_op_live_turn_id(&request),
         "pagePlan" => ph_op_page_plan(&request),
         "partialRecord" => ph_op_partial_record(&request),
         "pageMessages" => ph_op_page_messages(&request),
         "retiredNeedsHistoryRead" => ph_op_retired_needs_history_read(&request),
         "compactionStep" => ph_op_compaction_step(&request),
-        "storedTurnQuery" => ph_op_stored_turn_query(&request),
-        "storedTurnPlan" => ph_op_stored_turn_plan(&request),
         "turnMessagesPlan" => ph_op_turn_messages_plan(&request),
         "routineTurnStep" => ph_op_routine_turn_step(&request),
         "routineAnswerDecision" => ph_op_routine_answer_decision(&request),

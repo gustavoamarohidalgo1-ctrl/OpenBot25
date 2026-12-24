@@ -1,10 +1,9 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { nativeAdapter, nativeInlineAdapter } from "../src/backend/native-request";
+import { nativeInlineAdapter } from "../src/backend/native-request";
 
 const browserLocationOps = nativeInlineAdapter("browser-location", "openbot_native_browser_location_v1").api;
-const threadEventCompactionOps = nativeAdapter("database/thread-event-compaction").api;
 
 const outDir = join(import.meta.dir, "..", ".openbot-build", "misc-sweep-sixtyeight-native-e2e");
 mkdirSync(outDir, { recursive: true });
@@ -39,10 +38,6 @@ push(
   }),
   { code: "autoAllow" },
 );
-
-push(results, "compact-guard-done", threadEventCompactionOps.compactCurrentGuardNative({ currentPresent: false }), {
-  currentPresent: false,
-});
 
 const failed = results.filter((entry) => !entry.pass);
 const report = {

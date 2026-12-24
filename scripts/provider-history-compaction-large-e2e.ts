@@ -6,11 +6,12 @@ import { DatabaseSync } from "node:sqlite";
 import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
 import { Duration, Effect } from "effect";
 import { AgentStore } from "../src/backend/agent-store";
-import { compactedItemJson } from "../src/backend/database/provider-history-store";
+import type { ProviderHistoryCompactionBatch } from "../src/backend/database/provider-history-store";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
-import type { ProviderHistoryCompactionBatch } from "../src/backend/database/provider-history-store-types";
 import { compactImportedProviderHistory } from "../src/backend/provider-history-import";
+
+const compactedItemJson = (text: string) => JSON.stringify(`sha256:${createHash("sha256").update(text).digest("hex")}`);
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/provider-history-compaction-large");
 const GIB = 1024 ** 3;

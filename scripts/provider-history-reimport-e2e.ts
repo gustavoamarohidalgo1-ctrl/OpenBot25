@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -6,15 +7,18 @@ import { type AgentProviderId, type QueueDelivery, ROUTINE_QUIET_ANSWER_ITEM_TYP
 import { redactPostText } from "@openbot/logging";
 import { Duration, Effect } from "effect";
 import { AgentStore } from "../src/backend/agent-store";
-import { compactedItemJson } from "../src/backend/database/provider-history-store";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import type { DeliveryContext } from "../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { isRecord } from "../src/backend/protocol";
 import type { ProviderHistoryFragment, ReadProviderHistory } from "../src/backend/provider-history";
 import { compactImportedProviderHistory, importProviderHistory } from "../src/backend/provider-history-import";
-import type { ProviderHistoryCompactionResult } from "../src/backend/provider-history-import-types";
-import type { ProviderHistoryImportResult } from "../src/backend/provider-history-import-types";
+import type {
+  ProviderHistoryCompactionResult,
+  ProviderHistoryImportResult,
+} from "../src/backend/provider-history-import-types";
+
+const compactedItemJson = (text: string) => JSON.stringify(`sha256:${createHash("sha256").update(text).digest("hex")}`);
 
 const retiredSessionNeedsHistoryRead = (imported: { state: string; updatedAt: string } | null, retiredAt: string) =>
   imported?.state !== "complete" || imported.updatedAt < retiredAt;

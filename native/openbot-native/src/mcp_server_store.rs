@@ -1,12 +1,5 @@
 use serde_json::{Map, Value};
-use std::ffi::CStr;
-use std::ffi::c_char;
-
-
-
-
-
-
+use std::ffi::{CStr, CString, c_char};
 
 fn string_field(record: &Map<String, Value>, key: &str) -> Result<String, String> {
     match record.get(key) {
@@ -160,72 +153,10 @@ fn read_server(record: &Map<String, Value>) -> Result<Value, String> {
     Ok(Value::Object(out))
 }
 
-fn catalog_row(record: &Map<String, Value>) -> Result<Value, String> {
-    let row = record
-        .get("row")
-        .and_then(Value::as_object)
-        .ok_or_else(|| "invalidRequest".to_string())?;
-    let name = string_field(record, "name")?;
-    let expected = record
-        .get("args")
-        .and_then(Value::as_array)
-        .ok_or_else(|| "invalidRequest".to_string())?;
-    let matches = row.get("name") == Some(&Value::String(name))
-        && row.get("transport") == Some(&Value::String("stdio".to_string()))
-        && row.get("command") == Some(&Value::String("npx".to_string()))
-        && string_list_matches(row.get("args_json"), expected);
-    let mut out = Map::new();
-    out.insert("matches".to_string(), Value::Bool(matches));
-    Ok(Value::Object(out))
-}
-
-fn string_list_matches(value: Option<&Value>, expected: &[Value]) -> bool {
-    let Some(Value::String(text)) = value else {
-        return false;
-    };
-    let Ok(parsed) = serde_json::from_str::<Value>(text) else {
-        return false;
-    };
-    let Some(items) = parsed.as_array() else {
-        return false;
-    };
-    items.len() == expected.len()
-        && items
-            .iter()
-            .zip(expected.iter())
-            .all(|(item, expected_item)| item == expected_item)
-}
-
-fn ms_op_is_string_list(request: &Value) -> Result<Value, String> {
-    let record = request.as_object().cloned().unwrap_or_default();
-    let flag = |key: &str| record.get(key) == Some(&Value::Bool(true));
-    let text_list = |key: &str| -> Vec<String> {
-        record
-            .get(key)
-            .and_then(Value::as_array)
-            .map(|items| items.iter().filter_map(Value::as_str).map(|text| text.to_string()).collect())
-            .unwrap_or_default()
-    };
-    let items = text_list("items");
-    let expected = text_list("expected");
-    let matched = flag("isStringValue")
-        && flag("parseOk")
-        && record.get("items") == Some(&Value::Array(items.iter().cloned().map(Value::String).collect()))
-        && items.len() == expected.len()
-        && items.iter().zip(expected.iter()).all(|(item, want)| item == want);
-    let mut result = Map::new();
-    result.insert("value".to_string(), Value::Bool(matched));
-    Ok(Value::Object(result))
-}
-
-fn run(request: Value) -> Result<Value, String> {
-    let record = request.as_object().ok_or_else(|| "invalidRequest".to_string())?;
-    match record.get("op").and_then(Value::as_str) {
-        Some("isStringList") => ms_op_is_string_list(&request),
-        Some("readServer") => read_server(record),
-        Some("catalogNpxRow") => catalog_row(record),
-        _ => Err("invalidRequest".to_string()),
-    }
+fn answer(request: *const c_char) -> Option<CString> {
+    let request: Value = serde_json::from_slice(unsafe { CStr::from_ptr(request) }.to_bytes()).ok()?;
+    let server = read_server(request.as_object()?).ok()?;
+    CString::new(server.to_string()).ok()
 }
 
 #[unsafe(no_mangle)]
@@ -233,34 +164,6 @@ pub unsafe extern "C" fn openbot_native_mcp_server_store_v1(request: *const c_ch
     if request.is_null() {
         return std::ptr::null_mut();
     }
-    let caught = std::panic::catch_unwind(|| -> Result<String, String> {
-        let text = unsafe { CStr::from_ptr(request) }
-            .to_str()
-            .map_err(|_| "invalidRequest".to_string())?;
-        let value: Value =
-            serde_json::from_str(text).map_err(|_| "invalidRequest".to_string())?;
-        match run(value) {
-            Ok(result) => Ok(serde_json::json!({ "ok": true, "result": result }).to_string()),
-            Err(code) => Ok(serde_json::json!({ "ok": false, "code": code }).to_string()),
-        }
-    });
-    let answer = match caught {
-        Ok(Ok(text)) => text,
-        Ok(Err(code)) => serde_json::json!({ "ok": false, "code": code }).to_string(),
-        Err(_) => serde_json::json!({ "ok": false, "code": "internal" }).to_string(),
-    };
-    std::ffi::CString::new(answer)
-        .map(std::ffi::CString::into_raw)
-        .unwrap_or_else(|_| std::ptr::null_mut())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::run;
-    use serde_json::json;
-
-    #[test]
-    fn rejects_unknown_op_with_utf8() {
-        assert!(run(json!({ "op": "__desconocido_ñ__" })).is_err());
-    }
+    let server = std::panic::catch_unwind(|| answer(request)).ok().flatten();
+    server.map_or(std::ptr::null_mut(), CString::into_raw)
 }

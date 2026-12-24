@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { operations as channelManagementOps } from "../src/backend/channel-management-native";
-import { nativeAdapter, nativeInlineAdapter, nativeLibrary } from "../src/backend/native-request";
+import { nativeAdapter, nativeInlineAdapter } from "../src/backend/native-request";
 import { operations as opencodeConfigOps } from "../src/backend/opencode-config-native";
 
 const { parseChannelImageUrlNative } = nativeAdapter("channel-images").api;
@@ -9,8 +9,6 @@ const { withWorkspaceOnlyHintNative } = nativeInlineAdapter(
   "custom-acp-agents",
   "openbot_native_custom_acp_agents_v1",
 ).required;
-const history = nativeLibrary("provider-history-import");
-const importResumeKeyNative = (input: object) => history.select("nullableText", { op: "importResumeKey", ...input });
 const { webhookRoutineToolResultNative } = nativeAdapter("agent/webhook-routine").api;
 const settingLinksOps = nativeInlineAdapter("agent/setting-links", "openbot_native_setting_links_v1").api;
 
@@ -165,18 +163,6 @@ push(
     secret: "SECRET",
     secretKey: "KEYTEXT",
   },
-);
-push(
-  results,
-  "resume-key",
-  importResumeKeyNative({ stateComplete: true, waiting: false, sessionId: "sess-1", createdAt: "2026-01-01" }),
-  "sess-1:2026-01-01",
-);
-push(
-  results,
-  "resume-key-waiting",
-  importResumeKeyNative({ stateComplete: true, waiting: true, sessionId: "sess-1", createdAt: "2026-01-01" }),
-  null,
 );
 push(
   results,

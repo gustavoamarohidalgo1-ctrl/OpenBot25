@@ -174,7 +174,7 @@ fn surrogate_escape(bytes: &[u8], at: usize, kinds: &[u8]) -> bool {
     })
 }
 
-pub fn without_lone_surrogates(text: &str) -> String {
+pub fn replace_lone_surrogates(text: &str, change: impl Fn(&str) -> String) -> String {
     let bytes = text.as_bytes();
     let mut out = String::with_capacity(text.len());
     let (mut at, mut kept) = (0, 0);
@@ -185,7 +185,7 @@ pub fn without_lone_surrogates(text: &str) -> String {
             at += 12;
         } else if high || surrogate_escape(bytes, at, b"cdef") {
             out.push_str(&text[kept..at]);
-            out.push_str("\\ufffd");
+            out.push_str(&change(&text[at + 2..at + 6]));
             at += 6;
             kept = at;
         } else {
@@ -194,6 +194,10 @@ pub fn without_lone_surrogates(text: &str) -> String {
     }
     out.push_str(&text[kept..]);
     out
+}
+
+pub fn without_lone_surrogates(text: &str) -> String {
+    replace_lone_surrogates(text, |_| "\\ufffd".to_string())
 }
 
 pub fn stored_json(text: &str) -> serde_json::Result<Value> {

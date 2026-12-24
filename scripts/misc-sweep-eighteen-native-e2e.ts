@@ -1,10 +1,11 @@
-import { nativeInlineAdapter, nativeLibrary } from "../src/backend/native-request";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { nativeInlineAdapter, nativeLibrary } from "../src/backend/native-request";
 
-import { operations as providerHistoryStoreOps } from "../src/backend/database/provider-history-store-native";
-
-const { geminiNativeBaseUrlNative, keepsPiCompatNative } = nativeInlineAdapter("pi-custom-endpoints", "openbot_native_pi_custom_endpoints_v1").api;
+const { geminiNativeBaseUrlNative, keepsPiCompatNative } = nativeInlineAdapter(
+  "pi-custom-endpoints",
+  "openbot_native_pi_custom_endpoints_v1",
+).api;
 
 const sessionNative = nativeLibrary("messaging/whatsapp/whatsapp-session");
 const whatsappSessionOps = {
@@ -109,15 +110,6 @@ push(
     content: { react: { text: "ok", key: { remoteJid: "a@s", id: "2" } } },
   }),
   { react: { text: "ok", key: { remoteJid: "b@s", id: "2" } } },
-);
-push(
-  results,
-  "decode-stored",
-  providerHistoryStoreOps.decodeStoredThreadItemNative(
-    { type: "other", extra: 1, keep: "v" },
-    { type: "message", extra: 2 },
-  ),
-  { type: "message", extra: 2, keep: "v" },
 );
 
 const failed = results.filter((entry) => !entry.pass);

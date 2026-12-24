@@ -2,8 +2,11 @@ import assert from "node:assert/strict";
 import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { Effect } from "effect";
-import { FIRST_RETENTION_PRUNE_CURSOR, type RetentionPruneCursor } from "../src/backend/database/retention-pruner";
-import type { RetentionPruneBatch } from "../src/backend/database/retention-pruner-types";
+import {
+  FIRST_RETENTION_PRUNE_CURSOR,
+  type RetentionPruneBatch,
+  type RetentionPruneCursor,
+} from "../src/backend/database/retention-pruner";
 import { withTransaction } from "../src/backend/database/sqlite-transaction";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
