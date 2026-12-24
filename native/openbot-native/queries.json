@@ -1175,15 +1175,6 @@
     ],
     "arguments": {}
   },
-  "conversationWriter.changedConversationMessages": {
-    "lines": [
-      "SELECT message_id, message_json FROM projection_thread_messages",
-      "             WHERE thread_id = ? AND message_id IN (@{0})"
-    ],
-    "arguments": {
-      "0": true
-    }
-  },
   "conversationWriter.persistConversationChanges": {
     "lines": ["SELECT agent_id FROM projection_threads WHERE thread_id = ?"],
     "arguments": {}
@@ -1418,13 +1409,6 @@
       "SELECT message_json FROM projection_thread_messages",
       "         WHERE thread_id = ? AND instr(lower(json_extract(message_json, '$.text')), lower(?)) > 0",
       "         ORDER BY ordinal DESC LIMIT ?"
-    ],
-    "arguments": {}
-  },
-  "providerHistoryStore.stageProviderHistoryFragment": {
-    "lines": [
-      "SELECT complete, imported, turn_status FROM provider_history_turns",
-      "             WHERE session_id = ? AND turn_id = ?"
     ],
     "arguments": {}
   },
@@ -1758,10 +1742,6 @@
   },
   "messagingStore.threadIdsForAgent": {
     "lines": ["SELECT thread_id FROM projection_messaging_threads WHERE agent_id = ?"],
-    "arguments": {}
-  },
-  "openbotDatabase.threadRevisionSync": {
-    "lines": ["SELECT last_event_sequence FROM projection_threads WHERE thread_id = ?"],
     "arguments": {}
   },
   "openbotDatabase.threadHasEvent": {
@@ -2528,10 +2508,6 @@
     "lines": ["SELECT * FROM workflow_nodes ORDER BY workflow_id, position, node_id"],
     "arguments": {}
   },
-  "workflowStore.listWithGraphsWorkflowEdges": {
-    "lines": ["SELECT * FROM workflow_edges ORDER BY workflow_id, position, edge_id"],
-    "arguments": {}
-  },
   "workflowStore.workflowsOfAgent": {
     "lines": ["SELECT DISTINCT workflow_id FROM workflow_nodes WHERE agent_id = ? ORDER BY workflow_id"],
     "arguments": {}
@@ -2768,15 +2744,6 @@
       "12": true,
       "13": true
     }
-  },
-  "conversationSearch.ftsJoin": {
-    "lines": [
-      "JOIN thread_message_search_map fts_map",
-      "           ON fts_map.thread_id = message.thread_id AND fts_map.message_id = message.message_id",
-      "         JOIN thread_message_search",
-      "           ON thread_message_search.rowid = fts_map.search_rowid"
-    ],
-    "arguments": {}
   },
   "conversationSearch.files": {
     "lines": [

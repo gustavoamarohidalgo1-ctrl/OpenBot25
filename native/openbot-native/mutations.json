@@ -1178,14 +1178,6 @@
     ],
     "arguments": {}
   },
-  "conversationWriter.updateThreadsForPersistStreamingMessage": {
-    "kind": "UPDATE",
-    "lines": [
-      "UPDATE projection_threads",
-      "             SET active_turn_id = ?, updated_at = ?, last_event_sequence = ? WHERE thread_id = ?"
-    ],
-    "arguments": {}
-  },
   "conversationWriter.insertThreadMessages": {
     "kind": "INSERT",
     "lines": [
@@ -1202,15 +1194,6 @@
       "INSERT INTO projection_attachments",
       "               (attachment_id, owner_kind, owner_id, name, path, metadata_json, created_at, last_event_sequence)",
       "             VALUES (?, 'thread-message', ?, ?, '', ?, ?, ?)"
-    ],
-    "arguments": {}
-  },
-  "conversationWriter.insertThreadActivitiesForAppendConversationMessage": {
-    "kind": "INSERT",
-    "lines": [
-      "INSERT INTO projection_thread_activities",
-      "             (activity_id, thread_id, turn_id, activity_type, payload_json, created_at, last_event_sequence)",
-      "           VALUES (?, ?, ?, ?, ?, ?, ?)"
     ],
     "arguments": {}
   },
