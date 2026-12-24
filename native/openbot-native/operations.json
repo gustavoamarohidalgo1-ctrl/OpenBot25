@@ -7473,15 +7473,6 @@
       "result": { "record": "value" }
     }
   },
-  "agent/usage-pricing": {
-    "estimateEachRequestNative": {
-      "op": "estimateEach",
-      "fields": { "tokens": { "input": true }, "requests": { "inputs": true }, "estimates": { "inputs": true } },
-      "pick": ["tokens", "requests", "estimates"],
-      "copy": ["requests", "estimates"],
-      "result": { "text": "value" }
-    }
-  },
   "agent/user-framed-teammate": {
     "userFramedTeammateAllNative": {
       "op": "userFramedTeammateAll",
@@ -11188,38 +11179,6 @@
       "result": { "boolean": "value" }
     }
   },
-  "conversation-read-store": {
-    "unreadStateDecisionNative": {
-      "op": "unreadStateDecision",
-      "fields": {
-        "firstRowFound": { "boolean": true },
-        "rowValid": { "boolean": true },
-        "unreadCount": { "nullableNumber": true },
-        "firstMessageId": { "nullableText": true }
-      },
-      "result": { "record": "value" }
-    },
-    "migrationCursorNative": {
-      "slots": { "0": { "cursorFound": true }, "1": { "cursor": true } },
-      "op": "migrationCursor",
-      "fields": { "cursorFound": { "boolean": true }, "cursor": { "nullableText": true } },
-      "result": { "record": "value" }
-    },
-    "initializeGuardNative": {
-      "op": "initializeGuard",
-      "fields": { "threadPresent": { "boolean": true } },
-      "result": { "record": "value" }
-    },
-    "stateFromDatabaseDecisionNative": {
-      "op": "stateFromDatabaseDecision",
-      "fields": {
-        "inTransaction": { "boolean": true },
-        "memoMatches": { "boolean": true },
-        "knownFound": { "boolean": true }
-      },
-      "result": { "record": "value" }
-    }
-  },
   "conversation-snapshots": {
     "teammateMessageNative": {
       "slots": {
@@ -11688,99 +11647,6 @@
       "result": { "reply": { "conversationPruneAllNative": true } }
     }
   },
-  "database/conversation-queries": {
-    "decodeFileSearchPage": {
-      "op": "decodeFileSearchPage",
-      "args": {
-        "0": { "name": "rows", "type": { "inputs": true } },
-        "1": { "name": "limit", "type": { "number": true } },
-        "2": { "name": "offset", "type": { "number": true } }
-      },
-      "result": { "reply": { "decodeConversationFileSearchPageNative": true } }
-    },
-    "decodeSearchCursorNative": {
-      "op": "decodeSearchCursor",
-      "args": { "0": { "name": "value", "type": { "text": true } } },
-      "result": { "number": "value" }
-    },
-    "longestSearchTermNative": {
-      "op": "longestSearchTerm",
-      "args": { "0": { "name": "normalized", "type": { "text": true } } },
-      "result": { "text": "value" }
-    },
-    "emptySearchPageNative": { "op": "emptySearchPage", "args": {}, "result": { "record": "value" } },
-    "pageCursorDecisionNative": {
-      "op": "pageCursorDecision",
-      "fields": {
-        "version2": { "boolean": true },
-        "rowFound": { "boolean": true },
-        "groupStart": { "nullableText": true },
-        "groupId": { "nullableText": true },
-        "groupFirst": { "nullableNumber": true },
-        "turnRank": { "nullableNumber": true }
-      },
-      "result": { "record": "value" }
-    },
-    "rowsBeforeDecisionNative": {
-      "op": "rowsBeforeDecision",
-      "fields": {
-        "rowFound": { "boolean": true },
-        "countValue": { "nullableNumber": true },
-        "oldestAt": { "nullableText": true }
-      },
-      "result": { "record": "value" }
-    },
-    "pageLimitNative": {
-      "op": "pageLimit",
-      "args": { "0": { "name": "value", "type": { "number": true } } },
-      "guards": { "0": "isFinite" },
-      "result": { "number": "value" }
-    },
-    "agentExclusionNative": {
-      "op": "agentExclusion",
-      "args": { "0": { "name": "ids", "type": { "strings": true } } },
-      "shape": { "sql": { "text": true }, "parameters": { "strings": true } },
-      "result": { "record": "" }
-    },
-    "messageSearchSqlNative": {
-      "op": "messageSearchSql",
-      "input": { "named": { "MessageSearchSqlInput": true } },
-      "copy": ["excludedAgentIds"],
-      "result": { "reply": { "messageSearchSqlNative": true } }
-    },
-    "encodePageCursorNative": {
-      "op": "encodePageCursor",
-      "args": { "0": { "name": "cursor", "type": { "schema": { "input": true } } } },
-      "guards": { "0": "isDynamicRecord" },
-      "preflight": { "0": "isPlainJsonValue" },
-      "result": { "text": "value" }
-    }
-  },
-  "database/conversation-search-worker": {
-    "workerDataValidNative": {
-      "op": "workerDataValid",
-      "fields": {
-        "isRecord": { "boolean": true },
-        "databasePathIsString": { "boolean": true },
-        "hasCancelFlag": { "boolean": true }
-      },
-      "result": { "boolean": "value" }
-    },
-    "liveCheckNative": {
-      "op": "liveCheck",
-      "args": {
-        "0": { "name": "flag", "type": { "number": true } },
-        "1": { "name": "runningId", "type": { "number": true } }
-      },
-      "result": { "boolean": "value" }
-    },
-    "pragmaSqlNative": {
-      "op": "pragmaSql",
-      "fields": { "busyTimeoutMs": { "number": true }, "cacheSizeKib": { "number": true } },
-      "shape": { "busySql": { "text": true }, "cacheSql": { "text": true } },
-      "result": { "record": "" }
-    }
-  },
   "database/conversation-writer-keys": {
     "supersedeStreamed": {
       "op": "supersedeStreamed",
@@ -11998,22 +11864,6 @@
       "result": { "record": "bounds" }
     }
   },
-  "database/deleted-thread-messages": {
-    "scrubPayload": {
-      "op": "scrubPayload",
-      "args": {
-        "0": { "name": "payload", "type": { "input": true } },
-        "1": { "name": "mode", "type": { "text": true } },
-        "2": { "name": "messageId", "type": { "text": true } }
-      },
-      "result": { "envelope": "" }
-    },
-    "messageIdNeedleNative": {
-      "op": "messageIdNeedle",
-      "args": { "0": { "name": "messageId", "type": { "text": true } } },
-      "result": { "text": "value" }
-    }
-  },
   "database/provider-history-store": {
     "compactedItemJsonNative": {
       "op": "compactedItemJson",
@@ -12117,54 +11967,6 @@
       },
       "shape": { "sql": { "text": true }, "column": { "text": true } },
       "result": { "record": "" }
-    }
-  },
-  "database/storage-usage-queries": {
-    "placementPage": {
-      "op": "placementPage",
-      "args": {
-        "0": { "name": "rows", "type": { "inputs": true } },
-        "1": { "name": "limit", "type": { "number": true } }
-      },
-      "result": { "reply": { "storagePlacementPageNative": true } }
-    },
-    "storageThreadsSqlNative": {
-      "op": "threadsSql",
-      "args": { "0": { "name": "hasAgent", "type": { "boolean": true } } },
-      "result": { "text": "sql" }
-    },
-    "threadRow": {
-      "op": "threadRow",
-      "args": {
-        "0": { "name": "threadId", "type": { "input": true } },
-        "1": { "name": "agentId", "type": { "input": true } },
-        "2": { "name": "title", "type": { "input": true } }
-      },
-      "nulls": ["threadId", "agentId", "title"],
-      "guards": { "0": "isOptionalScalar", "1": "isOptionalScalar", "2": "isOptionalScalar" },
-      "result": { "reply": { "storageThreadRowNative": true } }
-    },
-    "threadSize": {
-      "op": "threadSize",
-      "args": {
-        "0": { "name": "messageCount", "type": { "input": true } },
-        "1": { "name": "bytes", "type": { "input": true } }
-      },
-      "nulls": ["messageCount", "bytes"],
-      "guards": { "0": "isOptionalScalar", "1": "isOptionalScalar" },
-      "result": { "reply": { "storageThreadSizeNative": true } }
-    }
-  },
-  "database/text-functions": {
-    "collapseWhitespaceNative": {
-      "op": "collapseWhitespace",
-      "args": { "0": { "name": "text", "type": { "text": true } } },
-      "result": { "text": "value" }
-    },
-    "lowercaseNative": {
-      "op": "lowercase",
-      "args": { "0": { "name": "text", "type": { "text": true } } },
-      "result": { "text": "value" }
     }
   },
   "database/thread-event-compaction": {
@@ -12296,65 +12098,6 @@
       "args": { "0": { "name": "rows", "type": { "inputs": true } } },
       "copy": ["rows"],
       "result": { "text": "value" }
-    }
-  },
-  "database/usage-report-helpers": {
-    "recordCostPickNative": {
-      "op": "recordCostPick",
-      "args": {
-        "0": { "name": "estimated", "type": { "nullableNumber": true } },
-        "1": { "name": "fallback", "type": { "nullableNumber": true } }
-      },
-      "result": { "nullableNumber": "value" }
-    },
-    "readUsageReportRowsNative": {
-      "op": "usageReport",
-      "fields": {
-        "input": { "input": true },
-        "collectionStartedAt": { "text": true },
-        "records": { "inputs": true },
-        "activity": { "inputs": true },
-        "skills": { "inputs": true },
-        "recordsDates": { "strings": true },
-        "activityDates": { "strings": true },
-        "skillsDates": { "strings": true },
-        "recordsTokens": { "inputs": true },
-        "recordsCosts": { "numbersOrNull": true },
-        "skillLoadTokens": { "numbersOrNull": true },
-        "skillCosts": { "numbersOrNull": true }
-      },
-      "copy": [
-        "records",
-        "activity",
-        "skills",
-        "recordsDates",
-        "activityDates",
-        "skillsDates",
-        "recordsTokens",
-        "recordsCosts",
-        "skillLoadTokens",
-        "skillCosts"
-      ],
-      "result": { "text": "value" }
-    },
-    "rangeOffsetsNative": {
-      "op": "rangeOffsets",
-      "args": {
-        "0": { "name": "startMs", "type": { "number": true } },
-        "1": { "name": "endMs", "type": { "number": true } }
-      },
-      "shape": { "rangeStartMs": { "number": true }, "rangeEndMs": { "number": true } },
-      "guards": { "0": "isFinite", "1": "isFinite" },
-      "result": { "record": "" }
-    },
-    "missingUsageCountNative": {
-      "op": "missingUsageCount",
-      "args": {
-        "0": { "name": "turns", "type": { "schema": { "readonlyList": { "text": true } } } },
-        "1": { "name": "usageTurns", "type": { "schema": { "readonlyList": { "text": true } } } }
-      },
-      "copy": ["turns", "usageTurns"],
-      "result": { "reply": { "missingUsageCountNative": true } }
     }
   },
   "database/wal-checkpointer": {
@@ -17612,13 +17355,6 @@
       "result": { "boolean": "value" }
     }
   },
-  "usage-report-aggregate": {
-    "usageReportAggregateAllNative": {
-      "op": "usageReportAggregateAll",
-      "args": { "0": { "name": "input", "type": { "input": true } } },
-      "result": { "record": "value" }
-    }
-  },
   "user-browsing-log": {
     "isCodeSegmentNative": {
       "op": "isCodeSegment",
@@ -20719,27 +20455,6 @@
       "result": { "reply": { "databaseColumnNative": true } }
     }
   },
-  "database/hosted-site-event-log": {
-    "activeCommandIdNative": {
-      "op": "activeCommandId",
-      "args": {
-        "0": { "name": "agentId", "type": { "text": true } },
-        "1": { "name": "operationId", "type": { "text": true } }
-      },
-      "guards": { "0": "string", "1": "string" },
-      "result": { "text": "id" }
-    },
-    "pendingCommandIdNative": {
-      "op": "pendingCommandId",
-      "args": {
-        "0": { "name": "agentId", "type": { "schema": { "text": true } } },
-        "1": { "name": "operationId", "type": { "schema": { "text": true } } },
-        "2": { "name": "status", "type": { "schema": { "text": true } } }
-      },
-      "guards": { "0": "string", "1": "string", "2": "string" },
-      "result": { "text": "id" }
-    }
-  },
   "messaging/slack/slack-render": {
     "slackEscapeNative": {
       "op": "escapeSlack",
@@ -21871,21 +21586,6 @@
       "result": { "reply": { "browserContextMenuItemsNative": true } }
     }
   },
-  "conversation-read-state": {
-    "stateFromSnapshot": {
-      "op": "stateFromSnapshot",
-      "args": {
-        "0": {
-          "name": "throughMessageId",
-          "type": { "schema": { "union": { "0": { "text": true }, "1": { "null": true } } } }
-        },
-        "1": { "name": "excludedTypes", "type": { "strings": true } },
-        "2": { "name": "excludedPrefixes", "type": { "strings": true } },
-        "3": { "name": "messages", "type": { "inputs": true } }
-      },
-      "result": { "envelope": "" }
-    }
-  },
   "mcp-stdio-relay": {
     "handshakeClient": {
       "op": "handshakeClient",
@@ -22091,35 +21791,6 @@
       "result": { "envelope": "" }
     }
   },
-  "database/agent-usage": {
-    "costBasis": {
-      "op": "costBasis",
-      "args": {
-        "0": { "name": "provider", "type": { "text": true } },
-        "1": { "name": "keyOnlyProviders", "type": { "strings": true } }
-      },
-      "result": { "text": "text" }
-    }
-  },
-  "database/pinned-thread-messages": {
-    "pinnedRowHead": {
-      "op": "pinnedRowHead",
-      "args": {
-        "0": { "name": "threadId", "type": { "input": true } },
-        "1": { "name": "messageJson", "type": { "input": true } }
-      },
-      "result": { "reply": { "pinnedRowHeadNative": true } }
-    },
-    "pinner": {
-      "op": "pinner",
-      "args": {
-        "0": { "name": "kind", "type": { "input": true } },
-        "1": { "name": "byId", "type": { "input": true } },
-        "2": { "name": "byName", "type": { "input": true } }
-      },
-      "result": { "reply": { "pinnerNative": true } }
-    }
-  },
   "database/provider-session-store": {
     "decodeSessionRow": {
       "op": "decodeSessionRow",
@@ -22141,27 +21812,6 @@
         "1": { "name": "providers", "type": { "strings": true } }
       },
       "result": { "reply": { "providerSessionNative": true } }
-    },
-    "prepareHistoryPlan": {
-      "op": "prepareHistoryPlan",
-      "args": {
-        "0": { "name": "agentId", "type": { "text": true } },
-        "1": { "name": "threadId", "type": { "text": true } },
-        "2": { "name": "selection", "type": { "input": true } },
-        "3": { "name": "constants", "type": { "input": true } }
-      },
-      "result": { "reply": { "prepareHistoryPlanNative": true } }
-    },
-    "historyRowsStep": {
-      "op": "historyRowsStep",
-      "args": {
-        "0": { "name": "bindings", "type": { "inputs": true } },
-        "1": { "name": "threadId", "type": { "text": true } },
-        "2": { "name": "selection", "type": { "input": true } },
-        "3": { "name": "anchorMessageId", "type": { "nullableText": true } },
-        "4": { "name": "constants", "type": { "input": true } }
-      },
-      "result": { "reply": { "historyRowsStepNative": true } }
     }
   },
   "workflows/flat-background": {

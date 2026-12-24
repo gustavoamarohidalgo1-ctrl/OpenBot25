@@ -11,6 +11,7 @@ import { WarmGenerations } from "../src/backend/agent/warm-generations";
 import { workflowGenerationError } from "../src/backend/agent/workflow-generation-error";
 import type { AgentClient } from "../src/backend/agent-client";
 import type { AgentCliInfo } from "../src/backend/cli";
+import { readUsageReport } from "../src/backend/database/usage-report";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../src/backend/provider-drivers";
@@ -228,8 +229,8 @@ try {
   await runCauseEffect(warm.dispose());
   check("shutdown stops the warm process", await ended(thirdPid));
 
-  const usage = database.usage.readHost(analyticsRange(WORKFLOWS_USAGE_ID, 1));
-  const all = database.usage.readHost((({ agentId: _agentId, ...range }) => range)(analyticsRange("", 1)));
+  const usage = readUsageReport(database, analyticsRange(WORKFLOWS_USAGE_ID, 1));
+  const all = readUsageReport(database, (({ agentId: _agentId, ...range }) => range)(analyticsRange("", 1)));
   report.usage = { workflows: usage.totals, agents: all.agents, models: all.models };
   check(
     "the host report has one row, the Workflows row",

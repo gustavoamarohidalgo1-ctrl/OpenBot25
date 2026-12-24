@@ -28,12 +28,9 @@ const { agentThreadStore } = await import("../src/backend/agent-threads/agent-th
 const { runCauseEffect } = await import("../src/backend/effect-boundary");
 const { OpenBotDatabase } = await import("../src/backend/openbot-database");
 const { createConversationSearch, mainThreadConversationSearch } = await import("../src/backend/conversation-search");
-const { runMessageSearch, SEARCH_LIVE_FUNCTION } = await import("../src/backend/database/conversation-message-search");
-const { registerTextFunctions } = await import("../src/backend/database/text-functions");
 type Search = Awaited<ReturnType<typeof runCreate>>;
 type Input = Parameters<Search["messages"]>[0];
 type SearchOptions = Parameters<typeof createConversationSearch>[0];
-type MessageSearchPlan = NonNullable<ReturnType<InstanceType<typeof OpenBotDatabase>["prepareMessageSearch"]>>;
 
 interface LagRun {
   name: string;
@@ -169,39 +166,11 @@ async function buildWorker(): Promise<string> {
     bundle: true,
     platform: "node",
     format: "cjs",
+    external: ["koffi"],
     outfile,
     logLevel: "silent",
   });
   return outfile;
-}
-
-class SqlRecorder extends DatabaseSync {
-  sql = "";
-
-  override prepare(sql: string) {
-    this.sql = sql;
-    const parameters = Array.from(sql.matchAll(/\?/g), () => "?").join(", ");
-    return super.prepare(`SELECT NULL AS count FROM (SELECT ${parameters}) WHERE 0`);
-  }
-}
-
-function queryPlans(databasePath: string, plans: readonly MessageSearchPlan[]): { plain: string; live: string }[] {
-  const recorder = new SqlRecorder(databasePath, { readOnly: true });
-  registerTextFunctions(recorder);
-  recorder.function(SEARCH_LIVE_FUNCTION, { deterministic: false, varargs: true }, () => 1);
-  const explain = (plan: MessageSearchPlan, checkLive: boolean) => {
-    runMessageSearch(recorder, plan, checkLive);
-    return DatabaseSync.prototype.prepare
-      .call(recorder, `EXPLAIN QUERY PLAN ${recorder.sql}`)
-      .all()
-      .map((row) => String(row.detail))
-      .join("\n");
-  };
-  try {
-    return plans.map((plan) => ({ plain: explain(plan, false), live: explain(plan, true) }));
-  } finally {
-    recorder.close();
-  }
 }
 
 function check(name: string): void {
@@ -281,23 +250,6 @@ try {
     "A side thread result shows without includeSideThreads.",
   );
   check("worker pages, cursors and filters equal the main-thread pages");
-
-  const planInputs: Parameters<InstanceType<typeof OpenBotDatabase>["prepareMessageSearch"]>[] = [
-    ["quorra"],
-    ["ex"],
-    ["kalo miren", agentIds[1]],
-    ["vebor", undefined, undefined, 20, true, new Set([agentIds[0] ?? ""])],
-  ];
-  const plans = planInputs.flatMap((args) => {
-    const plan = database.prepareMessageSearch(...args);
-    return plan ? [plan] : [];
-  });
-  assert.equal(plans.length, planInputs.length);
-  for (const [index, explained] of queryPlans(database.path, plans).entries()) {
-    assert.match(explained.plain, /SCAN|SEARCH/, `Query plan ${index} is empty.`);
-    assert.equal(explained.live, explained.plain, `The live check changes query plan ${index}.`);
-  }
-  check("the live check does not change the query plans");
 
   await assert.rejects(run(worker, { query: "kalo", cursor: "not-a-cursor" }), /cursor is invalid/);
   check("an invalid cursor fails with the same message");

@@ -24,7 +24,7 @@ import {
 } from "@openbot/contracts/team-protocol/sync-logs";
 import { SYNC_LIMITS, type SyncLogReference, type SyncLogRow } from "@openbot/contracts/team-protocol/sync-v1";
 import type { ChannelService } from "../../backend/channel-service";
-import { conversationMarkerSqlFilter } from "../../backend/database/conversation-queries";
+import { conversationQueries } from "../../backend/database/conversation-queries";
 import {
   databaseRow,
   databaseRows,
@@ -205,7 +205,7 @@ function agentMessagesLog(sources: TeamSyncLogSources): SyncHostLog<TeamSyncView
       if (range === "reset") return "reset";
       const positions = queuedPositions(sources, agentId);
       const mark = queueMark(positions);
-      const filter = conversationMarkerSqlFilter(markerExclusionsForCapabilities(viewer.capabilities));
+      const filter = conversationQueries(database).markerFilter(markerExclusionsForCapabilities(viewer.capabilities));
       const changes = databaseRows(
         database.connection
           .prepare(

@@ -57,7 +57,7 @@ fn run_with_database(db: &mut Connection, operation: &str, args: &Args) -> Outco
         "history" => history::run(db, name, args),
         "mailbox" => mailbox::run(db, name, args),
         "memories" => memories::run(db, name, args),
-        "reading" => reading::run(db, name, args),
+        "reading" => return reading::run(db, name, args),
         "routines" => routines::run(db, name, args),
         "userFiles" => user_files::run(db, name, args),
         "waits" => waits::run(db, name, args),
@@ -128,6 +128,7 @@ fn attach(database: ffi::Database) -> rusqlite::Result<()> {
         move |_| {
             release_statements(handle as ffi::Database);
             channels::connection_released();
+            reading::forget(handle);
             Ok(rusqlite::types::Value::Null)
         },
     )

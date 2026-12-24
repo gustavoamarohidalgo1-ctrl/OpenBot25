@@ -21,19 +21,20 @@ import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { Effect, Exit, Fiber, Result, Scope, Semaphore } from "effect";
-import * as n1 from "./database/storage-usage-native";
 import * as n2 from "./database/storage-usage-queries";
 import type { MailboxStoredFile } from "./mailbox-store";
 import { nativeDocument, nativeStringFilter, requireNative } from "./native-request";
 import { bridgeValue } from "./rust-backend";
+import { readInStoreProcess, type StoreReaderSource } from "./store-reader";
 import { StoredStateFailure, storedIO, storedSync } from "./stored-state-effects";
-import type { WorkflowFileOwner } from "./workflows/workflow-file-owners";
 import { wholeTextSlice } from "./whole-text-slice";
+import type { WorkflowFileOwner } from "./workflows/workflow-file-owners";
 
 const logger = createOpenBotLogger("storage-usage");
 export class StorageNotFoundError extends Error {}
 const STORAGE_WALK_ENTRY_LIMIT = 100_000;
 const STAT_BATCH = 64;
+const NATIVE_OUTPUT_LIMIT_MIB = 64;
 const LOG_FILE = /\.log(\.\d+)?$/;
 const CACHE_TTL_MS = 60_000;
 const yieldToEventLoop = Effect.callback<void>((resume) => {
@@ -183,7 +184,8 @@ export class StorageUsageScanner {
     const files = yield* this.#measureFiles(input, placements, threadById, channelFiles);
     const sizes: (Pick<n2.StorageThread, "threadId" | "agentId"> & n2.StorageThreadSize)[] = [];
     for (const { threadId, agentId } of threads) {
-      const size = threadData.sizes?.get(threadId) ?? (yield* storedSync(() => n2.storageThreadSize(db, threadId)));
+      const size =
+        threadData.sizes?.get(threadId) ?? (yield* storedSync(() => n2.storageReads(db).threadSize(threadId)));
       sizes.push({ threadId, agentId, ...size });
       yield* yieldToEventLoop;
     }
@@ -241,7 +243,7 @@ export class StorageUsageScanner {
     };
     return { usage, files: ordered };
   }).bind(this);
-  #nativeSource(): n1.StorageUsageNativeSource | null {
+  #nativeSource(): StoreReaderSource | null {
     const nativePath = this.#sources.storageUsageNativePath;
     return nativePath ? { databasePath: this.#sources.roots.database, nativePath } : null;
   }
@@ -255,14 +257,24 @@ export class StorageUsageScanner {
   > {
     const native = this.#nativeSource();
     if (native) {
-      const result = yield* Effect.result(n1.readStorageThreadsInNativeProcess(native, agentId));
-      if (Result.isSuccess(result)) return result.success;
+      const result = yield* Effect.result(
+        readInStoreProcess<{ threads: n2.StorageThread[]; sizes: [string, n2.StorageThreadSize][] }>(
+          native,
+          "storage usage",
+          "storage.sizedThreads",
+          [agentId ?? null],
+          NATIVE_OUTPUT_LIMIT_MIB,
+        ),
+      );
+      if (Result.isSuccess(result)) {
+        return { threads: result.success.threads, sizes: new Map(result.success.sizes) };
+      }
       logger.warn(
         "Storage usage native process failed. The main thread reads the database.",
         toLogValue(result.failure),
       );
     }
-    const threads = yield* storedSync(() => n2.storageThreads(db, agentId));
+    const threads = yield* storedSync(() => n2.storageReads(db).threads(agentId));
     return { threads, sizes: null };
   }).bind(this);
   #placements = Effect.fn("StorageUsage.placements")(function* (
@@ -277,10 +289,18 @@ export class StorageUsageScanner {
     let afterId: string | null = "";
     while (afterId !== null) {
       const cursor: string = afterId;
-      let page: ReturnType<typeof n2.storagePlacementPage>;
+      let page: n2.StoragePlacementPage;
       const nativeResult =
         native && !nativeFailed
-          ? yield* Effect.result(n1.readStoragePlacementPageInNativeProcess(native, cursor))
+          ? yield* Effect.result(
+              readInStoreProcess<n2.StoragePlacementPage>(
+                native,
+                "storage usage",
+                "storage.placementPage",
+                [cursor, n2.STORAGE_PLACEMENT_PAGE],
+                NATIVE_OUTPUT_LIMIT_MIB,
+              ),
+            )
           : null;
       if (nativeResult && Result.isSuccess(nativeResult)) page = nativeResult.success;
       else {
@@ -291,7 +311,7 @@ export class StorageUsageScanner {
             toLogValue(nativeResult.failure),
           );
         }
-        page = yield* storedSync(() => n2.storagePlacementPage(db, cursor));
+        page = yield* storedSync(() => n2.storageReads(db).placementPage(cursor, n2.STORAGE_PLACEMENT_PAGE));
       }
       collected.push(...page.placements);
       afterId = page.nextId;

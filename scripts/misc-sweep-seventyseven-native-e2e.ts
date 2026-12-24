@@ -4,18 +4,11 @@ import { join } from "node:path";
 import { operations as turnLifecycleOps } from "../src/backend/agent/turn-lifecycle-native";
 import { nativeInlineAdapter } from "../src/backend/native-request";
 
-const conversationReadStoreNativeOperations = nativeInlineAdapter(
-  "conversation-read-store",
-  "openbot_native_conversation_read_store_v1",
-).api;
-
 const providerRuntimeOps = nativeInlineAdapter(
   "agent/provider-runtime",
   "openbot_native_provider_runtime_v1",
   "OPENBOT_PROVIDER_RUNTIME_DISABLED",
 ).api;
-
-const conversationReadStoreOps = conversationReadStoreNativeOperations;
 
 const outDir = join(import.meta.dir, "..", ".openbot-build", "misc-sweep-seventyseven-native-e2e");
 mkdirSync(outDir, { recursive: true });
@@ -79,10 +72,6 @@ push(
     stoppedDeliveryIds: [],
   },
 );
-push(results, "migration-cursor", conversationReadStoreOps.migrationCursorNative({ cursorFound: true, cursor: "m1" }), {
-  cursorFound: true,
-  cursor: "m1",
-});
 
 const failed = results.filter((entry) => !entry.pass);
 const report = {

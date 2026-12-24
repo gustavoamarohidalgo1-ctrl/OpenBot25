@@ -1,5 +1,5 @@
 use crate::connection::failure;
-use crate::types::{FromSqlError, ToSqlOutput, Value, ValueRef};
+use crate::types::{FromSqlError, ValueRef};
 use crate::{Connection, Error, FromSql, Result, ToSql, ffi};
 use std::ffi::{CString, c_int, c_void};
 use std::ops::BitOr;
@@ -100,14 +100,11 @@ where
         };
         let outcome = catch_unwind(AssertUnwindSafe(|| {
             let result = call(&Context { arguments })?;
-            let output: Value = match result.to_sql()? {
-                ToSqlOutput::Borrowed(value) => value.into(),
-                ToSqlOutput::Owned(value) => value,
-            };
-            Ok::<Value, Error>(output)
+            answer(context, result.to_sql()?.value());
+            Ok::<(), Error>(())
         }));
         match outcome {
-            Ok(Ok(value)) => answer(context, ValueRef::from(&value)),
+            Ok(Ok(())) => {}
             Ok(Err(error)) => refuse(context, &error.to_string()),
             Err(_) => refuse(context, "The database function stopped."),
         }

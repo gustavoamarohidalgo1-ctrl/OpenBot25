@@ -1,7 +1,7 @@
 use crate::dispatch::browser::Script;
 use ring::digest::{SHA256, digest};
 use serde_json::{Value, json};
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::ffi::{CStr, CString, c_char};
 use std::panic::catch_unwind;
 use std::ptr;
@@ -88,54 +88,6 @@ fn mutations() -> Option<&'static Queries> {
         .as_ref()
 }
 
-fn running_turns(rows: &[Value]) -> Option<Vec<u8>> {
-    let mut indexes = HashMap::new();
-    let mut pairs: Vec<(&str, Vec<&str>)> = Vec::new();
-    for row in rows {
-        let thread = row.get("thread_id")?.as_str()?;
-        let turn = row.get("turn_id")?.as_str()?;
-        let index = indexes.entry(thread).or_insert_with(|| {
-            pairs.push((thread, Vec::new()));
-            pairs.len() - 1
-        });
-        pairs[*index].1.push(turn);
-    }
-    serde_json::to_vec(&pairs).ok()
-}
-
-fn reply_ids(rows: &[Value]) -> Option<Vec<u8>> {
-    let mut known = HashSet::new();
-    for row in rows {
-        known.insert(row.get(0)?.as_str()?);
-    }
-    let mut missing = Vec::new();
-    for row in rows {
-        let id = row.get(1)?;
-        if !id.is_null() {
-            let id = id.as_str()?;
-            if !id.is_empty() && known.insert(id) {
-                missing.push(id);
-            }
-        }
-    }
-    serde_json::to_vec(&missing).ok()
-}
-
-fn usage_slots(rows: &[Value]) -> Option<Vec<u8>> {
-    let (step, times) = rows.split_first()?;
-    let step = step.as_i64()?;
-    if step <= 0 {
-        return None;
-    }
-    let mut first = HashMap::new();
-    let mut indexes = Vec::with_capacity(times.len());
-    for (index, time) in times.iter().enumerate() {
-        let slot = time.as_i64()?.div_euclid(step);
-        indexes.push(*first.entry(slot).or_insert(index));
-    }
-    serde_json::to_vec(&indexes).ok()
-}
-
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn openbot_native_writer_fields_v1(input: *const c_char) -> *mut c_char {
     if input.is_null() {
@@ -156,27 +108,6 @@ pub unsafe extern "C" fn openbot_native_writer_fields_v1(input: *const c_char) -
             plan.push((name, rule));
         }
         CString::new(serde_json::to_vec(&plan).ok()?).ok()
-    })
-    .ok()
-    .flatten()
-    .map_or(ptr::null_mut(), CString::into_raw)
-}
-
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn openbot_native_read_rows_v1(input: *const c_char) -> *mut c_char {
-    if input.is_null() {
-        return ptr::null_mut();
-    }
-    catch_unwind(|| {
-        let bytes = unsafe { CStr::from_ptr(input) }.to_bytes();
-        let (operation, rows): (String, Vec<Value>) = serde_json::from_slice(bytes).ok()?;
-        let result = match operation.as_str() {
-            "runningTurns" => running_turns(&rows)?,
-            "replyIds" => reply_ids(&rows)?,
-            "usageSlots" => usage_slots(&rows)?,
-            _ => return None,
-        };
-        CString::new(result).ok()
     })
     .ok()
     .flatten()

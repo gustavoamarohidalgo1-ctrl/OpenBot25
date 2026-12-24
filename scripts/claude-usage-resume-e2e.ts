@@ -7,6 +7,7 @@ import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { AGENT_PROVIDERS, decodeUsageTokens, defaultProviderModel, type UsageTokens } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
+import PRICES from "../native/openbot-stores/src/reading/prices.json";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 import type { AgentClient, DiagnosticOrigin } from "../src/backend/agent-client";
 import type { ClaudeCliInfo } from "../src/backend/cli";
@@ -39,7 +40,6 @@ const { createClaudeAgentClient } = await import("../src/backend/claude-daemon-c
 const { runCauseEffect } = await import("../src/backend/effect-boundary");
 const { MailboxStore } = await import("../src/backend/mailbox-store");
 const { OpenBotDatabase } = await import("../src/backend/openbot-database");
-const { estimateUsageCost } = await import("../src/backend/agent/usage-pricing");
 
 const STAND_IN_CLAUDE = `#!${process.execPath}
 const fs = require("node:fs");
@@ -306,6 +306,19 @@ function idle(agentId: string): boolean {
     .deliveries.some((delivery) => ["queued", "starting", "running"].includes(delivery.status));
 }
 
+function listCost(tokens: UsageTokens): number | null {
+  const rates = Object.entries(PRICES).find(([name]) => name === `claude:${CLAUDE_MODEL}`)?.[1].short;
+  if (!rates || !("cacheWrite" in rates)) return null;
+  const { uncachedInput, cachedInput, cacheCreation, output } = tokens;
+  const parts = [
+    [uncachedInput, rates.input],
+    [cachedInput, rates.cached],
+    [cacheCreation, rates.cacheWrite],
+    [output, rates.output],
+  ] as const;
+  return parts.reduce((sum, [count, rate]) => sum + ((count ?? 0) * (rate ?? 0)) / 1_000_000, 0);
+}
+
 let processes = 0;
 let requestsSoFar = 0;
 async function runTurn(agentId: string, name: string, prompts: number[], send: boolean) {
@@ -343,9 +356,7 @@ async function runTurn(agentId: string, name: string, prompts: number[], send: b
     recorded: sum(got.map((record) => record.tokens)),
     expected: want,
     cost: got[0]?.cost ?? null,
-    expectedCost: firstResumed
-      ? estimateUsageCost("claude", USAGE_MODEL, want, null).cost
-      : REQUEST_COST * prompts.length,
+    expectedCost: firstResumed ? listCost(want) : REQUEST_COST * prompts.length,
     passed: false,
   };
   report.turns.push(entry);

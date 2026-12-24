@@ -1,5 +1,40 @@
-// biome-ignore-all format assist/source/organizeImports: compact token layout
-import type{DatabaseSync}from"node:sqlite";import type{ConversationMessage}from"@openbot/contracts/ipc";import type{DynamicRecord}from"@openbot/contracts/runtime-values";import { nativeAdapter, requireNative } from "../native-request";import{ORDER_KEY_COLUMNS,ORDER_KEY_DESC,ORDERED_THREAD_MESSAGES}from"./conversation-queries";import { databaseRow, requiredNumberColumn, requiredStringColumn, stringColumns } from "./database-rows";import{prepareMutation}from"./mutation";import{unpinThreadHistory,unpinThreadMessage}from"./pinned-thread-messages";import{cachedRead,readQuery,readSql}from"./read-query";const callNative = nativeAdapter("database/deleted-thread-messages");
-export const deletedThreadMessageIds = (a: DatabaseSync, b: string) => new Set(stringColumns(readQuery(a, "deletedThreadMessages.deletedThreadMessageIds").rows(b), "message_id"));
-export const threadMessageIds = (a: DatabaseSync, b: string) => stringColumns(readQuery(a, "deletedThreadMessages.threadMessageIds").rows(b), "message_id");
-export const isDeletedThreadMessage = (a: DatabaseSync, b: string, c: string) => cachedRead(a, "deletedThreadMessages.isDeletedThreadMessage").row(b, c) !== null;export function withoutDeletedMessages<T extends Pick<ConversationMessage,"id">>(c:DatabaseSync,d:string,e:readonly T[]):T[]{if(e.length===0)return[];const f = deletedThreadMessageIds(c, d); return e.filter(a=>!f.has(a.id));}export function recordDeletedThreadMessage(a:DatabaseSync,b:string,c:string,d:string):void{prepareMutation(a,"deletedThreadMessages.insertDeletedThreadMessages").run(b,c,d);unpinThreadMessage(a,b,c);const e=o(a,b,c);prepareMutation(a,"deletedThreadMessages.updateThreadReads").run(e,b,c);prepareMutation(a,"deletedThreadMessages.updateThreadReadBaselines").run(e,b,c);p(a,b,c);}function o(a:DatabaseSync,b:string,c:string):string|null{const d=readQuery(a,"deletedThreadMessages.previousShownMessageId",ORDERED_THREAD_MESSAGES,ORDER_KEY_COLUMNS,ORDER_KEY_COLUMNS,ORDER_KEY_DESC).row(b,c);return d && requiredStringColumn(d, "message_id");}function p(d:DatabaseSync,e:string,f:string):void{const g = callNative.required.messageIdNeedleNative(f);const h=readQuery(d,"deletedThreadMessages.scrubDeletedMessageEvents").rows(e,g);const i=prepareMutation(d,"channelStore.updateOrchestrationEvents");for(const c of h){const a=databaseRow(JSON.parse(requiredStringColumn(c,"payload_json")));const b=a?r(a, "deleted", f):null;if(b)i.run(JSON.stringify(b),requiredNumberColumn(c,"sequence"));}}export function recordDeletedThreadHistory(a:DatabaseSync,b:string,c:string):void{prepareMutation(a,"deletedThreadMessages.insertDeletedThreadMessagesForRecordDeletedThreadHistory").run(c,b);unpinThreadHistory(a,b);prepareMutation(a,"deletedThreadMessages.updateThreadReadsForRecordDeletedThreadHistory").run(b);prepareMutation(a,"deletedThreadMessages.updateThreadReadBaselinesForRecordDeletedThreadHistory").run(b);q(a,"orchestration_events","aggregate_type = 'thread' AND aggregate_id = ?",b);q(a,"projection_thread_activities","thread_id = ?",b);}function q(e:DatabaseSync,f:"orchestration_events"|"projection_thread_activities",g:string,h:string):void{const i=readQuery(e,"deletedThreadMessages.scrubAllMessages",f,g).rows(h).map(a=>requiredNumberColumn(a,"row_key"));const j=e.prepare(readSql("deletedThreadMessages.scrubAllMessagesWHERE",f));const k=prepareMutation(e,"deletedThreadMessages.updatePayload",f);for(const d of i){const a=databaseRow(j.get(d));const b=a?databaseRow(JSON.parse(requiredStringColumn(a,"payload_json"))):null;const c=b?r(b, "message", ""):null;if(c)k.run(JSON.stringify(c),d);}}const r = (payload: DynamicRecord, mode: "deleted" | "message", messageId: string): DynamicRecord | null => JSON.parse(requireNative(callNative.select("text", { op: "scrubPayloadDocument", payload, mode, messageId }, "json")));
+import type { DatabaseSync } from "node:sqlite";
+import type { ConversationMessage } from "@openbot/contracts/ipc";
+import { databaseMethods } from "../rust-stores";
+
+interface DeletedThreadMessages {
+  deletedThreadMessageIds(threadId: string): string[];
+  threadMessageIds(threadId: string): string[];
+  isDeletedThreadMessage(threadId: string, messageId: string): boolean;
+  recordDeletedThreadMessage(threadId: string, messageId: string, deletedAt: string): void;
+  recordDeletedThreadHistory(threadId: string, deletedAt: string): void;
+}
+
+type Input<Name extends keyof DeletedThreadMessages> = Parameters<DeletedThreadMessages[Name]>;
+
+const deletions = (connection: DatabaseSync): DeletedThreadMessages =>
+  databaseMethods("reading.deletions", { connection });
+
+export const deletedThreadMessageIds = (db: DatabaseSync, threadId: string) =>
+  new Set(deletions(db).deletedThreadMessageIds(threadId));
+
+export const threadMessageIds = (db: DatabaseSync, threadId: string) => deletions(db).threadMessageIds(threadId);
+
+export const isDeletedThreadMessage = (db: DatabaseSync, ...message: Input<"isDeletedThreadMessage">) =>
+  deletions(db).isDeletedThreadMessage(...message);
+
+export function withoutDeletedMessages<Message extends Pick<ConversationMessage, "id">>(
+  db: DatabaseSync,
+  threadId: string,
+  messages: readonly Message[],
+): Message[] {
+  if (messages.length === 0) return [];
+  const deleted = deletedThreadMessageIds(db, threadId);
+  return messages.filter((message) => !deleted.has(message.id));
+}
+
+export const recordDeletedThreadMessage = (db: DatabaseSync, ...message: Input<"recordDeletedThreadMessage">): void =>
+  deletions(db).recordDeletedThreadMessage(...message);
+
+export const recordDeletedThreadHistory = (db: DatabaseSync, ...history: Input<"recordDeletedThreadHistory">): void =>
+  deletions(db).recordDeletedThreadHistory(...history);

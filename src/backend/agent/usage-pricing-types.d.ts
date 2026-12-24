@@ -1,2 +1,0 @@
-// biome-ignore-all format assist/source/organizeImports: compact token layout
-import type { NativeRecord } from "../native-protocol-types";export type Rates = NativeRecord <"Rates">;export interface Price {source : string ;verified ?: string ;short : Rates ;long ?: Rates &{from : number } ;change ?: {on : string ;short : Rates } ;} export type UsageCostEstimate = NativeRecord <"UsageCostEstimate">;

@@ -1434,8 +1434,8 @@ export async function createApplicationServices({
               checkDatabaseIntegrityOffMainThread(databasePath, usesDatabaseHostCheck),
             )
           : checkDatabaseIntegrityOffMainThread(databasePath, usesDatabaseHostCheck),
-      nativeBinaryPath(process.platform, process.arch, "openbot-history-read"),
-      nativeBinaryPath(process.platform, process.arch, "openbot-file-search"),
+      nativeBinaryPath(process.platform, process.arch, "openbot-store-read"),
+      nativeBinaryPath(process.platform, process.arch, "openbot-store-read"),
       nativeBinaryPath(process.platform, process.arch, "openbot-provider-sessions"),
       nativeBinaryPath(process.platform, process.arch, "openbot-conversation-writer"),
       nativeBinaryPath(process.platform, process.arch, "openbot-provider-history-read"),
@@ -2354,7 +2354,7 @@ export async function createApplicationServices({
       data: userData,
     },
     database: () => store.database.connection,
-    storageUsageNativePath: nativeBinaryPath(process.platform, process.arch, "openbot-storage-usage"),
+    storageUsageNativePath: nativeBinaryPath(process.platform, process.arch, "openbot-store-read"),
     mailbox,
     agents: () => service.listAgents(),
     channelFiles: (channelId: string) =>
@@ -2385,7 +2385,7 @@ export async function createApplicationServices({
   const conversationSearch = await Effect.runPromise(
     createConversationSearch({
       database: store.database,
-      nativePath: nativeBinaryPath(process.platform, process.arch, "openbot-conversation-search"),
+      nativePath: nativeBinaryPath(process.platform, process.arch, "openbot-store-read"),
       workerPath: join(__dirname, "conversation-search-worker.js"),
     }),
   );
@@ -2397,7 +2397,7 @@ export async function createApplicationServices({
     mailbox,
     browser,
     usageReportWorkerPath: join(__dirname, "usage-report-worker.js"),
-    usageReportNativePath: nativeBinaryPath(process.platform, process.arch, "openbot-usage-report"),
+    usageReportNativePath: nativeBinaryPath(process.platform, process.arch, "openbot-store-read"),
     conversationSearch,
     finishCheck: true,
     cacheExpiryCompaction: () => cacheExpiryCompaction.get().enabled,

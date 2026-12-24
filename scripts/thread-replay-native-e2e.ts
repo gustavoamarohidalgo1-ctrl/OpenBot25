@@ -5,10 +5,10 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { AGENT_PROVIDERS } from "@openbot/contracts/ipc";
 import type { DynamicRecord } from "@openbot/contracts/runtime-values";
-import { type AgentHistorySelection, decodeHistoryMessages } from "../src/backend/database/agent-history-queries";
+import type { AgentHistorySelection } from "../src/backend/database/agent-history-queries";
 import { runCauseEffect } from "../src/backend/effect-boundary";
-import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { nativeAdapter } from "../src/backend/native-request";
+import { OpenBotDatabase } from "../src/backend/openbot-database";
 
 const callNative = nativeAdapter("database/thread-replay");
 const providerSessionNative = (value: DynamicRecord | null) => callNative.api.providerSession(value, AGENT_PROVIDERS);
@@ -296,37 +296,6 @@ function directChecks(): void {
     assert.deepStrictEqual(turnSessionIdsNative(null), []);
     assert.deepStrictEqual(turnSessionIdsNative({ turnProviderSessionIds: "nope" }), []);
     assert.deepStrictEqual(turnSessionIdsNative("junk"), []);
-
-    const message = {
-      id: "m1",
-      turnId: "t1",
-      author: "user",
-      text: "hi",
-      createdAt: "2026-01-01T00:00:00.000Z",
-      status: "completed",
-    };
-    assert.deepStrictEqual(
-      decodeHistoryMessages([
-        {
-          message_json: JSON.stringify(message),
-          provider_session_id: "sess-9",
-          before_reset: 1,
-        },
-        {
-          message_json: JSON.stringify({ ...message, id: "m2" }),
-          provider_session_id: null,
-          before_reset: 0,
-        },
-      ]),
-      [
-        { message, providerSessionId: "sess-9", beforeReset: true },
-        { message: { ...message, id: "m2" }, providerSessionId: null, beforeReset: false },
-      ],
-    );
-    assert.throws(
-      () => decodeHistoryMessages([{ message_json: JSON.stringify(message), provider_session_id: null }]),
-      /Invalid SQLite column before_reset/u,
-    );
   } catch {
     pass = false;
   }

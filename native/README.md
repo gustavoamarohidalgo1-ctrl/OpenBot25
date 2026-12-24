@@ -325,56 +325,30 @@ version check, the row and byte limits, and the failure kinds.
 and the Electron `utilityProcess` host otherwise. Set
 `OPENBOT_AGENT_DATABASE_PATH` to start another copy.
 
-## Usage report reader
+## Store reader
 
-`openbot-usage-report` reads the three usage tables from `openbot.db` in a
-separate process and returns raw rows. TypeScript keeps `estimateUsageCost`,
-the time-zone aggregation and the `HostAnalytics` decoder, so prices and
-`Intl` semantics are not duplicated. The worker and the main thread stay as
-fallbacks.
+`openbot-store-read` runs the slow read operations of `openbot-stores` in a
+separate process: the usage report, the message and file search, one agent
+history read and the storage report. It loads the same Rust code that the app
+connection uses, so the result is the same on each path. It opens `openbot.db`
+read-only and stops a request after 15 seconds.
 
-## Conversation search service
+Each request is one JSON line: `{"id", "databasePath", "operation", "input"}`.
+With `--serve` the program writes `{"kind":"ready"}` first and stays open for
+more requests; conversation search uses it this way. Cancelling a search stops
+the process. The worker and the main thread stay as fallbacks. They use
+`openbot-stores` in their own connection.
 
-`openbot-conversation-search` runs the read-only FTS5 search used by
-`ConversationSearch`. `messageSearchQuery` in TypeScript builds the SQL and its
-parameters once; the Rust service runs it, registers
-`openbot_collapse_whitespace` with the same JS space rules and
-`openbot_search_live`, and returns raw rows. TypeScript keeps the message
-decoding, the cursor and the paging. Cancelling a search stops the process.
-The JavaScript worker and the main thread stay as fallbacks.
+The usage report asks TypeScript for the date of each 15-minute slot, because
+`Intl` owns the time-zone rules. The first answer has the slots, and the second
+request sends their dates.
 
-The tokenizers were checked for parity before the port: the FTS5 table uses
-`tokenize='trigram'`, and Node's SQLite and the bundled SQLite returned the
-same rows for accented text, CJK, `ß`, hyphens and prefix queries.
-
-## Storage usage reader
-
-`openbot-storage-usage` reads the storage report rows from `openbot.db` in a
-separate read-only process. One request returns the thread rows and one size
-row per thread for the `threads` operation, or one raw placement page for the
-`placementPage` operation. TypeScript keeps the column decoding, the invalid
-placement skip rule, and the page cursor, so the Rust service returns raw rows
-only. The main-thread queries in `storage-usage-queries.ts` stay as the fallback.
-
-## History read service
-
-`openbot-history-read` runs the read-only SQL steps of one agent history
-read in a separate process. TypeScript builds the steps and their bound
-parameters once in `prepareAgentHistoryRead`, and keeps the owner check, the
-reset boundary rule, the anchor choice, and the message decoding. The Rust
-service runs each step on a read-only connection and returns raw rows. The
-synchronous main-thread read in `agent-history-queries.ts` stays as the
-fallback and uses the same prepared steps.
-
-## Conversation file search
-
-`openbot-file-search` runs the conversation file search query in a separate
-read-only process. TypeScript builds the SQL and parameters once in
-`prepareConversationFileSearch`, and keeps the attachment decoding, the
-invalid summary skip, and the page cursor. The Rust service registers
-`openbot_collapse_whitespace` and `openbot_lowercase` with the same rules as
-`text-functions.ts`, and returns raw rows. The synchronous main-thread search
-in `conversation-queries.ts` stays as the fallback.
+`openStoreDatabase` gives three contract rules to the stores as SQL functions:
+`openbot_is_message_reaction`, `openbot_is_ui_block` and `openbot_date_millis`.
+The store reader has no JavaScript. There the first two functions accept each
+value, and `readAgentHistoryInStoreProcess` checks the messages in the reply.
+`openbot_date_millis` is missing there. A usage report with a time that is not
+in the ISO format with milliseconds and `Z` fails, and the main thread reads it.
 
 ## Provider sessions writer
 
@@ -432,9 +406,9 @@ requests (writes, reads, protected tables, refused ATTACH, PRAGMA, extension
 and trigger cases, an integrity check and a close) to both the Rust and the
 TypeScript agent data hosts, requires each answer to be equal, and writes
 `.openbot-build/agent-database-host-parity-e2e/report.json`. It also compares
-one FTS5 search page from the native process and the main thread on a seeded
+each answer of `openbot-store-read` with the main thread on a seeded
 `openbot.db`, and writes
-`.openbot-build/conversation-search-native-e2e/report.json`.
+`.openbot-build/store-reader-native-e2e/report.json`.
 
 ## Measured
 

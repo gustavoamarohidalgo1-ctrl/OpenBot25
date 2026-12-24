@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 import type { ConversationMessage, ConversationSnapshot } from "@openbot/contracts/ipc";
 import { sourceText } from "@openbot/i18n/source";
 import { Effect } from "effect";
-import { ConversationReadStore } from "../src/backend/conversation-read-store";
+import { conversationReadStore } from "../src/backend/conversation-read-store";
 import { withTransaction } from "../src/backend/database/sqlite-transaction";
 import { refreshThreadOrder } from "../src/backend/database/thread-message-order";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
@@ -50,7 +50,7 @@ const database = new OpenBotDatabase(root);
 try {
   await Effect.runPromise(database.initialize());
   const db = database.connection;
-  const store = new ConversationReadStore(database);
+  const store = conversationReadStore(database);
   db.prepare(`INSERT INTO projection_threads (thread_id,agent_id,title,created_at,updated_at,last_event_sequence)
     VALUES (?, 'agent', 'Test', ?, ?, 1)`).run(threadId, time, time);
   const baseline =
@@ -150,7 +150,7 @@ try {
 const reopened = new OpenBotDatabase(root);
 try {
   await Effect.runPromise(reopened.initialize());
-  const store = new ConversationReadStore(reopened);
+  const store = conversationReadStore(reopened);
   assert.deepEqual(store.readStateForThread(member, threadId), state(third, "answer-4", 1));
   assert.deepEqual(store.readStateForThread("copy", threadId), state("answer-4", null, 0));
   assert.deepEqual(store.readStateForThread("stale", threadId), state(null, first, 4));

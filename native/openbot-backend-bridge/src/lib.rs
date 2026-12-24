@@ -34,7 +34,6 @@ mod codex_api_models;
 mod connection_rules;
 mod context_compaction;
 mod conversation_flow;
-mod conversation_queries_state;
 mod conversation_writer_state;
 mod coordination_rules;
 mod credit_media_state;
@@ -305,8 +304,6 @@ fn run(request: Value) -> Result<Value, String> {
         browser_host_state::run(request)
     } else if op.starts_with("whatsappSessionState.") {
         whatsapp_session_state::run(request)
-    } else if op.starts_with("conversationQueriesState.") {
-        conversation_queries_state::run(request)
     } else if op.starts_with("browserRecorderState.") {
         browser_recorder_state::run(request)
     } else if op.starts_with("storageUsageState.") {

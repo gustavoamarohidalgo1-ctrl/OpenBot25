@@ -1,2 +1,56 @@
-// biome-ignore-all format assist/source/organizeImports: compact token layout
-import type{UsageReportRows}from"./usage-report-types";export type{ UsageReportRows }from"./usage-report-types";import type{DatabaseSync}from"node:sqlite";import*as n0 from"@openbot/contracts/ipc";import type{DynamicRecord}from"@openbot/contracts/runtime-values";import{estimateUsageCost}from"../agent/usage-pricing";import { nativeAdapter, nativeCall } from "../native-request";import{databaseRows,optionalNumberColumn,requiredStringColumn}from"./database-rows";import{readQuery,readSql}from"./read-query";const usageNative = nativeAdapter("database/usage-report-helpers").required;const m=15*60*1000;export function usageCollectionStartedAt(a:DatabaseSync):string{const b=readQuery(a,"usageReport.usageCollectionStartedAt").row();if(!b)throw new Error("Analytics schema is unavailable.");return requiredStringColumn(b,"applied_at");}export function usageReportRange(a:n0.HostAnalyticsInput):{rangeStart:string;rangeEnd:string;}{const b=usageNative.rangeOffsetsNative(Date.parse(a.startDate),Date.parse(a.endDate));return { rangeStart: new Date(b.rangeStartMs).toISOString(), rangeEnd: new Date(b.rangeEndMs).toISOString() };}export function readUsageReportRows(b:DatabaseSync,c:n0.HostAnalyticsInput):UsageReportRows{const d=n0.parseHostAnalyticsInput(c);const{rangeStart:e,rangeEnd:f}=usageReportRange(d);const g=(a:string):DynamicRecord[]=>databaseRows(d.agentId?b.prepare(readSql("usageReport.readUsageReportRows",a)).all(d.agentId,e,f):b.prepare(readSql("usageReport.readUsageReportRowsWHERE",a)).all(e,f));return{records:g("agent_usage_records"),activity:g("agent_usage_activity"),skills:g("agent_usage_skill_loads"),collectionStartedAt:usageCollectionStartedAt(b)};}const n=(a:DatabaseSync,b:n0.HostAnalyticsInput):n0.HostAnalytics=>readUsageReportFromRows(readUsageReportRows(a,b),b);export{n as readUsageReport};export function readUsageReportFromRows(d:UsageReportRows,e:n0.HostAnalyticsInput):n0.HostAnalytics{const f=n0.parseHostAnalyticsInput(e);const g=d.records.map(a=>n0.decodeUsageTokens(JSON.parse(requiredStringColumn(a,"tokens_json"))));const h=q(d,f.timeZone);const i=d.records.map((a,b)=>recordCost(a,g[b]??{uncachedInput:null,cachedInput:null,cacheCreation:null,output:null}));const j=d.skills.map(a=>optionalNumberColumn(a,"tokens"));const k=d.skills.map((a,b)=>{const c=j[b]??null;return c===null?null:recordCost(a,{uncachedInput:c,cachedInput:0,cacheCreation:0,output:0});});return JSON.parse(usageNative.readUsageReportRowsNative({input:f,collectionStartedAt:d.collectionStartedAt,records:d.records,activity:d.activity,skills:d.skills,...h,recordsTokens:g,recordsCosts:i,skillLoadTokens:j,skillCosts: k }));}const o = nativeCall("openbot_native_read_rows_v1");function q(c:UsageReportRows,d:string){const e=[...c.records,...c.activity,...c.skills].map(a=>Date.parse(requiredStringColumn(a,"occurred_at")));const f:string[]=[];for(const[a,b]of o<number[]>(["usageSlots", [m, ...e]]).entries())f.push(f[b]??n0.analyticsDate(new Date(e[a]??Number.NaN),d));const g=c.records.length+c.activity.length;return{recordsDates:f.slice(0,c.records.length),activityDates:f.slice(c.records.length,g),skillsDates:f.slice(g)};}export function recordCost(a:DynamicRecord,b:n0.UsageTokens):number|null{const c=optionalNumberColumn(a,"estimated_cost_usd");const d=c!==null?null:estimateUsageCost(requiredStringColumn(a,"provider"),requiredStringColumn(a,"model"),b,null,null,requiredStringColumn(a,"occurred_at")).cost;return usageNative.recordCostPickNative(c, d);}
+import {
+  type AgentAnalytics,
+  type AgentAnalyticsInput,
+  analyticsDate,
+  type HostAnalytics,
+  type HostAnalyticsInput,
+  parseAgentAnalyticsInput,
+  parseHostAnalyticsInput,
+} from "@openbot/contracts/ipc";
+import { createOpenBotLogger } from "@openbot/logging";
+import { Effect } from "effect";
+import { databaseMethods, type StoreOwner } from "../rust-stores";
+import { readInStoreProcess, type StoreReaderSource } from "../store-reader";
+
+const SLOT_MS = 15 * 60 * 1000;
+const logger = createOpenBotLogger("usage-report");
+
+type SlotDates = Readonly<Record<number, string>>;
+type ReportReply = { readonly slots: readonly number[] } | { readonly report: HostAnalytics };
+
+interface UsageReports {
+  report(input: HostAnalyticsInput, dates: SlotDates): ReportReply;
+}
+
+const withDates = (known: SlotDates, slots: readonly number[], timeZone: string): SlotDates => ({
+  ...known,
+  ...Object.fromEntries(slots.map((slot) => [slot, analyticsDate(new Date(slot * SLOT_MS), timeZone)])),
+});
+
+export function readUsageReport(owner: StoreOwner, raw: HostAnalyticsInput): HostAnalytics {
+  const input = parseHostAnalyticsInput(raw);
+  const reports = databaseMethods<UsageReports>("reading.usage", owner);
+  const read = (dates: SlotDates): HostAnalytics => {
+    const reply = reports.report(input, dates);
+    return "report" in reply ? reply.report : read(withDates(dates, reply.slots, input.timeZone));
+  };
+  return read({});
+}
+
+export function readAgentUsageReport(owner: StoreOwner, input: AgentAnalyticsInput): AgentAnalytics {
+  const { agents, providerDaily, skills, ...report } = readUsageReport(owner, parseAgentAnalyticsInput(input));
+  return { ...report, agentId: input.agentId };
+}
+
+export function readUsageReportInNativeProcess(source: StoreReaderSource, raw: HostAnalyticsInput) {
+  const input = parseHostAnalyticsInput(raw);
+  const read = (dates: SlotDates): Effect.Effect<HostAnalytics, Error> =>
+    readInStoreProcess<ReportReply>(source, "usage report", "usage.report", [input, dates]).pipe(
+      Effect.flatMap((reply) =>
+        "report" in reply ? Effect.succeed(reply.report) : read(withDates(dates, reply.slots, input.timeZone)),
+      ),
+    );
+  return read({}).pipe(
+    Effect.tap(() => Effect.sync(() => logger.info("Read the usage report in the native process.", source.nativePath))),
+  );
+}

@@ -3,9 +3,8 @@ import { join } from "node:path";
 import type { AgentProviderState, AgentProviderStatus } from "@openbot/contracts/ipc";
 import { requireRunnableChange, requireRunnableProvider } from "../src/backend/agent/model-tools";
 import { checkAgentParameters } from "../src/backend/agent-data/agent-database-rules";
-import { queryOperations } from "../src/backend/database/conversation-message-search";
-import { operations as opencodeConfigOps } from "../src/backend/opencode-config-native";
 import { nativeAdapter } from "../src/backend/native-request";
+import { operations as opencodeConfigOps } from "../src/backend/opencode-config-native";
 
 const { piSkillReadNoteNative } = nativeAdapter("pi-server-keys").api;
 
@@ -38,7 +37,6 @@ push(
   piSkillReadNoteNative({ guideUri: "GUIDE", serverName: "srv" }),
   " is an MCP resource, not a file, so read cannot open it. Load read_mcp_resource with tool_search, then call it with this uri and the server that lists it. The Computer Use guide GUIDE is on server srv.",
 );
-push(results, "empty-search-page", queryOperations.emptySearchPageNative(), { results: [], total: 0, nextCursor: null });
 
 push(
   results,
@@ -60,12 +58,33 @@ const other = { provider: "codex", model: "gpt-5.5" } as const;
 const status = (state: AgentProviderState): AgentProviderStatus[] => [
   { id: "codex", state, version: "1.0.0", message: null },
 ];
-const requireProvider = (statuses: AgentProviderStatus[]) => requireRunnableProvider({ provider: "codex", id: "gpt-5" }, statuses);
+const requireProvider = (statuses: AgentProviderStatus[]) =>
+  requireRunnableProvider({ provider: "codex", id: "gpt-5" }, statuses);
 
-push(results, "require-runnable-provider-throws", refuses(() => requireProvider(status("sign-in-required"))), true);
-push(results, "require-runnable-provider-ok", refuses(() => requireProvider(status("available"))), false);
-push(results, "require-runnable-change", refuses(() => requireRunnableChange(codex, other, status("sign-in-required"))), true);
-push(results, "require-runnable-change-same", refuses(() => requireRunnableChange(codex, codex, status("sign-in-required"))), false);
+push(
+  results,
+  "require-runnable-provider-throws",
+  refuses(() => requireProvider(status("sign-in-required"))),
+  true,
+);
+push(
+  results,
+  "require-runnable-provider-ok",
+  refuses(() => requireProvider(status("available"))),
+  false,
+);
+push(
+  results,
+  "require-runnable-change",
+  refuses(() => requireRunnableChange(codex, other, status("sign-in-required"))),
+  true,
+);
+push(
+  results,
+  "require-runnable-change-same",
+  refuses(() => requireRunnableChange(codex, codex, status("sign-in-required"))),
+  false,
+);
 push(results, "match-placeholders-ok", checkAgentParameters([1, 2], "SELECT ?, ?"), { ok: true, value: [1, 2] });
 push(results, "match-placeholders-bad", checkAgentParameters([1, 2, 3], "SELECT ?"), {
   ok: false,

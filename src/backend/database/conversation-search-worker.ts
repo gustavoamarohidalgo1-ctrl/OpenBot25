@@ -1,2 +1,48 @@
-// biome-ignore-all format assist/source/organizeImports: compact token layout
-import{DatabaseSync}from"node:sqlite";import{parentPort,workerData}from"node:worker_threads";import{isDynamicRecord}from"@openbot/contracts/runtime-values";import{runMessageSearch,SEARCH_LIVE_FUNCTION}from"./conversation-message-search";import*as n0 from"./conversation-search-protocol";import{registerTextFunctions}from"./text-functions";function f(a:unknown):n0.SearchWorkerData{if(!isDynamicRecord(a)||typeof a.databasePath!=="string"||!(a.cancelFlag instanceof SharedArrayBuffer))throw new Error("The conversation search worker received no database path.");return{databasePath:a.databasePath,cancelFlag:a.cancelFlag};}const g=parentPort;if(!g)throw new Error("The conversation search worker has no parent port.");const h=f(workerData);const i=new Int32Array(h.cancelFlag);const j=new DatabaseSync(h.databasePath,{readOnly:true});let k=0;j.exec("PRAGMA busy_timeout = 5000; PRAGMA cache_size = -65536");registerTextFunctions(j);j.function(SEARCH_LIVE_FUNCTION,{deterministic:false,varargs:true},()=>{if(Atomics.load(i,0)===k)throw new Error(n0.SEARCH_CANCELLED_MESSAGE);return 1;});function m(a:n0.SearchWorkerReply):void{g?.postMessage(a);}g.on("message",(b:n0.SearchWorkerRequest)=>{if(b.kind==="close"){j.close();g.close();return;}k=b.id;try{m({kind:"page",id:b.id,page:runMessageSearch(j,b.plan,true)});}catch(a){m({kind:"failed",id:b.id,message:a instanceof Error?a.message:String(a)});}finally{k=0;}});m({kind:"ready"});
+import { parentPort, workerData } from "node:worker_threads";
+import { isDynamicRecord } from "@openbot/contracts/runtime-values";
+import { openStoreDatabase, releaseStores } from "../rust-stores";
+import { conversationSearches } from "./conversation-queries";
+import type { SearchWorkerData, SearchWorkerReply, SearchWorkerRequest } from "./conversation-search-protocol";
+
+function readWorkerData(value: unknown): SearchWorkerData {
+  if (
+    !isDynamicRecord(value) ||
+    typeof value.databasePath !== "string" ||
+    !(value.cancelFlag instanceof SharedArrayBuffer)
+  ) {
+    throw new Error("The conversation search worker received no database path.");
+  }
+  return { databasePath: value.databasePath, cancelFlag: value.cancelFlag };
+}
+
+const port = parentPort;
+if (!port) throw new Error("The conversation search worker has no parent port.");
+const { databasePath, cancelFlag } = readWorkerData(workerData);
+const cancelled = new Int32Array(cancelFlag);
+const connection = openStoreDatabase(databasePath, { readOnly: true });
+let running = 0;
+connection.exec("PRAGMA busy_timeout = 5000; PRAGMA cache_size = -65536");
+connection.function("openbot_search_cancelled", { deterministic: false, varargs: true }, () =>
+  Number(Atomics.load(cancelled, 0) === running),
+);
+const searches = conversationSearches({ connection });
+const post = (reply: SearchWorkerReply): void => port.postMessage(reply);
+
+port.on("message", (request: SearchWorkerRequest) => {
+  if (request.kind === "close") {
+    releaseStores(connection);
+    connection.close();
+    port.close();
+    return;
+  }
+  const { id, plan } = request;
+  running = id;
+  try {
+    post({ kind: "page", id, page: searches.messages(plan, true) });
+  } catch (error) {
+    post({ kind: "failed", id, message: error instanceof Error ? error.message : String(error) });
+  } finally {
+    running = 0;
+  }
+});
+post({ kind: "ready" });

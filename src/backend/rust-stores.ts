@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
-import { DatabaseSync } from "node:sqlite";
+import { DatabaseSync, type DatabaseSyncOptions } from "node:sqlite";
 import { setTimeout as delay } from "node:timers/promises";
 import { isMessageReaction } from "@openbot/contracts/ipc";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
@@ -36,6 +36,10 @@ interface FinishedTask extends StoreReply<unknown> {
 
 const BUSY_WAIT = 10;
 
+export interface StoreOwner {
+  readonly connection: DatabaseSync;
+}
+
 export class StoreError extends Error {
   readonly reason: string | null;
   readonly data: unknown;
@@ -69,8 +73,8 @@ function libraryPath(): string {
   return path;
 }
 
-export function openStoreDatabase(path: string): DatabaseSync {
-  const db = new DatabaseSync(path, { allowExtension: true });
+export function openStoreDatabase(path: string, options?: DatabaseSyncOptions): DatabaseSync {
+  const db = new DatabaseSync(path, { ...options, allowExtension: true });
   try {
     db.loadExtension(libraryPath());
     db.enableLoadExtension(false);
@@ -123,7 +127,7 @@ function methods<Methods extends object>(
 
 export function databaseMethods<Methods extends object>(
   group: string,
-  owner: { readonly connection: DatabaseSync },
+  owner: StoreOwner,
   ...first: readonly unknown[]
 ): Methods {
   return methods((name, input) => {

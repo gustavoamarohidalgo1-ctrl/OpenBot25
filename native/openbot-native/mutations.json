@@ -1084,32 +1084,6 @@
     ],
     "arguments": {}
   },
-  "conversationQueries.upsertThreadMessageSearchState": {
-    "kind": "INSERT",
-    "lines": [
-      "INSERT INTO thread_message_search_state (id, backfilled, after_rowid)",
-      "         VALUES (1, ?, ?)",
-      "         ON CONFLICT(id) DO UPDATE SET backfilled = excluded.backfilled, after_rowid = excluded.after_rowid"
-    ],
-    "arguments": {}
-  },
-  "conversationQueries.insertThreadMessageSearchMap": {
-    "kind": "INSERT",
-    "lines": ["INSERT OR IGNORE INTO thread_message_search_map(thread_id, message_id) VALUES (?, ?)"],
-    "arguments": {}
-  },
-  "conversationQueries.insertThreadMessageSearch": {
-    "kind": "INSERT",
-    "lines": [
-      "INSERT INTO thread_message_search(rowid, text)",
-      "           SELECT fts_map.search_rowid, COALESCE(json_extract(message.message_json, '$.text'), '')",
-      "           FROM thread_message_search_map fts_map",
-      "           JOIN projection_thread_messages message",
-      "             ON message.thread_id = fts_map.thread_id AND message.message_id = fts_map.message_id",
-      "           WHERE fts_map.search_rowid > ?"
-    ],
-    "arguments": {}
-  },
   "conversationWriter.updateThreads": {
     "kind": "UPDATE",
     "lines": [
@@ -1414,45 +1388,6 @@
     ],
     "arguments": {}
   },
-  "deletedThreadMessages.insertDeletedThreadMessages": {
-    "kind": "INSERT",
-    "lines": [
-      "INSERT OR IGNORE INTO projection_deleted_thread_messages (thread_id, message_id, deleted_at) VALUES (?, ?, ?)"
-    ],
-    "arguments": {}
-  },
-  "deletedThreadMessages.updateThreadReads": {
-    "kind": "UPDATE",
-    "lines": [
-      "UPDATE projection_thread_reads SET through_message_id = ? WHERE thread_id = ? AND through_message_id = ?"
-    ],
-    "arguments": {}
-  },
-  "deletedThreadMessages.updateThreadReadBaselines": {
-    "kind": "UPDATE",
-    "lines": [
-      "UPDATE projection_thread_read_baselines SET through_message_id = ? WHERE thread_id = ? AND through_message_id = ?"
-    ],
-    "arguments": {}
-  },
-  "deletedThreadMessages.insertDeletedThreadMessagesForRecordDeletedThreadHistory": {
-    "kind": "INSERT",
-    "lines": [
-      "INSERT OR IGNORE INTO projection_deleted_thread_messages (thread_id, message_id, deleted_at)",
-      "     SELECT thread_id, message_id, ? FROM projection_thread_messages WHERE thread_id = ?"
-    ],
-    "arguments": {}
-  },
-  "deletedThreadMessages.updateThreadReadsForRecordDeletedThreadHistory": {
-    "kind": "UPDATE",
-    "lines": ["UPDATE projection_thread_reads SET through_message_id = NULL WHERE thread_id = ?"],
-    "arguments": {}
-  },
-  "deletedThreadMessages.updateThreadReadBaselinesForRecordDeletedThreadHistory": {
-    "kind": "UPDATE",
-    "lines": ["UPDATE projection_thread_read_baselines SET through_message_id = NULL WHERE thread_id = ?"],
-    "arguments": {}
-  },
   "mailboxProjection.deleteFileDeletionOutbox": {
     "kind": "DELETE",
     "lines": ["DELETE FROM file_deletion_outbox WHERE id = ?"],
@@ -1639,11 +1574,6 @@
   "pinnedThreadMessages.deletePinnedThreadMessages": {
     "kind": "DELETE",
     "lines": ["DELETE FROM projection_pinned_thread_messages WHERE thread_id = ? AND message_id = ?"],
-    "arguments": {}
-  },
-  "pinnedThreadMessages.deletePinnedThreadMessagesForUnpinThreadHistory": {
-    "kind": "DELETE",
-    "lines": ["DELETE FROM projection_pinned_thread_messages WHERE thread_id = ?"],
     "arguments": {}
   },
   "providerHistoryStore.upsertProviderHistoryImports": {
@@ -1956,17 +1886,6 @@
     "lines": [
       "UPDATE projection_threads",
       "         SET active_turn_id = ?, updated_at = ?, last_event_sequence = ? WHERE thread_id = ?"
-    ],
-    "arguments": {}
-  },
-  "threadSummaries.insertThreadSummaries": {
-    "kind": "INSERT",
-    "lines": [
-      "",
-      "          INSERT INTO projection_thread_summaries",
-      "            (summary_id, thread_id, through_message_id, summary_text, estimated_tokens, created_at, last_event_sequence)",
-      "          VALUES (?, ?, ?, ?, ?, ?, ?)",
-      "        "
     ],
     "arguments": {}
   },
@@ -2917,13 +2836,6 @@
     "arguments": {
       "0": true,
       "1": true
-    }
-  },
-  "deletedThreadMessages.updatePayload": {
-    "kind": "UPDATE",
-    "lines": ["UPDATE @{0} SET payload_json = ? WHERE rowid = ?"],
-    "arguments": {
-      "0": true
     }
   },
   "agentRoster.deleteUsageRows": {

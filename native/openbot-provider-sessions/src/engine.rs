@@ -1,4 +1,4 @@
-use openbot_sql::{error_parts, sql_value};
+use openbot_sql::{error_parts, js_json, sql_value};
 use rusqlite::{params_from_iter, Connection, OptionalExtension, Transaction, TransactionBehavior};
 use serde::Deserialize;
 use serde_json::{Map, Value};
@@ -222,7 +222,7 @@ fn details_match_event(action: &str, status: &str, details: &Value) -> bool {
     }
 }
 
-fn pending_terminal_event(value: Option<&Value>) -> String {
+pub fn pending_terminal_event(value: Option<&Value>) -> String {
     let Some(value) = value.and_then(Value::as_object) else {
         return "null".to_string();
     };
@@ -286,7 +286,7 @@ fn pending_terminal_event(value: Option<&Value>) -> String {
     Value::Object(out).to_string()
 }
 
-fn active_conversation_event(value: Option<&Value>) -> String {
+pub fn active_conversation_event(value: Option<&Value>) -> String {
     let Some(value) = value.and_then(Value::as_object) else {
         return "null".to_string();
     };
@@ -529,7 +529,7 @@ fn append_events(
     let mut sequences = Vec::with_capacity(events.len());
     for event in events {
         let occurred_at = event.occurred_at.clone().unwrap_or_else(|| now.to_string());
-        let payload_json = serde_json::to_string(&event.payload).map_err(|error| error.to_string())?;
+        let payload_json = js_json::text(&event.payload).map_err(|error| error.to_string())?;
         connection
             .execute(
                 "INSERT INTO orchestration_events (event_id, command_id, aggregate_type, aggregate_id, event_type, occurred_at, payload_json) VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -559,7 +559,7 @@ fn insert_receipt(
     if sequences.is_empty() {
         return Ok(());
     }
-    let result_json = serde_json::to_string(result).map_err(|error| error.to_string())?;
+    let result_json = js_json::text(result).map_err(|error| error.to_string())?;
     connection
         .execute(
             "INSERT INTO orchestration_command_receipts (command_id, accepted_at, first_sequence, last_sequence, result_json) VALUES (?, ?, ?, ?, ?)",
@@ -802,14 +802,14 @@ fn save_summary(connection: &mut Connection, request: &Request) -> Result<Value,
         let through = nullable_text_field(&summary, "throughMessageId")?;
         let tokens = summary
             .get("estimatedTokens")
-            .and_then(Value::as_i64)
+            .filter(|tokens| tokens.is_number())
             .ok_or("Invalid estimatedTokens.")?;
         let values = vec![
             sql_value(&Value::String(text_field(&summary, "id")?)),
             sql_value(&Value::String(thread_id.clone())),
             sql_value(&through.map_or(Value::Null, Value::String)),
             sql_value(&Value::String(text_field(&summary, "text")?)),
-            sql_value(&Value::from(tokens)),
+            sql_value(tokens),
             sql_value(&Value::String(text_field(&summary, "createdAt")?)),
             sql_value(&Value::from(sequences.first().copied().unwrap_or(0))),
         ];

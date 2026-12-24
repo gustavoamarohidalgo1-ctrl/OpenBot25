@@ -2,7 +2,6 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { nativeInlineAdapter } from "../src/backend/native-request";
-import { bridgeValue } from "../src/backend/rust-backend";
 
 const agentServiceOps = nativeInlineAdapter("agent-service", "openbot_native_agent_service_v1").api;
 
@@ -50,26 +49,6 @@ push(
     taskBusy: false,
   }),
   { mayCompact: true },
-);
-
-push(
-  results,
-  "page-cursor-from-row",
-  bridgeValue({
-    op: "backendMediumLogic.conversationPageCursor",
-    c: { version: 1, messageId: "m1", createdAt: "2026-01-01", ordinal: 4 },
-    r: { group_start: "g1", group_first: 1, group_id: "gid1", turn_rank: 2 },
-  }),
-  {
-    version: 2,
-    messageId: "m1",
-    createdAt: "2026-01-01",
-    ordinal: 4,
-    groupStart: "g1",
-    groupFirst: 1,
-    groupId: "gid1",
-    turnRank: 2,
-  },
 );
 
 const failed = results.filter((entry) => !entry.pass);

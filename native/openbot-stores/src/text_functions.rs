@@ -1,9 +1,11 @@
 use crate::js_text::is_js_space;
 use rusqlite::functions::FunctionFlags;
 use rusqlite::types::Value;
-use rusqlite::{Connection, Result};
+use rusqlite::{Connection, Error, Result};
 
-fn collapse_whitespace(text: &str) -> String {
+const SEARCH_CANCELLED: &str = "The conversation search was cancelled.";
+
+pub fn collapse_whitespace(text: &str) -> String {
     let mut result = String::with_capacity(text.len());
     let mut in_run = false;
     for character in text.chars() {
@@ -34,7 +36,17 @@ fn register_text(connection: &Connection, name: &str, change: fn(&str) -> String
     )
 }
 
+fn register_search_stop(connection: &Connection) -> Result<()> {
+    connection.create_scalar_function("openbot_search_live", 1, FunctionFlags::SQLITE_UTF8, |context| {
+        if context.get::<f64>(0)? == 0.0 {
+            return Ok(1);
+        }
+        Err(Error::ToSqlConversionFailure(SEARCH_CANCELLED.into()))
+    })
+}
+
 pub fn register(connection: &Connection) -> Result<()> {
+    register_search_stop(connection)?;
     register_text(connection, "openbot_collapse_whitespace", collapse_whitespace)?;
     register_text(connection, "openbot_lowercase", str::to_lowercase)
 }

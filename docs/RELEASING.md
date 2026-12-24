@@ -421,9 +421,8 @@ Notarization accepts a nested binary signed by another Developer ID team, and
 
 ## Build the Rust native layer
 
-`native/` builds five artifacts: the `openbot-native` library used for SHA-256,
-and the `openbot-db-check`, `openbot-agent-data`, `openbot-conversation-search`
-and `openbot-usage-report` binaries. `bun run native:stage` builds them for the current platform and copies
+`native/` builds the Rust libraries, such as `openbot-native` and `openbot-stores`,
+and the programs, such as `openbot-db-check`, `openbot-agent-data` and `openbot-store-read`. `bun run native:stage` builds them for the current platform and copies
 them to `build/native/<platform>-<arch>/`; `electron-builder.yml` puts that tree
 in `<resources>/native/`. Every `package`, `package:*`, `dist:*` and
 `dist:release` command runs the staging first. The macOS release job runs it in

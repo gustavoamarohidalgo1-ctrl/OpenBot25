@@ -1,3 +1,7 @@
+#[path = "../../openbot-stores/src/js_json.rs"]
+pub mod js_json;
+#[path = "../../openbot-backend-bridge/src/js_text.rs"]
+pub mod js_text;
 mod rows;
 
 pub use rows::{cell, error_parts, query_json, quote, sql_value};

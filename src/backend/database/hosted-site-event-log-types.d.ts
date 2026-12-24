@@ -1,2 +1,37 @@
-// biome-ignore-all format assist/source/organizeImports: compact token layout
-import type * as n0 from "@openbot/contracts/ipc";import type {DatabaseCore } from "./database-core";export interface PendingHostedSiteTerminalEvent {agentId : string ;threadId : string ;turnId : string ;operationId : string ;action : n0 .HostedSiteConversationEventAction ;status : Exclude <n0 .HostedSiteConversationEventStatus , "running">;details : n0 .HostedSiteConversationEventDetails ;markerCommandId : string ;createdAt : string ;} export interface ActiveHostedSiteConversationEvent {agentId : string ;threadId : string ;turnId : string ;createdAt : string ;event : n0 .HostedSiteConversationEvent &{status : "running"} ;} export interface HostedSiteEventLogOptions {core : DatabaseCore ;}
+import type {
+  HostedSiteConversationEvent,
+  HostedSiteConversationEventAction,
+  HostedSiteConversationEventDetails,
+  HostedSiteConversationEventStatus,
+} from "@openbot/contracts/ipc";
+
+export interface PendingHostedSiteTerminalEvent {
+  agentId: string;
+  threadId: string;
+  turnId: string;
+  operationId: string;
+  action: HostedSiteConversationEventAction;
+  status: Exclude<HostedSiteConversationEventStatus, "running">;
+  details: HostedSiteConversationEventDetails;
+  markerCommandId: string;
+  createdAt: string;
+}
+
+export interface ActiveHostedSiteConversationEvent {
+  agentId: string;
+  threadId: string;
+  turnId: string;
+  createdAt: string;
+  event: HostedSiteConversationEvent & { status: "running" };
+}
+
+export type HostedSiteChange =
+  | { readonly hostedKind: "pending"; readonly event: PendingHostedSiteTerminalEvent }
+  | { readonly hostedKind: "active"; readonly event: ActiveHostedSiteConversationEvent };
+
+export interface HostedSiteDeletion {
+  readonly commandKind: "pendingHostedSiteTerminal" | "activeHostedSiteConversation";
+  readonly agentId: string;
+  readonly operationId: string;
+  readonly status?: PendingHostedSiteTerminalEvent["status"];
+}

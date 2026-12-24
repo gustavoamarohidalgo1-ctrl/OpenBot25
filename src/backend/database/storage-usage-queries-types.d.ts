@@ -7,8 +7,3 @@ export interface StoragePlacementPage {
   placements: StoragePlacement[];
   nextId: string | null;
 }
-export interface StoragePlacementRow {
-  attachment_id?: unknown;
-  owner_id?: unknown;
-  created_at?: unknown;
-}

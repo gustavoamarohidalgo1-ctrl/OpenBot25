@@ -6,6 +6,7 @@ import { join, resolve } from "node:path";
 import type { HostAnalyticsInput } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
 import { build } from "esbuild";
+import { readUsageReport } from "../src/backend/database/usage-report";
 import { readUsageReportInWorker } from "../src/backend/database/usage-report-reader";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
@@ -105,6 +106,7 @@ async function buildWorker(): Promise<string> {
     bundle: true,
     platform: "node",
     format: "cjs",
+    external: ["koffi"],
     outfile,
     logLevel: "silent",
   });
@@ -133,7 +135,7 @@ async function timeWorker(
 
 function timeMain(database: OpenBotDatabase, input: HostAnalyticsInput): number {
   const started = performance.now();
-  database.usage.readHost(input);
+  readUsageReport(database, input);
   return performance.now() - started;
 }
 
@@ -164,7 +166,7 @@ async function main(): Promise<void> {
     ];
     for (const [name, input] of inputs) {
       const mainStarted = performance.now();
-      const onMain = database.usage.readHost(input);
+      const onMain = readUsageReport(database, input);
       const mainMs = performance.now() - mainStarted;
       const inWorker = await timeWorker(source, input);
       assert.deepEqual(inWorker.result, onMain, `${name}: worker report differs from the main-thread report`);
@@ -186,7 +188,7 @@ async function main(): Promise<void> {
     );
     report.checks.push("main thread keeps running timers while the worker reads the report");
 
-    const beforeWrite = database.usage.readHost(month);
+    const beforeWrite = readUsageReport(database, month);
     const now = new Date().toISOString();
     database.connection.exec("BEGIN IMMEDIATE");
     database.connection
@@ -207,7 +209,7 @@ async function main(): Promise<void> {
     const duringWrite = await timeWorker(source, month);
     database.connection.exec("COMMIT");
     assert.deepEqual(duringWrite.result, beforeWrite, "worker must read the last committed data");
-    assert.notDeepEqual(database.usage.readHost(month).totals, beforeWrite.totals);
+    assert.notDeepEqual(readUsageReport(database, month).totals, beforeWrite.totals);
     report.checks.push("worker reads committed data while the main connection holds a write transaction");
 
     const failed = await Effect.runPromise(

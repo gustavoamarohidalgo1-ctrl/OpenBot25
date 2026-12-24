@@ -2,7 +2,7 @@ mod current;
 mod history;
 mod maintenance;
 
-use openbot_sql::{error_parts, sql_value};
+use openbot_sql::{error_parts, js_json, js_text, sql_value};
 use rusqlite::{
     Connection, OptionalExtension, Transaction, TransactionBehavior, params, params_from_iter,
 };
@@ -739,7 +739,7 @@ fn keep_new_messages_after_stored(
 }
 
 fn previous_shown_message_id(
-    transaction: &Transaction,
+    transaction: &Connection,
     thread_id: &str,
     message_id: &str,
 ) -> Result<Option<String>, String> {
@@ -800,7 +800,7 @@ fn scrubbed_payload_with(payload: &Value, is_deleted: &dyn Fn(&Value) -> bool) -
         if !deleted {
             continue;
         }
-        next.remove(key);
+        next.shift_remove(key);
         if !next.get("changedMessages").is_some_and(Value::is_array) {
             next.insert("changedMessages".to_string(), Value::Array(vec![]));
         }
@@ -813,8 +813,8 @@ fn scrubbed_payload_with(payload: &Value, is_deleted: &dyn Fn(&Value) -> bool) -
     }
 }
 
-fn record_deleted_thread_message(
-    transaction: &Transaction,
+pub fn record_deleted_thread_message(
+    transaction: &Connection,
     thread_id: &str,
     message_id: &str,
     deleted_at: &str,
@@ -855,7 +855,9 @@ fn record_deleted_thread_message(
         .map_err(|error| error_parts(&error).0)?;
     let needle = serde_json::to_string(message_id)
         .map_err(|error| error.to_string())?
-        .trim_matches('"')
+        .strip_prefix('"')
+        .and_then(|text| text.strip_suffix('"'))
+        .unwrap_or_default()
         .to_string();
     let mut statement = transaction
         .prepare(
@@ -874,13 +876,13 @@ fn record_deleted_thread_message(
     drop(statement);
     for (sequence, payload_json) in collected {
         let payload: Value =
-            serde_json::from_str(&payload_json).map_err(|error| error.to_string())?;
+            js_text::stored_json(&payload_json).map_err(|error| error.to_string())?;
         if let Some(scrubbed) = scrubbed_payload(&payload, message_id) {
             transaction
                 .execute(
                     "UPDATE orchestration_events SET payload_json = ? WHERE sequence = ?",
                     params![
-                        serde_json::to_string(&scrubbed).map_err(|error| error.to_string())?,
+                        js_json::text(&scrubbed).map_err(|error| error.to_string())?,
                         sequence
                     ],
                 )
@@ -2337,7 +2339,7 @@ fn persist_snapshot(connection: &mut Connection, input: &SnapshotInput) -> Resul
 }
 
 fn scrub_all_messages(
-    transaction: &Transaction,
+    transaction: &Connection,
     table: &str,
     where_clause: &str,
     thread_id: &str,
@@ -2369,7 +2371,7 @@ fn scrub_all_messages(
             continue;
         };
         let payload: Value =
-            serde_json::from_str(&payload_text).map_err(|error| error.to_string())?;
+            js_text::stored_json(&payload_text).map_err(|error| error.to_string())?;
         if let Some(scrubbed) = scrubbed_payload_with(&payload, &|value| {
             value.get("id").and_then(Value::as_str).is_some()
         }) {
@@ -2377,7 +2379,7 @@ fn scrub_all_messages(
                 .execute(
                     &format!("UPDATE {table} SET payload_json = ? WHERE rowid = ?"),
                     params![
-                        serde_json::to_string(&scrubbed).map_err(|error| error.to_string())?,
+                        js_json::text(&scrubbed).map_err(|error| error.to_string())?,
                         row_key
                     ],
                 )
@@ -2385,6 +2387,49 @@ fn scrub_all_messages(
         }
     }
     Ok(())
+}
+
+pub fn record_deleted_thread_history(
+    transaction: &Connection,
+    thread_id: &str,
+    deleted_at: &str,
+) -> Result<(), String> {
+    transaction
+        .execute(
+            "INSERT OR IGNORE INTO projection_deleted_thread_messages (thread_id, message_id, deleted_at) SELECT thread_id, message_id, ? FROM projection_thread_messages WHERE thread_id = ?",
+            params![deleted_at, thread_id],
+        )
+        .map_err(|error| error_parts(&error).0)?;
+    transaction
+        .execute(
+            "DELETE FROM projection_pinned_thread_messages WHERE thread_id = ?",
+            [thread_id],
+        )
+        .map_err(|error| error_parts(&error).0)?;
+    transaction
+        .execute(
+            "UPDATE projection_thread_reads SET through_message_id = NULL WHERE thread_id = ?",
+            [thread_id],
+        )
+        .map_err(|error| error_parts(&error).0)?;
+    transaction
+        .execute(
+            "UPDATE projection_thread_read_baselines SET through_message_id = NULL WHERE thread_id = ?",
+            [thread_id],
+        )
+        .map_err(|error| error_parts(&error).0)?;
+    scrub_all_messages(
+        transaction,
+        "orchestration_events",
+        "aggregate_type = 'thread' AND aggregate_id = ?",
+        thread_id,
+    )?;
+    scrub_all_messages(
+        transaction,
+        "projection_thread_activities",
+        "thread_id = ?",
+        thread_id,
+    )
 }
 
 #[derive(Deserialize)]
@@ -2439,42 +2484,7 @@ fn delete_thread_history(
             ));
         }
     }
-    transaction
-        .execute(
-            "INSERT OR IGNORE INTO projection_deleted_thread_messages (thread_id, message_id, deleted_at) SELECT thread_id, message_id, ? FROM projection_thread_messages WHERE thread_id = ?",
-            params![input.now, input.thread_id],
-        )
-        .map_err(|error| error_parts(&error).0)?;
-    transaction
-        .execute(
-            "DELETE FROM projection_pinned_thread_messages WHERE thread_id = ?",
-            [&input.thread_id],
-        )
-        .map_err(|error| error_parts(&error).0)?;
-    transaction
-        .execute(
-            "UPDATE projection_thread_reads SET through_message_id = NULL WHERE thread_id = ?",
-            [&input.thread_id],
-        )
-        .map_err(|error| error_parts(&error).0)?;
-    transaction
-        .execute(
-            "UPDATE projection_thread_read_baselines SET through_message_id = NULL WHERE thread_id = ?",
-            [&input.thread_id],
-        )
-        .map_err(|error| error_parts(&error).0)?;
-    scrub_all_messages(
-        &transaction,
-        "orchestration_events",
-        "aggregate_type = 'thread' AND aggregate_id = ?",
-        &input.thread_id,
-    )?;
-    scrub_all_messages(
-        &transaction,
-        "projection_thread_activities",
-        "thread_id = ?",
-        &input.thread_id,
-    )?;
+    record_deleted_thread_history(&transaction, &input.thread_id, &input.now)?;
     transaction
         .execute(
             "DELETE FROM projection_attachments WHERE owner_kind = 'thread-message' AND owner_id >= ? AND owner_id < ?",

@@ -1,2 +1,4 @@
-// biome-ignore-all format assist/source/organizeImports: compact token layout
-import type { NativeRecord } from "../native-protocol-types";import type {DatabaseCore } from "./database-core";export interface ConversationQueriesOptions {core : DatabaseCore ;} export type ConversationMarkerExclusions = NativeRecord <"ConversationMarkerExclusions">;export type ConversationPageCursor = NativeRecord <"ConversationPageCursor">;export type ConversationPageCursorV1 = Omit <ConversationPageCursor , "version"|"groupStart"|"groupFirst"|"groupId"|"turnRank">&{version : 1} ;export type ConversationFileSearchPlan = NativeRecord <"ConversationFileSearchPlan">;
+import type { NativeRecord } from "../native-protocol-types";
+
+export type ConversationMarkerExclusions = NativeRecord<"ConversationMarkerExclusions">;
+export type MessageSearchPlan = NativeRecord<"MessageSearchPlan">;

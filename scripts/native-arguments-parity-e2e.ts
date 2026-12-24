@@ -10,6 +10,7 @@ import protocol from "../native/openbot-native/protocol.json";
 import queries from "../native/openbot-native/queries.json";
 import { vaultRequestFormSpec } from "../src/backend/agent/prompts";
 import { checkAgentParameters, checkAgentSql } from "../src/backend/agent-data/agent-database-rules";
+import type { JsonValue } from "../src/backend/native-guards-types";
 import type { OperationGroup } from "../src/backend/native-operations-types";
 import {
   createNativeRequest,
@@ -35,9 +36,15 @@ interface Operation {
   pick?: string[];
   nulls?: string[];
   posix?: boolean;
-  guards?: Record<string, unknown>;
-  preflight?: Record<string, unknown>;
+  guards?: Record<string, JsonValue>;
+  preflight?: Record<string, JsonValue>;
   slots?: Record<string, Record<string, boolean>>;
+}
+
+type Sample = JsonValue | undefined;
+
+interface OrderedFields {
+  from(...values: Sample[]): unknown;
 }
 
 const cases: Case[] = [];
@@ -73,7 +80,7 @@ const call = library.func("openbot_native_call_v1", text, ["uint32_t", "str", "s
 const fixtureId = bind("openbot_arguments_fixture", fixturePath, "", "", "");
 assert.ok(fixtureId > 0, "The argument fixture did not load.");
 
-const NAMED_SAMPLES = new Map<unknown, unknown>([
+const NAMED_SAMPLES = new Map<Sample, JsonValue>([
   ["nonnegative", 3],
   ["isInteger", -2],
   ["isFinite", 1.25],
@@ -88,8 +95,8 @@ const NAMED_SAMPLES = new Map<unknown, unknown>([
   ["finiteNumbers", [1, 2.5]],
   ["stringArray", ["one", "two"]],
 ]);
-const UNCHECKED_RULES = new Set<unknown>(["isPlainJsonValue", "isJsonValue", "finiteNumbers"]);
-const LEAF_SAMPLES = new Map<string, unknown>([
+const UNCHECKED_RULES = new Set<Sample>(["isPlainJsonValue", "isJsonValue", "finiteNumbers"]);
+const LEAF_SAMPLES = new Map<string, JsonValue>([
   ["text", "text"],
   ["boolean", false],
   ["number", 1.5],
@@ -106,18 +113,18 @@ const LEAF_SAMPLES = new Map<string, unknown>([
   ["false", false],
   ["null", null],
 ]);
-const records: Record<string, unknown> = protocol.records;
+const records: Record<string, JsonValue> = protocol.records;
 
-function onlyEntry(schema: unknown): [string, unknown] {
+const entriesOf = (value: Sample): [string, JsonValue][] => Object.entries(Object(value));
+
+function onlyEntry(schema: Sample): [string, JsonValue] {
   assert.ok(schema !== null && typeof schema === "object", "A schema is not an object.");
-  const [entry, ...others] = Object.entries(schema);
+  const [entry, ...others] = entriesOf(schema);
   assert.ok(entry && others.length === 0, "A schema has no single kind.");
   return entry;
 }
 
-const entriesOf = (value: unknown): [string, unknown][] => Object.entries(Object(value));
-
-function sampleOf(schema: unknown): unknown {
+function sampleOf(schema: Sample): Sample {
   const [kind, argument] = onlyEntry(schema);
   if (kind === "nullable") return null;
   if (kind === "readonly" || kind === "optional") return sampleOf(argument);
@@ -125,26 +132,26 @@ function sampleOf(schema: unknown): unknown {
   if (kind === "constant") return Number(entriesOf(argument)[0]?.[0]);
   if (kind === "named") return sampleOf(records[entriesOf(argument)[0]?.[0] ?? ""]);
   if (kind === "union") return sampleOf(entriesOf(argument)[0]?.[1]);
-  if (kind === "list" || kind === "readonlyList") return [sampleOf(argument)];
-  if (kind === "tuple" || kind === "readonlyTuple") return entriesOf(argument).map(([, item]) => sampleOf(item));
-  if (kind === "dictionary") return { key: sampleOf(argument) };
+  if (kind === "list" || kind === "readonlyList") return [sampleOf(argument) ?? null];
+  if (kind === "tuple" || kind === "readonlyTuple")
+    return entriesOf(argument).map(([, item]) => sampleOf(item) ?? null);
+  if (kind === "dictionary") return { key: sampleOf(argument) ?? null };
   if (kind === "shape" || kind === "readonlyShape" || kind === "retain")
-    return Object.fromEntries(entriesOf(argument).map(([key, item]) => [key, sampleOf(item)]));
+    return Object.fromEntries(entriesOf(argument).map(([key, item]) => [key, sampleOf(item) ?? null]));
   assert.ok(LEAF_SAMPLES.has(kind), `The schema kind ${kind} has no sample.`);
   return LEAF_SAMPLES.get(kind);
 }
 
-const sampleFor = (rule: unknown): unknown => (typeof rule === "string" ? NAMED_SAMPLES.get(rule) : sampleOf(rule));
+const sampleFor = (rule: Sample): Sample => (typeof rule === "string" ? NAMED_SAMPLES.get(rule) : sampleOf(rule));
 
-function wrongFor(rule: unknown): unknown {
+function wrongFor(rule: Sample): JsonValue {
   if (rule === "stringArray") return [1];
   if (typeof rule === "string") return [];
   const [kind, argument] = onlyEntry(rule);
   return kind === "text" || (kind === "nullable" && onlyEntry(argument)[0] === "text") ? [] : "wrong";
 }
 
-const plainSample = (key: string, index: number): unknown =>
-  [`${key} 🐚`, null, false, 0, { key }, [index]][index % 6];
+const plainSample = (key: string, index: number): Sample => [`${key} 🐚`, null, false, 0, { key }, [index]][index % 6];
 
 const PLAIN_RECORD = { first: "á 🐚", second: null, third: [1, { key: false }] };
 const counts = { named: 0, picked: 0, records: 0, slots: 0, guards: 0, omissions: 0, skipped: 0 };
@@ -167,10 +174,14 @@ const refusedInput = (group: string, name: string, payload: unknown) => (): unkn
 process.env.OPENBOT_ARGUMENTS_FIXTURE_PATH = fixturePath;
 const productRequest = createNativeRequest("openbot_arguments_fixture", "utf8_growing");
 const isOperationGroup = (group: string): group is OperationGroup => Object.hasOwn(catalog, group);
-const orderedFieldsInput = (group: string, name: string, values: unknown[]) => (): unknown => {
+const takesOrderedFields = (operation: unknown): operation is OrderedFields =>
+  typeof operation === "function" && "from" in operation && typeof operation.from === "function";
+const orderedFieldsInput = (group: string, name: string, values: Sample[]) => (): unknown => {
   if (!isOperationGroup(group)) throw new Error(`The catalog has no group ${group}.`);
   markInput();
-  Reflect.get(productRequest.operations(group), name).from(...values);
+  const operation = new Map<string, unknown>(Object.entries(productRequest.operations(group))).get(name);
+  if (!takesOrderedFields(operation)) throw new Error(`The operation ${group}.${name} takes no ordered fields.`);
+  operation.from(...values);
   return lastInput();
 };
 
@@ -186,7 +197,7 @@ for (const [group, entries] of Object.entries(operations)) {
     const nulls = new Set(spec.nulls);
     const defaults = (keys: string[]) =>
       Object.fromEntries(keys.filter((key) => nulls.has(key)).map((key) => [key, null]));
-    let valid: unknown[];
+    let valid: Sample[];
     if (spec.args) {
       const keys = Object.values(spec.args).map((entry) => entry.name);
       valid = keys.map((key, index) => {
@@ -335,27 +346,6 @@ add("acp launch antigravity profile", () => acpLaunch("antigravity", "profile"),
   profileGeneration: true,
 });
 
-const readRows = nativeStringFilter("openbot_native_read_rows_v1");
-const rows = (operation: string, input: unknown[]) => () => readRows(JSON.stringify([operation, input]));
-const turns = [
-  { thread_id: "a", turn_id: "1" },
-  { thread_id: "b", turn_id: "2" },
-  { thread_id: "a", turn_id: "3" },
-];
-const replies = [
-  ["a", "b"],
-  ["b", "c"],
-  ["d", "c"],
-];
-add("rows running turns", rows("runningTurns", turns), '[["a",["1","3"]],["b",["2"]]]');
-add("rows reply ids", rows("replyIds", replies), '["c"]');
-add(
-  "rows usage slots",
-  rows("usageSlots", [900000, 0, 1, 900000, -1, -899999, 900000]),
-  "[0,0,2,3,3,2]",
-);
-add("rows usage slots without a step", rows("usageSlots", [0, 999]), null);
-
 const readQuery = nativeStringFilter("openbot_native_read_query_v1");
 const queryDigest = createHash("sha256").update(JSON.stringify(queries)).digest("hex");
 const ordered = queries["conversationQueries.orderedThreadMessages"];
@@ -386,11 +376,15 @@ add(
 );
 
 const writerFields = nativeStringFilter("openbot_native_writer_fields_v1");
-add("writer fields", () => writerFields(JSON.stringify(protocol.records.PersistConversationChangesNativeInput)), [
-  '[["agentId","required"],["threadId","required"],["activeTurnId","required"],["changedMessages","required"],',
-  '["removedMessageIds","emptyList"],["deletedMessageIds","emptyList"],["eventType","required"],["detail","null"],',
-  '["commandId","required"],["commandIdGenerated","required"],["now","required"]]',
-].join(""));
+add(
+  "writer fields",
+  () => writerFields(JSON.stringify(protocol.records.PersistConversationChangesNativeInput)),
+  [
+    '[["agentId","required"],["threadId","required"],["activeTurnId","required"],["changedMessages","required"],',
+    '["removedMessageIds","emptyList"],["deletedMessageIds","emptyList"],["eventType","required"],["detail","null"],',
+    '["commandId","required"],["commandIdGenerated","required"],["now","required"]]',
+  ].join(""),
+);
 
 const delivery = nativeLibrary("agent/delivery-prompts");
 const taggedText = "@[One](agent:one) @[Two](agent:two) @[Two](agent:two) @[Three](agent:three) @[Page](tab:7)";

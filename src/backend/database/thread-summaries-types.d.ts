@@ -1,2 +1,4 @@
-// biome-ignore-all format assist/source/organizeImports: compact token layout
-import type { NativeRecord } from "../native-protocol-types";import type {DatabaseCore } from "./database-core";export type StoredThreadSummary = NativeRecord <"StoredThreadSummary">;export interface ThreadSummariesOptions {core : DatabaseCore ;} export type PreparedSaveThreadSummary = NativeRecord <"PreparedSaveThreadSummary", [StoredThreadSummary ] >;
+import type { NativeRecord } from "../native-protocol-types";
+
+export type StoredThreadSummary = NativeRecord<"StoredThreadSummary">;
+export type PreparedSaveThreadSummary = NativeRecord<"PreparedSaveThreadSummary", [StoredThreadSummary]>;

@@ -1,2 +1,5 @@
-// biome-ignore-all format assist/source/organizeImports: compact token layout
-import * as n0 from "@openbot/contracts/ipc";import type { NativeRecord } from "../native-protocol-types";export type AgentHistorySelection = NativeRecord <"AgentHistorySelection">;export type AgentHistoryStep = NativeRecord <"AgentHistoryStep">;export interface AgentHistoryPlan {readonly owner : AgentHistoryStep ;readonly boundary : AgentHistoryStep ;readonly anchors : readonly AgentHistoryStep [] ;readonly rows : (anchorMessageId : string |null ) => AgentHistoryStep ;} export type AgentHistoryReadResult = NativeRecord <"AgentHistoryReadResult", [n0 .ConversationMessage ] >;
+import type { ConversationMessage } from "@openbot/contracts/ipc";
+import type { NativeRecord } from "../native-protocol-types";
+
+export type AgentHistorySelection = NativeRecord<"AgentHistorySelection">;
+export type AgentHistoryReadResult = NativeRecord<"AgentHistoryReadResult", [ConversationMessage]>;

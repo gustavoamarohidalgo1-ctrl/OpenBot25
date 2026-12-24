@@ -2,10 +2,9 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { operations as mailboxStoreOps } from "../src/backend/mailbox-store-native";
-import { nativeAdapter, nativeInlineAdapter } from "../src/backend/native-request";
+import { nativeInlineAdapter } from "../src/backend/native-request";
 
 const grokClientOps = nativeInlineAdapter("grok-client", "openbot_native_grok_client_v1").required;
-const { messageIdNeedleNative } = nativeAdapter("database/deleted-thread-messages").required;
 
 const outDir = join(import.meta.dir, "..", ".openbot-build", "misc-sweep-eight-native-e2e");
 mkdirSync(outDir, { recursive: true });
@@ -35,8 +34,6 @@ function push(results: CaseResult[], name: string, native: unknown, expected: un
 
 const results: CaseResult[] = [];
 
-push(results, "needle-plain", messageIdNeedleNative("msg-123"), "msg-123");
-push(results, "needle-quoted-id", messageIdNeedleNative('we"ird'), 'we\\"ird');
 push(results, "near-weekly", grokClientOps.nearWeeklyDurationNative(10080), true);
 push(results, "near-weekly-off", grokClientOps.nearWeeklyDurationNative(5000), false);
 push(

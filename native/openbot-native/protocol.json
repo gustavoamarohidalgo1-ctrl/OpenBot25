@@ -3506,9 +3506,6 @@
         "model": { "text": true }
       }
     },
-    "ConversationFileSearchNativeSource": {
-      "readonlyShape": { "databasePath": { "text": true }, "nativePath": { "text": true } }
-    },
     "MarkerFilterConstants": {
       "readonlyShape": {
         "welcome": { "text": true },
@@ -3522,14 +3519,6 @@
         "settingLinkPrefix": { "text": true }
       }
     },
-    "ConversationFileSearchPlanFields": {
-      "readonlyShape": {
-        "sql": { "text": true },
-        "parameters": { "readonlyList": { "union": { "0": { "text": true }, "1": { "number": true } } } },
-        "limit": { "number": true },
-        "offset": { "number": true }
-      }
-    },
     "ConversationMarkerSqlFilterExclusionsInput": {
       "readonlyShape": {
         "excludeRoutineEvents": { "optional": { "boolean": true } },
@@ -3537,33 +3526,6 @@
         "excludeHostedSiteEvents": { "optional": { "boolean": true } },
         "excludeRoutineQuietAnswers": { "optional": { "boolean": true } },
         "excludeSettingLinks": { "optional": { "boolean": true } }
-      }
-    },
-    "MessageSearchSqlInput": {
-      "readonlyShape": {
-        "normalized": { "text": true },
-        "pattern": { "text": true },
-        "longestTermPattern": { "text": true },
-        "longestTerm": { "text": true },
-        "agentId": { "nullable": { "text": true } },
-        "limit": { "number": true },
-        "offset": { "number": true },
-        "useIndex": { "boolean": true },
-        "includeSideThreads": { "boolean": true },
-        "checkLive": { "boolean": true },
-        "excludedAgentIds": { "readonlyList": { "text": true } },
-        "collapseFunction": { "text": true },
-        "liveFunction": { "text": true },
-        "checkEveryRows": { "number": true },
-        "routineQuietType": { "text": true },
-        "agentWelcomeType": { "text": true },
-        "channelResumeType": { "text": true },
-        "skillPrefix": { "text": true },
-        "routinePrefix": { "text": true },
-        "routineRunPrefix": { "text": true },
-        "hostedPrefix": { "text": true },
-        "marketplacePrefix": { "text": true },
-        "settingLinkPrefix": { "text": true }
       }
     },
     "NativeReply": {
@@ -3863,18 +3825,6 @@
     "StoragePlacementRowValues": {
       "shape": { "attachmentId": { "input": true }, "ownerId": { "input": true }, "createdAt": { "input": true } }
     },
-    "StoragePlacementPageDecision": {
-      "union": {
-        "0": {
-          "shape": {
-            "kind": { "choice": { "ok": true } },
-            "placements": { "list": { "parameter": { "0": { "external": "StoragePlacement" } } } },
-            "nextId": { "nullable": { "text": true } }
-          }
-        },
-        "1": { "shape": { "kind": { "choice": { "badColumn": true } }, "column": { "text": true } } }
-      }
-    },
     "MergeReplayValuesInput": {
       "readonlyShape": {
         "existingUndefined": { "boolean": true },
@@ -3912,19 +3862,6 @@
         "assignments": { "list": { "shape": { "index": { "number": true }, "epochMs": { "number": true } } } }
       }
     },
-    "HistoryPlanConstants": {
-      "readonlyShape": {
-        "orderedCte": { "text": true },
-        "orderKeyColumns": { "text": true },
-        "orderKeyDesc": { "text": true },
-        "contextResetType": { "text": true },
-        "agentExchangeType": { "text": true },
-        "noAnswerNoticeType": { "text": true },
-        "turnFailureNoticeType": { "text": true },
-        "agentWelcomeType": { "text": true },
-        "channelResumeType": { "text": true }
-      }
-    },
     "PreparedSelection": {
       "readonlyShape": {
         "before": { "nullable": { "text": true } },
@@ -3938,70 +3875,6 @@
         "messageIdPresent": { "boolean": true },
         "beforePresent": { "boolean": true }
       }
-    },
-    "PreparedHistoryPlan": {
-      "readonlyShape": {
-        "owner": { "parameter": { "0": { "external": "AgentHistoryStep" } } },
-        "boundary": { "parameter": { "0": { "external": "AgentHistoryStep" } } },
-        "anchors": { "readonlyList": { "parameter": { "0": { "external": "AgentHistoryStep" } } } },
-        "bindings": {
-          "readonlyList": { "union": { "0": { "text": true }, "1": { "number": true }, "2": { "null": true } } }
-        }
-      }
-    },
-    "PrepareHistoryPlanInput": {
-      "readonlyShape": {
-        "agentId": { "text": true },
-        "threadId": { "text": true },
-        "selection": { "parameter": { "0": { "external": "AgentHistorySelection" } } },
-        "constants": { "parameter": { "1": { "record": "HistoryPlanConstants" } } }
-      }
-    },
-    "HistoryRowsStepInput": {
-      "readonlyShape": {
-        "bindings": {
-          "readonlyList": { "union": { "0": { "text": true }, "1": { "number": true }, "2": { "null": true } } }
-        },
-        "threadId": { "text": true },
-        "selection": { "parameter": { "0": { "external": "AgentHistorySelection" } } },
-        "anchorMessageId": { "nullable": { "text": true } },
-        "constants": { "parameter": { "1": { "record": "HistoryPlanConstants" } } }
-      }
-    },
-    "ThreadSummaryRow": {
-      "shape": {
-        "summary_id": { "text": true },
-        "thread_id": { "text": true },
-        "through_message_id": { "nullable": { "text": true } },
-        "summary_text": { "text": true },
-        "estimated_tokens": { "number": true },
-        "created_at": { "text": true }
-      }
-    },
-    "ThreadSummaryRowDecision": {
-      "union": {
-        "0": {
-          "shape": {
-            "kind": { "choice": { "record": true } },
-            "record": { "parameter": { "0": { "record": "ThreadSummaryRow" } } }
-          }
-        },
-        "1": { "shape": { "kind": { "choice": { "badColumn": true } }, "column": { "text": true } } }
-      }
-    },
-    "PrepareThreadSummaryInput": {
-      "shape": {
-        "threadId": { "text": true },
-        "throughMessageId": { "nullable": { "text": true } },
-        "text": { "text": true },
-        "estimatedTokens": { "number": true },
-        "id": { "text": true },
-        "createdAt": { "text": true },
-        "eventId": { "text": true }
-      }
-    },
-    "UsageReportNativeSource": {
-      "readonlyShape": { "databasePath": { "text": true }, "nativePath": { "text": true } }
     },
     "GrokMediaItemNative": {
       "shape": {
@@ -9090,70 +8963,6 @@
         "resumeCursor": { "optional": { "nullable": { "text": true } } }
       }
     },
-    "UsageReportRows": {
-      "readonlyShape": {
-        "records": { "readonlyList": { "parameter": { "0": { "external": "DynamicRecord" } } } },
-        "activity": { "readonlyList": { "parameter": { "0": { "external": "DynamicRecord" } } } },
-        "skills": { "readonlyList": { "parameter": { "0": { "external": "DynamicRecord" } } } },
-        "collectionStartedAt": { "text": true }
-      }
-    },
-    "UsageReportPlainRecord": {
-      "readonlyShape": {
-        "date": { "text": true },
-        "recordedAt": { "text": true },
-        "occurredAt": { "optional": { "text": true } },
-        "provider": { "text": true },
-        "model": { "text": true },
-        "agentId": { "text": true },
-        "turnKey": { "text": true },
-        "sessionKey": { "text": true },
-        "tokens": { "parameter": { "0": { "external": "UsageTokens" } } },
-        "cost": { "nullable": { "number": true } }
-      }
-    },
-    "UsageReportPlainInput": {
-      "readonlyShape": {
-        "input": { "parameter": { "0": { "external": "HostAnalyticsInput" } } },
-        "dates": { "readonlyList": { "text": true } },
-        "collectionStartedAt": { "text": true },
-        "records": { "readonlyList": { "parameter": { "1": { "record": "UsageReportPlainRecord" } } } },
-        "activity": {
-          "readonlyList": {
-            "readonlyShape": {
-              "date": { "text": true },
-              "recordedAt": { "text": true },
-              "provider": { "text": true },
-              "model": { "optional": { "text": true } },
-              "agentId": { "text": true },
-              "kind": { "text": true },
-              "turnKey": { "text": true },
-              "sessionKey": { "text": true }
-            }
-          }
-        },
-        "skills": {
-          "readonlyList": {
-            "readonlyShape": {
-              "date": { "text": true },
-              "skill": { "text": true },
-              "tokens": { "nullable": { "number": true } },
-              "cost": { "nullable": { "number": true } },
-              "agentId": { "text": true }
-            }
-          }
-        }
-      }
-    },
-    "ReadUsageReportFromRowsTypeScriptPlainTargetsRow": {
-      "shape": {
-        "date": { "text": true },
-        "recordedAt": { "text": true },
-        "provider": { "text": true },
-        "model": { "optional": { "text": true } },
-        "agentId": { "text": true }
-      }
-    },
     "McpProbeResult": { "shape": { "toolCount": { "number": true }, "error": { "nullable": { "text": true } } } },
     "McpChallenge": {
       "shape": {
@@ -9579,14 +9388,6 @@
         "limit": { "number": true }
       }
     },
-    "AgentHistoryStep": {
-      "readonlyShape": {
-        "sql": { "text": true },
-        "params": {
-          "readonlyList": { "union": { "0": { "text": true }, "1": { "number": true }, "2": { "null": true } } }
-        }
-      }
-    },
     "AgentHistoryReadResult": {
       "shape": {
         "resetMessageId": { "nullable": { "text": true } },
@@ -9651,26 +9452,6 @@
         "excludeSettingLinks": { "optional": { "boolean": true } }
       }
     },
-    "ConversationPageCursor": {
-      "shape": {
-        "version": { "constant": { "2": true } },
-        "groupStart": { "text": true },
-        "groupFirst": { "number": true },
-        "groupId": { "text": true },
-        "turnRank": { "number": true },
-        "createdAt": { "text": true },
-        "ordinal": { "number": true },
-        "messageId": { "text": true }
-      }
-    },
-    "ConversationFileSearchPlan": {
-      "readonlyShape": {
-        "sql": { "text": true },
-        "parameters": { "readonlyList": { "union": { "0": { "text": true }, "1": { "number": true } } } },
-        "limit": { "number": true },
-        "offset": { "number": true }
-      }
-    },
     "StorageThread": {
       "shape": { "threadId": { "text": true }, "agentId": { "text": true }, "title": { "text": true } }
     },
@@ -9725,16 +9506,6 @@
         "summary": { "parameter": { "0": { "record": "StoredThreadSummary" } } },
         "commandId": { "text": true },
         "eventId": { "text": true }
-      }
-    },
-    "DecodeSummaryRow": {
-      "shape": {
-        "summary_id": { "text": true },
-        "thread_id": { "text": true },
-        "through_message_id": { "nullable": { "text": true } },
-        "summary_text": { "text": true },
-        "estimated_tokens": { "number": true },
-        "created_at": { "text": true }
       }
     },
     "EndpointPayload": {
@@ -10385,12 +10156,6 @@
         "useIndex": { "boolean": true }
       }
     },
-    "MessageSearchQuery": {
-      "readonlyShape": {
-        "sql": { "text": true },
-        "parameters": { "readonlyList": { "parameter": { "0": { "external": "MessageSearchParameter" } } } }
-      }
-    },
     "ConversationPageCursorFields": {
       "readonlyShape": {
         "version": { "constant": { "2": true } },
@@ -10401,17 +10166,6 @@
         "createdAt": { "text": true },
         "ordinal": { "number": true },
         "messageId": { "text": true }
-      }
-    },
-    "PrepareConversationFileSearchFields": {
-      "readonlyShape": {
-        "query": { "text": true },
-        "cursor": { "optional": { "text": true } },
-        "requestedLimit": { "number": true },
-        "excludedAgentIds": { "parameter": { "0": { "external": "Iterable<string>" } } },
-        "sideThreadExclusion": { "text": true },
-        "lowercaseFunction": { "text": true },
-        "collapseFunction": { "text": true }
       }
     },
     "OrchestrationEventInput": {
@@ -11680,9 +11434,6 @@
         "continuations": { "number": true },
         "awaitsTeammate": { "optional": { "boolean": true } }
       }
-    },
-    "UsageCostEstimate": {
-      "shape": { "cost": { "nullable": { "number": true } }, "basis": { "nullable": { "text": true } } }
     },
     "SnapshotContext": {
       "shape": {
@@ -16091,46 +15842,6 @@
         }
       }
     },
-    "pinnedRowHeadNative": {
-      "field": "",
-      "schema": {
-        "union": {
-          "0": { "shape": { "kind": { "choice": { "badColumn": true } }, "column": { "text": true } } },
-          "1": {
-            "shape": {
-              "kind": { "choice": { "ok": true } },
-              "threadId": { "text": true },
-              "messageJson": { "text": true }
-            }
-          }
-        }
-      }
-    },
-    "pinnedRowTailNative": {
-      "field": "",
-      "schema": {
-        "union": {
-          "0": { "shape": { "kind": { "choice": { "badColumn": true } }, "column": { "text": true } } },
-          "1": {
-            "shape": {
-              "kind": { "choice": { "ok": true } },
-              "pinnedAt": { "text": true },
-              "pinner": {
-                "union": {
-                  "0": { "shape": { "kind": { "choice": { "agent": true } }, "agentId": { "text": true } } },
-                  "1": {
-                    "shape": {
-                      "kind": { "choice": { "person": true } },
-                      "sender": { "nullable": { "shape": { "id": { "text": true }, "name": { "text": true } } } }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "pinnerNative": {
       "field": "",
       "schema": {
@@ -16148,29 +15859,6 @@
                       "sender": { "nullable": { "shape": { "id": { "text": true }, "name": { "text": true } } } }
                     }
                   }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "threadSummaryRowNative": {
-      "field": "",
-      "schema": {
-        "union": {
-          "0": { "shape": { "kind": { "choice": { "badColumn": true } }, "column": { "text": true } } },
-          "1": {
-            "shape": {
-              "kind": { "choice": { "record": true } },
-              "record": {
-                "shape": {
-                  "summary_id": { "text": true },
-                  "thread_id": { "text": true },
-                  "through_message_id": { "nullable": { "text": true } },
-                  "summary_text": { "text": true },
-                  "estimated_tokens": { "finite": true },
-                  "created_at": { "text": true }
                 }
               }
             }
@@ -16203,36 +15891,6 @@
           "4": { "text": true },
           "5": { "integer": true },
           "6": { "text": true }
-        }
-      }
-    },
-    "decodeConversationFileSearchPageNative": {
-      "field": "",
-      "schema": {
-        "shape": {
-          "results": {
-            "list": {
-              "shape": {
-                "agentId": { "text": true },
-                "messageId": { "text": true },
-                "createdAt": { "text": true },
-                "attachment": { "record": true }
-              }
-            }
-          },
-          "nextCursor": { "nullable": { "text": true } }
-        }
-      }
-    },
-    "messageSearchPageNative": {
-      "field": "",
-      "schema": {
-        "shape": {
-          "results": {
-            "list": { "shape": { "agentId": { "text": true }, "taskId": { "optional": { "text": true } } } }
-          },
-          "total": { "number": true },
-          "nextCursor": { "nullable": { "text": true } }
         }
       }
     },
@@ -18242,22 +17900,6 @@
         }
       }
     },
-    "usageReportResult": {
-      "field": "",
-      "schema": {
-        "shape": {
-          "ok": { "true": true },
-          "result": {
-            "shape": {
-              "records": { "list": { "record": true } },
-              "activity": { "list": { "record": true } },
-              "skills": { "list": { "record": true } },
-              "collectionStartedAt": { "text": true }
-            }
-          }
-        }
-      }
-    },
     "skillScanNames": {
       "field": "",
       "schema": {
@@ -18297,50 +17939,6 @@
     "skillFrontmatterResult": {
       "field": "",
       "schema": { "shape": { "ok": { "true": true }, "result": { "shape": { "results": { "array": true } } } } }
-    },
-    "conversationSearchPlanResult": {
-      "field": "",
-      "schema": {
-        "union": {
-          "0": {
-            "shape": { "id": { "number": true }, "kind": { "choice": { "text": true } }, "text": { "text": true } }
-          },
-          "1": {
-            "shape": { "id": { "number": true }, "kind": { "choice": { "flag": true } }, "value": { "boolean": true } }
-          },
-          "2": {
-            "shape": { "id": { "number": true }, "kind": { "choice": { "cursor": true } }, "cursor": { "text": true } }
-          },
-          "3": {
-            "shape": {
-              "id": { "number": true },
-              "kind": { "choice": { "offset": true } },
-              "offset": { "number": true }
-            }
-          },
-          "4": {
-            "shape": {
-              "id": { "number": true },
-              "kind": { "choice": { "query": true } },
-              "sql": { "text": true },
-              "parameters": { "list": { "union": { "0": { "number": true }, "1": { "text": true } } } }
-            }
-          },
-          "5": {
-            "shape": {
-              "id": { "number": true },
-              "kind": { "choice": { "exclusion": true } },
-              "sql": { "text": true },
-              "parameters": { "strings": true }
-            }
-          },
-          "6": {
-            "shape": { "id": { "number": true }, "kind": { "choice": { "failed": true } }, "message": { "text": true } }
-          },
-          "7": { "shape": { "id": { "number": true }, "kind": { "choice": { "failed": true } } } },
-          "8": { "shape": { "id": { "number": true } } }
-        }
-      }
     },
     "codexFlagsNative": { "field": "", "schema": { "named": { "CodexFlags": true } } },
     "toolBasicsNative": { "field": "", "schema": { "named": { "ToolBasicsNative": true } } },
@@ -19431,37 +19029,6 @@
         }
       }
     },
-    "storageThreadRowNative": {
-      "field": "",
-      "schema": {
-        "union": {
-          "0": { "shape": { "kind": { "choice": { "badColumn": true } }, "column": { "text": true } } },
-          "1": {
-            "shape": {
-              "kind": { "choice": { "ok": true } },
-              "threadId": { "text": true },
-              "agentId": { "text": true },
-              "title": { "text": true }
-            }
-          }
-        }
-      }
-    },
-    "storageThreadSizeNative": {
-      "field": "",
-      "schema": {
-        "union": {
-          "0": { "shape": { "kind": { "choice": { "badColumn": true } }, "column": { "text": true } } },
-          "1": {
-            "shape": {
-              "kind": { "choice": { "ok": true } },
-              "messageCount": { "finite": true },
-              "bytes": { "finite": true }
-            }
-          }
-        }
-      }
-    },
     "storagePlacementPageNative": {
       "field": "",
       "schema": {
@@ -19477,70 +19044,7 @@
         }
       }
     },
-    "messageSearchSqlNative": {
-      "field": "",
-      "schema": {
-        "shape": {
-          "sql": { "text": true },
-          "parameters": { "list": { "union": { "0": { "text": true }, "1": { "number": true } } } }
-        }
-      }
-    },
-    "prepareConversationFileSearchNative": {
-      "field": "",
-      "schema": {
-        "shape": {
-          "sql": { "text": true },
-          "parameters": { "list": { "union": { "0": { "text": true }, "1": { "number": true } } } },
-          "limit": { "number": true },
-          "offset": { "number": true }
-        }
-      }
-    },
     "summaryNative": { "field": "value", "schema": { "nullable": { "named": { "StoredThreadSummary": true } } } },
-    "prepareHistoryPlanNative": {
-      "field": "",
-      "schema": {
-        "shape": {
-          "owner": {
-            "shape": {
-              "sql": { "text": true },
-              "params": {
-                "list": { "union": { "0": { "text": true }, "1": { "number": true }, "2": { "null": true } } }
-              }
-            }
-          },
-          "boundary": {
-            "shape": {
-              "sql": { "text": true },
-              "params": {
-                "list": { "union": { "0": { "text": true }, "1": { "number": true }, "2": { "null": true } } }
-              }
-            }
-          },
-          "anchors": {
-            "list": {
-              "shape": {
-                "sql": { "text": true },
-                "params": {
-                  "list": { "union": { "0": { "text": true }, "1": { "number": true }, "2": { "null": true } } }
-                }
-              }
-            }
-          },
-          "bindings": { "list": { "union": { "0": { "text": true }, "1": { "number": true }, "2": { "null": true } } } }
-        }
-      }
-    },
-    "historyRowsStepNative": {
-      "field": "",
-      "schema": {
-        "shape": {
-          "sql": { "text": true },
-          "params": { "list": { "union": { "0": { "text": true }, "1": { "number": true }, "2": { "null": true } } } }
-        }
-      }
-    },
     "mergeHistoryItemNative": { "field": "item", "schema": { "retain": { "type": { "text": true } } } },
     "conversationSnapshotValueNative": {
       "field": "snapshot",
@@ -20212,13 +19716,6 @@
         }
       }
     },
-    "columns.decodeConversationFileSearchPage": {
-      "field": "values",
-      "columns": { "agentId": "agent_id", "messageId": "message_id", "createdAt": "created_at" },
-      "schema": {
-        "shape": { "agentId": { "text": true }, "messageId": { "text": true }, "createdAt": { "text": true } }
-      }
-    },
     "columns.readMailboxState": {
       "field": "values",
       "columns": { "agentId": "agent_id", "messageId": "message_id", "emoji": "emoji" },
@@ -20288,54 +19785,11 @@
         }
       }
     },
-    "columns.storageThreads": {
-      "field": "values",
-      "columns": { "threadId": "thread_id", "agentId": "agent_id", "title": "title" },
-      "schema": { "shape": { "threadId": { "text": true }, "agentId": { "text": true }, "title": { "text": true } } }
-    },
     "columns.readOrderInputs": {
       "field": "values",
       "columns": { "turn": "turn", "inputs": "inputs", "keyed": "keyed" },
       "schema": {
         "shape": { "turn": { "nullable": { "text": true } }, "inputs": { "text": true }, "keyed": { "number": true } }
-      }
-    },
-    "columns.decodeSummaryRow": {
-      "field": "values",
-      "columns": {
-        "summary_id": "summary_id",
-        "thread_id": "thread_id",
-        "through_message_id": "through_message_id",
-        "summary_text": "summary_text",
-        "estimated_tokens": "estimated_tokens",
-        "created_at": "created_at"
-      },
-      "schema": {
-        "shape": {
-          "summary_id": { "text": true },
-          "thread_id": { "text": true },
-          "through_message_id": { "nullable": { "text": true } },
-          "summary_text": { "text": true },
-          "estimated_tokens": { "number": true },
-          "created_at": { "text": true }
-        }
-      }
-    },
-    "columns.readUsageReportFromRows": {
-      "field": "values",
-      "columns": { "provider": "provider", "model": "model", "agentId": "agent_id" },
-      "schema": { "shape": { "provider": { "text": true }, "model": { "text": true }, "agentId": { "text": true } } }
-    },
-    "columns.readUsageReportFromRows.provider": {
-      "field": "values",
-      "columns": { "provider": "provider", "model": "model", "agentId": "agent_id", "kind": "kind" },
-      "schema": {
-        "shape": {
-          "provider": { "text": true },
-          "model": { "text": true },
-          "agentId": { "text": true },
-          "kind": { "text": true }
-        }
       }
     },
     "columns.entry": {
@@ -21841,23 +21295,6 @@
       }
     },
     "columns.sizes": {
-      "field": "values",
-      "columns": {
-        "messageCount": "message_count",
-        "bytes": "bytes"
-      },
-      "schema": {
-        "shape": {
-          "messageCount": {
-            "number": true
-          },
-          "bytes": {
-            "number": true
-          }
-        }
-      }
-    },
-    "columns.storageThreadSize": {
       "field": "values",
       "columns": {
         "messageCount": "message_count",

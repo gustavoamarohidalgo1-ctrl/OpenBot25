@@ -9,6 +9,7 @@ import {
   type HostAnalyticsInput,
   type UsageTokens,
 } from "@openbot/contracts/ipc";
+import { readUsageReport } from "../src/backend/database/usage-report";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 
@@ -153,7 +154,7 @@ async function main(): Promise<Report> {
     report.hitRatePresent = hitRate !== null;
     const input: HostAnalyticsInput = { startDate: day(-(DAYS + 9)), endDate: day(0), timeZone: "UTC" };
     const build = () => {
-      const built = database.usage.readHost(input);
+      const built = readUsageReport(database, input);
       return { built, rates: deriveRates(built, hitRate) };
     };
     for (let i = 0; i < WARMUP_RUNS; i++) build();

@@ -620,13 +620,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "openbot-agent-usage"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
 name = "openbot-agent-waits"
 version = "0.1.0"
 dependencies = [
@@ -1489,39 +1482,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "openbot-conversation-read-state"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
-name = "openbot-conversation-read-store"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
 name = "openbot-conversation-runtime"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
-name = "openbot-conversation-search"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "openbot-sql",
- "rusqlite",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "openbot-conversation-search-worker"
 version = "0.1.0"
 dependencies = [
  "serde_json",
@@ -1702,13 +1663,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "openbot-deleted-thread-messages"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
 name = "openbot-delivery-prompts"
 version = "0.1.0"
 dependencies = [
@@ -1843,16 +1797,6 @@ dependencies = [
 name = "openbot-file-errors"
 version = "0.1.0"
 dependencies = [
- "serde_json",
-]
-
-[[package]]
-name = "openbot-file-search"
-version = "0.1.0"
-dependencies = [
- "openbot-sql",
- "rusqlite",
- "serde",
  "serde_json",
 ]
 
@@ -2026,16 +1970,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "openbot-history-read"
-version = "0.1.0"
-dependencies = [
- "openbot-sql",
- "rusqlite",
- "serde",
- "serde_json",
-]
-
-[[package]]
 name = "openbot-history-replay-items"
 version = "0.1.0"
 dependencies = [
@@ -2073,13 +2007,6 @@ dependencies = [
 [[package]]
 name = "openbot-host-sqlite"
 version = "0.1.0"
-
-[[package]]
-name = "openbot-hosted-site-event-log"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
 
 [[package]]
 name = "openbot-hosted-site-events"
@@ -2816,13 +2743,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "openbot-pinned-thread-messages"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
 name = "openbot-plan-approval"
 version = "0.1.0"
 dependencies = [
@@ -3439,6 +3359,7 @@ name = "openbot-sql"
 version = "0.1.0"
 dependencies = [
  "rusqlite",
+ "serde",
  "serde_json",
 ]
 
@@ -3506,19 +3427,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "openbot-storage-usage"
+name = "openbot-store-read"
 version = "0.1.0"
 dependencies = [
  "openbot-sql",
+ "openbot-stores",
  "rusqlite",
  "serde",
- "serde_json",
-]
-
-[[package]]
-name = "openbot-storage-usage-queries"
-version = "0.1.0"
-dependencies = [
  "serde_json",
 ]
 
@@ -3641,13 +3556,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "openbot-text-functions"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
 name = "openbot-thread-event-compaction"
 version = "0.1.0"
 dependencies = [
@@ -3708,13 +3616,6 @@ dependencies = [
 
 [[package]]
 name = "openbot-thread-replay"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
-name = "openbot-thread-summaries"
 version = "0.1.0"
 dependencies = [
  "serde_json",
@@ -3855,38 +3756,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "openbot-usage-pricing"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
 name = "openbot-usage-read-gate"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
-name = "openbot-usage-report"
-version = "0.1.0"
-dependencies = [
- "openbot-sql",
- "rusqlite",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "openbot-usage-report-aggregate"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
-name = "openbot-usage-report-helpers"
 version = "0.1.0"
 dependencies = [
  "serde_json",

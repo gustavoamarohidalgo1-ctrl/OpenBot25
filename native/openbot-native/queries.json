@@ -520,13 +520,6 @@
     "lines": ["SELECT 1 FROM projection_thread_messages", "         WHERE thread_id = ? AND message_id = ? LIMIT 1"],
     "arguments": {}
   },
-  "conversationReadStore.messageOrderKey": {
-    "lines": ["@{0}", "       SELECT @{1} FROM ordered WHERE message_id = ?"],
-    "arguments": {
-      "0": true,
-      "1": true
-    }
-  },
   "conversationReadStore.isAfter": {
     "lines": [
       "@{0}",
@@ -860,24 +853,6 @@
       "           )",
       "         LIMIT 1"
     ],
-    "arguments": {}
-  },
-  "conversationQueries.backfillMessageSearchBatch": {
-    "lines": [
-      "SELECT message.rowid AS message_rowid, message.thread_id, message.message_id",
-      "             FROM projection_thread_messages message",
-      "             WHERE message.rowid > ?",
-      "               AND NOT EXISTS (",
-      "                 SELECT 1 FROM thread_message_search_map fts_map",
-      "                 WHERE fts_map.thread_id = message.thread_id AND fts_map.message_id = message.message_id",
-      "               )",
-      "             ORDER BY message.rowid ASC",
-      "             LIMIT ?"
-    ],
-    "arguments": {}
-  },
-  "conversationQueries.backfillMessageSearchBatchThreadMessageSearchMap": {
-    "lines": ["SELECT COALESCE(MAX(search_rowid), 0) AS max_rowid FROM thread_message_search_map"],
     "arguments": {}
   },
   "conversationQueries.readConversation": {
@@ -1323,43 +1298,6 @@
   "deletedThreadMessages.isDeletedThreadMessage": {
     "lines": ["SELECT 1 AS deleted FROM projection_deleted_thread_messages WHERE thread_id = ? AND message_id = ?"],
     "arguments": {}
-  },
-  "deletedThreadMessages.previousShownMessageId": {
-    "lines": [
-      "@{0}",
-      "         SELECT message_id FROM ordered",
-      "         WHERE (@{1}) < (SELECT @{2} FROM ordered WHERE message_id = ?)",
-      "         ORDER BY @{3} LIMIT 1"
-    ],
-    "arguments": {
-      "0": true,
-      "1": true,
-      "2": true,
-      "3": true
-    }
-  },
-  "deletedThreadMessages.scrubDeletedMessageEvents": {
-    "lines": [
-      "SELECT sequence, payload_json FROM orchestration_events",
-      "         WHERE aggregate_type = 'thread' AND aggregate_id = ? AND instr(payload_json, ?) > 0"
-    ],
-    "arguments": {}
-  },
-  "deletedThreadMessages.scrubAllMessages": {
-    "lines": [
-      "SELECT rowid AS row_key FROM @{0}",
-      "         WHERE @{1} AND (instr(payload_json, 'Message') > 0 OR instr(payload_json, '\"snapshot\"') > 0)"
-    ],
-    "arguments": {
-      "0": true,
-      "1": true
-    }
-  },
-  "deletedThreadMessages.scrubAllMessagesWHERE": {
-    "lines": ["SELECT payload_json FROM @{0} WHERE rowid = ?"],
-    "arguments": {
-      "0": true
-    }
   },
   "hostedSiteEventLog.pendingHostedSiteTerminalEvents": {
     "lines": [
