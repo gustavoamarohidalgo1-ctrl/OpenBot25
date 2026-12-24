@@ -30,6 +30,11 @@ async function answerOf(run: () => unknown): Promise<string> {
   }
 }
 
+function waitForNextMillisecond(): void {
+  const now = Date.now();
+  while (Date.now() === now);
+}
+
 const during = <Value>(
   s: Session,
   label: string,
@@ -40,6 +45,7 @@ const during = <Value>(
     label,
     async () => {
       const first = answerOf(() => s.run(effect(s.mailbox)));
+      waitForNextMillisecond();
       const second = answerOf(change);
       return { first: await first, second: await second };
     },

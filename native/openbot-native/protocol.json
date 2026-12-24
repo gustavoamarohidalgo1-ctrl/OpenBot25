@@ -4103,33 +4103,6 @@
         "2": { "readonlyShape": { "kind": { "choice": { "tooLong": true } } } }
       }
     },
-    "RefusedChangesPrep": {
-      "readonlyShape": {
-        "type": { "text": true },
-        "previous": { "nullable": { "readonlyShape": { "id": { "text": true }, "text": { "text": true } } } },
-        "previousExists": { "boolean": true },
-        "hasDuplicateText": { "boolean": true },
-        "text": { "nullable": { "text": true } },
-        "memoryId": { "nullable": { "text": true } },
-        "duplicateMemoryId": { "nullable": { "text": true } },
-        "callId": { "text": true },
-        "identifierLimit": { "number": true }
-      }
-    },
-    "CommittedChangesPrep": {
-      "readonlyShape": {
-        "type": { "text": true },
-        "previous": { "nullable": { "readonlyShape": { "id": { "text": true }, "text": { "text": true } } } },
-        "currentExists": { "boolean": true },
-        "current": { "nullable": { "readonlyShape": { "id": { "text": true }, "text": { "text": true } } } },
-        "newMemories": {
-          "readonlyList": {
-            "readonlyShape": { "id": { "text": true }, "text": { "text": true }, "origin": { "text": true } }
-          }
-        },
-        "previousIds": { "nullable": { "readonlyList": { "text": true } } }
-      }
-    },
     "PlannedEntry": {
       "readonlyShape": {
         "key": { "text": true },
@@ -4150,22 +4123,6 @@
         "all": { "readonlyList": { "parameter": { "0": { "record": "PlannedEntry" } } } },
         "selected": { "readonlyList": { "parameter": { "0": { "record": "PlannedEntry" } } } },
         "pending": { "readonlyList": { "record": true } }
-      }
-    },
-    "ProjectedMemoriesInput": {
-      "readonlyShape": {
-        "memories": {
-          "readonlyList": {
-            "readonlyShape": {
-              "id": { "text": true },
-              "text": { "text": true },
-              "updatedAt": { "nullable": { "text": true } }
-            }
-          }
-        },
-        "changedElsewhere": { "readonlyList": { "text": true } },
-        "mutations": { "readonlyList": { "record": true } },
-        "reservedCallIds": { "readonlyList": { "text": true } }
       }
     },
     "DiscordInboundFileNative": {
@@ -13292,17 +13249,6 @@
       "field": "value",
       "schema": { "nullable": { "choice": { "native": true, "unsupported": true } } }
     },
-    "agentMemorySelectionNative": {
-      "field": "selection",
-      "schema": {
-        "shape": {
-          "memoryId": { "text": true },
-          "inclusion": { "choice": { "essential": true, "searchable": true } },
-          "userControlled": { "boolean": true },
-          "revision": { "finite": true }
-        }
-      }
-    },
     "textNative": {
       "field": "",
       "schema": {
@@ -13917,28 +13863,6 @@
     "codexDirectNamespacesNative": { "field": "namespaces", "schema": { "strings": true } },
     "mcpParamsNative": { "field": "", "schema": { "named": { "McpParamsResult": true } } },
     "onlySimilarIndexNative": { "field": "index", "schema": { "nullable": { "nonnegative": true } } },
-    "projectedMemoriesNative": {
-      "field": "entries",
-      "schema": {
-        "list": {
-          "shape": {
-            "id": { "text": true },
-            "text": { "nullable": { "text": true } },
-            "updatedAt": { "nullable": { "text": true } }
-          }
-        }
-      }
-    },
-    "validateMemoryTextNative": {
-      "field": "",
-      "schema": {
-        "union": {
-          "0": { "shape": { "kind": { "choice": { "required": true } } } },
-          "1": { "shape": { "kind": { "choice": { "tooLong": true } } } },
-          "2": { "shape": { "kind": { "choice": { "ok": true } }, "text": { "text": true } } }
-        }
-      }
-    },
     "discordRouteDecisionNative": {
       "field": "decision",
       "schema": { "choice": { "invalidToken": true, "skip": true, "parseInteraction": true, "parseMessage": true } }
@@ -16070,27 +15994,6 @@
       "field": "",
       "schema": {
         "shape": { "turn": { "shape": { "id": { "text": true }, "status": { "optional": { "text": true } } } } }
-      }
-    },
-    "reviewSiteNative": { "field": "", "schema": { "shape": { "site": { "optional": { "text": true } } } } },
-    "addChangesNative": {
-      "field": "entries",
-      "schema": {
-        "list": {
-          "tuple": {
-            "0": { "text": true },
-            "1": {
-              "list": {
-                "shape": {
-                  "memoryId": { "text": true },
-                  "action": { "choice": { "saved": true, "updated": true, "forgotten": true, "notChanged": true } },
-                  "text": { "text": true },
-                  "previousText": { "optional": { "text": true } }
-                }
-              }
-            }
-          }
-        }
       }
     },
     "memoryFromRowNative": {

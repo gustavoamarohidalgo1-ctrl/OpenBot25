@@ -301,8 +301,13 @@ export class Session {
     if (value === undefined) return "undefined";
     if (this.#reopened && !this.fixed && Array.isArray(value) && value.some((item) => item?.source === "generated"))
       return unordered(value);
-    if (name === "queuedPositions order" && !this.fixed && Array.isArray(value)) return unordered(value);
+    if (name === "queuedPositions order" && !this.fixed && Array.isArray(value))
+      return unordered(value.toSorted((left, right) => this.#recipient(right).localeCompare(this.#recipient(left))));
     return this.#newItems(name, value);
+  }
+
+  #recipient(id: unknown): string {
+    return this.mailbox.getDelivery(String(id))?.delivery.recipientAgentId ?? "";
   }
 
   #newItems(name: string, value: Answer): Answer {

@@ -14052,27 +14052,6 @@
       "args": { "0": { "name": "text", "type": { "text": true } } },
       "result": { "text": "value" }
     },
-    "deleteByTextKindNative": {
-      "slots": { "0": { "exactFound": true }, "1": { "ciFound": true }, "2": { "hasSimilar": true } },
-      "op": "deleteByTextKind",
-      "fields": {
-        "exactFound": { "boolean": true },
-        "ciFound": { "boolean": true },
-        "hasSimilar": { "boolean": true }
-      },
-      "result": { "text": "kind" }
-    },
-    "unspacedTermPatternNative": {
-      "slots": { "0": { "term": true }, "1": { "hasUnspaced": true }, "2": { "unspacedClass": true } },
-      "op": "unspacedTermPattern",
-      "fields": { "term": { "text": true }, "unspacedClass": { "text": true }, "hasUnspaced": { "boolean": true } },
-      "result": { "text": "value" }
-    },
-    "projectedMemoriesNative": {
-      "op": "projectedMemories",
-      "input": { "named": { "ProjectedMemoriesInput": true } },
-      "result": { "reply": { "projectedMemoriesNative": true } }
-    },
     "onlySimilarIndexNative": {
       "op": "onlySimilarIndex",
       "args": {
@@ -14081,30 +14060,6 @@
       },
       "copy": ["foldedEntries"],
       "result": { "reply": { "onlySimilarIndexNative": true } }
-    },
-    "validateMemoryTextNative": {
-      "op": "validateText",
-      "args": {
-        "0": { "name": "value", "type": { "schema": { "text": true } } },
-        "1": { "name": "limit", "type": { "schema": { "number": true } } }
-      },
-      "guards": { "1": "nonnegative" },
-      "result": { "reply": { "validateMemoryTextNative": true } }
-    },
-    "reviewSiteNative": {
-      "op": "reviewSite",
-      "args": { "0": { "name": "normalized", "type": { "schema": { "nullable": { "text": true } } } } },
-      "result": { "reply": { "reviewSiteNative": true } }
-    },
-    "refusedChangesNative": {
-      "op": "refusedChanges",
-      "input": { "named": { "RefusedChangesPrep": true } },
-      "result": { "reply": { "memoryChanges": true } }
-    },
-    "committedChangesNative": {
-      "op": "committedChanges",
-      "input": { "named": { "CommittedChangesPrep": true } },
-      "result": { "reply": { "memoryChanges": true } }
     }
   },
   "messaging/discord/discord-events": {
@@ -20394,24 +20349,6 @@
       "op": "decodeDirectCursor",
       "args": { "0": { "name": "value", "type": { "schema": { "text": true } } } },
       "result": { "reply": { "decodeDirectCursorNative": true } }
-    }
-  },
-  "agent-memory-store": {
-    "commitRememberGuardsNative": {
-      "op": "commitRememberGuards",
-      "input": { "named": { "CommitRememberGuardsInput": true } },
-      "result": { "envelope": "" }
-    },
-    "finishTurnActionsNative": {
-      "op": "finishTurnActions",
-      "input": { "named": { "FinishTurnActionsInput": true } },
-      "result": { "envelope": "" }
-    },
-    "agentMemorySelectionNative": {
-      "op": "selection",
-      "args": { "0": { "name": "row", "type": { "schema": { "record": true } } } },
-      "result": { "reply": { "agentMemorySelectionNative": true } },
-      "preflight": { "0": "finiteNumbers" }
     }
   },
   "agent/handoff-page-step": {

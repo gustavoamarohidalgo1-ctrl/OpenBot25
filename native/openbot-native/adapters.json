@@ -11,7 +11,6 @@
   "agent-data/agent-database-supervisor": { "utf8_growing": "openbot_agent_database_supervisor" },
   "agent-data/agent-tables-sql": { "ascii": "openbot_agent_tables_sql" },
   "agent-data/scan-statement": { "ascii": "openbot_scan_statement" },
-  "agent-memory-store": { "utf8_growing": "openbot_agent_memory_store" },
   "agent-service": { "utf8_growing": "openbot_agent_service" },
   "agent-tasks/agent-tasks": { "utf8_growing": "openbot_agent_tasks" },
   "agent-waits/agent-waits": { "ascii": "openbot_agent_waits" },

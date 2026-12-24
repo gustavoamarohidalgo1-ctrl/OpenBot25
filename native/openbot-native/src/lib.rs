@@ -15,8 +15,6 @@ mod agent;
 mod agent_client;
 mod agent_database_supervisor;
 mod agent_folders_tool;
-mod agent_memory_selection;
-mod agent_memory_store;
 mod agent_service;
 mod agent_sql_rules;
 mod agent_tables_sql;

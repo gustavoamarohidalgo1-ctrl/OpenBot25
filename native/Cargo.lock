@@ -578,13 +578,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "openbot-agent-memory-store"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
 name = "openbot-agent-roster"
 version = "0.1.0"
 dependencies = [

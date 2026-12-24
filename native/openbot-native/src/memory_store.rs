@@ -28,10 +28,6 @@ fn collapse_whitespace(text: &str) -> String {
     out
 }
 
-fn normalize_text(value: &str) -> String {
-    collapse_whitespace(value).trim().to_lowercase()
-}
-
 fn normalize_site(hostname: &str, max_length: usize) -> Option<String> {
     let lowered = hostname.to_ascii_lowercase();
     let without_dot = lowered.strip_suffix('.').unwrap_or(&lowered);
@@ -109,65 +105,8 @@ fn prompt_line(text: &str, block: &str) -> String {
     out.trim().to_string()
 }
 
-fn run_memory_row(row: &Map<String, Value>) -> Option<Value> {
-    let origin = row.get("origin")?.as_str()?;
-    if origin != "automatic" && origin != "manual" {
-        return None;
-    }
-    let source_turn_id = match row.get("source_turn_id")? {
-        Value::String(text) => Value::String(text.clone()),
-        Value::Null => Value::Null,
-        _ => return None,
-    };
-    let site = match row.get("site") {
-        None | Some(Value::Null) => None,
-        Some(Value::String(text)) if text.is_empty() => None,
-        Some(Value::String(text)) => Some(Value::String(text.clone())),
-        Some(_) => return None,
-    };
-    let mut memory = Map::new();
-    memory.insert(
-        "id".to_string(),
-        Value::String(row.get("memory_id")?.as_str()?.to_string()),
-    );
-    memory.insert(
-        "text".to_string(),
-        Value::String(row.get("text")?.as_str()?.to_string()),
-    );
-    memory.insert("origin".to_string(), Value::String(origin.to_string()));
-    memory.insert("sourceTurnId".to_string(), source_turn_id);
-    memory.insert(
-        "createdAt".to_string(),
-        Value::String(row.get("created_at")?.as_str()?.to_string()),
-    );
-    memory.insert(
-        "updatedAt".to_string(),
-        Value::String(row.get("updated_at")?.as_str()?.to_string()),
-    );
-    if let Some(site_value) = site {
-        memory.insert("site".to_string(), site_value);
-    }
-    Some(json!({ "memory": Value::Object(memory) }))
-}
-
 fn handle(request: &Value) -> Option<Value> {
     match request.get("op")?.as_str()? {
-        "validateText" => {
-            let value = request.get("value")?.as_str()?;
-            let limit = request.get("limit")?.as_u64()? as usize;
-            let trimmed = value.trim_matches(is_js_whitespace);
-            if trimmed.is_empty() {
-                Some(json!({ "kind": "required" }))
-            } else if trimmed.encode_utf16().count() > limit {
-                Some(json!({ "kind": "tooLong" }))
-            } else {
-                Some(json!({ "kind": "ok", "text": trimmed }))
-            }
-        }
-        "normalizeText" => {
-            let value = request.get("value")?.as_str()?;
-            Some(json!({ "value": normalize_text(value) }))
-        }
         "normalizeSite" => {
             let trimmed_length = request.get("trimmedLength")?.as_u64()? as usize;
             let max_length = request.get("maxLength")?.as_u64()? as usize;
@@ -188,7 +127,6 @@ fn handle(request: &Value) -> Option<Value> {
             let block = request.get("block")?.as_str()?;
             Some(json!({ "value": prompt_line(text, block) }))
         }
-        "memoryRow" => run_memory_row(request.get("row")?.as_object()?),
         _ => None,
     }
 }
@@ -212,16 +150,6 @@ pub unsafe extern "C" fn openbot_native_memory_store_v1(input: *const c_char) ->
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn normalizes_text_for_unique_deduplication() {
-        let res = handle(&json!({
-            "op": "normalizeText",
-            "value": "  Prefers   DARK\tMode  Café  "
-        }))
-        .unwrap();
-        assert_eq!(res["value"], "prefers dark mode café");
-    }
 
     #[test]
     fn normalizes_sites_and_expands_subdomains() {

@@ -2,7 +2,6 @@
 
 mod acp_misc_logic;
 mod agent_memory_planning;
-mod agent_memory_store_state;
 mod agent_prompt_logic;
 mod agent_service;
 mod agent_service_logic;
@@ -307,8 +306,6 @@ fn run(request: Value) -> Result<Value, String> {
         browser_recorder_state::run(request)
     } else if op.starts_with("storageUsageState.") {
         storage_usage_state::run(request)
-    } else if op.starts_with("agentMemoryStoreState.") {
-        agent_memory_store_state::run(request)
     } else if op.starts_with("whatsappChatsState.") {
         whatsapp_chats_state::run(request)
     } else if op.starts_with("whatsappAgentDriverState.") {
