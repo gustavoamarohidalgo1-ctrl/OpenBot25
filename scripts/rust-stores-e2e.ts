@@ -8,6 +8,7 @@ import * as agentThreads from "./rust-stores/agentThreads";
 import * as channels from "./rust-stores/channels";
 import * as conversation from "./rust-stores/conversation";
 import * as history from "./rust-stores/history";
+import * as mailbox from "./rust-stores/mailbox";
 import * as memories from "./rust-stores/memories";
 import * as reading from "./rust-stores/reading";
 import { Recorder, type Scenario } from "./rust-stores/recorder";
@@ -42,6 +43,7 @@ const groups: Readonly<Record<string, () => Promise<string>>> = {
   channels: () => record(channels),
   history: () => record(history),
   conversation: () => record(conversation),
+  mailbox: () => record(mailbox),
   memories: () => record(memories),
   reading: () => record(reading),
   routines: () => record(routines),

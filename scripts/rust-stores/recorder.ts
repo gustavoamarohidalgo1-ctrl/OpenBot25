@@ -1,3 +1,4 @@
+import { realpathSync } from "node:fs";
 import { databaseRows } from "../../src/backend/database/database-rows";
 import type { OpenBotDatabase } from "../../src/backend/openbot-database";
 
@@ -21,13 +22,13 @@ class Unordered {
 export const unordered = (items: readonly unknown[]) => new Unordered(items);
 
 export class Recorder {
-  readonly #directory: string;
+  readonly #directories: readonly string[];
   readonly #startedAt = Date.now();
   readonly #labels = new Map<string, string>();
   readonly #lines: string[] = [];
 
   constructor(directory: string) {
-    this.#directory = directory;
+    this.#directories = [realpathSync(directory), directory];
   }
 
   readonly step = async <Value>(name: string, run: () => Value): Promise<Awaited<Value>> => {
@@ -71,8 +72,8 @@ export class Recorder {
   }
 
   #mask(text: string): string {
-    return text
-      .replaceAll(this.#directory, "<dir>")
+    return this.#directories
+      .reduce((shown, directory) => shown.replaceAll(directory, "<dir>"), text)
       .replace(UUID, (id) => this.#label(id))
       .replace(TIME, (time) => (Math.abs(Date.parse(time) - this.#startedAt) < HOUR ? "<now>" : time));
   }
