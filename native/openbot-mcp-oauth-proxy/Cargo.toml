@@ -1,0 +1,14 @@
+[package]
+name = "openbot-mcp-oauth-proxy"
+version = "0.1.0"
+edition = "2024"
+license = "PolyForm-Noncommercial-1.0.0"
+
+[lib]
+name = "openbot_mcp_oauth_proxy"
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+ring = "0.17"
+serde_json = { version = "1", features = ["preserve_order"] }

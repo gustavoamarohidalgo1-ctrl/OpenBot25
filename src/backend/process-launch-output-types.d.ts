@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type { NativeRecord } from "./native-protocol-types";import type {ProcessLaunchOptions } from "./process-launch";export interface LaunchedProcessOutputOptions extends ProcessLaunchOptions {readonly timeoutMs ?: number |undefined ;readonly maxBuffer ?: number |undefined ;} export type LaunchedProcessOutput = NativeRecord <"LaunchedProcessOutput">;export type OutputStream = "stdout"|"stderr";

@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import * as n0 from "@openbot/contracts/signal-protocol/discord-api";import type { NativeRecord } from "../native-protocol-types";import type {HistoryFilter } from "./messaging-types";export type MessagingToolCall = NativeRecord <"MessagingToolCall", [HistoryFilter ] >;export type MessagingOutboundToolCall = NativeRecord <"MessagingOutboundToolCall", [HistoryFilter , n0 .DiscordEmbed ] >;

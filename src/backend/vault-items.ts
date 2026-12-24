@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+export type {VaultAgent , VaultAgentApiKey , VaultAgentChange , VaultAgentResult , VaultCardSecret , VaultEnteredItem , VaultItems , VaultTypedLogin , } from "./vault-items-types";import type * as n0 from "@openbot/contracts/ipc";import { nativeLibrary, requireNative } from "./native-request";export const vaultClosedText = (status : n0 .VaultStatus |undefined ) => requireNative (nativeLibrary ("password-vault") .select ("text", {op : "vaultClosedText", status : status ?? null } , "text") ) ;

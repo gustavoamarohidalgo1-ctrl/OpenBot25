@@ -1,0 +1,2971 @@
+{
+  "agentMemorySelection.upsertAgentMemorySelections": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO agent_memory_selections(memory_id, inclusion) VALUES (?, ?)",
+      "      ON CONFLICT(memory_id) DO UPDATE SET inclusion = excluded.inclusion, revision = revision + 1",
+      "      WHERE user_controlled = 0"
+    ],
+    "arguments": {}
+  },
+  "agentMemoryStore.updateAgentMemorySelections": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE agent_memory_selections SET inclusion = ?, user_controlled = ? WHERE memory_id = ?"],
+    "arguments": {}
+  },
+  "agentMemoryStore.updateAgentMemorySelectionsForSetInclusions": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE agent_memory_selections SET inclusion = ?, user_controlled = ?, revision = ? WHERE memory_id = ?"
+    ],
+    "arguments": {}
+  },
+  "agentMemoryStore.updateAgentMemorySelectionsForSave": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE agent_memory_selections SET inclusion = ?, user_controlled = ?, revision = revision + 1",
+      "           WHERE memory_id = ?"
+    ],
+    "arguments": {}
+  },
+  "channelStore.deleteOrchestrationEvents": {
+    "kind": "DELETE",
+    "lines": [
+      "DELETE FROM orchestration_events",
+      "             WHERE aggregate_type = 'channel'",
+      "               AND aggregate_id = ?",
+      "               AND event_type = 'channel.changed'",
+      "               AND sequence < ?",
+      "               AND sequence > (",
+      "                 SELECT MIN(sequence) FROM orchestration_events",
+      "                 WHERE aggregate_type = 'channel'",
+      "                   AND aggregate_id = ?",
+      "                   AND event_type = 'channel.changed'",
+      "               )",
+      "               AND json_array_length(payload_json, '$.messages') = 0",
+      "               AND json_array_length(payload_json, '$.tasks') = 0",
+      "               AND json_array_length(payload_json, '$.assignments') = 0"
+    ],
+    "arguments": {}
+  },
+  "channelStore.deleteOrchestrationEventsForCaptureMessage": {
+    "kind": "DELETE",
+    "lines": [
+      "DELETE FROM orchestration_events WHERE @{0} AND sequence < ?",
+      "                 AND sequence > (SELECT MIN(sequence) FROM orchestration_events WHERE @{1})",
+      "               RETURNING command_id"
+    ],
+    "arguments": {
+      "0": true,
+      "1": true
+    }
+  },
+  "channelStore.updateOrchestrationEvents": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE orchestration_events SET payload_json = ? WHERE sequence = ?"],
+    "arguments": {}
+  },
+  "channelStore.updateChannelMessages": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE projection_channel_messages SET message_json = ? WHERE channel_id = ? AND message_id = ?"],
+    "arguments": {}
+  },
+  "channelStore.upsertChannelSummaries": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO projection_channel_summaries VALUES (?, ?, ?, ?) ON CONFLICT(channel_id) DO UPDATE SET version = excluded.version, through_sequence = excluded.through_sequence, text = excluded.text"
+    ],
+    "arguments": {}
+  },
+  "channelStore.upsertChannels": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO projection_channels VALUES (?, ?) ON CONFLICT(channel_id) DO UPDATE SET channel_json = excluded.channel_json"
+    ],
+    "arguments": {}
+  },
+  "channelStore.upsertChannelMessages": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO projection_channel_messages VALUES (?, ?, ?, ?) ON CONFLICT(channel_id, message_id) DO UPDATE SET message_json = excluded.message_json"
+    ],
+    "arguments": {}
+  },
+  "channelStore.updateChannelSummaries": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE projection_channel_summaries SET version = version + 1, through_sequence = 0, text = '' WHERE channel_id = ? AND through_sequence >= ?"
+    ],
+    "arguments": {}
+  },
+  "channelStore.updateChannelContexts": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE projection_channel_contexts SET through_sequence = 0, summary_version = 0 WHERE channel_id = ? AND through_sequence >= ?"
+    ],
+    "arguments": {}
+  },
+  "channelStore.upsertChannelTasks": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO projection_channel_tasks VALUES (?, ?, ?) ON CONFLICT(task_id) DO UPDATE SET task_json = excluded.task_json"
+    ],
+    "arguments": {}
+  },
+  "channelStore.upsertChannelAssignments": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO projection_channel_assignments VALUES (?, ?, ?, ?, ?) ON CONFLICT(assignment_id) DO UPDATE SET delivery_id = excluded.delivery_id, assignment_json = excluded.assignment_json"
+    ],
+    "arguments": {}
+  },
+  "channelStore.insertThreads": {
+    "kind": "INSERT",
+    "lines": ["INSERT INTO projection_threads VALUES (?, ?, ?, NULL, ?, ?, ?)"],
+    "arguments": {}
+  },
+  "channelStore.insertChannelContexts": {
+    "kind": "INSERT",
+    "lines": ["INSERT INTO projection_channel_contexts(channel_id, agent_id, thread_id) VALUES (?, ?, ?)"],
+    "arguments": {}
+  },
+  "channelStore.deleteChannelContexts": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_channel_contexts WHERE thread_id = ?"],
+    "arguments": {}
+  },
+  "channelStore.deleteThreads": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_threads WHERE thread_id = ?"],
+    "arguments": {}
+  },
+  "channelStore.deleteChannelRoutineTriggers": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_channel_routine_triggers WHERE routine_id IN (@{0})"],
+    "arguments": {
+      "0": true
+    }
+  },
+  "channelStore.deleteChannels": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_channels WHERE channel_id = ?"],
+    "arguments": {}
+  },
+  "channelStore.updateChannelContextsForAcceptContext": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE projection_channel_contexts SET session_id = ?, through_sequence = ?, summary_version = ? WHERE channel_id = ? AND agent_id = ?"
+    ],
+    "arguments": {}
+  },
+  "channelStore.upsertChannelReads": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO projection_channel_reads VALUES (?, ?, ?) ON CONFLICT(channel_id, member_id) DO UPDATE SET through_sequence = MAX(through_sequence, excluded.through_sequence)"
+    ],
+    "arguments": {}
+  },
+  "channelStore.deleteChannel": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_channel_@{0} WHERE channel_id = ?"],
+    "arguments": {
+      "0": true
+    }
+  },
+  "channelStore.insertThreadsForRebuild": {
+    "kind": "INSERT",
+    "lines": ["INSERT OR IGNORE INTO projection_threads VALUES (?, ?, ?, NULL, ?, ?, ?)"],
+    "arguments": {}
+  },
+  "channelStore.insertChannelSummaries": {
+    "kind": "INSERT",
+    "lines": ["INSERT OR REPLACE INTO projection_channel_summaries VALUES (?, ?, ?, ?)"],
+    "arguments": {}
+  },
+  "claudeHistory.insertEntries": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO entries",
+      "      (uuid, type, offset, length, parent_uuid, timestamp, session_id, parent_tool_use_id,",
+      "       parent_agent_id, is_sidechain, is_meta, team_name, subtype, compact_metadata, visible_user)",
+      "     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "     ON CONFLICT(uuid) DO NOTHING"
+    ],
+    "arguments": {}
+  },
+  "claudeHistory.upsertHistoryMeta": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO history_meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value"
+    ],
+    "arguments": {}
+  },
+  "claudeHistory.deleteEntries": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM entries; DELETE FROM selected; DELETE FROM turn_metadata; DELETE FROM history_meta;"],
+    "arguments": {}
+  },
+  "claudeHistory.updateEntries": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE entries SET parent_uuid = ? WHERE uuid = ?"],
+    "arguments": {}
+  },
+  "claudeHistory.updateEntriesForWriteSelectedConversation": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE entries SET parent_uuid = ? WHERE parent_uuid = ? AND uuid <> ?"],
+    "arguments": {}
+  },
+  "claudeHistory.deleteSelected": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM selected"],
+    "arguments": {}
+  },
+  "claudeHistory.insertSelected": {
+    "kind": "INSERT",
+    "lines": ["INSERT OR IGNORE INTO selected (seq) SELECT seq FROM entries WHERE uuid = ?"],
+    "arguments": {}
+  },
+  "claudeHistory.insertSelectedForWriteSelectedConversation": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT OR IGNORE INTO selected (seq)",
+      "     SELECT child.seq FROM entries child",
+      "     JOIN entries parent ON parent.uuid = child.parent_uuid",
+      "     JOIN selected selected_parent ON selected_parent.seq = parent.seq",
+      "     WHERE child.type = 'user' AND child.visible_user = 0"
+    ],
+    "arguments": {}
+  },
+  "claudeHistory.insertTurnMetadata": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT OR REPLACE INTO turn_metadata (turn_id, start_seq, end_seq, timestamp, final_answer_uuid) VALUES (?, ?, ?, ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "claudeHistory.deleteTurnMetadata": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM turn_metadata"],
+    "arguments": {}
+  },
+  "claudeHistory.deleteHistoryMeta": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM history_meta WHERE key = ?"],
+    "arguments": {}
+  },
+  "conversationReadStore.upsertThreadReads": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO projection_thread_reads (",
+      "             thread_id, member_id, through_message_id, updated_at",
+      "           ) VALUES (?, ?, ?, ?)",
+      "           ON CONFLICT(thread_id, member_id) DO UPDATE SET",
+      "             through_message_id = excluded.through_message_id,",
+      "             updated_at = excluded.updated_at"
+    ],
+    "arguments": {}
+  },
+  "mcpServerStore.upsertMcpServers": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO projection_mcp_servers (",
+      "           mcp_server_id, name, transport, enabled, command, args_json, env_json, env_passthrough_json,",
+      "           working_directory, url, headers_json, position, created_at, updated_at",
+      "         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "         ON CONFLICT(mcp_server_id) DO UPDATE SET",
+      "           name = excluded.name,",
+      "           transport = excluded.transport,",
+      "           enabled = excluded.enabled,",
+      "           command = excluded.command,",
+      "           args_json = excluded.args_json,",
+      "           env_json = excluded.env_json,",
+      "           env_passthrough_json = excluded.env_passthrough_json,",
+      "           working_directory = excluded.working_directory,",
+      "           url = excluded.url,",
+      "           headers_json = excluded.headers_json,",
+      "           updated_at = excluded.updated_at"
+    ],
+    "arguments": {}
+  },
+  "mcpServerStore.deleteMcpServers": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_mcp_servers WHERE mcp_server_id = ?"],
+    "arguments": {}
+  },
+  "mcpServerStore.updateMcpServers": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE projection_mcp_servers SET enabled = ?, updated_at = ? WHERE mcp_server_id = ?"],
+    "arguments": {}
+  },
+  "mcpServerStore.updateMcpServersForMigrateCatalogRows": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE projection_mcp_servers SET args_json = ?, updated_at = ? WHERE mcp_server_id = ?"],
+    "arguments": {}
+  },
+  "mcpServerStore.switchServerToHttp": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE projection_mcp_servers",
+      "             SET transport = 'http', command = '', args_json = '[]', url = ?, updated_at = ?",
+      "             WHERE mcp_server_id = ?"
+    ],
+    "arguments": {}
+  },
+  "memoryStore.deleteOrchestrationCommandReceipts": {
+    "kind": "DELETE",
+    "lines": [
+      "DELETE FROM orchestration_command_receipts WHERE command_id IN (",
+      "       SELECT DISTINCT command_id",
+      "       FROM orchestration_events",
+      "       WHERE aggregate_type = ? AND aggregate_id = ? AND sequence < ?",
+      "     )"
+    ],
+    "arguments": {}
+  },
+  "memoryStore.deleteOrchestrationEvents": {
+    "kind": "DELETE",
+    "lines": [
+      "DELETE FROM orchestration_events",
+      "     WHERE aggregate_type = ? AND aggregate_id = ? AND sequence < ?"
+    ],
+    "arguments": {}
+  },
+  "teamChatStore.upsertDirectThreads": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO projection_direct_threads (",
+      "             thread_id, member_a_id, member_b_id, created_at, updated_at,",
+      "             last_message_id, last_event_sequence",
+      "           ) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      "           ON CONFLICT(thread_id) DO UPDATE SET",
+      "             updated_at = excluded.updated_at,",
+      "             last_message_id = excluded.last_message_id,",
+      "             last_event_sequence = excluded.last_event_sequence"
+    ],
+    "arguments": {}
+  },
+  "teamChatStore.insertDirectMessages": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO projection_direct_messages (",
+      "             message_id, thread_id, sender_member_id, recipient_member_id, text,",
+      "             created_at, message_json, last_event_sequence",
+      "           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "teamChatStore.upsertDirectReads": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO projection_direct_reads (",
+      "             thread_id, member_id, last_read_sequence, updated_at",
+      "           ) VALUES (?, ?, ?, ?)",
+      "           ON CONFLICT(thread_id, member_id) DO UPDATE SET",
+      "             last_read_sequence = MAX(last_read_sequence, excluded.last_read_sequence),",
+      "             updated_at = excluded.updated_at"
+    ],
+    "arguments": {}
+  },
+  "webhookRouteStore.upsertWorkflowTriggerWebhooks": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO workflow_trigger_webhooks (workflow_id, node_id, route_id, secret_ciphertext, url, created_at, updated_at)",
+      "         SELECT workflow_id, node_id, ?, ?, NULL, ?, ? FROM workflow_triggers",
+      "         WHERE workflow_id = ? AND node_id = ? AND kind = 'webhook'",
+      "         ON CONFLICT(workflow_id, node_id) DO UPDATE SET secret_ciphertext = excluded.secret_ciphertext,",
+      "           updated_at = excluded.updated_at"
+    ],
+    "arguments": {}
+  },
+  "webhookRouteStore.deleteWebhookRouteRevocations": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_webhook_route_revocations WHERE route_id = ?"],
+    "arguments": {}
+  },
+  "webhookRouteStore.deleteWebhookReceipts": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_webhook_receipts WHERE received_at < ?"],
+    "arguments": {}
+  },
+  "webhookRouteStore.insertWebhookReceipts": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO projection_webhook_receipts (",
+      "       receipt_id, owner_kind, routine_id, delivery_id, event_type, status, reason, run_id, received_at",
+      "     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "webhookRouteStore.insertWebhookRouteRevocations": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT OR IGNORE INTO projection_webhook_route_revocations (route_id, created_at)",
+      "     SELECT route_id, ? FROM @{0} WHERE routine_id = ?"
+    ],
+    "arguments": {
+      "0": true
+    }
+  },
+  "webhookRouteStore.deleteWebhookReceiptsForRevokeRoutineWebhooks": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_webhook_receipts WHERE owner_kind = ? AND routine_id = ?"],
+    "arguments": {}
+  },
+  "agentThreadStore.insertThreadMessages": {
+    "kind": "INSERT",
+    "lines": [
+      "",
+      "          INSERT INTO projection_thread_messages (",
+      "            thread_id, message_id, turn_id, author, status, item_type, created_at,",
+      "            ordinal, message_json, last_event_sequence",
+      "          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "        "
+    ],
+    "arguments": {}
+  },
+  "agentThreadStore.insertAttachments": {
+    "kind": "INSERT",
+    "lines": [
+      "",
+      "          INSERT INTO projection_attachments",
+      "            (attachment_id, owner_kind, owner_id, name, path, metadata_json, created_at, last_event_sequence)",
+      "          VALUES (?, 'thread-message', ?, ?, '', ?, ?, ?)",
+      "        "
+    ],
+    "arguments": {}
+  },
+  "agentThreadStore.insertAgentThreads": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO projection_agent_threads",
+      "             (thread_id, agent_id, legacy_task_id, origin, title, title_source, outcome, error, created_at,",
+      "              updated_at, archived_at, last_event_sequence, branch_source_thread_id, branch_source_message_id,",
+      "              branch_through_message_id)",
+      "           VALUES (?, ?, NULL, 'user', ?, 'auto', NULL, NULL, ?, ?, NULL, ?, ?, ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "agentThreadStore.insertAgentThreadsForCreate": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO projection_agent_threads",
+      "             (thread_id, agent_id, legacy_task_id, origin, title, title_source, outcome, error, created_at,",
+      "              updated_at, archived_at, last_event_sequence, routine_id)",
+      "           VALUES (?, ?, NULL, ?, ?, ?, NULL, NULL, ?, ?, NULL, ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "agentThreadStore.updateAgentThreads": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE projection_agent_threads SET title = ?, title_source = 'user', last_event_sequence = ?",
+      "           WHERE thread_id = ?"
+    ],
+    "arguments": {}
+  },
+  "agentThreadStore.updateAgentThreadsForRetitle": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE projection_agent_threads SET title = ?, last_event_sequence = ?",
+      "           WHERE thread_id = ? AND title_source <> 'user'"
+    ],
+    "arguments": {}
+  },
+  "agentThreadStore.updateAgentThreadsForSetOutcome": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE projection_agent_threads SET outcome = ?, updated_at = ? WHERE @{0}"],
+    "arguments": {
+      "0": true
+    }
+  },
+  "agentThreadStore.updateAgentThreadsForSetError": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE projection_agent_threads SET error = ? WHERE @{0}"],
+    "arguments": {
+      "0": true
+    }
+  },
+  "agentThreadStore.updateAgentThreadsForTouch": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE projection_agent_threads SET updated_at = ? WHERE @{0}"],
+    "arguments": {
+      "0": true
+    }
+  },
+  "agentThreadStore.updateAgentThreadsForClose": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE projection_agent_threads SET archived_at = ?, updated_at = ? WHERE @{0} AND archived_at IS NULL"],
+    "arguments": {
+      "0": true
+    }
+  },
+  "agentThreadStore.updateAgentThreadsForReopen": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE projection_agent_threads SET archived_at = NULL, updated_at = ? WHERE @{0}"],
+    "arguments": {
+      "0": true
+    }
+  },
+  "agentWaitStore.insertAgentWaits": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO agent_waits (wait_id, agent_id, request_delivery_id, request_text, note, routine_id, created_at)",
+      "         SELECT ?, ?, ?, ?, ?, ?, ?",
+      "         WHERE (SELECT COUNT(*) FROM agent_waits WHERE agent_id = ?) < ?"
+    ],
+    "arguments": {}
+  },
+  "agentWaitStore.deleteAgentWaits": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM agent_waits WHERE agent_id = ? AND wait_id = ?"],
+    "arguments": {}
+  },
+  "agentWaitStore.updateAgentWaits": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE agent_waits SET woken_at = ?, wake_delivery_id = ?",
+      "         WHERE agent_id = ? AND wait_id IN (@{0})"
+    ],
+    "arguments": {
+      "0": true
+    }
+  },
+  "browserProfileStore.insertBrowserProfiles": {
+    "kind": "INSERT",
+    "lines": ["INSERT INTO browser_profiles (profile_id, name, hue, created_at, updated_at) VALUES (?, ?, ?, ?, ?)"],
+    "arguments": {}
+  },
+  "browserProfileStore.updateBrowserProfiles": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE browser_profiles SET name = ?, updated_at = ? WHERE profile_id = ?"],
+    "arguments": {}
+  },
+  "browserProfileStore.updateBrowserProfilesForSetHue": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE browser_profiles SET hue = ?, updated_at = ? WHERE profile_id = ?"],
+    "arguments": {}
+  },
+  "browserProfileStore.deleteBrowserProfiles": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM browser_profiles WHERE profile_id = ?"],
+    "arguments": {}
+  },
+  "browserProxyStore.insertBrowserProxies": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO browser_proxies (proxy_id, kind, member_id, created_at, updated_at)",
+      "         VALUES (?, 'computer', ?, ?, ?)",
+      "         ON CONFLICT(member_id) WHERE kind = 'computer' DO NOTHING"
+    ],
+    "arguments": {}
+  },
+  "browserProxyStore.insertBrowserProxiesForCreate": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO browser_proxies (proxy_id, scheme, host, port, username, password, created_at, updated_at)",
+      "         VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "browserProxyStore.updateBrowserProxies": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE browser_proxies SET scheme = ?, host = ?, port = ?, username = ?, password = ?, updated_at = ?",
+      "         WHERE proxy_id = ? AND kind = 'address'"
+    ],
+    "arguments": {}
+  },
+  "browserProxyStore.deleteBrowserProxies": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM browser_proxies WHERE proxy_id = ?"],
+    "arguments": {}
+  },
+  "browserProxyStore.deleteBrowserProfileProxies": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM browser_profile_proxies WHERE profile_id = ?"],
+    "arguments": {}
+  },
+  "browserProxyStore.upsertBrowserProfileProxies": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO browser_profile_proxies (profile_id, proxy_id) VALUES (?, ?)",
+      "         ON CONFLICT(profile_id) DO UPDATE SET proxy_id = excluded.proxy_id"
+    ],
+    "arguments": {}
+  },
+  "crmSourceStore.insertCrmSources": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO crm_sources (source_id, kind, test_mode, account_label, key_hint, state, connected_at)",
+      "           VALUES (?, ?, ?, ?, ?, 'syncing', ?)"
+    ],
+    "arguments": {}
+  },
+  "crmSourceStore.deleteCrmSources": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM crm_sources WHERE source_id = ?"],
+    "arguments": {}
+  },
+  "crmSourceStore.updateCrmSources": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE crm_sources SET @{0} WHERE source_id = ?"],
+    "arguments": {
+      "0": true
+    }
+  },
+  "crmSourceStore.updateCrmCustomers": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE crm_customers SET source_id = ?, source_ref = ?,",
+      "             stripe_customer_id = CASE WHEN stripe_customer_id = '' THEN ? ELSE stripe_customer_id END",
+      "           WHERE customer_id = ?"
+    ],
+    "arguments": {}
+  },
+  "crmSourceStore.updateCrmCustomersForResolve": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE crm_customers SET source_id = ?, source_ref = ? WHERE customer_id = ?"],
+    "arguments": {}
+  },
+  "crmSourceStore.updateCrmCustomersForPromote": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE crm_customers SET status_id = ? WHERE customer_id = ?"],
+    "arguments": {}
+  },
+  "crmSourceStore.insertCrmPlans": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO crm_plans (plan_id, customer_id, name, amount_minor, every, starts_on, ends_on, source_id,",
+      "             source_ref, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "crmSourceStore.updateCrmPlans": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE crm_plans SET ends_on = NULL WHERE plan_id = ?"],
+    "arguments": {}
+  },
+  "crmSourceStore.deleteCrmPayments": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM crm_payments WHERE payment_id = ?"],
+    "arguments": {}
+  },
+  "crmStore.updateCrmProposals": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE crm_proposals SET state = ?, decided_at = ?, decided_by_id = ?, decided_by_name = ?",
+      "           WHERE proposal_id = ?"
+    ],
+    "arguments": {}
+  },
+  "crmStore.insertCrmProposals": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO crm_proposals (proposal_id, agent_id, customer_id, thread_id, reason, change_json, created_at)",
+      "           VALUES (?, ?, ?, ?, ?, ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "crmStore.updateCrmCustomers": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE crm_customers SET revision = revision + 1, updated_at = ? WHERE customer_id = ?"],
+    "arguments": {}
+  },
+  "crmStore.insertCrmActivity": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO crm_activity (activity_id, customer_id, actor_kind, actor_id, actor_name, kind, details_json,",
+      "           proposed_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "crmStore.upsertCrmCounters": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO crm_counters (name, value) VALUES (?, 1)",
+      "           ON CONFLICT(name) DO UPDATE SET value = value + 1 RETURNING value"
+    ],
+    "arguments": {}
+  },
+  "crmStore.insertCrmSourceIgnored": {
+    "kind": "INSERT",
+    "lines": ["INSERT OR IGNORE INTO crm_source_ignored (source_ref) VALUES (?)"],
+    "arguments": {}
+  },
+  "crmStore.deleteCrmCustomers": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM crm_customers WHERE customer_id = ?"],
+    "arguments": {}
+  },
+  "crmStore.deleteCrmPrivateFields": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM crm_private_fields"],
+    "arguments": {}
+  },
+  "crmStore.insertCrmPrivateFields": {
+    "kind": "INSERT",
+    "lines": ["INSERT INTO crm_private_fields (field) VALUES (?)"],
+    "arguments": {}
+  },
+  "crmStore.deleteCrmAgentAccess": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM crm_agent_access WHERE agent_id NOT IN (SELECT value FROM json_each(?))"],
+    "arguments": {}
+  },
+  "crmStore.insertCrmAgentAccess": {
+    "kind": "INSERT",
+    "lines": ["INSERT OR IGNORE INTO crm_agent_access (agent_id, granted_at) VALUES (?, ?)"],
+    "arguments": {}
+  },
+  "crmStore.insertCrmCustomers": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO crm_customers (customer_id, number, name, status_id, owner_agent_id, method, currency,",
+      "           contact_name, contact_email, phone, billing_email, domain, tax_id, address, stripe_customer_id, notes,",
+      "           search_text, created_at, updated_at, revision)",
+      "         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)"
+    ],
+    "arguments": {}
+  },
+  "crmStore.insertCrmCustomerTags": {
+    "kind": "INSERT",
+    "lines": ["INSERT INTO crm_customer_tags (customer_id, tag_id) VALUES (?, ?)"],
+    "arguments": {}
+  },
+  "crmStore.updateCrmCustomersForUpdateCustomer": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE crm_customers SET @{0} WHERE customer_id = ?"],
+    "arguments": {
+      "0": true
+    }
+  },
+  "crmStore.deleteCrmCustomerTags": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM crm_customer_tags WHERE customer_id = ? AND tag_id = ?"],
+    "arguments": {}
+  },
+  "crmStore.insertCrmPayments": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO crm_payments (payment_id, number, customer_id, plan_id, label, amount_minor, due_on, paid_at,",
+      "           method, source_id, source_ref, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "crmStore.insertCrmPlans": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO crm_plans (plan_id, customer_id, name, amount_minor, every, starts_on, ends_on, created_at, updated_at)",
+      "         VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "crmStore.updateCrmPlans": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE crm_plans SET name = ?, updated_at = ? WHERE plan_id = ?"],
+    "arguments": {}
+  },
+  "crmStore.updateCrmPlansForUpdatePlan": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE crm_plans SET amount_minor = ?, updated_at = ? WHERE plan_id = ?"],
+    "arguments": {}
+  },
+  "crmStore.updateCrmPayments": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE crm_payments SET amount_minor = ?, updated_at = ?",
+      "           WHERE plan_id = ? AND paid_at IS NULL AND amount_minor = ?"
+    ],
+    "arguments": {}
+  },
+  "crmStore.updatePlanInterval": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE crm_plans SET every = ?, updated_at = ? WHERE plan_id = ?"],
+    "arguments": {}
+  },
+  "crmStore.deleteCrmPayments": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM crm_payments WHERE plan_id = ? AND paid_at IS NULL @{0}"],
+    "arguments": {
+      "0": true
+    }
+  },
+  "crmStore.updateCrmPlansForEndPlan": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE crm_plans SET ends_on = ?, updated_at = ? WHERE plan_id = ?"],
+    "arguments": {}
+  },
+  "crmStore.deleteCrmPlans": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM crm_plans WHERE plan_id = ?"],
+    "arguments": {}
+  },
+  "crmStore.updateCrmPaymentsForUpdatePayment": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE crm_payments SET @{0} = ?, updated_at = ? WHERE payment_id = ?"],
+    "arguments": {
+      "0": true
+    }
+  },
+  "crmStore.updateCrmPaymentsForMarkPaid": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE crm_payments SET paid_at = ?, updated_at = ? WHERE payment_id = ?"],
+    "arguments": {}
+  },
+  "crmStore.updateCrmPaymentsForSplit": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE crm_payments SET amount_minor = ?, due_on = ?, updated_at = ? WHERE payment_id = ?"],
+    "arguments": {}
+  },
+  "crmStore.insertCrmTags": {
+    "kind": "INSERT",
+    "lines": ["INSERT INTO crm_tags (tag_id, label, created_at) VALUES (?, ?, ?)"],
+    "arguments": {}
+  },
+  "crmStore.deleteCrmTags": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM crm_tags WHERE tag_id = ?"],
+    "arguments": {}
+  },
+  "crmStore.insertCrmStatuses": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO crm_statuses (status_id, label, tone, position, created_at)",
+      "         VALUES (?, ?, ?, (SELECT coalesce(max(position), -1) + 1 FROM crm_statuses), ?)"
+    ],
+    "arguments": {}
+  },
+  "crmStore.updateCrmStatuses": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE crm_statuses SET label = ? WHERE status_id = ?"],
+    "arguments": {}
+  },
+  "crmStore.updateCrmCustomersForDeleteStatus": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE crm_customers SET status_id = ? WHERE status_id = ?"],
+    "arguments": {}
+  },
+  "crmStore.deleteCrmStatuses": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM crm_statuses WHERE status_id = ?"],
+    "arguments": {}
+  },
+  "agentRoster.deleteAgents": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_agents"],
+    "arguments": {}
+  },
+  "agentRoster.deleteOrchestrationCommandReceipts": {
+    "kind": "DELETE",
+    "lines": [
+      "DELETE FROM orchestration_command_receipts WHERE command_id IN (SELECT command_id FROM orchestration_events WHERE aggregate_type = 'agent-usage' AND aggregate_id = ?)"
+    ],
+    "arguments": {}
+  },
+  "agentRoster.deleteOrchestrationEvents": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM orchestration_events WHERE aggregate_type = 'agent-usage' AND aggregate_id = ?"],
+    "arguments": {}
+  },
+  "agentRoster.deleteOrchestrationCommandReceiptsForHardDeleteAgent": {
+    "kind": "DELETE",
+    "lines": [
+      "DELETE FROM orchestration_command_receipts WHERE command_id IN (",
+      "               SELECT DISTINCT command_id FROM orchestration_events",
+      "               WHERE aggregate_type IN ('agent-routine', 'routine-run') AND aggregate_id IN (@{0})",
+      "             )"
+    ],
+    "arguments": {
+      "0": true
+    }
+  },
+  "agentRoster.deleteOrchestrationEventsForHardDeleteAgent": {
+    "kind": "DELETE",
+    "lines": [
+      "DELETE FROM orchestration_events",
+      "             WHERE aggregate_type IN ('agent-routine', 'routine-run') AND aggregate_id IN (@{0})"
+    ],
+    "arguments": {
+      "0": true
+    }
+  },
+  "agentRoster.deleteHostedSiteReceipts": {
+    "kind": "DELETE",
+    "lines": [
+      "DELETE FROM orchestration_command_receipts WHERE command_id IN (",
+      "             SELECT DISTINCT command_id FROM orchestration_events",
+      "             WHERE aggregate_type = 'hosted-site-terminal'",
+      "               AND event_type = 'hosted-site.terminal-pending'",
+      "               AND COALESCE(json_extract(payload_json, '$.agentId'), json_extract(payload_json, '$.botId')) = ?",
+      "           )"
+    ],
+    "arguments": {}
+  },
+  "agentRoster.deleteHostedSiteEvents": {
+    "kind": "DELETE",
+    "lines": [
+      "DELETE FROM orchestration_events",
+      "           WHERE aggregate_type = 'hosted-site-terminal'",
+      "             AND event_type = 'hosted-site.terminal-pending'",
+      "             AND COALESCE(json_extract(payload_json, '$.agentId'), json_extract(payload_json, '$.botId')) = ?"
+    ],
+    "arguments": {}
+  },
+  "agentRoster.deleteThreadReadEvents": {
+    "kind": "DELETE",
+    "lines": [
+      "DELETE FROM orchestration_events",
+      "                 WHERE aggregate_type = 'thread-read' AND aggregate_id >= ? AND aggregate_id < ?",
+      "                 RETURNING command_id"
+    ],
+    "arguments": {}
+  },
+  "agentRoster.deleteAgentsForHardDeleteAgent": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_agents WHERE agent_id = ?"],
+    "arguments": {}
+  },
+  "agentRoster.deleteAgentMemories": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_agent_memories WHERE agent_id = ?"],
+    "arguments": {}
+  },
+  "agentRoster.deleteAgentRoutines": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_agent_routines WHERE agent_id = ?"],
+    "arguments": {}
+  },
+  "agentRoster.deleteRoutineFlowLinks": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM routine_flow_links WHERE from_agent_id = ? OR to_agent_id = ?"],
+    "arguments": {}
+  },
+  "agentRoster.deleteRoutineFlowPositions": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM routine_flow_positions WHERE canvas_agent_id = ? OR node_key = ?"],
+    "arguments": {}
+  },
+  "agentRoster.deleteRoutineFlowSteps": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM routine_flow_steps WHERE agent_id = ?"],
+    "arguments": {}
+  },
+  "agentRoster.updateWorkflows": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE workflows SET graph_revision = graph_revision + 1",
+      "           WHERE workflow_id IN (SELECT workflow_id FROM workflow_nodes WHERE agent_id = ?)"
+    ],
+    "arguments": {}
+  },
+  "agentRoster.updateWorkflowNodes": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE workflow_nodes SET agent_id = NULL, fields_json = json_remove(fields_json, '$.agentId') WHERE agent_id = ?"
+    ],
+    "arguments": {}
+  },
+  "agentRoster.updateWorkflowSteps": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE workflow_steps SET agent_id = NULL WHERE agent_id = ?"],
+    "arguments": {}
+  },
+  "agentRoster.deleteAgentWaits": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM agent_waits WHERE agent_id = ?"],
+    "arguments": {}
+  },
+  "agentRoster.deleteReactions": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_reactions WHERE agent_id = ?"],
+    "arguments": {}
+  },
+  "agentRoster.deleteDeliveries": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_deliveries WHERE recipient_agent_id = ?"],
+    "arguments": {}
+  },
+  "agentRoster.deleteQueueState": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_queue_state WHERE agent_id = ?"],
+    "arguments": {}
+  },
+  "agentRoster.upsertThreads": {
+    "kind": "INSERT",
+    "lines": [
+      "",
+      "      INSERT INTO projection_threads",
+      "        (thread_id, agent_id, title, active_turn_id, created_at, updated_at, last_event_sequence)",
+      "      VALUES (?, ?, ?, NULL, ?, ?, ?)",
+      "      ON CONFLICT(thread_id) DO UPDATE SET",
+      "        agent_id = excluded.agent_id,",
+      "        title = excluded.title,",
+      "        updated_at = excluded.updated_at,",
+      "        last_event_sequence = MAX(projection_threads.last_event_sequence, excluded.last_event_sequence)",
+      "    "
+    ],
+    "arguments": {}
+  },
+  "agentRoster.insertAgents": {
+    "kind": "INSERT",
+    "lines": [
+      "",
+      "  INSERT INTO projection_agents",
+      "    (agent_id, thread_id, model, updated_at, sort_order, agent_json, last_event_sequence)",
+      "  VALUES (?, ?, ?, ?, ?, ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "agentRoster.updateAgents": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE projection_agents",
+      "         SET thread_id = ?, model = ?, updated_at = ?, sort_order = ?, agent_json = ?, last_event_sequence = ?",
+      "         WHERE agent_id = ?"
+    ],
+    "arguments": {}
+  },
+  "agentRoster.upsertThreadsForClaimThreadProjection": {
+    "kind": "INSERT",
+    "lines": [
+      "",
+      "    INSERT INTO projection_threads",
+      "      (thread_id, agent_id, title, active_turn_id, created_at, updated_at, last_event_sequence)",
+      "    VALUES (?, ?, ?, NULL, ?, ?, ?)",
+      "    ON CONFLICT(thread_id) DO UPDATE SET",
+      "      agent_id = excluded.agent_id,",
+      "      title = excluded.title,",
+      "      updated_at = excluded.updated_at,",
+      "      last_event_sequence = MAX(projection_threads.last_event_sequence, excluded.last_event_sequence)",
+      "    WHERE projection_threads.agent_id IS NOT excluded.agent_id OR projection_threads.title IS NOT excluded.title",
+      "  "
+    ],
+    "arguments": {}
+  },
+  "agentRoster.deleteOrchestrationEventsForPruneRosterEvents": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM orchestration_events WHERE @{0}"],
+    "arguments": {
+      "0": true
+    }
+  },
+  "agentUsage.updateAgentUsageActivity": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE agent_usage_activity SET model = ? WHERE agent_id = ? AND activity_id = ?"],
+    "arguments": {}
+  },
+  "agentUsage.upsertAgentUsageCheckpoints": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO agent_usage_checkpoints VALUES (?, ?, ?) ON CONFLICT(agent_id, counter_id) DO UPDATE SET tokens_json = excluded.tokens_json"
+    ],
+    "arguments": {}
+  },
+  "agentUsage.insertAgentUsageRecords": {
+    "kind": "INSERT",
+    "lines": ["INSERT INTO agent_usage_records VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"],
+    "arguments": {}
+  },
+  "agentUsage.insertAgentUsageSkillLoads": {
+    "kind": "INSERT",
+    "lines": ["INSERT OR IGNORE INTO agent_usage_skill_loads VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"],
+    "arguments": {}
+  },
+  "agentUsage.insertAgentUsageActivity": {
+    "kind": "INSERT",
+    "lines": ["INSERT OR IGNORE INTO agent_usage_activity VALUES (?, ?, ?, ?, ?, ?, 'turn', ?)"],
+    "arguments": {}
+  },
+  "agentUsage.insertAgentUsageActivityForRecordUsageMessage": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT OR IGNORE INTO agent_usage_activity",
+      "    SELECT ?, ?, '', ?, ?, ?, ?, ? WHERE ? >= (SELECT applied_at FROM schema_migrations WHERE version = 15)"
+    ],
+    "arguments": {}
+  },
+  "conversationQueries.upsertThreadMessageSearchState": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO thread_message_search_state (id, backfilled, after_rowid)",
+      "         VALUES (1, ?, ?)",
+      "         ON CONFLICT(id) DO UPDATE SET backfilled = excluded.backfilled, after_rowid = excluded.after_rowid"
+    ],
+    "arguments": {}
+  },
+  "conversationQueries.insertThreadMessageSearchMap": {
+    "kind": "INSERT",
+    "lines": ["INSERT OR IGNORE INTO thread_message_search_map(thread_id, message_id) VALUES (?, ?)"],
+    "arguments": {}
+  },
+  "conversationQueries.insertThreadMessageSearch": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO thread_message_search(rowid, text)",
+      "           SELECT fts_map.search_rowid, COALESCE(json_extract(message.message_json, '$.text'), '')",
+      "           FROM thread_message_search_map fts_map",
+      "           JOIN projection_thread_messages message",
+      "             ON message.thread_id = fts_map.thread_id AND message.message_id = fts_map.message_id",
+      "           WHERE fts_map.search_rowid > ?"
+    ],
+    "arguments": {}
+  },
+  "conversationWriter.updateThreads": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE projection_threads",
+      "           SET active_turn_id = ?, updated_at = ?, last_event_sequence = ? WHERE thread_id = ?"
+    ],
+    "arguments": {}
+  },
+  "conversationWriter.deleteThreadMessages": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_thread_messages WHERE thread_id = ? AND message_id = ?"],
+    "arguments": {}
+  },
+  "conversationWriter.deleteAttachments": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_attachments WHERE owner_kind = 'thread-message' AND owner_id = ?"],
+    "arguments": {}
+  },
+  "conversationWriter.upsertThreadMessages": {
+    "kind": "INSERT",
+    "lines": [
+      "",
+      "          INSERT INTO projection_thread_messages (",
+      "            thread_id, message_id, turn_id, author, status, item_type, created_at,",
+      "            ordinal, message_json, last_event_sequence",
+      "          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "          ON CONFLICT(thread_id, message_id) DO UPDATE SET",
+      "            turn_id = excluded.turn_id,",
+      "            author = excluded.author,",
+      "            status = excluded.status,",
+      "            item_type = excluded.item_type,",
+      "            created_at = excluded.created_at,",
+      "            ordinal = excluded.ordinal,",
+      "            message_json = excluded.message_json,",
+      "            last_event_sequence = excluded.last_event_sequence",
+      "        "
+    ],
+    "arguments": {}
+  },
+  "conversationWriter.insertAttachments": {
+    "kind": "INSERT",
+    "lines": [
+      "",
+      "          INSERT OR REPLACE INTO projection_attachments",
+      "            (attachment_id, owner_kind, owner_id, name, path, metadata_json, created_at, last_event_sequence)",
+      "          VALUES (?, 'thread-message', ?, ?, '', ?, ?, ?)",
+      "        "
+    ],
+    "arguments": {}
+  },
+  "conversationWriter.insertThreadActivities": {
+    "kind": "INSERT",
+    "lines": [
+      "",
+      "          INSERT INTO projection_thread_activities",
+      "            (activity_id, thread_id, turn_id, activity_type, payload_json, created_at, last_event_sequence)",
+      "          VALUES (?, ?, ?, ?, ?, ?, ?)",
+      "        "
+    ],
+    "arguments": {}
+  },
+  "conversationWriter.upsertTurns": {
+    "kind": "INSERT",
+    "lines": [
+      "",
+      "            INSERT INTO projection_turns",
+      "              (turn_id, thread_id, provider_session_id, status, started_at, completed_at, last_event_sequence)",
+      "            VALUES (?, ?, (",
+      "              SELECT id FROM projection_provider_sessions",
+      "              WHERE thread_id = ? AND state = 'active' ORDER BY created_at DESC LIMIT 1",
+      "            ), 'running', ?, NULL, ?)",
+      "            ON CONFLICT(turn_id) DO UPDATE SET status = 'running', last_event_sequence = excluded.last_event_sequence",
+      "            WHERE projection_turns.completed_at IS NULL",
+      "          "
+    ],
+    "arguments": {}
+  },
+  "conversationWriter.updateTurns": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE projection_turns",
+      "             SET status = ?, completed_at = ?, last_event_sequence = ?",
+      "             WHERE thread_id = ? AND turn_id = ?"
+    ],
+    "arguments": {}
+  },
+  "conversationWriter.updateThreadMessages": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE projection_thread_messages SET status = ?, message_json = ?, last_event_sequence = ?",
+      "               WHERE thread_id = ? AND message_id = ?"
+    ],
+    "arguments": {}
+  },
+  "conversationWriter.updateThreadsForPersistStreamingMessage": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE projection_threads",
+      "             SET active_turn_id = ?, updated_at = ?, last_event_sequence = ? WHERE thread_id = ?"
+    ],
+    "arguments": {}
+  },
+  "conversationWriter.insertThreadMessages": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO projection_thread_messages (",
+      "             thread_id, message_id, turn_id, author, status, item_type, created_at,",
+      "             ordinal, message_json, last_event_sequence",
+      "           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "conversationWriter.insertAttachmentsForAppendConversationMessage": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO projection_attachments",
+      "               (attachment_id, owner_kind, owner_id, name, path, metadata_json, created_at, last_event_sequence)",
+      "             VALUES (?, 'thread-message', ?, ?, '', ?, ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "conversationWriter.insertThreadActivitiesForAppendConversationMessage": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO projection_thread_activities",
+      "             (activity_id, thread_id, turn_id, activity_type, payload_json, created_at, last_event_sequence)",
+      "           VALUES (?, ?, ?, ?, ?, ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "conversationWriter.updateTurnsForPersistConversationChanges": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE projection_turns",
+      "             SET status = 'interrupted', completed_at = COALESCE(completed_at, ?), last_event_sequence = ?",
+      "             WHERE thread_id = ? AND status = 'running'"
+    ],
+    "arguments": {}
+  },
+  "conversationWriter.deleteThreadMessagesForDeleteThreadHistory": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_thread_messages WHERE thread_id = ?"],
+    "arguments": {}
+  },
+  "conversationWriter.deleteThreadSummaries": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_thread_summaries WHERE thread_id = ?"],
+    "arguments": {}
+  },
+  "conversationWriter.deleteThreadActivities": {
+    "kind": "DELETE",
+    "lines": [
+      "DELETE FROM projection_thread_activities WHERE thread_id = ? AND last_event_sequence IN (SELECT sequence @{0})"
+    ],
+    "arguments": {
+      "0": true
+    }
+  },
+  "conversationWriter.updateThreadsForDeleteThreadHistory": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE projection_threads SET updated_at = ?, last_event_sequence = ? WHERE thread_id = ?"],
+    "arguments": {}
+  },
+  "conversationWriter.upsertThreadMessagesForUpsertProviderHistoryMessage": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO projection_thread_messages (",
+      "             thread_id, message_id, turn_id, author, status, item_type, created_at,",
+      "             ordinal, message_json, last_event_sequence",
+      "           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "           ON CONFLICT(thread_id, message_id) DO UPDATE SET",
+      "             turn_id = excluded.turn_id,",
+      "             author = excluded.author,",
+      "             status = excluded.status,",
+      "             item_type = excluded.item_type,",
+      "             created_at = excluded.created_at,",
+      "             ordinal = excluded.ordinal,",
+      "             message_json = excluded.message_json,",
+      "             last_event_sequence = excluded.last_event_sequence"
+    ],
+    "arguments": {}
+  },
+  "conversationWriter.insertAttachmentsForUpsertProviderHistoryMessage": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT OR REPLACE INTO projection_attachments",
+      "               (attachment_id, owner_kind, owner_id, name, path, metadata_json, created_at, last_event_sequence)",
+      "             VALUES (?, 'thread-message', ?, ?, '', ?, ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "conversationWriter.deleteOrchestrationEvents": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM orchestration_events WHERE sequence = ?"],
+    "arguments": {}
+  },
+  "conversationWriter.deleteThreadActivitiesForSupersedePreviousConversationUpdate": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_thread_activities WHERE activity_id = ?"],
+    "arguments": {}
+  },
+  "conversationWriter.deleteThreadActivitiesForPruneStatementsDecision": {
+    "kind": "DELETE",
+    "lines": [
+      "DELETE FROM projection_thread_activities",
+      "     WHERE thread_id = ? AND last_event_sequence IN (",
+      "       SELECT sequence FROM orchestration_events WHERE @{0}",
+      "     )"
+    ],
+    "arguments": {
+      "0": true
+    }
+  },
+  "conversationWriter.deleteOrchestrationEventsForPruneStatementsDecision": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM orchestration_events WHERE @{0} RETURNING command_id"],
+    "arguments": {
+      "0": true
+    }
+  },
+  "databaseCore.insertOrchestrationEvents": {
+    "kind": "INSERT",
+    "lines": [
+      "",
+      "        INSERT INTO orchestration_events (",
+      "          event_id, command_id, aggregate_type, aggregate_id, event_type, occurred_at, payload_json",
+      "        ) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      "      "
+    ],
+    "arguments": {}
+  },
+  "databaseCore.insertOrchestrationCommandReceipts": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO orchestration_command_receipts",
+      "            (command_id, accepted_at, first_sequence, last_sequence, result_json)",
+      "           VALUES (?, ?, ?, ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "databaseCore.updateSqliteSequence": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE sqlite_sequence SET seq = ? WHERE name = 'orchestration_events'"],
+    "arguments": {}
+  },
+  "databaseCore.insertSqliteSequence": {
+    "kind": "INSERT",
+    "lines": ["INSERT INTO sqlite_sequence (name, seq) VALUES ('orchestration_events', ?)"],
+    "arguments": {}
+  },
+  "databaseCore.deleteOrchestrationEvents": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM orchestration_events WHERE command_id = ?"],
+    "arguments": {}
+  },
+  "databaseCore.deleteOrchestrationCommandReceipts": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM orchestration_command_receipts WHERE command_id = ?"],
+    "arguments": {}
+  },
+  "databaseCore.deleteOrchestrationCommandReceiptsForDeleteReceiptsOf": {
+    "kind": "DELETE",
+    "lines": [
+      "DELETE FROM orchestration_command_receipts",
+      "     WHERE command_id = ?",
+      "       AND NOT EXISTS (SELECT 1 FROM orchestration_events WHERE command_id = ?)"
+    ],
+    "arguments": {}
+  },
+  "databaseCore.deleteOrchestrationEventsForSupersedeAggregateEvents": {
+    "kind": "DELETE",
+    "lines": [
+      "DELETE FROM orchestration_events",
+      "       WHERE aggregate_type = ? AND aggregate_id = ? AND sequence < ?",
+      "       RETURNING command_id"
+    ],
+    "arguments": {}
+  },
+  "databaseCore.deleteOrchestrationCommandReceiptsForDeleteAggregateHistory": {
+    "kind": "DELETE",
+    "lines": [
+      "DELETE FROM orchestration_command_receipts WHERE command_id IN (",
+      "         SELECT DISTINCT command_id FROM orchestration_events",
+      "         WHERE aggregate_type = ? AND aggregate_id IN (@{0})",
+      "       )"
+    ],
+    "arguments": {
+      "0": true
+    }
+  },
+  "databaseCore.deleteOrchestrationEventsForDeleteAggregateHistory": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM orchestration_events WHERE aggregate_type = ? AND aggregate_id IN (@{0})"],
+    "arguments": {
+      "0": true
+    }
+  },
+  "databaseCore.deleteAttachments": {
+    "kind": "DELETE",
+    "lines": [
+      "DELETE FROM projection_attachments WHERE owner_kind = 'thread-message' AND owner_id >= ? AND owner_id < ?"
+    ],
+    "arguments": {}
+  },
+  "deletedThreadMessages.insertDeletedThreadMessages": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT OR IGNORE INTO projection_deleted_thread_messages (thread_id, message_id, deleted_at) VALUES (?, ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "deletedThreadMessages.updateThreadReads": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE projection_thread_reads SET through_message_id = ? WHERE thread_id = ? AND through_message_id = ?"
+    ],
+    "arguments": {}
+  },
+  "deletedThreadMessages.updateThreadReadBaselines": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE projection_thread_read_baselines SET through_message_id = ? WHERE thread_id = ? AND through_message_id = ?"
+    ],
+    "arguments": {}
+  },
+  "deletedThreadMessages.insertDeletedThreadMessagesForRecordDeletedThreadHistory": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT OR IGNORE INTO projection_deleted_thread_messages (thread_id, message_id, deleted_at)",
+      "     SELECT thread_id, message_id, ? FROM projection_thread_messages WHERE thread_id = ?"
+    ],
+    "arguments": {}
+  },
+  "deletedThreadMessages.updateThreadReadsForRecordDeletedThreadHistory": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE projection_thread_reads SET through_message_id = NULL WHERE thread_id = ?"],
+    "arguments": {}
+  },
+  "deletedThreadMessages.updateThreadReadBaselinesForRecordDeletedThreadHistory": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE projection_thread_read_baselines SET through_message_id = NULL WHERE thread_id = ?"],
+    "arguments": {}
+  },
+  "mailboxProjection.deleteFileDeletionOutbox": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM file_deletion_outbox WHERE id = ?"],
+    "arguments": {}
+  },
+  "mailboxProjection.updateFileDeletionOutbox": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE file_deletion_outbox", "         SET attempts = attempts + 1, last_error = ? WHERE id = ?"],
+    "arguments": {}
+  },
+  "mailboxProjection.deleteOrchestrationEvents": {
+    "kind": "DELETE",
+    "lines": [
+      "DELETE FROM orchestration_events",
+      "       WHERE aggregate_type = 'mailbox' AND aggregate_id = 'mailbox' AND sequence < ?",
+      "       RETURNING command_id"
+    ],
+    "arguments": {}
+  },
+  "mailboxProjection.upsertMailboxMessages": {
+    "kind": "INSERT",
+    "lines": [
+      "",
+      "      INSERT INTO projection_mailbox_messages",
+      "        (message_id, sender_kind, sender_agent_id, text, reply_to_message_id, created_at, message_json, last_event_sequence)",
+      "      VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+      "      ON CONFLICT(message_id) DO UPDATE SET",
+      "        sender_kind = excluded.sender_kind,",
+      "        sender_agent_id = excluded.sender_agent_id,",
+      "        text = excluded.text,",
+      "        reply_to_message_id = excluded.reply_to_message_id,",
+      "        created_at = excluded.created_at,",
+      "        message_json = excluded.message_json,",
+      "        last_event_sequence = excluded.last_event_sequence",
+      "      WHERE projection_mailbox_messages.message_json IS NOT excluded.message_json",
+      "    "
+    ],
+    "arguments": {}
+  },
+  "mailboxProjection.deleteMailboxMessages": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_mailbox_messages WHERE message_id = ?"],
+    "arguments": {}
+  },
+  "mailboxProjection.upsertDeliveries": {
+    "kind": "INSERT",
+    "lines": [
+      "",
+      "      INSERT INTO projection_deliveries",
+      "        (delivery_id, message_id, recipient_agent_id, status, turn_id, error, created_at, delivery_json, last_event_sequence)",
+      "      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "      ON CONFLICT(delivery_id) DO UPDATE SET",
+      "        message_id = excluded.message_id,",
+      "        recipient_agent_id = excluded.recipient_agent_id,",
+      "        status = excluded.status,",
+      "        turn_id = excluded.turn_id,",
+      "        error = excluded.error,",
+      "        created_at = excluded.created_at,",
+      "        delivery_json = excluded.delivery_json,",
+      "        last_event_sequence = excluded.last_event_sequence",
+      "      WHERE projection_deliveries.delivery_json IS NOT excluded.delivery_json",
+      "    "
+    ],
+    "arguments": {}
+  },
+  "mailboxProjection.deleteDeliveries": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_deliveries WHERE delivery_id = ?"],
+    "arguments": {}
+  },
+  "mailboxProjection.upsertQueueState": {
+    "kind": "INSERT",
+    "lines": [
+      "",
+      "      INSERT INTO projection_queue_state",
+      "        (agent_id, paused, metadata_json, last_event_sequence) VALUES (?, ?, ?, ?)",
+      "      ON CONFLICT(agent_id) DO UPDATE SET",
+      "        paused = excluded.paused,",
+      "        metadata_json = excluded.metadata_json,",
+      "        last_event_sequence = excluded.last_event_sequence",
+      "      WHERE projection_queue_state.paused IS NOT excluded.paused",
+      "        OR projection_queue_state.metadata_json IS NOT excluded.metadata_json",
+      "    "
+    ],
+    "arguments": {}
+  },
+  "mailboxProjection.deleteQueueState": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_queue_state WHERE agent_id NOT IN (SELECT value FROM json_each(?))"],
+    "arguments": {}
+  },
+  "mailboxProjection.upsertReactions": {
+    "kind": "INSERT",
+    "lines": [
+      "",
+      "      INSERT INTO projection_reactions",
+      "        (agent_id, message_id, actor_kind, actor_agent_id, emoji, updated_at, last_event_sequence)",
+      "      VALUES (?, ?, ?, ?, ?, ?, ?)",
+      "      ON CONFLICT(agent_id, message_id, actor_kind, actor_agent_id) DO UPDATE SET",
+      "        emoji = excluded.emoji,",
+      "        updated_at = excluded.updated_at,",
+      "        last_event_sequence = excluded.last_event_sequence",
+      "      WHERE projection_reactions.emoji IS NOT excluded.emoji",
+      "        OR projection_reactions.updated_at IS NOT excluded.updated_at",
+      "    "
+    ],
+    "arguments": {}
+  },
+  "mailboxProjection.deleteReactions": {
+    "kind": "DELETE",
+    "lines": [
+      "DELETE FROM projection_reactions",
+      "       WHERE agent_id = ? AND message_id = ? AND actor_kind = ? AND actor_agent_id = ?"
+    ],
+    "arguments": {}
+  },
+  "mailboxProjection.upsertAttachments": {
+    "kind": "INSERT",
+    "lines": [
+      "",
+      "      INSERT INTO projection_attachments",
+      "        (attachment_id, owner_kind, owner_id, name, path, metadata_json, created_at, last_event_sequence)",
+      "      VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+      "      ON CONFLICT(attachment_id) DO UPDATE SET",
+      "        owner_kind = excluded.owner_kind,",
+      "        owner_id = excluded.owner_id,",
+      "        name = excluded.name,",
+      "        path = excluded.path,",
+      "        metadata_json = excluded.metadata_json,",
+      "        created_at = excluded.created_at,",
+      "        last_event_sequence = excluded.last_event_sequence",
+      "      WHERE projection_attachments.owner_kind IS NOT excluded.owner_kind",
+      "        OR projection_attachments.owner_id IS NOT excluded.owner_id",
+      "        OR projection_attachments.name IS NOT excluded.name",
+      "        OR projection_attachments.path IS NOT excluded.path",
+      "        OR projection_attachments.metadata_json IS NOT excluded.metadata_json",
+      "    "
+    ],
+    "arguments": {}
+  },
+  "mailboxProjection.deleteAttachments": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_attachments WHERE attachment_id = ? AND owner_kind = ? AND owner_id = ?"],
+    "arguments": {}
+  },
+  "mailboxProjection.upsertMailboxIdempotency": {
+    "kind": "INSERT",
+    "lines": [
+      "",
+      "      INSERT INTO projection_mailbox_idempotency (idempotency_key, message_id)",
+      "      VALUES (?, ?)",
+      "      ON CONFLICT(idempotency_key) DO UPDATE SET",
+      "        message_id = excluded.message_id",
+      "      WHERE projection_mailbox_idempotency.message_id IS NOT excluded.message_id",
+      "    "
+    ],
+    "arguments": {}
+  },
+  "mailboxProjection.deleteMailboxIdempotency": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_mailbox_idempotency WHERE idempotency_key = ?"],
+    "arguments": {}
+  },
+  "mailboxProjection.insertFileDeletionOutbox": {
+    "kind": "INSERT",
+    "lines": [
+      "",
+      "      INSERT OR IGNORE INTO file_deletion_outbox",
+      "        (id, path, reason, created_at, attempts, last_error)",
+      "      VALUES (?, ?, ?, ?, 0, NULL)",
+      "    "
+    ],
+    "arguments": {}
+  },
+  "pinnedThreadMessages.insertPinnedThreadMessages": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT OR IGNORE INTO projection_pinned_thread_messages",
+      "       (thread_id, message_id, pinned_at, pinned_by_kind, pinned_by_id, pinned_by_name)",
+      "     VALUES (?, ?, ?, ?, ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "pinnedThreadMessages.deletePinnedThreadMessages": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_pinned_thread_messages WHERE thread_id = ? AND message_id = ?"],
+    "arguments": {}
+  },
+  "pinnedThreadMessages.deletePinnedThreadMessagesForUnpinThreadHistory": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_pinned_thread_messages WHERE thread_id = ?"],
+    "arguments": {}
+  },
+  "providerHistoryStore.upsertProviderHistoryImports": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO provider_history_imports",
+      "           (session_id, thread_id, provider, external_session_id, cursor_json, state, created_at, updated_at)",
+      "         VALUES (?, ?, ?, ?, NULL, 'pending', ?, ?)",
+      "         ON CONFLICT(session_id) DO UPDATE SET",
+      "           thread_id = excluded.thread_id,",
+      "           provider = excluded.provider,",
+      "           external_session_id = excluded.external_session_id,",
+      "           updated_at = excluded.updated_at",
+      "         WHERE provider_history_imports.thread_id IS NOT excluded.thread_id",
+      "            OR provider_history_imports.provider IS NOT excluded.provider",
+      "            OR provider_history_imports.external_session_id IS NOT excluded.external_session_id"
+    ],
+    "arguments": {}
+  },
+  "providerHistoryStore.upsertProviderHistoryTurns": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO provider_history_turns",
+      "           (session_id, turn_id, turn_status, turn_started_at, complete, imported, updated_at)",
+      "         VALUES (?, ?, ?, ?, ?, 0, ?)",
+      "         ON CONFLICT(session_id, turn_id) DO UPDATE SET",
+      "           turn_status = COALESCE(excluded.turn_status, provider_history_turns.turn_status),",
+      "           turn_started_at = COALESCE(excluded.turn_started_at, provider_history_turns.turn_started_at),",
+      "           complete = MAX(provider_history_turns.complete, excluded.complete),",
+      "           imported = provider_history_turns.imported,",
+      "           updated_at = excluded.updated_at",
+      "         WHERE provider_history_turns.turn_status IS NOT COALESCE(excluded.turn_status, provider_history_turns.turn_status)",
+      "            OR provider_history_turns.turn_started_at",
+      "                 IS NOT COALESCE(excluded.turn_started_at, provider_history_turns.turn_started_at)",
+      "            OR provider_history_turns.complete < excluded.complete"
+    ],
+    "arguments": {}
+  },
+  "providerHistoryStore.upsertProviderHistoryStaging": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO provider_history_staging",
+      "           (session_id, turn_id, item_key, item_index, item_json, updated_at)",
+      "         VALUES (?, ?, ?, ?, ?, ?)",
+      "         ON CONFLICT(session_id, turn_id, item_key) DO UPDATE SET",
+      "           item_index = excluded.item_index,",
+      "           imported = CASE WHEN provider_history_staging.item_json = excluded.item_json",
+      "                           THEN provider_history_staging.imported ELSE 0 END,",
+      "           item_json = excluded.item_json,",
+      "           updated_at = excluded.updated_at"
+    ],
+    "arguments": {}
+  },
+  "providerHistoryStore.updateProviderHistoryTurns": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE provider_history_turns SET imported = 0, updated_at = ? WHERE session_id = ? AND turn_id = ?"],
+    "arguments": {}
+  },
+  "providerHistoryStore.updateProviderHistoryImports": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE provider_history_imports",
+      "           SET cursor_json = ?, state = ?, updated_at = ?",
+      "           WHERE session_id = ?"
+    ],
+    "arguments": {}
+  },
+  "providerHistoryStore.updateProviderHistoryImportsForMarkImportState": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE provider_history_imports",
+      "         SET cursor_json = ?, state = ?, updated_at = ? WHERE session_id = ?"
+    ],
+    "arguments": {}
+  },
+  "providerHistoryStore.updateProviderHistoryStaging": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE provider_history_staging",
+      "         SET imported = 1",
+      "         WHERE session_id = ? AND turn_id = ? AND item_index <= ?"
+    ],
+    "arguments": {}
+  },
+  "providerHistoryStore.updateProviderHistoryTurnsForMarkTurnImported": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE provider_history_turns SET imported = 1, updated_at = ? WHERE session_id = ? AND turn_id = ?"],
+    "arguments": {}
+  },
+  "providerHistoryStore.updateProviderHistoryStagingForMarkTurnImported": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE provider_history_staging SET imported = 1 WHERE session_id = ? AND turn_id = ?"],
+    "arguments": {}
+  },
+  "providerHistoryStore.deleteProviderHistoryStaging": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM provider_history_staging WHERE session_id = ? AND turn_id = ? AND @{0}"],
+    "arguments": {
+      "0": true
+    }
+  },
+  "providerHistoryStore.deleteProviderHistoryStagingForCompactRows": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM provider_history_staging WHERE rowid = ?"],
+    "arguments": {}
+  },
+  "providerHistoryStore.insertProviderHistoryStaging": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO provider_history_staging",
+      "       (rowid, session_id, turn_id, item_key, item_index, item_json, imported, updated_at)",
+      "     VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "providerSessions.updateProviderSessions": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE projection_provider_sessions SET state = 'inactive', updated_at = ?",
+      "           WHERE thread_id = ? AND state = 'active'"
+    ],
+    "arguments": {}
+  },
+  "providerSessions.insertProviderSessions": {
+    "kind": "INSERT",
+    "lines": [
+      "",
+      "          INSERT INTO projection_provider_sessions (",
+      "            id, thread_id, provider, external_session_id, model, effort, state,",
+      "            created_at, updated_at, resume_cursor, last_event_sequence",
+      "          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "        "
+    ],
+    "arguments": {}
+  },
+  "providerSessions.updateProviderSessionsForDeactivateProviderSessions": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE projection_provider_sessions",
+      "           SET state = 'inactive', updated_at = ?, last_event_sequence = ?",
+      "           WHERE thread_id = ? AND state = 'active'"
+    ],
+    "arguments": {}
+  },
+  "providerSessions.updateProviderSessionsForUpdateProviderSessionConfig": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE projection_provider_sessions",
+      "           SET model = ?, effort = ?, updated_at = ?, last_event_sequence = ? WHERE id = ?"
+    ],
+    "arguments": {}
+  },
+  "retentionPruner.deleteThreadActivities": {
+    "kind": "DELETE",
+    "lines": [
+      "DELETE FROM projection_thread_activities",
+      "         WHERE rowid IN (",
+      "           SELECT rowid FROM projection_thread_activities",
+      "           WHERE thread_id = ? AND last_event_sequence < ? AND created_at < ?",
+      "           LIMIT ?",
+      "         )"
+    ],
+    "arguments": {}
+  },
+  "retentionPruner.deleteSyncMessageChanges": {
+    "kind": "DELETE",
+    "lines": [
+      "DELETE FROM sync_message_changes",
+      "         WHERE sequence IN (",
+      "           SELECT sequence FROM sync_message_changes",
+      "           WHERE scope = ? AND owner_id = ?",
+      "           ORDER BY sequence DESC",
+      "           LIMIT ?",
+      "         )"
+    ],
+    "arguments": {}
+  },
+  "retentionPruner.deleteSyncMessageChangesForPruneSyncTombstones": {
+    "kind": "DELETE",
+    "lines": [
+      "DELETE FROM sync_message_changes",
+      "         WHERE sequence IN (",
+      "           SELECT sequence FROM sync_message_changes",
+      "           WHERE scope = ? AND owner_id = ? AND sequence < ? AND deleted = 1",
+      "           LIMIT ?",
+      "         )"
+    ],
+    "arguments": {}
+  },
+  "threadEventCompaction.insertOrchestrationEvents": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO orchestration_events",
+      "         (sequence, event_id, command_id, aggregate_type, aggregate_id, event_type, occurred_at, payload_json)",
+      "       VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "threadEventCompaction.upsertThreadEventCompaction": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO thread_event_compaction (thread_id, through_sequence, compacted_at) VALUES (?, ?, ?)",
+      "         ON CONFLICT(thread_id) DO UPDATE SET",
+      "           through_sequence = excluded.through_sequence, compacted_at = excluded.compacted_at"
+    ],
+    "arguments": {}
+  },
+  "threadEventCompaction.deleteOrchestrationEvents": {
+    "kind": "DELETE",
+    "lines": [
+      "DELETE FROM orchestration_events",
+      "     WHERE sequence = ? AND aggregate_type = 'thread' AND aggregate_id = ? AND event_type = ?",
+      "     RETURNING command_id"
+    ],
+    "arguments": {}
+  },
+  "threadEventCompaction.deleteThreadActivities": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_thread_activities WHERE thread_id = ? AND last_event_sequence = ?"],
+    "arguments": {}
+  },
+  "threadReplay.deleteThreadActivities": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_thread_activities WHERE thread_id = ?"],
+    "arguments": {}
+  },
+  "threadReplay.deleteTurns": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_turns WHERE thread_id = ?"],
+    "arguments": {}
+  },
+  "threadReplay.deleteProviderSessions": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_provider_sessions WHERE thread_id = ?"],
+    "arguments": {}
+  },
+  "threadReplay.insertProviderSessions": {
+    "kind": "INSERT",
+    "lines": [
+      "",
+      "        INSERT INTO projection_provider_sessions (",
+      "          id, thread_id, provider, external_session_id, model, effort, state,",
+      "          created_at, updated_at, resume_cursor, last_event_sequence",
+      "        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "      "
+    ],
+    "arguments": {}
+  },
+  "threadReplay.insertThreadMessages": {
+    "kind": "INSERT",
+    "lines": [
+      "",
+      "        INSERT INTO projection_thread_messages (",
+      "          thread_id, message_id, turn_id, author, status, item_type, created_at,",
+      "          ordinal, message_json, last_event_sequence",
+      "        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "      "
+    ],
+    "arguments": {}
+  },
+  "threadReplay.insertAttachments": {
+    "kind": "INSERT",
+    "lines": [
+      "",
+      "            INSERT INTO projection_attachments",
+      "              (attachment_id, owner_kind, owner_id, name, path, metadata_json, created_at, last_event_sequence)",
+      "            VALUES (?, 'thread-message', ?, ?, '', ?, ?, ?)",
+      "          "
+    ],
+    "arguments": {}
+  },
+  "threadReplay.insertTurns": {
+    "kind": "INSERT",
+    "lines": [
+      "",
+      "        INSERT INTO projection_turns (",
+      "          turn_id, thread_id, provider_session_id, status, started_at, completed_at, last_event_sequence",
+      "        ) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      "        ON CONFLICT(turn_id) DO NOTHING",
+      "      "
+    ],
+    "arguments": {}
+  },
+  "threadReplay.insertThreadSummaries": {
+    "kind": "INSERT",
+    "lines": [
+      "",
+      "        INSERT INTO projection_thread_summaries (",
+      "          summary_id, thread_id, through_message_id, summary_text,",
+      "          estimated_tokens, created_at, last_event_sequence",
+      "        ) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      "      "
+    ],
+    "arguments": {}
+  },
+  "threadReplay.insertThreadActivities": {
+    "kind": "INSERT",
+    "lines": [
+      "",
+      "        INSERT INTO projection_thread_activities (",
+      "          activity_id, thread_id, turn_id, activity_type,",
+      "          payload_json, created_at, last_event_sequence",
+      "        ) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      "      "
+    ],
+    "arguments": {}
+  },
+  "threadReplay.updateThreads": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE projection_threads",
+      "         SET active_turn_id = ?, updated_at = ?, last_event_sequence = ? WHERE thread_id = ?"
+    ],
+    "arguments": {}
+  },
+  "threadSummaries.insertThreadSummaries": {
+    "kind": "INSERT",
+    "lines": [
+      "",
+      "          INSERT INTO projection_thread_summaries",
+      "            (summary_id, thread_id, through_message_id, summary_text, estimated_tokens, created_at, last_event_sequence)",
+      "          VALUES (?, ?, ?, ?, ?, ?, ?)",
+      "        "
+    ],
+    "arguments": {}
+  },
+  "routineFlowStore.updateRoutineFlowLinks": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE routine_flow_links SET instruction = ? WHERE link_id = ?"],
+    "arguments": {}
+  },
+  "routineFlowStore.insertRoutineFlowLinks": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO routine_flow_links (link_id, routine_id, from_agent_id, to_agent_id, instruction, created_at)",
+      "           VALUES (?, ?, ?, ?, ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "routineFlowStore.deleteRoutineFlowLinks": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM routine_flow_links WHERE link_id = ?"],
+    "arguments": {}
+  },
+  "routineFlowStore.upsertRoutineFlowPositions": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO routine_flow_positions (canvas_agent_id, node_key, x, y, updated_at) VALUES (?, ?, ?, ?, ?)",
+      "         ON CONFLICT(canvas_agent_id, node_key) DO UPDATE SET x = excluded.x, y = excluded.y,",
+      "           updated_at = excluded.updated_at"
+    ],
+    "arguments": {}
+  },
+  "routineFlowStore.deleteRoutineFlowPositions": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM routine_flow_positions WHERE canvas_agent_id = ? AND node_key = ?"],
+    "arguments": {}
+  },
+  "routineFlowStore.insertRoutineFlowSteps": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT OR IGNORE INTO routine_flow_steps",
+      "           (step_id, run_id, agent_id, delivery_id, input, output, status, error, created_at, updated_at)",
+      "         VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "routineFlowStore.updateRoutineFlowSteps": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE routine_flow_steps SET delivery_id = ?, updated_at = ? WHERE step_id = ?"],
+    "arguments": {}
+  },
+  "routineFlowStore.updateRoutineFlowStepsForSettleStep": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE routine_flow_steps SET status = ?, output = ?, error = ?, updated_at = ?",
+      "         WHERE step_id = ? AND status = 'running'"
+    ],
+    "arguments": {}
+  },
+  "routineResultStore.deleteRoutineResultDestinations": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM routine_result_destinations WHERE routine_id = ?"],
+    "arguments": {}
+  },
+  "routineResultStore.updateRoutineResultDeliveries": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE routine_result_deliveries SET status = 'failed', reason = 'stopped', next_attempt_at = NULL,",
+      "             updated_at = ? WHERE routine_id = ? AND status = 'pending'"
+    ],
+    "arguments": {}
+  },
+  "routineResultStore.upsertRoutineResultDestinations": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO routine_result_destinations",
+      "         (routine_id, connection_id, platform, connection_name, place_id, place_name, updated_at)",
+      "       VALUES (?, ?, ?, ?, ?, ?, ?)",
+      "       ON CONFLICT(routine_id) DO UPDATE SET",
+      "         platform = excluded.platform, connection_name = excluded.connection_name,",
+      "         place_name = excluded.place_name,",
+      "         updated_at = CASE",
+      "           WHEN connection_id = excluded.connection_id AND place_id = excluded.place_id THEN updated_at",
+      "           ELSE excluded.updated_at END,",
+      "         connection_id = excluded.connection_id, place_id = excluded.place_id"
+    ],
+    "arguments": {}
+  },
+  "routineResultStore.insertRoutineResultDeliveries": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT OR IGNORE INTO routine_result_deliveries",
+      "           (run_id, routine_id, agent_id, connection_id, platform, connection_name, place_id, place_name, text,",
+      "            status, next_attempt_at, expires_at, created_at, updated_at)",
+      "         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "routineResultStore.updateRoutineResultDeliveriesForClaim": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE routine_result_deliveries SET status = 'sending', attempts = attempts + 1, updated_at = ?",
+      "         WHERE run_id = ? AND status = 'pending'"
+    ],
+    "arguments": {}
+  },
+  "routineResultStore.updateRoutineResultDeliveriesForMarkSent": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE routine_result_deliveries",
+      "         SET status = 'sent', reason = NULL, next_attempt_at = NULL, sent_at = ?, updated_at = ?",
+      "         WHERE run_id = ? AND status = 'sending'"
+    ],
+    "arguments": {}
+  },
+  "routineResultStore.updateRoutineResultDeliveriesForRetryAt": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE routine_result_deliveries SET status = 'pending', next_attempt_at = ?, updated_at = ?",
+      "         WHERE run_id = ? AND status = 'sending'"
+    ],
+    "arguments": {}
+  },
+  "routineResultStore.updateRoutineResultDeliveriesForEnd": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE routine_result_deliveries SET status = ?, reason = ?, next_attempt_at = NULL, updated_at = ?",
+      "         WHERE run_id = ? AND status IN ('pending', 'sending')"
+    ],
+    "arguments": {}
+  },
+  "routineResultStore.updateRoutineResultDeliveriesForInterruptSending": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE routine_result_deliveries SET status = 'uncertain', reason = 'restart', next_attempt_at = NULL,",
+      "         updated_at = ? WHERE status = 'sending'"
+    ],
+    "arguments": {}
+  },
+  "routineResultStore.updateRoutineResultDeliveriesForResend": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE routine_result_deliveries",
+      "         SET status = 'pending', reason = NULL, attempts = 0, next_attempt_at = ?, expires_at = ?, updated_at = ?",
+      "         WHERE run_id = ? AND status IN ('sent', 'failed', 'uncertain') AND text IS NOT NULL"
+    ],
+    "arguments": {}
+  },
+  "messagingHistoryStore.insertMessagingHistory": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO projection_messaging_history",
+      "           (connection_id, platform_channel_id, message_id, thread_key, author_id, author_name, text, sent_at,",
+      "            files_json, saved_at)",
+      "         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "         ON CONFLICT(connection_id, platform_channel_id, message_id) DO NOTHING"
+    ],
+    "arguments": {}
+  },
+  "messagingHistoryStore.updateMessagingHistory": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE projection_messaging_history SET files_json = ?",
+      "         WHERE connection_id = ? AND platform_channel_id = ? AND message_id = ?"
+    ],
+    "arguments": {}
+  },
+  "messagingHistoryStore.deleteMessagingHistory": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_messaging_history WHERE saved_at < ? RETURNING files_json"],
+    "arguments": {}
+  },
+  "messagingHistoryStore.deleteMessagingHistoryForForgetMessage": {
+    "kind": "DELETE",
+    "lines": [
+      "DELETE FROM projection_messaging_history",
+      "           WHERE connection_id = ? AND platform_channel_id = ? AND message_id = ? AND author_id = ?",
+      "           RETURNING files_json"
+    ],
+    "arguments": {}
+  },
+  "messagingHistoryStore.updateMessagingHistoryForEditMessage": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE projection_messaging_history SET text = ?",
+      "         WHERE connection_id = ? AND platform_channel_id = ? AND message_id = ? AND author_id = ?"
+    ],
+    "arguments": {}
+  },
+  "messagingHistoryStore.updateMessagingHistoryForTrimFiles": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE projection_messaging_history SET files_json = ? WHERE seq = ?"],
+    "arguments": {}
+  },
+  "messagingHistoryStore.deleteMessagingHistoryForForget": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_messaging_history WHERE connection_id = ? RETURNING files_json"],
+    "arguments": {}
+  },
+  "messagingStore.insertMessagingConnections": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO projection_messaging_connections",
+      "           (connection_id, platform, workspace_id, workspace_name, enabled, created_at, updated_at)",
+      "         VALUES (?, ?, ?, ?, 0, ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "messagingStore.updateMessagingConnections": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE projection_messaging_connections",
+      "         SET enabled = ?, workspace_name = ?, bot_user_id = ?, app_id = ?, orchestrator_agent_id = ?,",
+      "             last_error_code = ?, updated_at = ?",
+      "         WHERE connection_id = ?"
+    ],
+    "arguments": {}
+  },
+  "messagingStore.deleteMessagingAllowedRoles": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_messaging_allowed_roles WHERE connection_id = ? AND role_id = ?"],
+    "arguments": {}
+  },
+  "messagingStore.upsertMessagingAllowedRoles": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO projection_messaging_allowed_roles (connection_id, role_id, role_name, created_at)",
+      "         VALUES (?, ?, ?, ?)",
+      "         ON CONFLICT(connection_id, role_id) DO UPDATE SET role_name = excluded.role_name"
+    ],
+    "arguments": {}
+  },
+  "messagingStore.updateMessagingAllowedSenders": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE projection_messaging_allowed_senders",
+      "         SET mode = ?, every_message = CASE WHEN ? THEN 0 ELSE every_message END",
+      "         WHERE connection_id = ? AND sender_id = ?"
+    ],
+    "arguments": {}
+  },
+  "messagingStore.updateMessagingAllowedSendersForSetAllowedGroupEveryMessage": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE projection_messaging_allowed_senders",
+      "         SET every_message = ?, mode = CASE WHEN ? THEN 'reply' ELSE mode END",
+      "         WHERE connection_id = ? AND sender_id = ? AND kind = 'group'"
+    ],
+    "arguments": {}
+  },
+  "messagingStore.upsertMessagingAllowedSenders": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO projection_messaging_allowed_senders (connection_id, sender_id, kind, name, created_at)",
+      "         VALUES (?, ?, ?, ?, ?)",
+      "         ON CONFLICT(connection_id, sender_id) DO UPDATE SET name = excluded.name"
+    ],
+    "arguments": {}
+  },
+  "messagingStore.deleteMessagingAllowedSenders": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_messaging_allowed_senders WHERE connection_id = ? AND sender_id = ?"],
+    "arguments": {}
+  },
+  "messagingStore.upsertMessagingPings": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO projection_messaging_pings",
+      "           (connection_id, platform_channel_id, thread_key, user_id, agent_id, text, created_at)",
+      "         VALUES (?, ?, ?, ?, ?, ?, ?)",
+      "         ON CONFLICT(connection_id, platform_channel_id, thread_key, user_id)",
+      "         DO UPDATE SET agent_id = excluded.agent_id, text = excluded.text, created_at = excluded.created_at"
+    ],
+    "arguments": {}
+  },
+  "messagingStore.insertThreads": {
+    "kind": "INSERT",
+    "lines": ["INSERT INTO projection_threads VALUES (?, ?, ?, NULL, ?, ?, ?)"],
+    "arguments": {}
+  },
+  "messagingStore.insertMessagingThreads": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO projection_messaging_threads",
+      "             (link_id, connection_id, agent_id, platform_channel_id, thread_key, is_direct, thread_id, title,",
+      "              history_cursor, created_at, updated_at)",
+      "           VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "messagingStore.updateMessagingThreads": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE projection_messaging_threads SET updated_at = ? WHERE link_id = ?"],
+    "arguments": {}
+  },
+  "messagingStore.updateMessagingThreadsForTouch": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE projection_messaging_threads SET updated_at = ?, history_cursor = ? WHERE link_id = ?"],
+    "arguments": {}
+  },
+  "messagingStore.deleteMessagingPings": {
+    "kind": "DELETE",
+    "lines": [
+      "DELETE FROM projection_messaging_pings WHERE EXISTS (",
+      "             SELECT 1 FROM projection_messaging_threads AS link WHERE link.agent_id = ?",
+      "               AND link.connection_id = projection_messaging_pings.connection_id",
+      "               AND link.platform_channel_id = projection_messaging_pings.platform_channel_id",
+      "               AND link.thread_key = projection_messaging_pings.thread_key)"
+    ],
+    "arguments": {}
+  },
+  "messagingStore.deleteMessagingPingsForDeleteForAgent": {
+    "kind": "DELETE",
+    "lines": [
+      "DELETE FROM projection_messaging_pings WHERE agent_id = ? AND NOT EXISTS (",
+      "             SELECT 1 FROM projection_messaging_threads AS link",
+      "             WHERE link.connection_id = projection_messaging_pings.connection_id",
+      "               AND link.platform_channel_id = projection_messaging_pings.platform_channel_id",
+      "               AND link.thread_key = projection_messaging_pings.thread_key)"
+    ],
+    "arguments": {}
+  },
+  "messagingStore.deleteMessagingThreads": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_messaging_threads WHERE agent_id = ?"],
+    "arguments": {}
+  },
+  "messagingStore.deleteThreads": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM projection_threads WHERE thread_id = ?"],
+    "arguments": {}
+  },
+  "messagingStore.updateMessagingConnectionsForDeleteForAgent": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE projection_messaging_connections SET orchestrator_agent_id = NULL WHERE orchestrator_agent_id = ?"
+    ],
+    "arguments": {}
+  },
+  "workflowGithubStore.insertWorkflowGithubDeliveries": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO workflow_github_deliveries (workflow_id, node_id, delivery_id, event, repository, number,",
+      "           pull_request, title, received_at, outcome, reason, run_id, payload, caused_by_bot)",
+      "         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "         ON CONFLICT(workflow_id, node_id, delivery_id) DO NOTHING"
+    ],
+    "arguments": {}
+  },
+  "workflowGithubStore.updateWorkflowGithubDeliveries": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE workflow_github_deliveries SET received_at = ? WHERE workflow_id = ? AND node_id = ? AND delivery_id = ?"
+    ],
+    "arguments": {}
+  },
+  "workflowGithubStore.insertWorkflowGithubRuns": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO workflow_github_runs (run_id, workflow_id, node_id, delivery_id, repository, number, pull_request,",
+      "           title, caused_by_bot, started_at)",
+      "         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "workflowGithubStore.insertWorkflowGithubRunsForCopyRun": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO workflow_github_runs (run_id, workflow_id, node_id, delivery_id, repository, number, pull_request,",
+      "           title, caused_by_bot, started_at)",
+      "         SELECT ?, workflow_id, node_id, delivery_id, repository, number, pull_request, title, caused_by_bot, ?",
+      "         FROM workflow_github_runs WHERE run_id = ?"
+    ],
+    "arguments": {}
+  },
+  "workflowGithubStore.upsertWorkflowGithubActions": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO workflow_github_actions (action_key, workflow_id, run_id, step_id, repository, number, action, status,",
+      "           object_id, created_at, updated_at)",
+      "         VALUES (?, ?, ?, ?, ?, ?, ?, 'sending', ?, ?, ?)",
+      "         ON CONFLICT(action_key) DO UPDATE SET step_id = excluded.step_id, number = excluded.number,",
+      "           status = 'sending', object_id = excluded.object_id, updated_at = excluded.updated_at"
+    ],
+    "arguments": {}
+  },
+  "workflowGithubStore.updateWorkflowGithubActions": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE workflow_github_actions SET status = 'done', number = coalesce(?, number), object_id = ?, updated_at = ?",
+      "         WHERE action_key = ?"
+    ],
+    "arguments": {}
+  },
+  "workflowGithubStore.deleteWorkflowGithubActions": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM workflow_github_actions WHERE action_key = ?"],
+    "arguments": {}
+  },
+  "workflowGithubStore.updateWorkflowGithubDeliveriesForEndWaiting": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE workflow_github_deliveries SET outcome = ?, reason = ?, run_id = ?, payload = NULL",
+      "         WHERE workflow_id = ? AND node_id = ? AND delivery_id = ? AND outcome = 'waiting'"
+    ],
+    "arguments": {}
+  },
+  "workflowGithubStore.deleteWorkflowGithubDeliveries": {
+    "kind": "DELETE",
+    "lines": [
+      "DELETE FROM workflow_github_deliveries",
+      "         WHERE workflow_id = ? AND node_id = ? AND outcome <> 'waiting' AND delivery_id NOT IN (",
+      "           SELECT delivery_id FROM workflow_github_deliveries WHERE workflow_id = ? AND node_id = ?",
+      "           ORDER BY received_at DESC, delivery_id DESC LIMIT ?)"
+    ],
+    "arguments": {}
+  },
+  "workflowRunStore.updateWorkflows": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE workflows SET next_run_number = next_run_number + 1 WHERE workflow_id = ? RETURNING next_run_number - 1 AS number"
+    ],
+    "arguments": {}
+  },
+  "workflowRunStore.insertWorkflowRuns": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO workflow_runs (run_id, workflow_id, number, trigger_node_id, from_node_id, source, scheduled_for,",
+      "          idempotency_key, graph_revision, graph_json, payload, status, started_at, updated_at)",
+      "         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'running', ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "workflowRunStore.deleteWorkflowWebhookReceipts": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM workflow_webhook_receipts WHERE received_at < ?"],
+    "arguments": {}
+  },
+  "workflowRunStore.upsertWorkflowWebhookReceipts": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO workflow_webhook_receipts (receipt_id, workflow_id, node_id, delivery_id, status, reason, run_id,",
+      "           received_at)",
+      "         VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+      "         ON CONFLICT(workflow_id, node_id, delivery_id) DO UPDATE SET status = excluded.status,",
+      "           reason = excluded.reason, run_id = excluded.run_id, received_at = excluded.received_at"
+    ],
+    "arguments": {}
+  },
+  "workflowRunStore.updateWorkflowRuns": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE workflow_runs SET status = ?, error = ?, ended_at = ?, updated_at = ?",
+      "           WHERE run_id = ? AND status IN (@{0}) AND (status <> ? OR error IS NOT ?)"
+    ],
+    "arguments": {
+      "0": true
+    }
+  },
+  "workflowRunStore.updateWorkflowRunsForReopenRun": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE workflow_runs SET status = 'running', error = NULL, ended_at = NULL, updated_at = ?",
+      "           WHERE run_id = ? AND status IN ('done', 'failed', 'stopped')"
+    ],
+    "arguments": {}
+  },
+  "workflowRunStore.updateWorkflowSteps": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE workflow_steps SET output = ?, updated_at = ? WHERE step_id = ? AND delivery_id = ? AND status = 'running'"
+    ],
+    "arguments": {}
+  },
+  "workflowRunStore.insertWorkflowSteps": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO workflow_steps (step_id, workflow_id, run_id, node_id, attempt, request_id, kind, agent_id, status,",
+      "          input, settings_json, sources_json, output, branch, error, started_at, ended_at, created_at, updated_at)",
+      "         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "workflowRunStore.updateWorkflowStepsForRecordUsedSettings": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE workflow_steps SET settings_json = ? WHERE step_id = ?"],
+    "arguments": {}
+  },
+  "workflowRunStore.updateWorkflowStepsForAttachDelivery": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE workflow_steps SET delivery_id = ?, updated_at = ? WHERE step_id = ? AND delivery_id IS NULL"],
+    "arguments": {}
+  },
+  "workflowRunStore.updateWorkflowStepsForReplaceDelivery": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE workflow_steps SET delivery_id = ?, turn_id = NULL, updated_at = ? WHERE step_id = ? AND delivery_id = ? AND status = 'running'"
+    ],
+    "arguments": {}
+  },
+  "workflowRunStore.updateWorkflowStepsForAttachTurn": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE workflow_steps SET turn_id = ?, updated_at = ? WHERE step_id = ? AND turn_id IS NOT ?"],
+    "arguments": {}
+  },
+  "workflowRunStore.updateWorkflowStepsForAwaitApproval": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE workflow_steps SET status = 'approval', updated_at = ? WHERE step_id = ? AND status = 'running'"],
+    "arguments": {}
+  },
+  "workflowRunStore.updateWorkflowStepsForSettleStep": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE workflow_steps SET status = ?, output = ?, branch = ?, error = ?, ended_at = ?, updated_at = ?,",
+      "            started_at = COALESCE(started_at, ?)",
+      "           WHERE step_id = ? AND status IN (@{0})"
+    ],
+    "arguments": {
+      "0": true
+    }
+  },
+  "workflowRunStore.insertWorkflowOutputDeliveries": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT OR IGNORE INTO workflow_output_deliveries",
+      "           (step_id, connection_id, place_id, text, status, created_at, updated_at)",
+      "         VALUES (?, ?, ?, ?, 'pending', ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "workflowRunStore.updateWorkflowOutputDeliveries": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE workflow_output_deliveries SET status = 'sending', attempts = attempts + 1, updated_at = ?",
+      "           WHERE step_id = ? AND status = 'pending'"
+    ],
+    "arguments": {}
+  },
+  "workflowRunStore.updateWorkflowOutputDeliveriesForEndOutput": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE workflow_output_deliveries SET status = ?, reason = ?, sent_at = ?, updated_at = ?",
+      "         WHERE step_id = ? AND status IN ('pending', 'sending')"
+    ],
+    "arguments": {}
+  },
+  "workflowStore.insertWorkflows": {
+    "kind": "INSERT",
+    "lines": ["INSERT INTO workflows (workflow_id, title, paused, created_at, updated_at) VALUES (?, ?, ?, ?, ?)"],
+    "arguments": {}
+  },
+  "workflowStore.updateWorkflows": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE workflows SET title = ?, updated_at = ? WHERE workflow_id = ?"],
+    "arguments": {}
+  },
+  "workflowStore.updateWorkflowsForSetPaused": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE workflows SET paused = ?, updated_at = ? WHERE workflow_id = ?"],
+    "arguments": {}
+  },
+  "workflowStore.updateWorkflowTriggers": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE workflow_triggers SET next_due_at = ?, updated_at = ? WHERE workflow_id = ? AND node_id = ?"],
+    "arguments": {}
+  },
+  "workflowStore.insertWebhookRouteRevocations": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT OR IGNORE INTO projection_webhook_route_revocations (route_id, created_at)",
+      "           SELECT route_id, ? FROM workflow_trigger_webhooks WHERE workflow_id = ?"
+    ],
+    "arguments": {}
+  },
+  "workflowStore.deleteWorkflows": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM workflows WHERE workflow_id = ?"],
+    "arguments": {}
+  },
+  "workflowStore.updateWorkflowTriggersForAdvanceTrigger": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE workflow_triggers SET next_due_at = ?, updated_at = ?",
+      "         WHERE workflow_id = ? AND node_id = ? AND next_due_at = ?"
+    ],
+    "arguments": {}
+  },
+  "workflowStore.insertWebhookRouteRevocationsForWriteGraph": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT OR IGNORE INTO projection_webhook_route_revocations (route_id, created_at)",
+      "       SELECT route_id, ? FROM workflow_trigger_webhooks WHERE workflow_id = ? AND node_id = ?"
+    ],
+    "arguments": {}
+  },
+  "workflowStore.deleteWorkflowTriggerWebhooks": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM workflow_trigger_webhooks WHERE workflow_id = ? AND node_id = ?"],
+    "arguments": {}
+  },
+  "workflowStore.deleteWorkflowTriggers": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM workflow_triggers WHERE workflow_id = ? AND node_id = ?"],
+    "arguments": {}
+  },
+  "workflowStore.deleteWorkflowNodes": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM workflow_nodes WHERE workflow_id = ? AND node_id = ?"],
+    "arguments": {}
+  },
+  "workflowStore.deleteWorkflowEdges": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM workflow_edges WHERE workflow_id = ?"],
+    "arguments": {}
+  },
+  "workflowStore.upsertWorkflowNodes": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO workflow_nodes (workflow_id, node_id, position, kind, agent_id, x, y, width, height, font, locked,",
+      "         fields_json, schedule_json)",
+      "       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "       ON CONFLICT(workflow_id, node_id) DO UPDATE SET position = excluded.position, kind = excluded.kind,",
+      "         agent_id = excluded.agent_id, x = excluded.x, y = excluded.y, width = excluded.width,",
+      "         height = excluded.height, font = excluded.font, locked = excluded.locked,",
+      "         fields_json = excluded.fields_json, schedule_json = excluded.schedule_json"
+    ],
+    "arguments": {}
+  },
+  "workflowStore.insertWorkflowEdges": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO workflow_edges (workflow_id, edge_id, position, from_node_id, to_node_id, port_type, branch)",
+      "       VALUES (?, ?, ?, ?, ?, ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "workflowStore.upsertWorkflowTriggers": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO workflow_triggers (workflow_id, node_id, kind, timezone, schedule_json, next_due_at, updated_at)",
+      "       VALUES (?, ?, ?, ?, ?, ?, ?)",
+      "       ON CONFLICT(workflow_id, node_id) DO UPDATE SET kind = excluded.kind, timezone = excluded.timezone,",
+      "         schedule_json = excluded.schedule_json, next_due_at = excluded.next_due_at, updated_at = excluded.updated_at"
+    ],
+    "arguments": {}
+  },
+  "workflowStore.updateWorkflowsForWriteGraph": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE workflows SET strokes_json = ?, updated_at = ? WHERE workflow_id = ?"],
+    "arguments": {}
+  },
+  "workflowStore.updateWorkflowsForBumpRevision": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE workflows SET graph_revision = graph_revision + 1, updated_at = ? WHERE workflow_id = ?"],
+    "arguments": {}
+  },
+  "workflowStore.insertWorkflowVersions": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO workflow_versions (version_id, workflow_id, graph_revision, kind, graph_json, created_at)",
+      "       VALUES (?, ?, ?, ?, ?, ?)"
+    ],
+    "arguments": {}
+  },
+  "workflowStore.deleteWorkflowVersions": {
+    "kind": "DELETE",
+    "lines": [
+      "DELETE FROM workflow_versions WHERE workflow_id = ? AND version_id NOT IN (",
+      "         SELECT version_id FROM workflow_versions WHERE workflow_id = ?",
+      "         ORDER BY created_at DESC, version_id DESC LIMIT ?",
+      "       )"
+    ],
+    "arguments": {}
+  },
+  "routineStore.insertRoutine": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO @{0} (",
+      "             routine_id, @{1}, name, instruction, active, timezone, limit_policy, missed_policy, created_at,",
+      "             updated_at, last_event_sequence",
+      "           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    ],
+    "arguments": {
+      "0": true,
+      "1": true
+    }
+  },
+  "routineStore.updateRoutine": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE @{0}",
+      "           SET name = ?, instruction = ?, active = ?, limit_policy = ?, missed_policy = ?, updated_at = ?,",
+      "               last_event_sequence = ?",
+      "           WHERE routine_id = ? AND @{1} = ?"
+    ],
+    "arguments": {
+      "0": true,
+      "1": true
+    }
+  },
+  "routineStore.deleteTriggers": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM @{0} WHERE routine_id = ?"],
+    "arguments": {
+      "0": true
+    }
+  },
+  "routineStore.advanceTrigger": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE @{0}",
+      "             SET next_run_at = ?, updated_at = ?, last_event_sequence = ?",
+      "             WHERE trigger_id = ? AND routine_id = ?"
+    ],
+    "arguments": {
+      "0": true
+    }
+  },
+  "routineStore.upsertRoutine": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO @{0} (",
+      "             routine_id, @{1}, name, instruction, active, timezone, limit_policy, missed_policy, created_at,",
+      "             updated_at, last_event_sequence",
+      "           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "           ON CONFLICT(routine_id) DO UPDATE SET",
+      "             name = excluded.name, instruction = excluded.instruction, active = excluded.active,",
+      "             timezone = excluded.timezone, limit_policy = excluded.limit_policy,",
+      "             missed_policy = excluded.missed_policy, updated_at = excluded.updated_at,",
+      "             last_event_sequence = excluded.last_event_sequence"
+    ],
+    "arguments": {
+      "0": true,
+      "1": true
+    }
+  },
+  "routineStore.advanceTriggerByRoutine": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE @{0} SET next_run_at = ?, updated_at = ?, last_event_sequence = ?",
+      "               WHERE routine_id = ?"
+    ],
+    "arguments": {
+      "0": true
+    }
+  },
+  "routineStore.updateWebhookTrigger": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE @{0}",
+      "               SET event_type = ?, filters_json = ?, secret_ciphertext = COALESCE(?, secret_ciphertext),",
+      "                   updated_at = ?, last_event_sequence = ?",
+      "               WHERE routine_id = ?"
+    ],
+    "arguments": {
+      "0": true
+    }
+  },
+  "routineStore.insertWebhookTrigger": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO @{0} (",
+      "                 routine_id, route_id, event_type, filters_json, secret_ciphertext, url, created_at, updated_at,",
+      "                 last_event_sequence",
+      "               ) VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?)"
+    ],
+    "arguments": {
+      "0": true
+    }
+  },
+  "routineStore.deleteRoutine": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM @{0} WHERE routine_id = ? AND @{1} = ?"],
+    "arguments": {
+      "0": true,
+      "1": true
+    }
+  },
+  "routineStore.markPausedByRun": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE @{0} SET last_event_sequence = ? WHERE routine_id = ? AND active = 0"],
+    "arguments": {
+      "0": true
+    }
+  },
+  "routineStore.completeRoutine": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE @{0} SET active = 0, updated_at = ?, last_event_sequence = ? WHERE routine_id = ?"],
+    "arguments": {
+      "0": true
+    }
+  },
+  "routineStore.markRunMissed": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE @{0} SET missed_count = ?, missed_until = ?, updated_at = ?, last_event_sequence = ?",
+      "           WHERE run_id = ?"
+    ],
+    "arguments": {
+      "0": true
+    }
+  },
+  "routineStore.insertMissedRun": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO @{0} (",
+      "             run_id, routine_id, @{1}, trigger_id, run_kind, scheduled_for, routine_name, instruction,",
+      "             status, error, missed_count, missed_until, created_at, updated_at, last_event_sequence",
+      "           ) VALUES (?, ?, ?, ?, 'scheduled', ?, ?, ?, 'cancelled', ?, ?, ?, ?, ?, ?)"
+    ],
+    "arguments": {
+      "0": true,
+      "1": true
+    }
+  },
+  "routineStore.insertImportedRun": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO @{0} (",
+      "             run_id, routine_id, @{1}, trigger_id, run_kind, run_source, scheduled_for, routine_name,",
+      "             instruction, status, error, missed_count, missed_until, created_at, updated_at, last_event_sequence",
+      "           ) VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    ],
+    "arguments": {
+      "0": true,
+      "1": true
+    }
+  },
+  "routineStore.insertRun": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO @{0} (",
+      "         run_id, routine_id, @{1}, trigger_id, run_kind, run_source, scheduled_for, routine_name,",
+      "         instruction, @{2}, status, error, created_at, updated_at, last_event_sequence",
+      "       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 'queued', NULL, ?, ?, ?)"
+    ],
+    "arguments": {
+      "0": true,
+      "1": true,
+      "2": true
+    }
+  },
+  "routineStore.attachHandle": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE @{0} SET @{1} = ?, status = 'queued', error = NULL,",
+      "                updated_at = ?, last_event_sequence = ? WHERE run_id = ?"
+    ],
+    "arguments": {
+      "0": true,
+      "1": true
+    }
+  },
+  "routineStore.updateRun": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE @{0} SET status = ?, error = ?, updated_at = ?, last_event_sequence = ?",
+      "         WHERE run_id = ?"
+    ],
+    "arguments": {
+      "0": true
+    }
+  },
+  "routineStore.writeRunIn": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE @{0} SET run_in = ? WHERE routine_id = ?"],
+    "arguments": {
+      "0": true
+    }
+  },
+  "routineStore.writeCheckScript": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE @{0} SET check_script = ? WHERE routine_id = ?"],
+    "arguments": {
+      "0": true
+    }
+  },
+  "routineStore.insertTrigger": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO @{0} (",
+      "         trigger_id, routine_id, schedule_json, next_run_at, created_at, updated_at, last_event_sequence",
+      "       ) VALUES (?, ?, ?, ?, ?, ?, ?)"
+    ],
+    "arguments": {
+      "0": true
+    }
+  },
+  "routineStore.advanceTriggerCompact": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE @{0} SET next_run_at = ?, updated_at = ?, last_event_sequence = ?",
+      "           WHERE trigger_id = ? AND routine_id = ?"
+    ],
+    "arguments": {
+      "0": true
+    }
+  },
+  "routineStore.advanceTriggerCompactWide": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE @{0} SET next_run_at = ?, updated_at = ?, last_event_sequence = ?",
+      "             WHERE trigger_id = ? AND routine_id = ?"
+    ],
+    "arguments": {
+      "0": true
+    }
+  },
+  "routineStore.pauseHiddenRoutines": {
+    "kind": "UPDATE",
+    "lines": [
+      "UPDATE @{0} SET active = 0, updated_at = ?, last_event_sequence = ?",
+      "           WHERE routine_id = ? AND active = 1"
+    ],
+    "arguments": {
+      "0": true
+    }
+  },
+  "memoryStore.deleteByOwnerAndId": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM @{0} WHERE @{1} = ? AND memory_id = ?"],
+    "arguments": {
+      "0": true,
+      "1": true
+    }
+  },
+  "memoryStore.deleteByOwner": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM @{0} WHERE @{1} = ?"],
+    "arguments": {
+      "0": true,
+      "1": true
+    }
+  },
+  "memoryStore.upsert": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO @{0} (",
+      "             memory_id, @{1}, text, normalized_text, origin, source_turn_id,",
+      "             created_at, updated_at, last_event_sequence",
+      "           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "           ON CONFLICT(memory_id) DO UPDATE SET",
+      "             text = excluded.text,",
+      "             normalized_text = excluded.normalized_text,",
+      "             origin = excluded.origin,",
+      "             source_turn_id = excluded.source_turn_id,",
+      "             updated_at = excluded.updated_at,",
+      "             last_event_sequence = excluded.last_event_sequence"
+    ],
+    "arguments": {
+      "0": true,
+      "1": true
+    }
+  },
+  "memoryStore.upsertWithSite": {
+    "kind": "INSERT",
+    "lines": [
+      "INSERT INTO @{0} (",
+      "             memory_id, @{1}, text, normalized_text, origin, source_turn_id,",
+      "             created_at, updated_at, last_event_sequence, site",
+      "           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "           ON CONFLICT(memory_id) DO UPDATE SET",
+      "             text = excluded.text,",
+      "             normalized_text = excluded.normalized_text,",
+      "             origin = excluded.origin,",
+      "             source_turn_id = excluded.source_turn_id,",
+      "             updated_at = excluded.updated_at,",
+      "             last_event_sequence = excluded.last_event_sequence, site = excluded.site"
+    ],
+    "arguments": {
+      "0": true,
+      "1": true
+    }
+  },
+  "deletedThreadMessages.updatePayload": {
+    "kind": "UPDATE",
+    "lines": ["UPDATE @{0} SET payload_json = ? WHERE rowid = ?"],
+    "arguments": {
+      "0": true
+    }
+  },
+  "agentRoster.deleteUsageRows": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM @{0} WHERE agent_id = ?"],
+    "arguments": {
+      "0": true
+    }
+  },
+  "conversationWriter.deleteSummaryEvents": {
+    "kind": "DELETE",
+    "lines": ["DELETE @{0}"],
+    "arguments": {
+      "0": true
+    }
+  },
+  "mailboxProjection.removeRowsNotIn": {
+    "kind": "DELETE",
+    "lines": ["DELETE FROM @{0} WHERE @{1}"],
+    "arguments": {
+      "0": true,
+      "1": true
+    }
+  }
+}

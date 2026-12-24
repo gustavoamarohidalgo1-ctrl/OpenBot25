@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type { NativeRecord } from "../../native-protocol-types";import * as n0 from "../messaging-types";export type WhatsAppAgentStatePatch = NativeRecord <"WhatsAppAgentStatePatch">;export type MenuPost = NativeRecord <"MenuPost", [NonNullable <n0 .MessageBody ["buttons"] >] >;export interface WhatsAppAgentRuntimeOptions {origin ?: string |undefined ;} export type OutboundFile = NativeRecord <"OutboundFile">;export type MediaType = "image"|"audio"|"video"|"document"|"sticker";

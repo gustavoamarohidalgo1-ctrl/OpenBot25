@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type { NativeRecord } from "../native-protocol-types";export type ModelWindow = NativeRecord <"ModelWindow">;export type ToolUsageKind = NativeRecord <"ToolUsageKind">;export type ToolUsage = NativeRecord <"ToolUsage", [ToolUsageKind ] >;export interface ToolUsageSignal extends ToolUsage {agentId : string ;turnId : string ;}

@@ -1,0 +1,868 @@
+{
+  "summary": [
+    {
+      "name": "plain",
+      "summary": "",
+      "messages": "[m1] Ana: hola",
+      "answers": [
+        {
+          "unit": "Decisión — sí",
+          "count": 1
+        }
+      ],
+      "prompts": [
+        {
+          "length": 171,
+          "sha256": "d7d1cb548772eb80c5b375ba416aeeb6555dc8ab20492f4358a5e851a1857afa"
+        }
+      ],
+      "outcome": "accept"
+    },
+    {
+      "name": "accents and emoji",
+      "summary": "Résumé 漢字 😀",
+      "messages": "[m2] \"C:\\\\x\"\n\u0000 👩‍👩‍👧",
+      "answers": [
+        {
+          "unit": "é",
+          "count": 3
+        }
+      ],
+      "prompts": [
+        {
+          "length": 192,
+          "sha256": "8d620335c49f75406effab00f036ee11821d6e8e616cee43522a52d6aebc3241"
+        }
+      ],
+      "outcome": "accept"
+    },
+    {
+      "name": "limit is accepted",
+      "summary": "a",
+      "messages": "b",
+      "answers": [
+        {
+          "unit": "x",
+          "count": 12000
+        }
+      ],
+      "prompts": [
+        {
+          "length": 159,
+          "sha256": "2913000a90c676a1db1be37130781c1cb4ace5b945b2de8a598cdbe33b839ccc"
+        }
+      ],
+      "outcome": "accept"
+    },
+    {
+      "name": "over the limit is shortened",
+      "summary": "a",
+      "messages": "b",
+      "answers": [
+        {
+          "unit": "x",
+          "count": 12001
+        },
+        {
+          "unit": "short",
+          "count": 1
+        }
+      ],
+      "prompts": [
+        {
+          "length": 159,
+          "sha256": "2913000a90c676a1db1be37130781c1cb4ace5b945b2de8a598cdbe33b839ccc"
+        },
+        {
+          "length": 12149,
+          "sha256": "f6c8ae32821512ae88433f4f19fe05fd3e17e4fcb86991045807c4dc220a6764"
+        }
+      ],
+      "outcome": "accept"
+    },
+    {
+      "name": "emoji counts two units",
+      "summary": "a",
+      "messages": "b",
+      "answers": [
+        {
+          "unit": "😀",
+          "count": 6000
+        }
+      ],
+      "prompts": [
+        {
+          "length": 159,
+          "sha256": "2913000a90c676a1db1be37130781c1cb4ace5b945b2de8a598cdbe33b839ccc"
+        }
+      ],
+      "outcome": "accept"
+    },
+    {
+      "name": "emoji over the limit",
+      "summary": "a",
+      "messages": "b",
+      "answers": [
+        {
+          "unit": "😀",
+          "count": 6001
+        },
+        {
+          "unit": "😀",
+          "count": 6000
+        }
+      ],
+      "prompts": [
+        {
+          "length": 159,
+          "sha256": "2913000a90c676a1db1be37130781c1cb4ace5b945b2de8a598cdbe33b839ccc"
+        },
+        {
+          "length": 12150,
+          "sha256": "f22d19f55a62f58beccaf9a1e1582093e9a26dce49de5eaa22bb84ff432e8ea9"
+        }
+      ],
+      "outcome": "accept"
+    },
+    {
+      "name": "shortened text is too long",
+      "summary": "a",
+      "messages": "b",
+      "answers": [
+        {
+          "unit": "é",
+          "count": 12001
+        },
+        {
+          "unit": "é",
+          "count": 12001
+        }
+      ],
+      "prompts": [
+        {
+          "length": 159,
+          "sha256": "2913000a90c676a1db1be37130781c1cb4ace5b945b2de8a598cdbe33b839ccc"
+        },
+        {
+          "length": 12149,
+          "sha256": "7a066ebcc641fe8f488a396314af8e2318a3584699fda22de45d73466067ba39"
+        }
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "shortened text is empty",
+      "summary": "a",
+      "messages": "b",
+      "answers": [
+        {
+          "unit": "é",
+          "count": 13000
+        },
+        {
+          "unit": " ",
+          "count": 3
+        }
+      ],
+      "prompts": [
+        {
+          "length": 159,
+          "sha256": "2913000a90c676a1db1be37130781c1cb4ace5b945b2de8a598cdbe33b839ccc"
+        },
+        {
+          "length": 13148,
+          "sha256": "932a6abd871433854804d058c72f055bf8603187b064a9e4a523d31c583374c8"
+        }
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "empty",
+      "summary": "a",
+      "messages": "b",
+      "answers": [
+        {
+          "unit": "",
+          "count": 1
+        }
+      ],
+      "prompts": [
+        {
+          "length": 159,
+          "sha256": "2913000a90c676a1db1be37130781c1cb4ace5b945b2de8a598cdbe33b839ccc"
+        }
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "spaces",
+      "summary": "a",
+      "messages": "b",
+      "answers": [
+        {
+          "unit": "﻿  \n",
+          "count": 2
+        }
+      ],
+      "prompts": [
+        {
+          "length": 159,
+          "sha256": "2913000a90c676a1db1be37130781c1cb4ace5b945b2de8a598cdbe33b839ccc"
+        }
+      ],
+      "outcome": "invalid"
+    },
+    {
+      "name": "next line is not a space",
+      "summary": "a",
+      "messages": "b",
+      "answers": [
+        {
+          "unit": "",
+          "count": 1
+        }
+      ],
+      "prompts": [
+        {
+          "length": 159,
+          "sha256": "2913000a90c676a1db1be37130781c1cb4ace5b945b2de8a598cdbe33b839ccc"
+        }
+      ],
+      "outcome": "accept"
+    },
+    {
+      "name": "long spaces are shortened",
+      "summary": "a",
+      "messages": "b",
+      "answers": [
+        {
+          "unit": " ",
+          "count": 12001
+        },
+        {
+          "unit": "ok",
+          "count": 1
+        }
+      ],
+      "prompts": [
+        {
+          "length": 159,
+          "sha256": "2913000a90c676a1db1be37130781c1cb4ace5b945b2de8a598cdbe33b839ccc"
+        },
+        {
+          "length": 12149,
+          "sha256": "2eb2c7337fd3c2f5c0b9efd9cd79b023e942cc123f0df57225218b8f139ab73c"
+        }
+      ],
+      "outcome": "accept"
+    }
+  ],
+  "drafts": [
+    {
+      "name": "add",
+      "channel": {
+        "id": "ch",
+        "name": "Canal ñ",
+        "title": "",
+        "instructions": "old",
+        "members": [
+          {
+            "agentId": "caller"
+          }
+        ],
+        "leadAgentId": "caller",
+        "archived": false,
+        "revision": 3,
+        "createdAt": "2026-01-01T00:00:00.000Z"
+      },
+      "tool": "channel_add_member",
+      "args": {
+        "agentId": "b"
+      },
+      "agents": [
+        {
+          "id": "a",
+          "name": "Ana"
+        },
+        {
+          "id": "b",
+          "name": "Bé 😀"
+        },
+        {
+          "id": "c",
+          "name": "C"
+        },
+        {
+          "id": "caller",
+          "name": "Caller"
+        }
+      ],
+      "expected": {
+        "draft": {
+          "name": "Canal ñ",
+          "title": "",
+          "instructions": "old",
+          "members": [
+            {
+              "agentId": "caller"
+            },
+            {
+              "agentId": "b"
+            }
+          ],
+          "leadAgentId": "caller"
+        }
+      }
+    },
+    {
+      "name": "add keeps an empty lead",
+      "channel": {
+        "id": "ch",
+        "name": "Canal ñ",
+        "title": "",
+        "instructions": "old",
+        "members": [
+          {
+            "agentId": "caller"
+          }
+        ],
+        "leadAgentId": null,
+        "archived": false,
+        "revision": 3,
+        "createdAt": "2026-01-01T00:00:00.000Z"
+      },
+      "tool": "channel_add_member",
+      "args": {
+        "agentId": "a"
+      },
+      "agents": [
+        {
+          "id": "a",
+          "name": "Ana"
+        },
+        {
+          "id": "b",
+          "name": "Bé 😀"
+        },
+        {
+          "id": "c",
+          "name": "C"
+        },
+        {
+          "id": "caller",
+          "name": "Caller"
+        }
+      ],
+      "expected": {
+        "draft": {
+          "name": "Canal ñ",
+          "title": "",
+          "instructions": "old",
+          "members": [
+            {
+              "agentId": "caller"
+            },
+            {
+              "agentId": "a"
+            }
+          ],
+          "leadAgentId": null
+        }
+      }
+    },
+    {
+      "name": "add existing",
+      "channel": {
+        "id": "ch",
+        "name": "Canal ñ",
+        "title": "",
+        "instructions": "old",
+        "members": [
+          {
+            "agentId": "caller"
+          },
+          {
+            "agentId": "a"
+          }
+        ],
+        "leadAgentId": null,
+        "archived": false,
+        "revision": 3,
+        "createdAt": "2026-01-01T00:00:00.000Z"
+      },
+      "tool": "channel_add_member",
+      "args": {
+        "agentId": "a"
+      },
+      "agents": [
+        {
+          "id": "a",
+          "name": "Ana"
+        },
+        {
+          "id": "b",
+          "name": "Bé 😀"
+        },
+        {
+          "id": "c",
+          "name": "C"
+        },
+        {
+          "id": "caller",
+          "name": "Caller"
+        }
+      ],
+      "expected": {
+        "error": "Ana is already a member of this channel."
+      }
+    },
+    {
+      "name": "add unknown",
+      "channel": {
+        "id": "ch",
+        "name": "Canal ñ",
+        "title": "",
+        "instructions": "old",
+        "members": [
+          {
+            "agentId": "caller"
+          }
+        ],
+        "leadAgentId": null,
+        "archived": false,
+        "revision": 3,
+        "createdAt": "2026-01-01T00:00:00.000Z"
+      },
+      "tool": "channel_add_member",
+      "args": {
+        "agentId": "zz"
+      },
+      "agents": [
+        {
+          "id": "a",
+          "name": "Ana"
+        },
+        {
+          "id": "b",
+          "name": "Bé 😀"
+        },
+        {
+          "id": "c",
+          "name": "C"
+        },
+        {
+          "id": "caller",
+          "name": "Caller"
+        }
+      ],
+      "expected": {
+        "error": "No agent has that id. Get the id from openbot.list_agents."
+      }
+    },
+    {
+      "name": "add without id",
+      "channel": {
+        "id": "ch",
+        "name": "Canal ñ",
+        "title": "",
+        "instructions": "old",
+        "members": [
+          {
+            "agentId": "caller"
+          }
+        ],
+        "leadAgentId": null,
+        "archived": false,
+        "revision": 3,
+        "createdAt": "2026-01-01T00:00:00.000Z"
+      },
+      "tool": "channel_add_member",
+      "args": {},
+      "agents": [
+        {
+          "id": "a",
+          "name": "Ana"
+        },
+        {
+          "id": "b",
+          "name": "Bé 😀"
+        },
+        {
+          "id": "c",
+          "name": "C"
+        },
+        {
+          "id": "caller",
+          "name": "Caller"
+        }
+      ],
+      "expected": {
+        "error": "Provide the agentId of the member."
+      }
+    },
+    {
+      "name": "remove",
+      "channel": {
+        "id": "ch",
+        "name": "Canal ñ",
+        "title": "",
+        "instructions": "old",
+        "members": [
+          {
+            "agentId": "caller"
+          },
+          {
+            "agentId": "a"
+          },
+          {
+            "agentId": "b"
+          }
+        ],
+        "leadAgentId": "caller",
+        "archived": false,
+        "revision": 3,
+        "createdAt": "2026-01-01T00:00:00.000Z"
+      },
+      "tool": "channel_remove_member",
+      "args": {
+        "agentId": "a"
+      },
+      "agents": [
+        {
+          "id": "a",
+          "name": "Ana"
+        },
+        {
+          "id": "b",
+          "name": "Bé 😀"
+        },
+        {
+          "id": "c",
+          "name": "C"
+        },
+        {
+          "id": "caller",
+          "name": "Caller"
+        }
+      ],
+      "expected": {
+        "draft": {
+          "name": "Canal ñ",
+          "title": "",
+          "instructions": "old",
+          "members": [
+            {
+              "agentId": "caller"
+            },
+            {
+              "agentId": "b"
+            }
+          ],
+          "leadAgentId": "caller"
+        }
+      }
+    },
+    {
+      "name": "remove the lead",
+      "channel": {
+        "id": "ch",
+        "name": "Canal ñ",
+        "title": "",
+        "instructions": "old",
+        "members": [
+          {
+            "agentId": "caller"
+          },
+          {
+            "agentId": "a"
+          },
+          {
+            "agentId": "b"
+          }
+        ],
+        "leadAgentId": "b",
+        "archived": false,
+        "revision": 3,
+        "createdAt": "2026-01-01T00:00:00.000Z"
+      },
+      "tool": "channel_remove_member",
+      "args": {
+        "agentId": "b"
+      },
+      "agents": [
+        {
+          "id": "a",
+          "name": "Ana"
+        },
+        {
+          "id": "b",
+          "name": "Bé 😀"
+        },
+        {
+          "id": "c",
+          "name": "C"
+        },
+        {
+          "id": "caller",
+          "name": "Caller"
+        }
+      ],
+      "expected": {
+        "draft": {
+          "name": "Canal ñ",
+          "title": "",
+          "instructions": "old",
+          "members": [
+            {
+              "agentId": "caller"
+            },
+            {
+              "agentId": "a"
+            }
+          ],
+          "leadAgentId": null
+        }
+      }
+    },
+    {
+      "name": "remove absent",
+      "channel": {
+        "id": "ch",
+        "name": "Canal ñ",
+        "title": "",
+        "instructions": "old",
+        "members": [
+          {
+            "agentId": "caller"
+          },
+          {
+            "agentId": "a"
+          }
+        ],
+        "leadAgentId": null,
+        "archived": false,
+        "revision": 3,
+        "createdAt": "2026-01-01T00:00:00.000Z"
+      },
+      "tool": "channel_remove_member",
+      "args": {
+        "agentId": "b"
+      },
+      "agents": [
+        {
+          "id": "a",
+          "name": "Ana"
+        },
+        {
+          "id": "b",
+          "name": "Bé 😀"
+        },
+        {
+          "id": "c",
+          "name": "C"
+        },
+        {
+          "id": "caller",
+          "name": "Caller"
+        }
+      ],
+      "expected": {
+        "error": "Bé 😀 is not a member of this channel."
+      }
+    },
+    {
+      "name": "instructions",
+      "channel": {
+        "id": "ch",
+        "name": "Canal ñ",
+        "title": "",
+        "instructions": "old",
+        "members": [
+          {
+            "agentId": "caller"
+          }
+        ],
+        "leadAgentId": null,
+        "archived": false,
+        "revision": 3,
+        "createdAt": "2026-01-01T00:00:00.000Z"
+      },
+      "tool": "channel_set_instructions",
+      "args": {
+        "instructions": "nuevo — 😀"
+      },
+      "agents": [
+        {
+          "id": "a",
+          "name": "Ana"
+        },
+        {
+          "id": "b",
+          "name": "Bé 😀"
+        },
+        {
+          "id": "c",
+          "name": "C"
+        },
+        {
+          "id": "caller",
+          "name": "Caller"
+        }
+      ],
+      "expected": {
+        "draft": {
+          "name": "Canal ñ",
+          "title": "",
+          "instructions": "nuevo — 😀",
+          "members": [
+            {
+              "agentId": "caller"
+            }
+          ],
+          "leadAgentId": null
+        }
+      }
+    }
+  ],
+  "replay": [
+    {
+      "name": "ids",
+      "eventType": "provider-session.deactivated",
+      "record": {
+        "sessionIds": [
+          "s1",
+          "é😀"
+        ]
+      },
+      "expected": {
+        "kind": "deactivate",
+        "ids": [
+          "s1",
+          "é😀"
+        ]
+      }
+    },
+    {
+      "name": "mixed ids",
+      "eventType": "provider-session.deactivated",
+      "record": {
+        "sessionIds": [
+          null,
+          "s2",
+          4,
+          {},
+          "",
+          [
+            "x"
+          ]
+        ]
+      },
+      "expected": {
+        "kind": "deactivate",
+        "ids": [
+          "s2",
+          ""
+        ]
+      }
+    },
+    {
+      "name": "no ids",
+      "eventType": "provider-session.deactivated",
+      "record": {
+        "sessionIds": []
+      },
+      "expected": {
+        "kind": "deactivate",
+        "ids": []
+      }
+    },
+    {
+      "name": "ids are text",
+      "eventType": "provider-session.deactivated",
+      "record": {
+        "sessionIds": "s1"
+      },
+      "expected": null
+    },
+    {
+      "name": "ids are missing",
+      "eventType": "provider-session.deactivated",
+      "record": {},
+      "expected": null
+    },
+    {
+      "name": "deactivated null",
+      "eventType": "provider-session.deactivated",
+      "record": null,
+      "expected": null
+    },
+    {
+      "name": "all fields",
+      "eventType": "provider-session.config-updated",
+      "record": {
+        "sessionId": "s1",
+        "model": "m",
+        "effort": "high"
+      },
+      "expected": {
+        "kind": "configure",
+        "id": "s1",
+        "model": "m",
+        "effort": "high"
+      }
+    },
+    {
+      "name": "wrong model",
+      "eventType": "provider-session.config-updated",
+      "record": {
+        "sessionId": "s1",
+        "model": 4,
+        "effort": ""
+      },
+      "expected": {
+        "kind": "configure",
+        "id": "s1",
+        "effort": ""
+      }
+    },
+    {
+      "name": "only id",
+      "eventType": "provider-session.config-updated",
+      "record": {
+        "sessionId": ""
+      },
+      "expected": {
+        "kind": "configure",
+        "id": ""
+      }
+    },
+    {
+      "name": "null fields",
+      "eventType": "provider-session.config-updated",
+      "record": {
+        "sessionId": "s1",
+        "model": null,
+        "effort": null
+      },
+      "expected": {
+        "kind": "configure",
+        "id": "s1"
+      }
+    },
+    {
+      "name": "wrong id",
+      "eventType": "provider-session.config-updated",
+      "record": {
+        "sessionId": 9,
+        "model": "m"
+      },
+      "expected": null
+    },
+    {
+      "name": "configured null",
+      "eventType": "provider-session.config-updated",
+      "record": null,
+      "expected": null
+    }
+  ]
+}

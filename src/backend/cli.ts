@@ -1,0 +1,112 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type{ AgentCliInfo as A, AntigravityCliInfo as Ag, ClaudeCliInfo as Cl, ClineCliInfo as Cn, CliResolveInput as I, CliResolver as R, CodexCliInfo as Cx, CursorCliInfo as Cu, FlowError as FE, FlowOps as FO, GrokCliInfo as G, HermesCliInfo as H, HermesCliResolveInput as HI, InstalledCliCheck as Ch, InstalledFirstChoice as F, KimiCliInfo as Ki, KimiLoginCli as KC, KimiLoginOptions as KO, NativeCliProvider as NP, OpencodeCliInfo as Oc, ResolveAction as RA, ResolveCandidate as RC, ResolveCliSource as RI, SpawnTargetResult as ST, VersionReadOptions as VO, VersionTarget as VT, WindowsLookup as WL }from"./cli-types";export type{ AgentCliInfo, BundledProviderExecutables, ClaudeCliInfo, CodexCliInfo, GrokCliInfo }from"./cli-types";
+import{execFile as ef,spawn as sp}from"node:child_process";
+import{constants as Ks}from"node:fs";
+import{access as ac,lstat as ls,open as opn,realpath as rp,stat as st}from"node:fs/promises";
+import{homedir as hm}from"node:os";
+import{basename as bn,delimiter as dl,dirname as dn,extname as ex,isAbsolute as abs,join as jn}from"node:path";
+import{promisify as pm,stripVTControlCharacters as sv}from"node:util";
+import type{AgentProviderId as P}from"@openbot/contracts/ipc";
+import{type DynamicRecord as Rc,isDynamicRecord as dyn}from"@openbot/contracts/runtime-values";
+import{sourceText}from"@openbot/i18n/source";
+import{createOpenBotLogger}from"@openbot/logging";
+import{Deferred as De,Effect as Fx,Fiber as Fi,Option as Op,Result as Rs,type Scope as Sc}from"effect";
+import{providerCheckTimeoutMs as pt}from"./disk-restore";
+import type{ProcessLaunch as L}from"./process-launch";
+import{launchedProcessOutput}from"./process-launch-output";
+import{type ProviderClientOperationError as PE,providerCall as pc,providerFailure as pf}from"./provider-client-effects";
+import{PROVIDER_PROCESS_GROUP as PG,readProcessGroupOutput}from"./provider-process-group";
+import { nativeDocument, requireNative } from "./native-request";
+import{bridgeValue}from"./rust-backend";
+export class CodexCliError extends Error{constructor(aa:string,readonly code:"missing"|"invalid"|"outdated"|"timeout"){super(aa);this.name="CodexCliError";}}
+const cF=<T,>(op:string,payload:Rc={}):T=>requireNative(nativeDocument<T>("json",JSON.stringify(bridgeValue({op:`cliFlow.${op}`,...payload}))));const lg=<T,>(o:string,p:Rc={}):T=>requireNative(nativeDocument<T>("json",JSON.stringify(bridgeValue({op:`providerCliLogic.${o}`,...p}))));
+const j=<K extends keyof FO>(op:K,payload:Rc={}):FO[K]=>cF<FO[K]>(op,payload);
+const rf=<C,>(op:string,payload:Rc={}):RA<C>=>cF<RA<C>>(op,payload);
+const am=(e:FE):CodexCliError=>new CodexCliError(sourceText(e.key,e.params),e.code);
+const aw=pm(ef);
+const ah=createOpenBotLogger("provider-runtime");
+export const compareReleases=(a:string,b:string):number=>j("compareReleases",{left:a,right:b});
+export const isVersion=(v:string):boolean=>j("isVersion",{value:v});
+export const olderVersion=(a:string,b:string):boolean=>j("olderVersion",{installed:a,target:b});
+export const COPILOT_ENV:Readonly<Record<string,string>>={COPILOT_AUTO_UPDATE:"false"};
+export const ANTIGRAVITY_UPDATE_ENV:Readonly<Record<string,string>>={AGY_CLI_DISABLE_AUTO_UPDATE:"true"};
+export const CURSOR_MANIFEST="cursor-package.json";
+const O=(g:string,v:string):boolean=>j("versionGate",{gate:g,version:v});
+export const claudeTakesPromptSnapshotFlag=(v:string):boolean=>O("claudePromptSnapshot",v);
+export const codexTakesDynamicSubagentTools=(v:string):boolean=>O("codexDynamicSubagent",v);
+export const codexTakesMcpToolListChanged=(v:string):boolean=>O("codexMcpToolList",v);
+export const antigravityTakesStateFolders=(v:string):boolean=>O("antigravityStateFolders",v);
+export const antigravityReportsUsage=(v:string):boolean=>O("antigravityReportsUsage",v);
+export const antigravityHasUsageCommand=(v:string):boolean=>O("antigravityUsageCommand",v);
+const pv=(p:string,o:string)=>{const r=j("parseVersion",{provider:p,output:o});if(r.error)throw am(r.error);return r.version??"";};
+export function parseCodexVersion(u:string):string{return pv("codex",u);}
+export function parseClaudeVersion(u:string):string{return pv("claude",u);}
+export function parseGrokVersion(u:string):string{return pv("grok",u);}
+export function parseOpencodeVersion(u:string):string{return pv("opencode",u);}
+export function parseClineVersion(u:string):string{return pv("cline",u);}
+export function parseKimiVersion(u:string):string{return pv("kimi",u);}
+export const parseBunVersion=(o:string)=>pv("bun",o);
+export const parseCursorManifestVersion=(m:string)=>{const r=j("parseCursorManifest",{manifest:m});if(r.error)throw am(r.error);return r.version??"";};
+const q=(p:string)=>(o:string)=>pv(p,o);
+export const NATIVE_VERSION_PARSERS:Readonly<Record<NP,(o:string)=>string>>={pi:q("pi"),muse:q("muse"),devin:q("devin"),copilot:q("copilot"),mistral:q("mistral"),antigravity:q("antigravity")};
+const aI=Fx.fn("Cli.hasCodeModeHost")((x:string)=>pc(async()=>{let p=await rp(x);const c=j("launcherPlan",{platform:process.platform});for(let i=0;i<=c.hops;i++){const t=await lt(p);if(t===null)return true;if(t===undefined){const d=dn(p);return(await iF(jn(d,c.codeModeHost)))||(await iF(jn(d,"..","codex-resources",c.codeModeHost)));}p=await rp(t);}return true;}).pipe(Fx.orElseSucceed(()=>true)));
+const iF=(p:string)=>st(p).then(i=>i.isFile(),()=>false);
+async function rh(p:string){const f=await opn(p,"r");try{const{buffer:b,bytesRead:n}=await f.read(Buffer.alloc(8192),0,8192,0);return b.subarray(0,n);}finally{await f.close();}}
+async function ncp(e:string){const r=dn(dn(e)),k=`${process.platform}-${process.arch}`,t=j("npmCodexTarget",{base:bn(r),parent:bn(dn(r)),platformKey:k});if(!t)return null;let v=jn(r,"vendor");for(const f of j("npmPackageFolders",{root:r,name:`codex-${k}`,windows:process.platform==="win32"}))if(await iF(jn(f,"package.json"))){v=jn(f,"vendor");break;}const p=jn(v,t,"bin",process.platform==="win32"?"codex.exe":"codex");return j("npmCodexProgramPath",{vendorRoot:v,target:t,windows:process.platform==="win32",exists:await iF(p)});}
+async function wlt(p:string){const b=j("windowsLauncherBranch",{extension:ex(p).toLowerCase()});if(b==="npmShim")return j("windowsNpmShimTarget",{headText:(await rh(p)).toString("utf8"),dir:dn(p),windows:process.platform==="win32"});if(b==="none")return null;const s=p.slice(0,-4);if(await iF(`${s}.shim`))return j("scoopShimPath",{text:(await rh(`${s}.shim`)).toString("utf8")});if(await iF(`${s}.bunx`)){const e=jn(dn(p),"..","install","global","node_modules","@openai","codex","bin","codex.js");return j("bunShimTarget",{dir:dn(p),windows:process.platform==="win32",text:(await rh(`${s}.bunx`)).toString("utf16le"),exists:await iF(e)});}return undefined;}
+async function lt(p:string){const k=j("launcherTargetKind",{base:bn(p),windows:process.platform==="win32"});if(k==="null")return null;if(k==="npm")return ncp(p);if(k==="windows")return wlt(p);const h=(await rh(p)).toString("utf8");return h.startsWith("#!")?j("execWrapperTarget",{script:h}):undefined;}
+const y=<C extends A>(p:P,cands:readonly RC[],lp:L|undefined,cfg:string|null,ov:number):Fx.Effect<C,PE>=>{const an=Fx.gen(function*(){let s=rf<C>("resolveStart",{provider:p,platform:process.platform,configured:cfg,candidates:[...cands],overrideCount:ov});while(true){if(s.log)ah.warn("Provider CLI did not start.",s.log);if(s.action==="done")return s.cli;if(s.action==="error")throw am(s.error);if(s.action==="checkExecutable"){const o=yield*isExecutable(s.executable);s=rf<C>("resolveStep",{state:s.state,event:{type:"executable",ok:o}});continue;}if(s.action==="checkCodeModeHost"){const o=yield*aI(s.executable);s=rf<C>("resolveStep",{state:s.state,event:{type:"codeModeHost",ok:o}});continue;}const c={executable:s.executable,source:s.source};const a=yield*Fx.result(aQ(c,p,lp,s.args));if(Rs.isSuccess(a))s=rf<C>("resolveStep",{state:s.state,event:{type:"readOk",stdout:a.success.stdout,launchPath:a.success.launch.launchPath??null}});else{const e=a.failure.cause,r=dyn(e)?e:null,k=r?r.code:undefined,t=typeof k==="string"?"string":typeof k==="number"?"number":"other";s=rf<C>("resolveStep",{state:s.state,event:{type:"readFail",isWindows:process.platform==="win32",cause:{isCodexCliError:e instanceof CodexCliError,isRecord:r!==null,codeKind:t,codeValue:t==="other"?null:k,syscall:r&&typeof r.syscall==="string"?r.syscall:null,signal:r&&typeof r.signal==="string"?r.signal:null}}});}}});return an.pipe(Fx.catchDefect(c=>Fx.fail(pf(c))));};
+const mR=<C extends A>(name:string,p:P,mode:0|1|2|3):R<C>=>Fx.fn(name)(function*(i:I={}):Fx.fn.Return<C,PE>{const U=mode===0&&i.bundledExecutable===undefined?j("bundledExecutable",{provider:p,platform:process.platform,architecture:process.arch,resourcesPath:process.resourcesPath??null,cwd:process.cwd(),hostWindows:process.platform==="win32"}):null;const z=lg<{k:"d";c:readonly RC[];n:number}|{k:"c";b:string|null;p:string|null}>("resolverPlan",{mode,provider:p,systemCandidates:i.systemCandidates===undefined?null:[...i.systemCandidates],bundledProvided:i.bundledExecutable!==undefined,bundledExecutable:i.bundledExecutable??null,bundledComputed:U,configuredPath:configuredCliPath(p)});if(z.k==="d")return yield*y<C>(p,z.c,i.launchProcess,null,z.n);const c=yield*cC(p,i.systemCandidates,z.b,i.launchProcess);return yield*y<C>(p,c,i.launchProcess,z.p,0);});
+const aJ=Fx.fn("Cli.resolveNativeCli")(function*(p:NP,i:I={}):Fx.fn.Return<A,PE>{const c=yield*cC(p,i.systemCandidates,i.bundledExecutable??null,i.launchProcess);return yield*y<A>(p,c,i.launchProcess,null,0);});
+export const resolveCodexCli:R<Cx>=mR<Cx>("Cli.resolveCodexCli","codex",0);
+export const resolveClaudeCli:R<Cl>=mR<Cl>("Cli.resolveClaudeCli","claude",0);
+export const resolveGrokCli:R<G>=mR<G>("Cli.resolveGrokCli","grok",0);
+export const resolveOpencodeCli:R<Oc>=mR<Oc>("Cli.resolveOpencodeCli","opencode",0);
+export const resolveAntigravityCli:R<Ag>=mR<Ag>("Cli.resolveAntigravityCli","antigravity",3);
+export const resolveCursorCli:R<Cu>=mR<Cu>("Cli.resolveCursorCli","cursor",1);
+export const resolveHermesCli:R<H,HI>=mR<H>("Cli.resolveHermesCli","hermes",2);
+export const resolveClineCli:R<Cn>=mR<Cn>("Cli.resolveClineCli","cline",1);
+export const resolveKimiCli:R<Ki>=mR<Ki>("Cli.resolveKimiCli","kimi",1);
+const nR=(p:NP)=>(i?:I)=>aJ(p,i);
+export const resolvePiCli=nR("pi");
+export const resolveMuseCli=nR("muse");
+export const resolveDevinCli=nR("devin");
+export const resolveCopilotCli=nR("copilot");
+export const resolveMistralCli=nR("mistral");
+export const resolveInstalledFirst=<C extends A,Er>(N:(i:RI)=>Fx.Effect<C,Er>,b:string|null|undefined,g:boolean,h=false):Fx.Effect<C,Er>=>chooseInstalledFirst(N,b,g,h).pipe(Fx.map(c=>c.cli));
+const cK=new Map<string,Ch>();
+const iT=(f:unknown):boolean=>{const r=dyn(f)?f:null;return r!==null&&r.cause instanceof CodexCliError&&r.cause.code==="timeout";};
+function sT(k:string,c:Ch,ax:boolean):void{if(cK.get(k)!==c)return;if(j("installedSettle",{hung:ax,waitedOut:c.waitedOut})==="markHung")c.hungAt=Date.now();else cK.delete(k);}
+function opt<C,Er>(ap:Fx.Effect<C,Er>,Z:string,E:Sc.Closeable|undefined){const w=<T,>(e:Fx.Effect<T>)=>e.pipe(Fx.timeoutOption(pt(20_000)));return Fx.gen(function*(){const an=cK.get(Z);const z=j("optionalInstalledPlan",{now:Date.now(),hungAt:an?.hungAt??null,running:an?{hungAt:an.hungAt,waitedOut:an.waitedOut}:null});if(z==="skip"||z==="returnNull")return null;if(z==="awaitOwn"){const o=yield*w(Fx.result(ap));return Op.isSome(o)&&Rs.isSuccess(o.value)?o.value.success:null;}const c:Ch={waitedOut:false,hungAt:null};cK.set(Z,c);const ab=ap.pipe(Fx.result,Fx.tap(r=>Fx.sync(()=>sT(Z,c,Rs.isFailure(r)&&iT(r.failure)))),Fx.onInterrupt(()=>Fx.sync(()=>sT(Z,c,false))));const aR=yield*E&&E.state._tag!=="Closed"?Fx.forkIn(ab,E):Fx.forkChild(ab);const ay=yield*w(Fi.join(aR));if(Op.isNone(ay)){c.waitedOut=true;return null;}return Rs.isSuccess(ay.value)?ay.value.success:null;});}
+export function chooseInstalledFirst<C extends A,Er>(N:(i:RI)=>Fx.Effect<C,Er>,b:string|null|undefined,g:boolean,h=false,E?:Sc.Closeable):Fx.Effect<F<C>,Er>{const aq=N(b===undefined?{}:{bundledExecutable:b}),aG=N({bundledExecutable:null}),ic=aG.pipe(Fx.orElseSucceed(()=>null));const ar=(r:C,i:C|null):F<C>=>{const p=j("installedFirstPlan",{resolved:{source:r.source??"",version:r.version},installed:i?{source:i.source??"",version:i.version,incomplete:i.incomplete??false}:null,preferInstalled:g,installedChosen:h});return{cli:p.useInstalled&&i?i:r,passedOver:p.passedOver};};return Fx.gen(function*(){if(b){const[rc,it]=yield*Fx.all([aq,h?ic:opt(aG,b,E)],{concurrency:2});return ar(rc,it);}const rc=yield*aq;return rc.source==="managed"?ar(rc,yield*ic):{cli:rc,passedOver:null};});}
+export const kimiLoginArgs=Fx.fn("Cli.kimiLoginArgs")(function*(cli:KC,aC:Readonly<Record<string,string>>,options:KO):Fx.fn.Return<readonly string[],PE>{const t=cliSpawnTarget(cli.executable,["login","--help"]);const ag=Fx.tryPromise({try:signal=>aw(t.command,t.args,{signal,timeout:10_000,maxBuffer:64*1024,windowsHide:process.platform==="win32",windowsVerbatimArguments:t.windowsVerbatimArguments,env:{...process.env,...cliPathEnvironment(cli),...aC}}),catch:c=>{const V=dyn(c)&&c.killed===true;return pf(am(j("probeFailure",{provider:"kimi",timedOut:V})));}});const ai=options.code?yield*ag:yield*Fx.orElseSucceed(ag,()=>({stdout:"",stderr:""}));const J=j("kimiLoginArgs",{help:sv(`${ai.stdout}\n${ai.stderr}`),code:options.code,region:options.region});if(J.error)return yield*Fx.fail(pf(am(J.error)));return J.args??[];});
+export function configuredCliPath(p:P):string|null{return j("configuredPath",{envValue:process.env[`OPENBOT_${p.toUpperCase()}_PATH`]??null});}
+const cC=Fx.fn("Cli.candidates")(function*(p:P,sc:string[]|undefined,be:string|null,lp:L|undefined){const o=sc===undefined?configuredCliPath(p):null;const s=o!==null?[o]:sc??(yield*aK(p,lp));return j("assembleCandidates",{system:s,bundledExecutable:be,override:o!==null});});
+const aK=Fx.fn("Cli.collectCandidates")(function*(p:P,lp:L|undefined){const ao=j("commandName",{provider:p});if(process.platform==="win32"){const at=j("windowsPathWithRegistry",{environment:process.env,registryFolders:yield*windowsRegistryPathFolders()});const ai=yield*pc(()=>windowsWhere(ao,at,lp)).pipe(Fx.catch(()=>Fx.succeed("")));const c=[...j("windowsWhereCandidates",{stdout:ai,pathext:process.env.PATHEXT??null}),...j("windowsFallbackPaths",{provider:p,home:hm(),environment:process.env})];return j("dedupeStrings",{values:c});}const ad=(yield*loginSearchPath()).filter(abs);const c=[...ad.map(f=>jn(f,ao)),...j("posixFallbackPaths",{provider:p,home:hm(),darwin:process.platform==="darwin"})];return j("dedupeStrings",{values:c});});
+const wL=new Map<string,WL>();
+const wf=(l:WL,n:number):boolean=>j("windowsLookupFresh",{settledAt:l.settledAt,found:l.found,now:n});
+export function sharedWindowsLookup(k:string,ab:()=>Promise<string>):Promise<string>{const n=Date.now(),Q=wL.get(k);if(Q&&wf(Q,n))return Q.stdout;for(const[ok,o]of wL)if(!wf(o,n))wL.delete(ok);const l:WL={stdout:ab().then(o=>{l.settledAt=Date.now();l.found=o.trim().length>0;return o;},c=>{l.settledAt=Date.now();const r=dyn(c)?c:null;const nf=j("windowsLookupNotFound",{isRecord:r!==null,code:r?r.code:null});if(!nf&&wL.get(k)===l)wL.delete(k);return"";}),settledAt:null,found:false};wL.set(k,l);return l.stdout;}
+export function forgetWindowsLookups():void{wL.clear();try{j("clearVersionReads");}catch{}aN=null;}
+export const windowsSystemTool=(name:string):string=>j("windowsSystemTool",{systemRoot:process.env.SystemRoot??null,name});
+const aD=(p:string):NodeJS.ProcessEnv=>j("withWindowsPath",{environment:process.env,path:p});
+const aL=(lp:L,ao:string,W:string|null):Promise<string>=>Fx.runPromise(launchedProcessOutput(lp,{command:windowsSystemTool("where.exe"),args:[ao],cwd:process.cwd(),env:W===null?process.env:aD(W),timeoutMs:5_000,maxBuffer:64*1024}).pipe(Fx.map(({stdout})=>stdout),Fx.mapError(f=>f.cause)));
+const aM=(ao:string,W:string|null):Promise<string>=>aw(windowsSystemTool("where.exe"),[ao],{timeout:5_000,maxBuffer:64*1024,windowsHide:true,...(W===null?{}:{env:aD(W)})}).then(({stdout})=>stdout);
+export function windowsWhere(ao:string,W:string|null,lp?:L):Promise<string>{const Z=j("windowsWhereKey",{command:ao,path:W,environment:process.env,cwd:process.cwd()});return sharedWindowsLookup(Z,()=>lp?aL(lp,ao,W):aM(ao,W));}
+let aN:{folders:Promise<string[]>;settledAt:number|null;}|null=null;
+async function rpF():Promise<string[]>{const z=j("windowsRegistryQueryPlan",{systemRoot:process.env.SystemRoot??null});const aj=await Promise.all(z.keys.map(Z=>new Promise<string>(N=>{ef(z.reg,["query",Z,"/v","Path"],{timeout:z.timeoutMs,windowsHide:true},(error,stdout)=>{N(error?"":stdout);});})));return j("parseWindowsRegistryPaths",{values:aj,environment:process.env});}
+export const windowsRegistryPathFolders=Fx.fn("Cli.windowsRegistryPathFolders")(function*(){const k=aN;if(k&&j("registryPathFresh",{settledAt:k.settledAt,now:Date.now()}))return yield*Fx.promise(()=>k.folders);const r:{folders:Promise<string[]>;settledAt:number|null;}={folders:rpF().finally(()=>{r.settledAt=Date.now();}),settledAt:null};aN=r;return yield*Fx.promise(()=>r.folders);});
+export const windowsPathExtensions=(p:string|undefined):string[]=>j("windowsPathExtensions",{pathext:p??null});
+export function isWindowsRunnable(W:string,ae:string|undefined):boolean{return j("isWindowsRunnable",{path:W,pathext:ae??null});}
+const aO=(r:number):boolean=>j("loginPathFresh",{readAt:r,now:Date.now()});
+let lP:{value:De.Deferred<readonly string[]>;readAt:number;}|null=null;
+export const loginSearchPath=Fx.fn("Cli.loginSearchPath")(function*(){if(lP&&aO(lP.readAt))return yield*De.await(lP.value);const v=De.makeUnsafe<readonly string[]>();lP={value:v,readAt:Date.now()};const au=process.env.SHELL?.trim()??null,sh=j("loginShell",{platform:process.platform,preferred:au,preferredAbsolute:au?abs(au):false,preferredBasename:au?bn(au):null});const aH=yield*Fx.exit(Fx.callback<string,PE>(resume=>{const az=(x:string)=>resume(Fx.succeed(x)),aA=(c:unknown)=>resume(Fx.fail(pf(c)));let aS=false;const B=sp(sh.command,[...sh.args,'printf %s "$PATH"'],{detached:true,stdio:["ignore","pipe","pipe"]});const X:Buffer[]=[];let aB=0,ak:Error|null=null;const al=(e:Error)=>{if(ak)return;ak=e;B.stdout.destroy();B.stderr.destroy();try{if(B.pid!==undefined)process.kill(-B.pid,"SIGKILL");}catch{}};const Y=setTimeout(()=>al(new Error(`The login shell did not finish in ${5_000/1000} seconds.`)),5_000);B.stdout.on("data",(b:Buffer)=>{aB+=b.length;if(aB>64*1024)al(new Error("The login shell printed too much output."));else X.push(b);});B.stderr.resume();B.once("error",e=>{aS=true;clearTimeout(Y);aA(e);});B.once("close",(code,sig)=>{aS=true;clearTimeout(Y);if(ak)aA(ak);else if(code!==0)aA(new Error(`The login shell exited with ${sig??`code ${code}`}.`));else az(Buffer.concat(X).toString("utf8"));});return Fx.sync(()=>{clearTimeout(Y);if(!aS)al(new Error("Login shell interrupted."));});}).pipe(Fx.catch(()=>Fx.succeed("")),Fx.map(o=>j("loginSearchFolders",{stdout:o,delimiter:dl,pathEnv:process.env.PATH??""}))));yield*De.done(v,aH);return yield*aH;},Fx.uninterruptible);
+export const agentLaunchPath=Fx.fn("Cli.agentLaunchPath")(function*(platform:NodeJS.Platform=process.platform){if(platform==="win32")return null;const f=(yield*loginSearchPath()).filter(abs);return j("agentLaunchPath",{platform,folders:f,delimiter:dl});});
+export const cliLaunchPath=Fx.fn("Cli.launchPath")(function*(executable:string,source:"system"|"managed"|undefined,platform:NodeJS.Platform=process.platform){if(platform==="win32")return null;const S=yield*agentLaunchPath(platform);return j("cliLaunchPath",{platform,agentPath:S,own:dn(executable),source:source??null,delimiter:dl});});
+export function cliPathEnvironment(c:{readonly launchPath?:string;}):Record<string,string>{return c.launchPath?{PATH:c.launchPath}:{};}
+export function cliSpawnTarget(e:string,a:readonly string[],p:NodeJS.Platform=process.platform):ST{return j("spawnTarget",{executable:e,argv:[...a],platform:p,comspec:process.env.ComSpec??null});}
+const aP=(c:string,p:P,a:readonly string[])=>Fx.promise(()=>process.platform==="win32"?st(c).then(i=>[p,c,...a,i.size,i.mtimeMs,i.ctimeMs,i.ino,i.dev].join("\u0000"),()=>null):Promise.resolve(null));
+const aE=(lp:L,t:VT,{timeout:af,env:aC}:VO):Fx.Effect<{stdout:string;},PE>=>launchedProcessOutput(lp,{...t,env:aC,timeoutMs:af,maxBuffer:64*1024}).pipe(Fx.mapError(f=>pf(f.cause)));
+const aF=(t:VT,{timeout:af,env:aC}:VO):Fx.Effect<{stdout:string;},PE>=>Fx.tryPromise({try:signal=>aw(t.command,[...t.args],{signal,timeout:af,maxBuffer:64*1024,env:aC,windowsHide:true,...(t.windowsVerbatimArguments?{windowsVerbatimArguments:true}:{})}),catch:pf});
+function vOut(c:string,a:readonly string[],l:{launchPath?:string;},o:VO,lp:L|undefined):Fx.Effect<{stdout:string;},PE>{const t=j("windowsLauncherScriptTarget",{platform:process.platform,comspec:process.env.ComSpec??null,script:c,args:[...a]});if(t)return lp?aE(lp,t,o):aF(t,o);const aC={...o.env,...cliPathEnvironment(l)},tg:VT={command:c,args:a};if(PG)return Fx.tryPromise({try:signal=>readProcessGroupOutput(c,a,{signal,timeout:o.timeout,maxBuffer:64*1024,env:aC}),catch:pf});return lp?aE(lp,tg,{...o,env:aC}):aF(tg,{...o,env:aC});}
+const aQ=Fx.fn("Cli.readVersion")(function*({executable:c,source:s}:RC,p:P,lp:L|undefined,args:readonly string[]=["--version"]){const l=yield*cliLaunchPath(c,s),M=l?{launchPath:l}:{},Z=yield*aP(c,p,args);const Q=j("versionReadKept",{key:Z,now:Date.now()});if(Q!==null)return{stdout:Q,launch:M};const av=j("versionReadSpec",{provider:p,candidate:c}),af=pt(av.timeoutMs);const ai=yield*vOut(c,args,M,{timeout:af,env:{...process.env,...av.env}},lp).pipe(Fx.mapError(f=>{const e=j("versionReadFailurePlan",{provider:p,candidate:c,killed:dyn(f.cause)&&f.cause.killed===true});return e?pf(am(e)):f;}));if(Z!==null)j("versionReadPut",{key:Z,stdout:ai.stdout,now:Date.now()});return{stdout:ai.stdout,launch:M};});
+export const isExecutable=Fx.fn("Cli.isExecutable")((W:string)=>pc(async()=>{await ac(W,process.platform==="win32"?Ks.F_OK:Ks.X_OK);return await st(W).then(info=>info.isFile(),async(error:unknown)=>{if(process.platform!=="win32"||!dyn(error)||error.code!=="EACCES")throw error;return(await ls(W)).isSymbolicLink();});}).pipe(Fx.match({onSuccess:file=>file,onFailure:()=>false})));

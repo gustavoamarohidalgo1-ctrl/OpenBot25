@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type { NativeRecord } from "./native-protocol-types";export type BrowserShortcutInput = NativeRecord <"BrowserShortcutInput">;export type ChatEditAction = "undo"|"redo"|"cut"|"copy"|"paste"|"pasteAndMatchStyle"|"delete"|"selectAll";export type ChatContextMenuItem = NativeRecord <"ChatContextMenuItem", [ChatEditAction ] >;export type ChatContextMenuParams = NativeRecord <"ChatContextMenuParams">;

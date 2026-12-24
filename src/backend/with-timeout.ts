@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import {Effect } from "effect";export class TimeoutError extends Error {} export const withTimeout = <A , E , R >(work : Effect .Effect <A , E , R >, timeoutMs : number , message : string , ) : Effect .Effect <A , E |TimeoutError , R > => work .pipe (Effect .timeoutOrElse ({duration : timeoutMs , orElse : () => Effect .fail (new TimeoutError (message ) ) } ) ) ;

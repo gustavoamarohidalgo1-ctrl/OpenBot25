@@ -1,0 +1,20 @@
+[package]
+name = "openbot-stores"
+version = "0.1.0"
+edition = "2024"
+license = "PolyForm-Noncommercial-1.0.0"
+
+[lib]
+name = "openbot_stores"
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+getrandom = "0.4"
+indexmap = "2"
+openbot-provider-history-store = { path = "../openbot-provider-history-store" }
+regex = "1"
+rusqlite = { package = "openbot-host-sqlite", path = "../openbot-host-sqlite" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"

@@ -1,0 +1,187 @@
+{
+  "account-link-in-text": {
+    "value": "https://accounts.google.com/v3/signin/abc_auth_success_geminiXYZ"
+  },
+  "account-link-trailing-punct": {
+    "value": "https://accounts.google.com/signin/abc_auth_success_geminiXYZ"
+  },
+  "account-link-verification-link": {
+    "value": "https://accounts.google.com/signin/continue?flow=1"
+  },
+  "account-link-none": {
+    "value": null
+  },
+  "account-link-from-logs": {
+    "value": "https://accounts.google.com/signin/continue?x=1&y=2"
+  },
+  "mcp-load-failure-with-reason": {
+    "value": {
+      "name": "my-srv",
+      "reason": "connection refused"
+    }
+  },
+  "mcp-load-failure-no-reason": {
+    "value": {
+      "name": "my-srv",
+      "reason": "⚠ The MCP server 'my-srv' failed to initialize."
+    }
+  },
+  "mcp-load-failure-pattern2": {
+    "value": {
+      "name": "srv2",
+      "reason": "timeout after 30s"
+    }
+  },
+  "mcp-load-failure-none": {
+    "value": null
+  },
+  "answer-failure-quota-locked": {
+    "value": "Google stopped a group of models on your plan until the limit resets. Another Gemini model can have the same limit. Wait for the reset, or choose a model from a different provider.\nindividual quota reached resets in 2 hours because usage is high"
+  },
+  "answer-failure-network": {
+    "value": "Gemini lost its connection to Google. Send your message again. (connection reset by peer)"
+  },
+  "answer-failure-plain": {
+    "value": "some plain answer text"
+  },
+  "answer-failure-verification": {
+    "value": "Google must verify your account before Gemini can answer. Verify your Google account in a browser, then send your message again."
+  },
+  "answer-failure-warning-prefix": {
+    "value": "Gemini refused the request because a rate limit or the plan's quota is reached. Wait a few minutes or choose another model, then try again.\nRESOURCE_EXHAUSTED happened"
+  },
+  "fallback-cause-quota": {
+    "value": "rate_limit"
+  },
+  "fallback-cause-mcp-load": {
+    "value": null
+  },
+  "fallback-cause-404": {
+    "value": "provider_unavailable"
+  },
+  "fallback-cause-404-not-reached": {
+    "value": null
+  },
+  "quota-locked": {
+    "value": "Google stopped a group of models on your plan until the limit resets. Another Gemini model can have the same limit. Wait for the reset, or choose a model from a different provider.\nindividual quota reached and resets in 3h of usage"
+  },
+  "quota-reached": {
+    "value": "Google says a Gemini usage limit is reached. The limit can be for one model, so the usage page of your plan can show more left. Choose another Gemini model, or wait for the reset.\nplain quota detail here"
+  },
+  "quota-none": {
+    "value": null
+  },
+  "failed-session": {
+    "value": "abc-123"
+  },
+  "failed-session-none": {},
+  "retry-notice": {
+    "value": 3
+  },
+  "retry-notice-zero": {
+    "value": 0
+  },
+  "retry-notice-none": {
+    "value": null
+  },
+  "turn-failure-request-error": {
+    "value": "Gemini refused the request because a rate limit or the plan's quota is reached. Wait a few minutes or choose another model, then try again.\nRESOURCE_EXHAUSTED quota"
+  },
+  "turn-failure-non-request-error": {
+    "value": "plain detail"
+  },
+  "model-refused": {
+    "value": true
+  },
+  "model-refused-other": {
+    "value": false
+  },
+  "saved-key-rate-limited": {
+    "value": "Gemini refused the request because your saved Gemini API key reached a rate limit or its quota. The key is used instead of your Google plan. Wait a few minutes or choose another model, then try again. To use your Google plan, remove the key in Settings.\nRESOURCE_EXHAUSTED right now"
+  },
+  "saved-key-zero-limit": {
+    "value": "Your saved Gemini API key has no quota for this model. The key is used instead of your Google plan. Choose another model, or remove the key in Settings to use your Google plan.\nrate limit: 0 requests allowed"
+  },
+  "saved-key-plain-error": {
+    "value": null
+  },
+  "saved-key-no-error": {
+    "value": "Gemini refused the request because your saved Gemini API key reached a rate limit or its quota. The key is used instead of your Google plan. Wait a few minutes or choose another model, then try again. To use your Google plan, remove the key in Settings.\nRESOURCE_EXHAUSTED right now"
+  },
+  "gemini-home-from-env": {
+    "value": "/custom/gemini"
+  },
+  "gemini-home-blank-env": {
+    "value": "<home>/.gemini"
+  },
+  "gemini-home-missing-env": {
+    "value": "<home>/.gemini"
+  },
+  "session-not-found-read": {
+    "value": true
+  },
+  "session-not-found-message": {
+    "value": true
+  },
+  "session-not-found-details": {
+    "value": true
+  },
+  "session-not-found-uri": {
+    "value": true
+  },
+  "failure-cause-refusal": {
+    "value": "usage_limit"
+  },
+  "failure-cause-other": {
+    "value": null
+  },
+  "session-files-valid": {
+    "value": [
+      "<fixture>/home/appdata/conversations/123e4567-e89b-42d3-a456-426614174000.db",
+      "<fixture>/home/appdata/conversations/123e4567-e89b-42d3-a456-426614174000.db-shm",
+      "<fixture>/home/appdata/conversations/123e4567-e89b-42d3-a456-426614174000.db-wal",
+      "<fixture>/home/appdata/conversations/123e4567-e89b-42d3-a456-426614174000.meta",
+      "<fixture>/home/appdata/brain/123e4567-e89b-42d3-a456-426614174000",
+      "<fixture>/home/appdata/annotations/123e4567-e89b-42d3-a456-426614174000.pbtxt"
+    ]
+  },
+  "session-files-invalid-id": {
+    "value": []
+  },
+  "session-files-no-flags": {
+    "value": []
+  },
+  "own-names-missing": {
+    "value": []
+  },
+  "refused-tools-named": {
+    "value": [
+      "mcp_files_read"
+    ]
+  },
+  "refused-tools-google-missing-field": {
+    "value": [
+      "mcp_server1_arraytool"
+    ]
+  },
+  "refused-tools-google-empty": {
+    "value": [
+      "mcp_server1_emptytool"
+    ]
+  },
+  "refused-tools-none": {
+    "value": []
+  },
+  "logged-failure": {
+    "value": "agent executor error: first failure"
+  },
+  "logged-failure-not-terminated": {
+    "value": null
+  },
+  "silent-failure": {
+    "value": "Error 500, Message: second failure, Status: INTERNAL"
+  },
+  "silent-failure-unknown-session": {
+    "value": null
+  }
+}

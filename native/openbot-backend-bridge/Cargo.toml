@@ -1,0 +1,31 @@
+[package]
+name = "openbot-backend-bridge"
+version = "0.1.0"
+edition = "2024"
+license = "PolyForm-Noncommercial-1.0.0"
+
+[lib]
+name = "openbot_backend_bridge"
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+indexmap = "2"
+openbot-acp-logic = { path = "../openbot-acp-logic" }
+openbot-delivery-prompts = { path = "../openbot-delivery-prompts" }
+openbot-delta-buffer = { path = "../openbot-delta-buffer" }
+openbot-instruction-updates = { path = "../openbot-instruction-updates" }
+openbot-plan-continuation = { path = "../openbot-plan-continuation" }
+openbot-plan-updates = { path = "../openbot-plan-updates" }
+openbot-protocol = { path = "../openbot-protocol" }
+openbot-provider-diagnostics = { path = "../openbot-provider-diagnostics" }
+openbot-provider-labels = { path = "../openbot-provider-labels" }
+openbot-refused-kind = { path = "../openbot-refused-kind" }
+openbot-thread-items = { path = "../openbot-thread-items" }
+openbot-tool-activity-kind = { path = "../openbot-tool-activity-kind" }
+openbot-tool-failure-mode = { path = "../openbot-tool-failure-mode" }
+openbot-tool-progress-kind = { path = "../openbot-tool-progress-kind" }
+openbot-turn-context = { path = "../openbot-turn-context" }
+openbot-usage-limit-gate = { path = "../openbot-usage-limit-gate" }
+regex = "1"
+serde_json = { version = "1", features = ["preserve_order"] }

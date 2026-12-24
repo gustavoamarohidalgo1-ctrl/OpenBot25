@@ -1,0 +1,15 @@
+[package]
+name = "openbot-acp-logic"
+version = "0.1.0"
+edition = "2024"
+license = "PolyForm-Noncommercial-1.0.0"
+
+[lib]
+name = "openbot_acp_logic"
+crate-type = ["rlib"]
+path = "src/lib.rs"
+
+[dependencies]
+indexmap = "2"
+regex = "1"
+serde_json = { version = "1", features = ["preserve_order"] }

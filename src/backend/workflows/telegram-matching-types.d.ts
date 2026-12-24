@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type {MessagingTelegramSend } from "../messaging/messaging-threads";import type { NativeRecord } from "../native-protocol-types";export type TelegramTriggerMessage = NativeRecord <"TelegramTriggerMessage">;export type TelegramOutputPlan = |{connectionId : string ;chatId : string ;send : MessagingTelegramSend } |{error : string } ;

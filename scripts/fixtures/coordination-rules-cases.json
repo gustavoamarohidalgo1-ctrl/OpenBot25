@@ -1,0 +1,7470 @@
+[
+ {
+  "op": "taskCommand",
+  "branch": "stop:transition",
+  "input": {
+   "type": "stop",
+   "taskId": "t1",
+   "recipientAgentId": null,
+   "tasks": [
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": null,
+   "action": "transition"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "stop:transition",
+  "input": {
+   "type": "stop",
+   "taskId": "t1",
+   "recipientAgentId": null,
+   "tasks": [
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": null,
+   "action": "transition"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "Channel task not found.",
+  "input": {
+   "type": "stop",
+   "taskId": "t1",
+   "recipientAgentId": null,
+   "tasks": []
+  },
+  "expected": {
+   "refusal": "notFound"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "stop:transition",
+  "input": {
+   "type": "stop",
+   "taskId": "t1",
+   "recipientAgentId": null,
+   "tasks": [
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": null,
+   "action": "transition"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "stop:transition",
+  "input": {
+   "type": "stop",
+   "taskId": "t1",
+   "recipientAgentId": null,
+   "tasks": [
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": null,
+   "action": "transition"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "Channel task not found.",
+  "input": {
+   "type": "stop",
+   "taskId": "t1",
+   "recipientAgentId": null,
+   "tasks": []
+  },
+  "expected": {
+   "refusal": "notFound"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "stop:transition",
+  "input": {
+   "type": "stop",
+   "taskId": "t1",
+   "recipientAgentId": "",
+   "tasks": [
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": null,
+   "action": "transition"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "stop:transition",
+  "input": {
+   "type": "stop",
+   "taskId": "t1",
+   "recipientAgentId": "",
+   "tasks": [
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": null,
+   "action": "transition"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "Channel task not found.",
+  "input": {
+   "type": "stop",
+   "taskId": "t1",
+   "recipientAgentId": "",
+   "tasks": []
+  },
+  "expected": {
+   "refusal": "notFound"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "Channel task not found.",
+  "input": {
+   "type": "stop",
+   "taskId": "t1",
+   "recipientAgentId": "",
+   "tasks": []
+  },
+  "expected": {
+   "refusal": "notFound"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "Channel task not found.",
+  "input": {
+   "type": "stop",
+   "taskId": "t1",
+   "recipientAgentId": "agent",
+   "tasks": []
+  },
+  "expected": {
+   "refusal": "notFound"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "Channel task not found.",
+  "input": {
+   "type": "stop",
+   "taskId": "t1",
+   "recipientAgentId": "agent",
+   "tasks": []
+  },
+  "expected": {
+   "refusal": "notFound"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "This task is already complete.",
+  "input": {
+   "type": "stop",
+   "taskId": "t2",
+   "recipientAgentId": null,
+   "tasks": [
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": "complete"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "This task is already complete.",
+  "input": {
+   "type": "stop",
+   "taskId": "t2",
+   "recipientAgentId": null,
+   "tasks": [
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": "complete"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "This task is already complete.",
+  "input": {
+   "type": "stop",
+   "taskId": "t2",
+   "recipientAgentId": null,
+   "tasks": [
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": "complete"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "This task is already complete.",
+  "input": {
+   "type": "stop",
+   "taskId": "t2",
+   "recipientAgentId": null,
+   "tasks": [
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": "complete"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "This task is already complete.",
+  "input": {
+   "type": "stop",
+   "taskId": "t2",
+   "recipientAgentId": "",
+   "tasks": [
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": "complete"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "This task is already complete.",
+  "input": {
+   "type": "stop",
+   "taskId": "t2",
+   "recipientAgentId": "",
+   "tasks": [
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": "complete"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "resume:transition",
+  "input": {
+   "type": "resume",
+   "taskId": "t1",
+   "recipientAgentId": null,
+   "tasks": [
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": null,
+   "action": "transition"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "resume:transition",
+  "input": {
+   "type": "resume",
+   "taskId": "t1",
+   "recipientAgentId": null,
+   "tasks": [
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": null,
+   "action": "transition"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "resume:transition",
+  "input": {
+   "type": "resume",
+   "taskId": "t1",
+   "recipientAgentId": null,
+   "tasks": [
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": null,
+   "action": "transition"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "resume:transition",
+  "input": {
+   "type": "resume",
+   "taskId": "t1",
+   "recipientAgentId": null,
+   "tasks": [
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": null,
+   "action": "transition"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "resume:transition",
+  "input": {
+   "type": "resume",
+   "taskId": "t1",
+   "recipientAgentId": "",
+   "tasks": [
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": null,
+   "action": "transition"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "resume:transition",
+  "input": {
+   "type": "resume",
+   "taskId": "t1",
+   "recipientAgentId": "",
+   "tasks": [
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": null,
+   "action": "transition"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "Select an agent.",
+  "input": {
+   "type": "reassign",
+   "taskId": "t1",
+   "recipientAgentId": null,
+   "tasks": [
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": "selectAgent"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "Select an agent.",
+  "input": {
+   "type": "reassign",
+   "taskId": "t1",
+   "recipientAgentId": null,
+   "tasks": [
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": "selectAgent"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "Select an agent.",
+  "input": {
+   "type": "reassign",
+   "taskId": "t1",
+   "recipientAgentId": null,
+   "tasks": [
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": "selectAgent"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "Select an agent.",
+  "input": {
+   "type": "reassign",
+   "taskId": "t1",
+   "recipientAgentId": null,
+   "tasks": [
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": "selectAgent"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "Select an agent.",
+  "input": {
+   "type": "reassign",
+   "taskId": "t1",
+   "recipientAgentId": "",
+   "tasks": [
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": "selectAgent"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "Select an agent.",
+  "input": {
+   "type": "reassign",
+   "taskId": "t1",
+   "recipientAgentId": "",
+   "tasks": [
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": "selectAgent"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "reassign:transition",
+  "input": {
+   "type": "reassign",
+   "taskId": "t1",
+   "recipientAgentId": "agent",
+   "tasks": [
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": null,
+   "action": "reassign"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "reassign:transition",
+  "input": {
+   "type": "reassign",
+   "taskId": "t1",
+   "recipientAgentId": "agent",
+   "tasks": [
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": null,
+   "action": "reassign"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "reassign:transition",
+  "input": {
+   "type": "reassign",
+   "taskId": "t1",
+   "recipientAgentId": "é",
+   "tasks": [
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": null,
+   "action": "reassign"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "reassign:transition",
+  "input": {
+   "type": "reassign",
+   "taskId": "t1",
+   "recipientAgentId": "é",
+   "tasks": [
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": null,
+   "action": "reassign"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "reassign:transition",
+  "input": {
+   "type": "reassign",
+   "taskId": "t3",
+   "recipientAgentId": "agent",
+   "tasks": [
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": null,
+   "action": "reassign"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "reassign:transition",
+  "input": {
+   "type": "reassign",
+   "taskId": "t3",
+   "recipientAgentId": "agent",
+   "tasks": [
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": null,
+   "action": "reassign"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "cancel:family",
+  "input": {
+   "type": "cancel",
+   "taskId": "t1",
+   "recipientAgentId": null,
+   "tasks": [
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": null,
+   "action": "cancel",
+   "family": [
+    0,
+    2
+   ]
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "cancel:family",
+  "input": {
+   "type": "cancel",
+   "taskId": "t1",
+   "recipientAgentId": null,
+   "tasks": [
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": null,
+   "action": "cancel",
+   "family": [
+    2,
+    4
+   ]
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "cancel:family",
+  "input": {
+   "type": "cancel",
+   "taskId": "t1",
+   "recipientAgentId": null,
+   "tasks": [
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": null,
+   "action": "cancel",
+   "family": [
+    0,
+    2
+   ]
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "cancel:family",
+  "input": {
+   "type": "cancel",
+   "taskId": "t1",
+   "recipientAgentId": null,
+   "tasks": [
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": null,
+   "action": "cancel",
+   "family": [
+    2,
+    4
+   ]
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "cancel:family",
+  "input": {
+   "type": "cancel",
+   "taskId": "t1",
+   "recipientAgentId": "",
+   "tasks": [
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": null,
+   "action": "cancel",
+   "family": [
+    0,
+    2
+   ]
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "cancel:family",
+  "input": {
+   "type": "cancel",
+   "taskId": "t1",
+   "recipientAgentId": "",
+   "tasks": [
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": null,
+   "action": "cancel",
+   "family": [
+    2,
+    4
+   ]
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "Only a stopped or failed task can be cancelled.",
+  "input": {
+   "type": "cancel",
+   "taskId": "t3",
+   "recipientAgentId": null,
+   "tasks": [
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": "notStopped"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "Only a stopped or failed task can be cancelled.",
+  "input": {
+   "type": "cancel",
+   "taskId": "t3",
+   "recipientAgentId": null,
+   "tasks": [
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": "notStopped"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "Only a stopped or failed task can be cancelled.",
+  "input": {
+   "type": "cancel",
+   "taskId": "t3",
+   "recipientAgentId": null,
+   "tasks": [
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": "notStopped"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "Only a stopped or failed task can be cancelled.",
+  "input": {
+   "type": "cancel",
+   "taskId": "t3",
+   "recipientAgentId": null,
+   "tasks": [
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": "notStopped"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "Only a stopped or failed task can be cancelled.",
+  "input": {
+   "type": "cancel",
+   "taskId": "t3",
+   "recipientAgentId": "",
+   "tasks": [
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": "notStopped"
+  }
+ },
+ {
+  "op": "taskCommand",
+  "branch": "Only a stopped or failed task can be cancelled.",
+  "input": {
+   "type": "cancel",
+   "taskId": "t3",
+   "recipientAgentId": "",
+   "tasks": [
+    {
+     "id": "t5",
+     "parentTaskId": null,
+     "rootTaskId": "t5",
+     "state": "queued"
+    },
+    {
+     "id": "t4",
+     "parentTaskId": "t3",
+     "rootTaskId": "t1",
+     "state": "cancelled"
+    },
+    {
+     "id": "t3",
+     "parentTaskId": "t2",
+     "rootTaskId": "t1",
+     "state": "running"
+    },
+    {
+     "id": "t2",
+     "parentTaskId": "t1",
+     "rootTaskId": "t1",
+     "state": "completed"
+    },
+    {
+     "id": "t1",
+     "parentTaskId": null,
+     "rootTaskId": "t1",
+     "state": "failed"
+    }
+   ]
+  },
+  "expected": {
+   "refusal": "notStopped"
+  }
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "settles",
+  "input": {
+   "taskIds": [
+    "t1"
+   ],
+   "assignments": [
+    {
+     "deliveryId": null,
+     "turnId": null,
+     "state": "starting",
+     "taskId": "t1"
+    },
+    {
+     "deliveryId": "again",
+     "turnId": null,
+     "state": "starting",
+     "taskId": "t1"
+    }
+   ]
+  },
+  "expected": [
+   "again"
+  ]
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "settles",
+  "input": {
+   "taskIds": [
+    "t1"
+   ],
+   "assignments": [
+    {
+     "deliveryId": null,
+     "turnId": null,
+     "state": "starting",
+     "taskId": "other"
+    },
+    {
+     "deliveryId": "again",
+     "turnId": null,
+     "state": "starting",
+     "taskId": "t1"
+    }
+   ]
+  },
+  "expected": [
+   "again"
+  ]
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "settles",
+  "input": {
+   "taskIds": [
+    "t1"
+   ],
+   "assignments": [
+    {
+     "deliveryId": null,
+     "turnId": null,
+     "state": "running",
+     "taskId": "t1"
+    },
+    {
+     "deliveryId": "again",
+     "turnId": null,
+     "state": "starting",
+     "taskId": "t1"
+    }
+   ]
+  },
+  "expected": [
+   "again"
+  ]
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "settles",
+  "input": {
+   "taskIds": [
+    "t1"
+   ],
+   "assignments": [
+    {
+     "deliveryId": null,
+     "turnId": null,
+     "state": "running",
+     "taskId": "other"
+    },
+    {
+     "deliveryId": "again",
+     "turnId": null,
+     "state": "starting",
+     "taskId": "t1"
+    }
+   ]
+  },
+  "expected": [
+   "again"
+  ]
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "settles",
+  "input": {
+   "taskIds": [
+    "t1"
+   ],
+   "assignments": [
+    {
+     "deliveryId": null,
+     "turnId": null,
+     "state": "queued",
+     "taskId": "t1"
+    },
+    {
+     "deliveryId": "again",
+     "turnId": null,
+     "state": "starting",
+     "taskId": "t1"
+    }
+   ]
+  },
+  "expected": [
+   "again"
+  ]
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "settles",
+  "input": {
+   "taskIds": [
+    "t1"
+   ],
+   "assignments": [
+    {
+     "deliveryId": null,
+     "turnId": null,
+     "state": "queued",
+     "taskId": "other"
+    },
+    {
+     "deliveryId": "again",
+     "turnId": null,
+     "state": "starting",
+     "taskId": "t1"
+    }
+   ]
+  },
+  "expected": [
+   "again"
+  ]
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "settles",
+  "input": {
+   "taskIds": [
+    "t1"
+   ],
+   "assignments": [
+    {
+     "deliveryId": null,
+     "turnId": null,
+     "state": "completed",
+     "taskId": "t1"
+    },
+    {
+     "deliveryId": "again",
+     "turnId": null,
+     "state": "starting",
+     "taskId": "t1"
+    }
+   ]
+  },
+  "expected": [
+   "again"
+  ]
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "settles",
+  "input": {
+   "taskIds": [
+    "t1"
+   ],
+   "assignments": [
+    {
+     "deliveryId": null,
+     "turnId": null,
+     "state": "completed",
+     "taskId": "other"
+    },
+    {
+     "deliveryId": "again",
+     "turnId": null,
+     "state": "starting",
+     "taskId": "t1"
+    }
+   ]
+  },
+  "expected": [
+   "again"
+  ]
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "settles",
+  "input": {
+   "taskIds": [
+    "t1"
+   ],
+   "assignments": [
+    {
+     "deliveryId": null,
+     "turnId": null,
+     "state": "failed",
+     "taskId": "t1"
+    },
+    {
+     "deliveryId": "again",
+     "turnId": null,
+     "state": "starting",
+     "taskId": "t1"
+    }
+   ]
+  },
+  "expected": [
+   "again"
+  ]
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "settles",
+  "input": {
+   "taskIds": [
+    "t1"
+   ],
+   "assignments": [
+    {
+     "deliveryId": null,
+     "turnId": null,
+     "state": "failed",
+     "taskId": "other"
+    },
+    {
+     "deliveryId": "again",
+     "turnId": null,
+     "state": "starting",
+     "taskId": "t1"
+    }
+   ]
+  },
+  "expected": [
+   "again"
+  ]
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "settles",
+  "input": {
+   "taskIds": [
+    "t1"
+   ],
+   "assignments": [
+    {
+     "deliveryId": null,
+     "turnId": null,
+     "state": "interrupted",
+     "taskId": "t1"
+    },
+    {
+     "deliveryId": "again",
+     "turnId": null,
+     "state": "starting",
+     "taskId": "t1"
+    }
+   ]
+  },
+  "expected": [
+   "again"
+  ]
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "settles",
+  "input": {
+   "taskIds": [
+    "t1"
+   ],
+   "assignments": [
+    {
+     "deliveryId": null,
+     "turnId": null,
+     "state": "interrupted",
+     "taskId": "other"
+    },
+    {
+     "deliveryId": "again",
+     "turnId": null,
+     "state": "starting",
+     "taskId": "t1"
+    }
+   ]
+  },
+  "expected": [
+   "again"
+  ]
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "settles",
+  "input": {
+   "taskIds": [
+    "t1"
+   ],
+   "assignments": [
+    {
+     "deliveryId": null,
+     "turnId": null,
+     "state": "superseded",
+     "taskId": "t1"
+    },
+    {
+     "deliveryId": "again",
+     "turnId": null,
+     "state": "starting",
+     "taskId": "t1"
+    }
+   ]
+  },
+  "expected": [
+   "again"
+  ]
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "settles",
+  "input": {
+   "taskIds": [
+    "t1"
+   ],
+   "assignments": [
+    {
+     "deliveryId": null,
+     "turnId": null,
+     "state": "superseded",
+     "taskId": "other"
+    },
+    {
+     "deliveryId": "again",
+     "turnId": null,
+     "state": "starting",
+     "taskId": "t1"
+    }
+   ]
+  },
+  "expected": [
+   "again"
+  ]
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "settles",
+  "input": {
+   "taskIds": [
+    "t1"
+   ],
+   "assignments": [
+    {
+     "deliveryId": null,
+     "turnId": "",
+     "state": "starting",
+     "taskId": "t1"
+    },
+    {
+     "deliveryId": "again",
+     "turnId": null,
+     "state": "starting",
+     "taskId": "t1"
+    }
+   ]
+  },
+  "expected": [
+   "again"
+  ]
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "settles",
+  "input": {
+   "taskIds": [
+    "t1"
+   ],
+   "assignments": [
+    {
+     "deliveryId": null,
+     "turnId": "",
+     "state": "starting",
+     "taskId": "other"
+    },
+    {
+     "deliveryId": "again",
+     "turnId": null,
+     "state": "starting",
+     "taskId": "t1"
+    }
+   ]
+  },
+  "expected": [
+   "again"
+  ]
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "settles",
+  "input": {
+   "taskIds": [
+    "t1"
+   ],
+   "assignments": [
+    {
+     "deliveryId": null,
+     "turnId": "",
+     "state": "running",
+     "taskId": "t1"
+    },
+    {
+     "deliveryId": "again",
+     "turnId": null,
+     "state": "starting",
+     "taskId": "t1"
+    }
+   ]
+  },
+  "expected": [
+   "again"
+  ]
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "settles",
+  "input": {
+   "taskIds": [
+    "t1"
+   ],
+   "assignments": [
+    {
+     "deliveryId": null,
+     "turnId": "",
+     "state": "running",
+     "taskId": "other"
+    },
+    {
+     "deliveryId": "again",
+     "turnId": null,
+     "state": "starting",
+     "taskId": "t1"
+    }
+   ]
+  },
+  "expected": [
+   "again"
+  ]
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "settles",
+  "input": {
+   "taskIds": [
+    "t1"
+   ],
+   "assignments": [
+    {
+     "deliveryId": null,
+     "turnId": "",
+     "state": "queued",
+     "taskId": "t1"
+    },
+    {
+     "deliveryId": "again",
+     "turnId": null,
+     "state": "starting",
+     "taskId": "t1"
+    }
+   ]
+  },
+  "expected": [
+   "again"
+  ]
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "settles",
+  "input": {
+   "taskIds": [
+    "t1"
+   ],
+   "assignments": [
+    {
+     "deliveryId": null,
+     "turnId": "",
+     "state": "queued",
+     "taskId": "other"
+    },
+    {
+     "deliveryId": "again",
+     "turnId": null,
+     "state": "starting",
+     "taskId": "t1"
+    }
+   ]
+  },
+  "expected": [
+   "again"
+  ]
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "nothing",
+  "input": {
+   "taskIds": [
+    "t2",
+    "t2",
+    "constructor",
+    "t5"
+   ],
+   "assignments": [
+    {
+     "deliveryId": null,
+     "turnId": "",
+     "state": "superseded",
+     "taskId": "日本"
+    },
+    {
+     "deliveryId": "😀",
+     "turnId": "t1",
+     "state": "interrupted",
+     "taskId": "日本"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "nothing",
+  "input": {
+   "taskIds": [
+    "constructor",
+    "😀",
+    "t5",
+    "t4",
+    "t3"
+   ],
+   "assignments": [
+    {
+     "deliveryId": "",
+     "turnId": "😀",
+     "state": "running",
+     "taskId": "constructor"
+    },
+    {
+     "deliveryId": "é",
+     "turnId": "constructor",
+     "state": "starting",
+     "taskId": "é"
+    },
+    {
+     "deliveryId": "é",
+     "turnId": "constructor",
+     "state": "running",
+     "taskId": "日本"
+    },
+    {
+     "deliveryId": "d2",
+     "turnId": "__proto__",
+     "state": "superseded",
+     "taskId": ""
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "nothing",
+  "input": {
+   "taskIds": [
+    "constructor"
+   ],
+   "assignments": [
+    {
+     "deliveryId": "",
+     "turnId": "t3",
+     "state": "failed",
+     "taskId": "constructor"
+    },
+    {
+     "deliveryId": null,
+     "turnId": "t1",
+     "state": "interrupted",
+     "taskId": "😀"
+    },
+    {
+     "deliveryId": null,
+     "turnId": "t2",
+     "state": "interrupted",
+     "taskId": "t1"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "nothing",
+  "input": {
+   "taskIds": [
+    "t2",
+    "t4",
+    "t3"
+   ],
+   "assignments": [
+    {
+     "deliveryId": "😀",
+     "turnId": "t5",
+     "state": "starting",
+     "taskId": "😀"
+    },
+    {
+     "deliveryId": "😀",
+     "turnId": "t1",
+     "state": "interrupted",
+     "taskId": ""
+    },
+    {
+     "deliveryId": null,
+     "turnId": "t1",
+     "state": "running",
+     "taskId": "t4"
+    },
+    {
+     "deliveryId": null,
+     "turnId": "t3",
+     "state": "interrupted",
+     "taskId": "日本"
+    },
+    {
+     "deliveryId": "d2",
+     "turnId": "日本",
+     "state": "running",
+     "taskId": "😀"
+    },
+    {
+     "deliveryId": "",
+     "turnId": "__proto__",
+     "state": "completed",
+     "taskId": "é"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "nothing",
+  "input": {
+   "taskIds": [
+    "t2"
+   ],
+   "assignments": [
+    {
+     "deliveryId": "😀",
+     "turnId": "",
+     "state": "failed",
+     "taskId": "t4"
+    },
+    {
+     "deliveryId": "😀",
+     "turnId": "t4",
+     "state": "starting",
+     "taskId": "😀"
+    },
+    {
+     "deliveryId": "d2",
+     "turnId": "😀",
+     "state": "starting",
+     "taskId": "t5"
+    },
+    {
+     "deliveryId": "é",
+     "turnId": "",
+     "state": "completed",
+     "taskId": "constructor"
+    },
+    {
+     "deliveryId": null,
+     "turnId": "日本",
+     "state": "failed",
+     "taskId": "😀"
+    },
+    {
+     "deliveryId": null,
+     "turnId": "constructor",
+     "state": "starting",
+     "taskId": "t3"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "nothing",
+  "input": {
+   "taskIds": [
+    "__proto__",
+    "t3",
+    "__proto__",
+    "😀"
+   ],
+   "assignments": [
+    {
+     "deliveryId": "é",
+     "turnId": "t3",
+     "state": "starting",
+     "taskId": "日本"
+    },
+    {
+     "deliveryId": "d1",
+     "turnId": "t2",
+     "state": "interrupted",
+     "taskId": "é"
+    },
+    {
+     "deliveryId": "",
+     "turnId": "日本",
+     "state": "interrupted",
+     "taskId": "t4"
+    },
+    {
+     "deliveryId": "é",
+     "turnId": "",
+     "state": "queued",
+     "taskId": ""
+    },
+    {
+     "deliveryId": "",
+     "turnId": "t1",
+     "state": "completed",
+     "taskId": "日本"
+    },
+    {
+     "deliveryId": "😀",
+     "turnId": "t2",
+     "state": "running",
+     "taskId": "t5"
+    },
+    {
+     "deliveryId": "",
+     "turnId": "constructor",
+     "state": "superseded",
+     "taskId": "t3"
+    },
+    {
+     "deliveryId": "é",
+     "turnId": "😀",
+     "state": "running",
+     "taskId": "constructor"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "nothing",
+  "input": {
+   "taskIds": [],
+   "assignments": [
+    {
+     "deliveryId": "é",
+     "turnId": "é",
+     "state": "starting",
+     "taskId": "é"
+    },
+    {
+     "deliveryId": "d2",
+     "turnId": "__proto__",
+     "state": "queued",
+     "taskId": "t3"
+    },
+    {
+     "deliveryId": "d1",
+     "turnId": "t5",
+     "state": "starting",
+     "taskId": "é"
+    },
+    {
+     "deliveryId": "é",
+     "turnId": "t2",
+     "state": "queued",
+     "taskId": "t2"
+    },
+    {
+     "deliveryId": "d1",
+     "turnId": "",
+     "state": "interrupted",
+     "taskId": "日本"
+    },
+    {
+     "deliveryId": "😀",
+     "turnId": "t5",
+     "state": "interrupted",
+     "taskId": "t1"
+    },
+    {
+     "deliveryId": "😀",
+     "turnId": "t4",
+     "state": "failed",
+     "taskId": "é"
+    },
+    {
+     "deliveryId": "é",
+     "turnId": "t3",
+     "state": "superseded",
+     "taskId": "t1"
+    },
+    {
+     "deliveryId": "d2",
+     "turnId": "t5",
+     "state": "queued",
+     "taskId": "__proto__"
+    },
+    {
+     "deliveryId": null,
+     "turnId": "",
+     "state": "completed",
+     "taskId": "t4"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "nothing",
+  "input": {
+   "taskIds": [
+    "t4"
+   ],
+   "assignments": [
+    {
+     "deliveryId": "é",
+     "turnId": "__proto__",
+     "state": "failed",
+     "taskId": "é"
+    },
+    {
+     "deliveryId": "é",
+     "turnId": "日本",
+     "state": "superseded",
+     "taskId": "t1"
+    },
+    {
+     "deliveryId": "",
+     "turnId": "é",
+     "state": "failed",
+     "taskId": "t2"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "nothing",
+  "input": {
+   "taskIds": [
+    "😀",
+    "日本",
+    "t2",
+    "t3",
+    ""
+   ],
+   "assignments": [
+    {
+     "deliveryId": "é",
+     "turnId": "",
+     "state": "superseded",
+     "taskId": "日本"
+    },
+    {
+     "deliveryId": "d2",
+     "turnId": null,
+     "state": "starting",
+     "taskId": "é"
+    },
+    {
+     "deliveryId": "😀",
+     "turnId": "t3",
+     "state": "failed",
+     "taskId": "日本"
+    },
+    {
+     "deliveryId": "d1",
+     "turnId": "constructor",
+     "state": "queued",
+     "taskId": "__proto__"
+    },
+    {
+     "deliveryId": "😀",
+     "turnId": "__proto__",
+     "state": "superseded",
+     "taskId": "t2"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "nothing",
+  "input": {
+   "taskIds": [
+    "😀",
+    "__proto__",
+    "é",
+    "t2"
+   ],
+   "assignments": [
+    {
+     "deliveryId": "d2",
+     "turnId": "",
+     "state": "superseded",
+     "taskId": "é"
+    },
+    {
+     "deliveryId": "d1",
+     "turnId": "t3",
+     "state": "interrupted",
+     "taskId": "😀"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "nothing",
+  "input": {
+   "taskIds": [
+    "é",
+    "日本",
+    "t5",
+    "constructor",
+    "😀"
+   ],
+   "assignments": [
+    {
+     "deliveryId": "😀",
+     "turnId": "",
+     "state": "superseded",
+     "taskId": "__proto__"
+    },
+    {
+     "deliveryId": "😀",
+     "turnId": "__proto__",
+     "state": "starting",
+     "taskId": "é"
+    },
+    {
+     "deliveryId": "",
+     "turnId": "t4",
+     "state": "interrupted",
+     "taskId": "t2"
+    },
+    {
+     "deliveryId": null,
+     "turnId": "t1",
+     "state": "queued",
+     "taskId": "t2"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "nothing",
+  "input": {
+   "taskIds": [
+    "__proto__",
+    "t5",
+    "constructor"
+   ],
+   "assignments": [
+    {
+     "deliveryId": "d2",
+     "turnId": "__proto__",
+     "state": "failed",
+     "taskId": "é"
+    },
+    {
+     "deliveryId": "😀",
+     "turnId": "__proto__",
+     "state": "interrupted",
+     "taskId": ""
+    },
+    {
+     "deliveryId": "é",
+     "turnId": "__proto__",
+     "state": "superseded",
+     "taskId": "t3"
+    },
+    {
+     "deliveryId": "😀",
+     "turnId": "t5",
+     "state": "superseded",
+     "taskId": "t3"
+    },
+    {
+     "deliveryId": "",
+     "turnId": "__proto__",
+     "state": "starting",
+     "taskId": "t1"
+    },
+    {
+     "deliveryId": "é",
+     "turnId": null,
+     "state": "interrupted",
+     "taskId": "constructor"
+    },
+    {
+     "deliveryId": "😀",
+     "turnId": "constructor",
+     "state": "running",
+     "taskId": "t1"
+    },
+    {
+     "deliveryId": "é",
+     "turnId": "t2",
+     "state": "failed",
+     "taskId": "constructor"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "nothing",
+  "input": {
+   "taskIds": [
+    "日本",
+    "é",
+    "t5"
+   ],
+   "assignments": [
+    {
+     "deliveryId": "",
+     "turnId": "constructor",
+     "state": "running",
+     "taskId": "t2"
+    },
+    {
+     "deliveryId": "é",
+     "turnId": "t3",
+     "state": "superseded",
+     "taskId": "é"
+    },
+    {
+     "deliveryId": "",
+     "turnId": "é",
+     "state": "running",
+     "taskId": "t4"
+    },
+    {
+     "deliveryId": "d2",
+     "turnId": "日本",
+     "state": "superseded",
+     "taskId": "__proto__"
+    },
+    {
+     "deliveryId": "",
+     "turnId": "__proto__",
+     "state": "starting",
+     "taskId": "é"
+    },
+    {
+     "deliveryId": "d1",
+     "turnId": "t4",
+     "state": "running",
+     "taskId": "😀"
+    },
+    {
+     "deliveryId": null,
+     "turnId": "t3",
+     "state": "failed",
+     "taskId": "t1"
+    },
+    {
+     "deliveryId": "é",
+     "turnId": "é",
+     "state": "superseded",
+     "taskId": "t5"
+    },
+    {
+     "deliveryId": "😀",
+     "turnId": "t2",
+     "state": "completed",
+     "taskId": "__proto__"
+    },
+    {
+     "deliveryId": "",
+     "turnId": "constructor",
+     "state": "interrupted",
+     "taskId": "日本"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "nothing",
+  "input": {
+   "taskIds": [
+    "t4",
+    ""
+   ],
+   "assignments": [
+    {
+     "deliveryId": "é",
+     "turnId": "t4",
+     "state": "queued",
+     "taskId": "constructor"
+    },
+    {
+     "deliveryId": null,
+     "turnId": "",
+     "state": "interrupted",
+     "taskId": "日本"
+    },
+    {
+     "deliveryId": "",
+     "turnId": "",
+     "state": "completed",
+     "taskId": "t1"
+    },
+    {
+     "deliveryId": "😀",
+     "turnId": "__proto__",
+     "state": "starting",
+     "taskId": "__proto__"
+    },
+    {
+     "deliveryId": "😀",
+     "turnId": "",
+     "state": "interrupted",
+     "taskId": "constructor"
+    },
+    {
+     "deliveryId": "d1",
+     "turnId": "😀",
+     "state": "starting",
+     "taskId": "t1"
+    },
+    {
+     "deliveryId": "😀",
+     "turnId": "t5",
+     "state": "interrupted",
+     "taskId": "t2"
+    },
+    {
+     "deliveryId": "😀",
+     "turnId": "t3",
+     "state": "starting",
+     "taskId": "t3"
+    },
+    {
+     "deliveryId": "",
+     "turnId": "",
+     "state": "starting",
+     "taskId": "t3"
+    },
+    {
+     "deliveryId": null,
+     "turnId": "",
+     "state": "running",
+     "taskId": ""
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "nothing",
+  "input": {
+   "taskIds": [
+    "__proto__"
+   ],
+   "assignments": [
+    {
+     "deliveryId": "😀",
+     "turnId": "t4",
+     "state": "interrupted",
+     "taskId": "t4"
+    },
+    {
+     "deliveryId": "",
+     "turnId": "t3",
+     "state": "queued",
+     "taskId": "😀"
+    },
+    {
+     "deliveryId": "d1",
+     "turnId": "",
+     "state": "interrupted",
+     "taskId": "constructor"
+    },
+    {
+     "deliveryId": null,
+     "turnId": "é",
+     "state": "interrupted",
+     "taskId": "t2"
+    },
+    {
+     "deliveryId": "",
+     "turnId": null,
+     "state": "interrupted",
+     "taskId": ""
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "nothing",
+  "input": {
+   "taskIds": [],
+   "assignments": [
+    {
+     "deliveryId": null,
+     "turnId": "",
+     "state": "superseded",
+     "taskId": ""
+    },
+    {
+     "deliveryId": null,
+     "turnId": "日本",
+     "state": "completed",
+     "taskId": "constructor"
+    },
+    {
+     "deliveryId": "d1",
+     "turnId": "constructor",
+     "state": "interrupted",
+     "taskId": ""
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "nothing",
+  "input": {
+   "taskIds": [
+    "constructor",
+    "constructor",
+    "😀",
+    "t5"
+   ],
+   "assignments": [
+    {
+     "deliveryId": "d2",
+     "turnId": "constructor",
+     "state": "running",
+     "taskId": ""
+    },
+    {
+     "deliveryId": null,
+     "turnId": "日本",
+     "state": "running",
+     "taskId": "t4"
+    },
+    {
+     "deliveryId": "d2",
+     "turnId": "t3",
+     "state": "running",
+     "taskId": "é"
+    },
+    {
+     "deliveryId": "é",
+     "turnId": "😀",
+     "state": "interrupted",
+     "taskId": "constructor"
+    },
+    {
+     "deliveryId": "😀",
+     "turnId": "😀",
+     "state": "superseded",
+     "taskId": "__proto__"
+    },
+    {
+     "deliveryId": "",
+     "turnId": "é",
+     "state": "queued",
+     "taskId": "t1"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "nothing",
+  "input": {
+   "taskIds": [
+    "t4",
+    "",
+    "t3"
+   ],
+   "assignments": [
+    {
+     "deliveryId": "d2",
+     "turnId": "",
+     "state": "completed",
+     "taskId": "t1"
+    },
+    {
+     "deliveryId": "😀",
+     "turnId": "",
+     "state": "failed",
+     "taskId": "constructor"
+    },
+    {
+     "deliveryId": "",
+     "turnId": "constructor",
+     "state": "interrupted",
+     "taskId": "é"
+    },
+    {
+     "deliveryId": "é",
+     "turnId": "t4",
+     "state": "superseded",
+     "taskId": "t5"
+    },
+    {
+     "deliveryId": "d2",
+     "turnId": "é",
+     "state": "completed",
+     "taskId": "日本"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "nothing",
+  "input": {
+   "taskIds": [
+    "t5",
+    "t5"
+   ],
+   "assignments": [
+    {
+     "deliveryId": "d2",
+     "turnId": "t3",
+     "state": "interrupted",
+     "taskId": "😀"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "unconfirmedStarts",
+  "branch": "nothing",
+  "input": {
+   "taskIds": [
+    "__proto__",
+    "t2",
+    "constructor",
+    "t4"
+   ],
+   "assignments": [
+    {
+     "deliveryId": null,
+     "turnId": "t2",
+     "state": "superseded",
+     "taskId": "constructor"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "skippedTasksAssigned:true",
+  "input": {
+   "agentId": null,
+   "assignments": []
+  },
+  "expected": []
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "skippedTasksAssigned:false",
+  "input": {
+   "agentId": null,
+   "assignments": [
+    {
+     "agentId": "t1",
+     "state": "starting"
+    }
+   ]
+  },
+  "expected": [
+   0
+  ]
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "skippedTasksAssigned:false",
+  "input": {
+   "agentId": null,
+   "assignments": [
+    {
+     "agentId": "t1",
+     "state": "running"
+    }
+   ]
+  },
+  "expected": [
+   0
+  ]
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "skippedTasksAssigned:false",
+  "input": {
+   "agentId": null,
+   "assignments": [
+    {
+     "agentId": "t1",
+     "state": "queued"
+    }
+   ]
+  },
+  "expected": [
+   0
+  ]
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "skippedTasksAssigned:true",
+  "input": {
+   "agentId": null,
+   "assignments": [
+    {
+     "agentId": "t1",
+     "state": "completed"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "skippedTasksAssigned:true",
+  "input": {
+   "agentId": null,
+   "assignments": [
+    {
+     "agentId": "t1",
+     "state": "failed"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "skippedTasksAssigned:true",
+  "input": {
+   "agentId": null,
+   "assignments": [
+    {
+     "agentId": "t1",
+     "state": "interrupted"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "skippedTasksAssigned:true",
+  "input": {
+   "agentId": null,
+   "assignments": [
+    {
+     "agentId": "t1",
+     "state": "superseded"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "skippedTasksAssigned:false",
+  "input": {
+   "agentId": null,
+   "assignments": [
+    {
+     "agentId": "constructor",
+     "state": "starting"
+    },
+    {
+     "agentId": "é",
+     "state": "completed"
+    },
+    {
+     "agentId": "constructor",
+     "state": "queued"
+    }
+   ]
+  },
+  "expected": [
+   0,
+   2
+  ]
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "skippedTasksAssigned:true",
+  "input": {
+   "agentId": null,
+   "assignments": []
+  },
+  "expected": []
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "skippedTasksAssigned:true",
+  "input": {
+   "agentId": null,
+   "assignments": []
+  },
+  "expected": []
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "skippedTasksAssigned:false",
+  "input": {
+   "agentId": null,
+   "assignments": [
+    {
+     "agentId": "日本",
+     "state": "starting"
+    },
+    {
+     "agentId": "日本",
+     "state": "failed"
+    },
+    {
+     "agentId": "",
+     "state": "completed"
+    },
+    {
+     "agentId": "日本",
+     "state": "queued"
+    },
+    {
+     "agentId": "__proto__",
+     "state": "interrupted"
+    }
+   ]
+  },
+  "expected": [
+   0,
+   3
+  ]
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "skippedTasksAssigned:false",
+  "input": {
+   "agentId": null,
+   "assignments": [
+    {
+     "agentId": "t2",
+     "state": "failed"
+    },
+    {
+     "agentId": "constructor",
+     "state": "completed"
+    },
+    {
+     "agentId": "日本",
+     "state": "completed"
+    },
+    {
+     "agentId": "日本",
+     "state": "running"
+    },
+    {
+     "agentId": "😀",
+     "state": "completed"
+    },
+    {
+     "agentId": "é",
+     "state": "starting"
+    },
+    {
+     "agentId": "",
+     "state": "interrupted"
+    },
+    {
+     "agentId": "日本",
+     "state": "interrupted"
+    },
+    {
+     "agentId": "t2",
+     "state": "interrupted"
+    }
+   ]
+  },
+  "expected": [
+   3,
+   5
+  ]
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "skippedTasksAssigned:false",
+  "input": {
+   "agentId": null,
+   "assignments": [
+    {
+     "agentId": "constructor",
+     "state": "superseded"
+    },
+    {
+     "agentId": "日本",
+     "state": "superseded"
+    },
+    {
+     "agentId": "t3",
+     "state": "running"
+    },
+    {
+     "agentId": "t3",
+     "state": "failed"
+    },
+    {
+     "agentId": "t1",
+     "state": "starting"
+    },
+    {
+     "agentId": "t3",
+     "state": "failed"
+    },
+    {
+     "agentId": "t2",
+     "state": "completed"
+    },
+    {
+     "agentId": "😀",
+     "state": "running"
+    },
+    {
+     "agentId": "é",
+     "state": "failed"
+    }
+   ]
+  },
+  "expected": [
+   2,
+   4,
+   7
+  ]
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "skippedTasksAssigned:false",
+  "input": {
+   "agentId": null,
+   "assignments": [
+    {
+     "agentId": "t5",
+     "state": "starting"
+    },
+    {
+     "agentId": "😀",
+     "state": "starting"
+    },
+    {
+     "agentId": "t5",
+     "state": "superseded"
+    }
+   ]
+  },
+  "expected": [
+   0,
+   1
+  ]
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "skippedTasksAssigned:false",
+  "input": {
+   "agentId": null,
+   "assignments": [
+    {
+     "agentId": "é",
+     "state": "failed"
+    },
+    {
+     "agentId": "t1",
+     "state": "failed"
+    },
+    {
+     "agentId": "constructor",
+     "state": "superseded"
+    },
+    {
+     "agentId": "t4",
+     "state": "completed"
+    },
+    {
+     "agentId": "日本",
+     "state": "interrupted"
+    },
+    {
+     "agentId": "t5",
+     "state": "failed"
+    },
+    {
+     "agentId": "日本",
+     "state": "queued"
+    }
+   ]
+  },
+  "expected": [
+   6
+  ]
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "skippedTasksAssigned:false",
+  "input": {
+   "agentId": null,
+   "assignments": [
+    {
+     "agentId": "t5",
+     "state": "interrupted"
+    },
+    {
+     "agentId": "日本",
+     "state": "completed"
+    },
+    {
+     "agentId": "t3",
+     "state": "running"
+    },
+    {
+     "agentId": "constructor",
+     "state": "superseded"
+    },
+    {
+     "agentId": "日本",
+     "state": "completed"
+    },
+    {
+     "agentId": "t4",
+     "state": "failed"
+    },
+    {
+     "agentId": "日本",
+     "state": "superseded"
+    },
+    {
+     "agentId": "é",
+     "state": "failed"
+    },
+    {
+     "agentId": "t1",
+     "state": "running"
+    },
+    {
+     "agentId": "t1",
+     "state": "completed"
+    },
+    {
+     "agentId": "é",
+     "state": "interrupted"
+    },
+    {
+     "agentId": "constructor",
+     "state": "failed"
+    }
+   ]
+  },
+  "expected": [
+   2,
+   8
+  ]
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "skippedTasksAssigned:false",
+  "input": {
+   "agentId": null,
+   "assignments": [
+    {
+     "agentId": "t5",
+     "state": "completed"
+    },
+    {
+     "agentId": "t1",
+     "state": "completed"
+    },
+    {
+     "agentId": "constructor",
+     "state": "running"
+    },
+    {
+     "agentId": "t3",
+     "state": "superseded"
+    },
+    {
+     "agentId": "__proto__",
+     "state": "running"
+    },
+    {
+     "agentId": "é",
+     "state": "queued"
+    },
+    {
+     "agentId": "日本",
+     "state": "starting"
+    },
+    {
+     "agentId": "日本",
+     "state": "completed"
+    },
+    {
+     "agentId": "t2",
+     "state": "running"
+    },
+    {
+     "agentId": "😀",
+     "state": "completed"
+    }
+   ]
+  },
+  "expected": [
+   2,
+   4,
+   5,
+   6,
+   8
+  ]
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "skippedTasksAssigned:false",
+  "input": {
+   "agentId": null,
+   "assignments": [
+    {
+     "agentId": "t5",
+     "state": "interrupted"
+    },
+    {
+     "agentId": "t4",
+     "state": "superseded"
+    },
+    {
+     "agentId": "日本",
+     "state": "failed"
+    },
+    {
+     "agentId": "日本",
+     "state": "superseded"
+    },
+    {
+     "agentId": "t5",
+     "state": "running"
+    },
+    {
+     "agentId": "t1",
+     "state": "starting"
+    },
+    {
+     "agentId": "é",
+     "state": "queued"
+    },
+    {
+     "agentId": "constructor",
+     "state": "starting"
+    },
+    {
+     "agentId": "日本",
+     "state": "failed"
+    },
+    {
+     "agentId": "日本",
+     "state": "interrupted"
+    }
+   ]
+  },
+  "expected": [
+   4,
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "skippedTasksAssigned:true",
+  "input": {
+   "agentId": null,
+   "assignments": [
+    {
+     "agentId": "t1",
+     "state": "failed"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "skippedTasksAssigned:true",
+  "input": {
+   "agentId": null,
+   "assignments": []
+  },
+  "expected": []
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "skippedTasksAssigned:true",
+  "input": {
+   "agentId": null,
+   "assignments": []
+  },
+  "expected": []
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "skippedTasksAssigned:true",
+  "input": {
+   "agentId": null,
+   "assignments": [
+    {
+     "agentId": "constructor",
+     "state": "superseded"
+    },
+    {
+     "agentId": "",
+     "state": "failed"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "skippedTasksAssigned:true",
+  "input": {
+   "agentId": null,
+   "assignments": [
+    {
+     "agentId": "日本",
+     "state": "completed"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "settleAgentIds:true",
+  "input": {
+   "agentId": "t1",
+   "assignments": []
+  },
+  "expected": []
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "settleAgentIds:false",
+  "input": {
+   "agentId": "t1",
+   "assignments": [
+    {
+     "agentId": "t1",
+     "state": "starting"
+    }
+   ]
+  },
+  "expected": [
+   0
+  ]
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "settleAgentIds:false",
+  "input": {
+   "agentId": "t1",
+   "assignments": [
+    {
+     "agentId": "t1",
+     "state": "running"
+    }
+   ]
+  },
+  "expected": [
+   0
+  ]
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "settleAgentIds:false",
+  "input": {
+   "agentId": "t1",
+   "assignments": [
+    {
+     "agentId": "t1",
+     "state": "queued"
+    }
+   ]
+  },
+  "expected": [
+   0
+  ]
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "settleAgentIds:true",
+  "input": {
+   "agentId": "t1",
+   "assignments": [
+    {
+     "agentId": "t1",
+     "state": "completed"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "settleAgentIds:true",
+  "input": {
+   "agentId": "t1",
+   "assignments": [
+    {
+     "agentId": "t1",
+     "state": "failed"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "settleAgentIds:true",
+  "input": {
+   "agentId": "t1",
+   "assignments": [
+    {
+     "agentId": "t1",
+     "state": "interrupted"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "settleAgentIds:true",
+  "input": {
+   "agentId": "t1",
+   "assignments": [
+    {
+     "agentId": "t1",
+     "state": "superseded"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "settleAgentIds:false",
+  "input": {
+   "agentId": "t3",
+   "assignments": [
+    {
+     "agentId": "😀",
+     "state": "queued"
+    },
+    {
+     "agentId": "😀",
+     "state": "interrupted"
+    },
+    {
+     "agentId": "日本",
+     "state": "queued"
+    },
+    {
+     "agentId": "t1",
+     "state": "queued"
+    },
+    {
+     "agentId": "日本",
+     "state": "superseded"
+    },
+    {
+     "agentId": "t1",
+     "state": "completed"
+    },
+    {
+     "agentId": "日本",
+     "state": "completed"
+    },
+    {
+     "agentId": "t3",
+     "state": "failed"
+    },
+    {
+     "agentId": "日本",
+     "state": "queued"
+    },
+    {
+     "agentId": "t3",
+     "state": "interrupted"
+    },
+    {
+     "agentId": "t3",
+     "state": "queued"
+    },
+    {
+     "agentId": "t2",
+     "state": "running"
+    }
+   ]
+  },
+  "expected": [
+   10
+  ]
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "settleAgentIds:true",
+  "input": {
+   "agentId": "t5",
+   "assignments": [
+    {
+     "agentId": "é",
+     "state": "starting"
+    },
+    {
+     "agentId": "__proto__",
+     "state": "interrupted"
+    },
+    {
+     "agentId": "",
+     "state": "running"
+    },
+    {
+     "agentId": "t5",
+     "state": "superseded"
+    },
+    {
+     "agentId": "constructor",
+     "state": "running"
+    },
+    {
+     "agentId": "t4",
+     "state": "interrupted"
+    },
+    {
+     "agentId": "é",
+     "state": "queued"
+    },
+    {
+     "agentId": "t1",
+     "state": "failed"
+    },
+    {
+     "agentId": "日本",
+     "state": "completed"
+    },
+    {
+     "agentId": "t4",
+     "state": "superseded"
+    },
+    {
+     "agentId": "__proto__",
+     "state": "failed"
+    },
+    {
+     "agentId": "t1",
+     "state": "queued"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "settleAgentIds:true",
+  "input": {
+   "agentId": "日本",
+   "assignments": [
+    {
+     "agentId": "t1",
+     "state": "starting"
+    },
+    {
+     "agentId": "__proto__",
+     "state": "running"
+    },
+    {
+     "agentId": "",
+     "state": "queued"
+    },
+    {
+     "agentId": "t3",
+     "state": "superseded"
+    },
+    {
+     "agentId": "日本",
+     "state": "completed"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "settleAgentIds:false",
+  "input": {
+   "agentId": "t4",
+   "assignments": [
+    {
+     "agentId": "t4",
+     "state": "interrupted"
+    },
+    {
+     "agentId": "t5",
+     "state": "superseded"
+    },
+    {
+     "agentId": "t4",
+     "state": "starting"
+    },
+    {
+     "agentId": "constructor",
+     "state": "superseded"
+    },
+    {
+     "agentId": "t2",
+     "state": "running"
+    },
+    {
+     "agentId": "t4",
+     "state": "starting"
+    }
+   ]
+  },
+  "expected": [
+   2,
+   5
+  ]
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "settleAgentIds:false",
+  "input": {
+   "agentId": "__proto__",
+   "assignments": [
+    {
+     "agentId": "😀",
+     "state": "running"
+    },
+    {
+     "agentId": "é",
+     "state": "running"
+    },
+    {
+     "agentId": "日本",
+     "state": "interrupted"
+    },
+    {
+     "agentId": "__proto__",
+     "state": "queued"
+    },
+    {
+     "agentId": "__proto__",
+     "state": "completed"
+    },
+    {
+     "agentId": "é",
+     "state": "running"
+    },
+    {
+     "agentId": "é",
+     "state": "superseded"
+    },
+    {
+     "agentId": "t4",
+     "state": "starting"
+    },
+    {
+     "agentId": "t1",
+     "state": "queued"
+    }
+   ]
+  },
+  "expected": [
+   3
+  ]
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "settleAgentIds:true",
+  "input": {
+   "agentId": "t2",
+   "assignments": [
+    {
+     "agentId": "t2",
+     "state": "failed"
+    },
+    {
+     "agentId": "t3",
+     "state": "running"
+    },
+    {
+     "agentId": "t1",
+     "state": "starting"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "settleAgentIds:false",
+  "input": {
+   "agentId": "t4",
+   "assignments": [
+    {
+     "agentId": "__proto__",
+     "state": "completed"
+    },
+    {
+     "agentId": "__proto__",
+     "state": "starting"
+    },
+    {
+     "agentId": "",
+     "state": "queued"
+    },
+    {
+     "agentId": "é",
+     "state": "queued"
+    },
+    {
+     "agentId": "t4",
+     "state": "starting"
+    },
+    {
+     "agentId": "__proto__",
+     "state": "starting"
+    }
+   ]
+  },
+  "expected": [
+   4
+  ]
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "settleAgentIds:true",
+  "input": {
+   "agentId": "",
+   "assignments": [
+    {
+     "agentId": "t3",
+     "state": "interrupted"
+    },
+    {
+     "agentId": "",
+     "state": "superseded"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "settleAgentIds:false",
+  "input": {
+   "agentId": "日本",
+   "assignments": [
+    {
+     "agentId": "t2",
+     "state": "completed"
+    },
+    {
+     "agentId": "t1",
+     "state": "failed"
+    },
+    {
+     "agentId": "",
+     "state": "completed"
+    },
+    {
+     "agentId": "__proto__",
+     "state": "completed"
+    },
+    {
+     "agentId": "t4",
+     "state": "starting"
+    },
+    {
+     "agentId": "😀",
+     "state": "starting"
+    },
+    {
+     "agentId": "t4",
+     "state": "superseded"
+    },
+    {
+     "agentId": "日本",
+     "state": "queued"
+    },
+    {
+     "agentId": "",
+     "state": "starting"
+    },
+    {
+     "agentId": "t1",
+     "state": "queued"
+    },
+    {
+     "agentId": "😀",
+     "state": "running"
+    },
+    {
+     "agentId": "t3",
+     "state": "starting"
+    }
+   ]
+  },
+  "expected": [
+   7
+  ]
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "settleAgentIds:true",
+  "input": {
+   "agentId": "t3",
+   "assignments": [
+    {
+     "agentId": "t3",
+     "state": "interrupted"
+    },
+    {
+     "agentId": "é",
+     "state": "completed"
+    },
+    {
+     "agentId": "t2",
+     "state": "completed"
+    },
+    {
+     "agentId": "constructor",
+     "state": "failed"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "settleAgentIds:false",
+  "input": {
+   "agentId": "t4",
+   "assignments": [
+    {
+     "agentId": "t1",
+     "state": "queued"
+    },
+    {
+     "agentId": "t4",
+     "state": "failed"
+    },
+    {
+     "agentId": "t4",
+     "state": "queued"
+    },
+    {
+     "agentId": "t2",
+     "state": "failed"
+    },
+    {
+     "agentId": "😀",
+     "state": "starting"
+    }
+   ]
+  },
+  "expected": [
+   2
+  ]
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "settleAgentIds:false",
+  "input": {
+   "agentId": "t1",
+   "assignments": [
+    {
+     "agentId": "😀",
+     "state": "completed"
+    },
+    {
+     "agentId": "t1",
+     "state": "running"
+    },
+    {
+     "agentId": "t1",
+     "state": "superseded"
+    }
+   ]
+  },
+  "expected": [
+   1
+  ]
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "settleAgentIds:true",
+  "input": {
+   "agentId": "t2",
+   "assignments": [
+    {
+     "agentId": "日本",
+     "state": "superseded"
+    },
+    {
+     "agentId": "é",
+     "state": "queued"
+    },
+    {
+     "agentId": "t2",
+     "state": "completed"
+    },
+    {
+     "agentId": "t4",
+     "state": "starting"
+    },
+    {
+     "agentId": "t5",
+     "state": "completed"
+    },
+    {
+     "agentId": "😀",
+     "state": "starting"
+    },
+    {
+     "agentId": "日本",
+     "state": "superseded"
+    },
+    {
+     "agentId": "t2",
+     "state": "interrupted"
+    },
+    {
+     "agentId": "__proto__",
+     "state": "interrupted"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "settleAgentIds:false",
+  "input": {
+   "agentId": "t5",
+   "assignments": [
+    {
+     "agentId": "t5",
+     "state": "starting"
+    },
+    {
+     "agentId": "😀",
+     "state": "superseded"
+    },
+    {
+     "agentId": "t5",
+     "state": "queued"
+    },
+    {
+     "agentId": "t1",
+     "state": "queued"
+    }
+   ]
+  },
+  "expected": [
+   0,
+   2
+  ]
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "settleAgentIds:false",
+  "input": {
+   "agentId": "t3",
+   "assignments": [
+    {
+     "agentId": "t4",
+     "state": "superseded"
+    },
+    {
+     "agentId": "t3",
+     "state": "queued"
+    }
+   ]
+  },
+  "expected": [
+   1
+  ]
+ },
+ {
+  "op": "activeAssignments",
+  "branch": "settleAgentIds:true",
+  "input": {
+   "agentId": "",
+   "assignments": [
+    {
+     "agentId": "t5",
+     "state": "interrupted"
+    },
+    {
+     "agentId": "",
+     "state": "failed"
+    },
+    {
+     "agentId": "constructor",
+     "state": "completed"
+    },
+    {
+     "agentId": "__proto__",
+     "state": "superseded"
+    },
+    {
+     "agentId": "__proto__",
+     "state": "starting"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:succeeded",
+  "input": {
+   "runStatus": "running",
+   "runError": null,
+   "deliveryStatus": "completed",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "succeeded",
+   "error": null
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "none",
+  "input": {
+   "runStatus": "queued",
+   "runError": null,
+   "deliveryStatus": "queued",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "none"
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "requeue:",
+  "input": {
+   "runStatus": "queued",
+   "runError": "",
+   "deliveryStatus": "queued",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "requeue",
+   "status": "queued",
+   "error": null
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "requeue:",
+  "input": {
+   "runStatus": "queued",
+   "runError": "old",
+   "deliveryStatus": "queued",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "requeue",
+   "status": "queued",
+   "error": null
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "requeue:",
+  "input": {
+   "runStatus": "queued",
+   "runError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "deliveryStatus": "queued",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "requeue",
+   "status": "queued",
+   "error": null
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "none",
+  "input": {
+   "runStatus": "queued",
+   "runError": null,
+   "deliveryStatus": "queued",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "none"
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "requeue:",
+  "input": {
+   "runStatus": "queued",
+   "runError": null,
+   "deliveryStatus": "queued",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "requeue",
+   "status": "queued",
+   "error": ""
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "none",
+  "input": {
+   "runStatus": "queued",
+   "runError": "",
+   "deliveryStatus": "queued",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "none"
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "requeue:",
+  "input": {
+   "runStatus": "queued",
+   "runError": "old",
+   "deliveryStatus": "queued",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "requeue",
+   "status": "queued",
+   "error": ""
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "requeue:",
+  "input": {
+   "runStatus": "queued",
+   "runError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "deliveryStatus": "queued",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "requeue",
+   "status": "queued",
+   "error": ""
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "none",
+  "input": {
+   "runStatus": "queued",
+   "runError": "",
+   "deliveryStatus": "queued",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "none"
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "requeue:",
+  "input": {
+   "runStatus": "queued",
+   "runError": null,
+   "deliveryStatus": "queued",
+   "deliveryError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "requeue",
+   "status": "queued",
+   "error": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "requeue:",
+  "input": {
+   "runStatus": "queued",
+   "runError": "",
+   "deliveryStatus": "queued",
+   "deliveryError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "requeue",
+   "status": "queued",
+   "error": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "requeue:",
+  "input": {
+   "runStatus": "queued",
+   "runError": "old",
+   "deliveryStatus": "queued",
+   "deliveryError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "requeue",
+   "status": "queued",
+   "error": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "none",
+  "input": {
+   "runStatus": "queued",
+   "runError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "deliveryStatus": "queued",
+   "deliveryError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "none"
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "none",
+  "input": {
+   "runStatus": "queued",
+   "runError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "deliveryStatus": "queued",
+   "deliveryError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "none"
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "requeue:",
+  "input": {
+   "runStatus": "queued",
+   "runError": null,
+   "deliveryStatus": "queued",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "requeue",
+   "status": "queued",
+   "error": ""
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "none",
+  "input": {
+   "runStatus": "queued",
+   "runError": "",
+   "deliveryStatus": "queued",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "none"
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "requeue:",
+  "input": {
+   "runStatus": "queued",
+   "runError": "old",
+   "deliveryStatus": "queued",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "requeue",
+   "status": "queued",
+   "error": ""
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "requeue:",
+  "input": {
+   "runStatus": "queued",
+   "runError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "deliveryStatus": "queued",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "requeue",
+   "status": "queued",
+   "error": ""
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "none",
+  "input": {
+   "runStatus": "queued",
+   "runError": "",
+   "deliveryStatus": "queued",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "none"
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "none",
+  "input": {
+   "runStatus": "queued",
+   "runError": " ",
+   "deliveryStatus": "queued",
+   "deliveryError": " ",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "none"
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "none",
+  "input": {
+   "runStatus": "queued",
+   "runError": "t1",
+   "deliveryStatus": "queued",
+   "deliveryError": "t1",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "none"
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "none",
+  "input": {
+   "runStatus": "queued",
+   "runError": "t2",
+   "deliveryStatus": "queued",
+   "deliveryError": "t2",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "none"
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "none",
+  "input": {
+   "runStatus": "queued",
+   "runError": "t3",
+   "deliveryStatus": "queued",
+   "deliveryError": "t3",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "none"
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:running",
+  "input": {
+   "runStatus": "queued",
+   "runError": null,
+   "deliveryStatus": "running",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "running",
+   "error": null
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:running",
+  "input": {
+   "runStatus": "queued",
+   "runError": "",
+   "deliveryStatus": "running",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "running",
+   "error": null
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:running",
+  "input": {
+   "runStatus": "queued",
+   "runError": "old",
+   "deliveryStatus": "running",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "running",
+   "error": null
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:running",
+  "input": {
+   "runStatus": "queued",
+   "runError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "deliveryStatus": "running",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "running",
+   "error": null
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:running",
+  "input": {
+   "runStatus": "queued",
+   "runError": null,
+   "deliveryStatus": "running",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "running",
+   "error": null
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:running",
+  "input": {
+   "runStatus": "queued",
+   "runError": null,
+   "deliveryStatus": "running",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "running",
+   "error": ""
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:running",
+  "input": {
+   "runStatus": "queued",
+   "runError": "",
+   "deliveryStatus": "running",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "running",
+   "error": ""
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:running",
+  "input": {
+   "runStatus": "queued",
+   "runError": "old",
+   "deliveryStatus": "running",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "running",
+   "error": ""
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:running",
+  "input": {
+   "runStatus": "queued",
+   "runError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "deliveryStatus": "running",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "running",
+   "error": ""
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:running",
+  "input": {
+   "runStatus": "queued",
+   "runError": "",
+   "deliveryStatus": "running",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "running",
+   "error": ""
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:running",
+  "input": {
+   "runStatus": "queued",
+   "runError": null,
+   "deliveryStatus": "running",
+   "deliveryError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "running",
+   "error": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:running",
+  "input": {
+   "runStatus": "queued",
+   "runError": "",
+   "deliveryStatus": "running",
+   "deliveryError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "running",
+   "error": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:succeeded",
+  "input": {
+   "runStatus": "queued",
+   "runError": null,
+   "deliveryStatus": "completed",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "succeeded",
+   "error": null
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:succeeded",
+  "input": {
+   "runStatus": "queued",
+   "runError": "",
+   "deliveryStatus": "completed",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "succeeded",
+   "error": null
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:succeeded",
+  "input": {
+   "runStatus": "queued",
+   "runError": "old",
+   "deliveryStatus": "completed",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "succeeded",
+   "error": null
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:succeeded",
+  "input": {
+   "runStatus": "queued",
+   "runError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "deliveryStatus": "completed",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "succeeded",
+   "error": null
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:succeeded",
+  "input": {
+   "runStatus": "queued",
+   "runError": null,
+   "deliveryStatus": "completed",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "succeeded",
+   "error": null
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:failed",
+  "input": {
+   "runStatus": "queued",
+   "runError": null,
+   "deliveryStatus": "completed",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "failed",
+   "error": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:failed",
+  "input": {
+   "runStatus": "queued",
+   "runError": "",
+   "deliveryStatus": "completed",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "failed",
+   "error": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:failed",
+  "input": {
+   "runStatus": "queued",
+   "runError": "old",
+   "deliveryStatus": "completed",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "failed",
+   "error": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:failed",
+  "input": {
+   "runStatus": "queued",
+   "runError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "deliveryStatus": "completed",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "failed",
+   "error": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:failed",
+  "input": {
+   "runStatus": "queued",
+   "runError": "",
+   "deliveryStatus": "completed",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "failed",
+   "error": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:failed",
+  "input": {
+   "runStatus": "queued",
+   "runError": null,
+   "deliveryStatus": "completed",
+   "deliveryError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "failed",
+   "error": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:failed",
+  "input": {
+   "runStatus": "queued",
+   "runError": "",
+   "deliveryStatus": "completed",
+   "deliveryError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "failed",
+   "error": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:failed",
+  "input": {
+   "runStatus": "queued",
+   "runError": "old",
+   "deliveryStatus": "completed",
+   "deliveryError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "failed",
+   "error": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:failed",
+  "input": {
+   "runStatus": "queued",
+   "runError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "deliveryStatus": "completed",
+   "deliveryError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "failed",
+   "error": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:failed",
+  "input": {
+   "runStatus": "queued",
+   "runError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "deliveryStatus": "completed",
+   "deliveryError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "failed",
+   "error": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:failed",
+  "input": {
+   "runStatus": "queued",
+   "runError": null,
+   "deliveryStatus": "completed",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "failed",
+   "error": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:failed",
+  "input": {
+   "runStatus": "queued",
+   "runError": "",
+   "deliveryStatus": "completed",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "failed",
+   "error": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:succeeded",
+  "input": {
+   "runStatus": "running",
+   "runError": null,
+   "deliveryStatus": "completed",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "succeeded",
+   "error": null
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:succeeded",
+  "input": {
+   "runStatus": "running",
+   "runError": "",
+   "deliveryStatus": "completed",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "succeeded",
+   "error": null
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:succeeded",
+  "input": {
+   "runStatus": "running",
+   "runError": "old",
+   "deliveryStatus": "completed",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "succeeded",
+   "error": null
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:succeeded",
+  "input": {
+   "runStatus": "running",
+   "runError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "deliveryStatus": "completed",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "succeeded",
+   "error": null
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:succeeded",
+  "input": {
+   "runStatus": "running",
+   "runError": null,
+   "deliveryStatus": "completed",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "succeeded",
+   "error": null
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:succeeded",
+  "input": {
+   "runStatus": "needs-attention",
+   "runError": null,
+   "deliveryStatus": "completed",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "succeeded",
+   "error": null
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:interrupted",
+  "input": {
+   "runStatus": "queued",
+   "runError": null,
+   "deliveryStatus": "interrupted",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "interrupted",
+   "error": null
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:interrupted",
+  "input": {
+   "runStatus": "queued",
+   "runError": "",
+   "deliveryStatus": "interrupted",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "interrupted",
+   "error": null
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:interrupted",
+  "input": {
+   "runStatus": "queued",
+   "runError": "old",
+   "deliveryStatus": "interrupted",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "interrupted",
+   "error": null
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:interrupted",
+  "input": {
+   "runStatus": "queued",
+   "runError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "deliveryStatus": "interrupted",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "interrupted",
+   "error": null
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:interrupted",
+  "input": {
+   "runStatus": "queued",
+   "runError": null,
+   "deliveryStatus": "interrupted",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "interrupted",
+   "error": null
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:interrupted",
+  "input": {
+   "runStatus": "queued",
+   "runError": null,
+   "deliveryStatus": "interrupted",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "interrupted",
+   "error": ""
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:interrupted",
+  "input": {
+   "runStatus": "queued",
+   "runError": "",
+   "deliveryStatus": "interrupted",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "interrupted",
+   "error": ""
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:interrupted",
+  "input": {
+   "runStatus": "queued",
+   "runError": "old",
+   "deliveryStatus": "interrupted",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "interrupted",
+   "error": ""
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:interrupted",
+  "input": {
+   "runStatus": "queued",
+   "runError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "deliveryStatus": "interrupted",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "interrupted",
+   "error": ""
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:interrupted",
+  "input": {
+   "runStatus": "queued",
+   "runError": "",
+   "deliveryStatus": "interrupted",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "interrupted",
+   "error": ""
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:interrupted",
+  "input": {
+   "runStatus": "queued",
+   "runError": null,
+   "deliveryStatus": "interrupted",
+   "deliveryError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "interrupted",
+   "error": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:interrupted",
+  "input": {
+   "runStatus": "queued",
+   "runError": "",
+   "deliveryStatus": "interrupted",
+   "deliveryError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "interrupted",
+   "error": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:cancelled",
+  "input": {
+   "runStatus": "queued",
+   "runError": null,
+   "deliveryStatus": "cancelled",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "cancelled",
+   "error": null
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:cancelled",
+  "input": {
+   "runStatus": "queued",
+   "runError": "",
+   "deliveryStatus": "cancelled",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "cancelled",
+   "error": null
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:cancelled",
+  "input": {
+   "runStatus": "queued",
+   "runError": "old",
+   "deliveryStatus": "cancelled",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "cancelled",
+   "error": null
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:cancelled",
+  "input": {
+   "runStatus": "queued",
+   "runError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "deliveryStatus": "cancelled",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "cancelled",
+   "error": null
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:cancelled",
+  "input": {
+   "runStatus": "queued",
+   "runError": null,
+   "deliveryStatus": "cancelled",
+   "deliveryError": null,
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "cancelled",
+   "error": null
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:cancelled",
+  "input": {
+   "runStatus": "queued",
+   "runError": null,
+   "deliveryStatus": "cancelled",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "cancelled",
+   "error": ""
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:cancelled",
+  "input": {
+   "runStatus": "queued",
+   "runError": "",
+   "deliveryStatus": "cancelled",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "cancelled",
+   "error": ""
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:cancelled",
+  "input": {
+   "runStatus": "queued",
+   "runError": "old",
+   "deliveryStatus": "cancelled",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "cancelled",
+   "error": ""
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:cancelled",
+  "input": {
+   "runStatus": "queued",
+   "runError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "deliveryStatus": "cancelled",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "cancelled",
+   "error": ""
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:cancelled",
+  "input": {
+   "runStatus": "queued",
+   "runError": "",
+   "deliveryStatus": "cancelled",
+   "deliveryError": "",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "cancelled",
+   "error": ""
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:cancelled",
+  "input": {
+   "runStatus": "queued",
+   "runError": null,
+   "deliveryStatus": "cancelled",
+   "deliveryError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "cancelled",
+   "error": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  }
+ },
+ {
+  "op": "routineDelivery",
+  "branch": "record:cancelled",
+  "input": {
+   "runStatus": "queued",
+   "runError": "",
+   "deliveryStatus": "cancelled",
+   "deliveryError": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did.",
+   "noReason": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  },
+  "expected": {
+   "action": "record",
+   "status": "cancelled",
+   "error": "The run stopped with an error, but no reason came with it. Open the run to see what the agent did."
+  }
+ },
+ {
+  "op": "openTasks",
+  "branch": "false:true",
+  "input": {
+   "tasks": []
+  },
+  "expected": []
+ },
+ {
+  "op": "openTasks",
+  "branch": "true:true",
+  "input": {
+   "tasks": [
+    {
+     "closedAt": null
+    }
+   ]
+  },
+  "expected": [
+   true
+  ]
+ },
+ {
+  "op": "openTasks",
+  "branch": "false:false",
+  "input": {
+   "tasks": [
+    {
+     "closedAt": ""
+    }
+   ]
+  },
+  "expected": [
+   false
+  ]
+ },
+ {
+  "op": "openTasks",
+  "branch": "false:false",
+  "input": {
+   "tasks": [
+    {
+     "closedAt": "2026-12-22T00:00:00.000Z"
+    }
+   ]
+  },
+  "expected": [
+   false
+  ]
+ },
+ {
+  "op": "openTasks",
+  "branch": "false:false",
+  "input": {
+   "tasks": [
+    {}
+   ]
+  },
+  "expected": [
+   false
+  ]
+ },
+ {
+  "op": "openTasks",
+  "branch": "true:true",
+  "input": {
+   "tasks": [
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": null
+    }
+   ]
+  },
+  "expected": [
+   true,
+   true
+  ]
+ },
+ {
+  "op": "openTasks",
+  "branch": "false:false",
+  "input": {
+   "tasks": [
+    {
+     "closedAt": ""
+    }
+   ]
+  },
+  "expected": [
+   false
+  ]
+ },
+ {
+  "op": "openTasks",
+  "branch": "true:false",
+  "input": {
+   "tasks": [
+    {
+     "closedAt": ""
+    },
+    {
+     "closedAt": ""
+    },
+    {},
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": null
+    },
+    {}
+   ]
+  },
+  "expected": [
+   false,
+   false,
+   false,
+   true,
+   true,
+   false
+  ]
+ },
+ {
+  "op": "openTasks",
+  "branch": "true:false",
+  "input": {
+   "tasks": [
+    {
+     "closedAt": "2026-12-22"
+    },
+    {
+     "closedAt": ""
+    },
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": "2026-12-22"
+    },
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": null
+    }
+   ]
+  },
+  "expected": [
+   false,
+   false,
+   true,
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "op": "openTasks",
+  "branch": "true:true",
+  "input": {
+   "tasks": [
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": null
+    }
+   ]
+  },
+  "expected": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "op": "openTasks",
+  "branch": "true:false",
+  "input": {
+   "tasks": [
+    {
+     "closedAt": ""
+    },
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": ""
+    },
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": ""
+    },
+    {
+     "closedAt": "2026-12-22"
+    },
+    {
+     "closedAt": ""
+    }
+   ]
+  },
+  "expected": [
+   false,
+   true,
+   false,
+   true,
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "op": "openTasks",
+  "branch": "true:false",
+  "input": {
+   "tasks": [
+    {},
+    {},
+    {
+     "closedAt": null
+    }
+   ]
+  },
+  "expected": [
+   false,
+   false,
+   true
+  ]
+ },
+ {
+  "op": "openTasks",
+  "branch": "false:false",
+  "input": {
+   "tasks": [
+    {
+     "closedAt": ""
+    },
+    {
+     "closedAt": "2026-12-22"
+    },
+    {
+     "closedAt": ""
+    },
+    {
+     "closedAt": ""
+    }
+   ]
+  },
+  "expected": [
+   false,
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "op": "openTasks",
+  "branch": "false:false",
+  "input": {
+   "tasks": [
+    {
+     "closedAt": ""
+    },
+    {
+     "closedAt": ""
+    },
+    {
+     "closedAt": "2026-12-22"
+    }
+   ]
+  },
+  "expected": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "op": "openTasks",
+  "branch": "false:false",
+  "input": {
+   "tasks": [
+    {
+     "closedAt": "2026-12-22"
+    }
+   ]
+  },
+  "expected": [
+   false
+  ]
+ },
+ {
+  "op": "openTasks",
+  "branch": "true:true",
+  "input": {
+   "tasks": [
+    {
+     "closedAt": null
+    }
+   ]
+  },
+  "expected": [
+   true
+  ]
+ },
+ {
+  "op": "openTasks",
+  "branch": "false:false",
+  "input": {
+   "tasks": [
+    {
+     "closedAt": "2026-12-22"
+    },
+    {
+     "closedAt": "2026-12-22"
+    }
+   ]
+  },
+  "expected": [
+   false,
+   false
+  ]
+ },
+ {
+  "op": "openTasks",
+  "branch": "false:true",
+  "input": {
+   "tasks": []
+  },
+  "expected": []
+ },
+ {
+  "op": "openTasks",
+  "branch": "false:false",
+  "input": {
+   "tasks": [
+    {
+     "closedAt": "2026-12-22"
+    },
+    {
+     "closedAt": "2026-12-22"
+    },
+    {
+     "closedAt": "2026-12-22"
+    },
+    {
+     "closedAt": "2026-12-22"
+    },
+    {
+     "closedAt": "2026-12-22"
+    },
+    {
+     "closedAt": "2026-12-22"
+    },
+    {
+     "closedAt": "2026-12-22"
+    }
+   ]
+  },
+  "expected": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "op": "openTasks",
+  "branch": "true:false",
+  "input": {
+   "tasks": [
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": "2026-12-22"
+    },
+    {
+     "closedAt": "2026-12-22"
+    },
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": "2026-12-22"
+    },
+    {},
+    {
+     "closedAt": ""
+    }
+   ]
+  },
+  "expected": [
+   true,
+   false,
+   false,
+   true,
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "op": "openTasks",
+  "branch": "true:true",
+  "input": {
+   "tasks": [
+    {
+     "closedAt": null
+    }
+   ]
+  },
+  "expected": [
+   true
+  ]
+ },
+ {
+  "op": "openTasks",
+  "branch": "true:true",
+  "input": {
+   "tasks": [
+    {
+     "closedAt": null
+    }
+   ]
+  },
+  "expected": [
+   true
+  ]
+ },
+ {
+  "op": "openTasks",
+  "branch": "false:false",
+  "input": {
+   "tasks": [
+    {
+     "closedAt": "2026-12-22"
+    },
+    {
+     "closedAt": "2026-12-22"
+    },
+    {
+     "closedAt": "2026-12-22"
+    },
+    {
+     "closedAt": "2026-12-22"
+    },
+    {
+     "closedAt": "2026-12-22"
+    },
+    {
+     "closedAt": "2026-12-22"
+    }
+   ]
+  },
+  "expected": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "op": "openTasks",
+  "branch": "false:true",
+  "input": {
+   "tasks": []
+  },
+  "expected": []
+ },
+ {
+  "op": "openTasks",
+  "branch": "true:false",
+  "input": {
+   "tasks": [
+    {},
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": null
+    }
+   ]
+  },
+  "expected": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "op": "openTasks",
+  "branch": "true:false",
+  "input": {
+   "tasks": [
+    {
+     "closedAt": ""
+    },
+    {
+     "closedAt": null
+    },
+    {},
+    {
+     "closedAt": "2026-12-22"
+    },
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": ""
+    },
+    {}
+   ]
+  },
+  "expected": [
+   false,
+   true,
+   false,
+   false,
+   true,
+   true,
+   false,
+   false
+  ]
+ },
+ {
+  "op": "openTasks",
+  "branch": "true:true",
+  "input": {
+   "tasks": [
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": null
+    }
+   ]
+  },
+  "expected": [
+   true,
+   true
+  ]
+ },
+ {
+  "op": "openTasks",
+  "branch": "true:true",
+  "input": {
+   "tasks": [
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": null
+    }
+   ]
+  },
+  "expected": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "op": "openTasks",
+  "branch": "true:false",
+  "input": {
+   "tasks": [
+    {},
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": "2026-12-22"
+    },
+    {},
+    {
+     "closedAt": null
+    }
+   ]
+  },
+  "expected": [
+   false,
+   true,
+   false,
+   false,
+   true
+  ]
+ },
+ {
+  "op": "openTasks",
+  "branch": "true:false",
+  "input": {
+   "tasks": [
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": "2026-12-22"
+    },
+    {},
+    {
+     "closedAt": "2026-12-22"
+    },
+    {
+     "closedAt": "2026-12-22"
+    }
+   ]
+  },
+  "expected": [
+   true,
+   true,
+   false,
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "op": "openTasks",
+  "branch": "true:true",
+  "input": {
+   "tasks": [
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": null
+    }
+   ]
+  },
+  "expected": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "op": "openTasks",
+  "branch": "true:true",
+  "input": {
+   "tasks": [
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": null
+    },
+    {
+     "closedAt": null
+    }
+   ]
+  },
+  "expected": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "op": "openTasks",
+  "branch": "false:true",
+  "input": {
+   "tasks": []
+  },
+  "expected": []
+ },
+ {
+  "op": "openTasks",
+  "branch": "true:false",
+  "input": {
+   "tasks": [
+    {
+     "closedAt": "2026-12-22"
+    },
+    {
+     "closedAt": ""
+    },
+    {
+     "closedAt": null
+    }
+   ]
+  },
+  "expected": [
+   false,
+   false,
+   true
+  ]
+ },
+ {
+  "op": "openTasks",
+  "branch": "false:true",
+  "input": {
+   "tasks": []
+  },
+  "expected": []
+ },
+ {
+  "op": "openTasks",
+  "branch": "false:true",
+  "input": {
+   "tasks": []
+  },
+  "expected": []
+ },
+ {
+  "op": "openTasks",
+  "branch": "false:true",
+  "input": {
+   "tasks": []
+  },
+  "expected": []
+ },
+ {
+  "op": "openTasks",
+  "branch": "false:true",
+  "input": {
+   "tasks": []
+  },
+  "expected": []
+ },
+ {
+  "op": "openTasks",
+  "branch": "false:true",
+  "input": {
+   "tasks": []
+  },
+  "expected": []
+ },
+ {
+  "op": "openTasks",
+  "branch": "false:true",
+  "input": {
+   "tasks": []
+  },
+  "expected": []
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "refusedUnlisted",
+  "input": {
+   "provider": "codex",
+   "model": "m1",
+   "listed": []
+  },
+  "expected": {
+   "refused": true,
+   "position": null
+  }
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "inherited",
+  "input": {
+   "provider": "codex",
+   "model": "m1",
+   "listed": [
+    {
+     "provider": "codex",
+     "id": "m1"
+    },
+    {
+     "provider": "codex",
+     "id": "m9"
+    }
+   ]
+  },
+  "expected": {
+   "refused": false,
+   "position": 0
+  }
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "providerOnly",
+  "input": {
+   "provider": "codex",
+   "model": "m1",
+   "listed": [
+    {
+     "provider": "codex",
+     "id": "m2"
+    },
+    {
+     "provider": "codex",
+     "id": "m9"
+    }
+   ]
+  },
+  "expected": {
+   "refused": false,
+   "position": null
+  }
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "providerOnly",
+  "input": {
+   "provider": "codex",
+   "model": "m1",
+   "listed": [
+    {
+     "provider": "codex",
+     "id": ""
+    },
+    {
+     "provider": "codex",
+     "id": "m9"
+    }
+   ]
+  },
+  "expected": {
+   "refused": false,
+   "position": null
+  }
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "providerOnly",
+  "input": {
+   "provider": "codex",
+   "model": "m1",
+   "listed": [
+    {
+     "provider": "codex",
+     "id": "é"
+    },
+    {
+     "provider": "codex",
+     "id": "m9"
+    }
+   ]
+  },
+  "expected": {
+   "refused": false,
+   "position": null
+  }
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "providerOnly",
+  "input": {
+   "provider": "codex",
+   "model": "m1",
+   "listed": [
+    {
+     "provider": "codex",
+     "id": "😀"
+    },
+    {
+     "provider": "codex",
+     "id": "m9"
+    }
+   ]
+  },
+  "expected": {
+   "refused": false,
+   "position": null
+  }
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "providerOnly",
+  "input": {
+   "provider": "codex",
+   "model": "m1",
+   "listed": [
+    {
+     "provider": "codex",
+     "id": "provider/model:tag"
+    },
+    {
+     "provider": "codex",
+     "id": "m9"
+    }
+   ]
+  },
+  "expected": {
+   "refused": false,
+   "position": null
+  }
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "providerOnly",
+  "input": {
+   "provider": "codex",
+   "model": "m1",
+   "listed": [
+    {
+     "provider": "claude",
+     "id": "m1"
+    },
+    {
+     "provider": "codex",
+     "id": "m9"
+    }
+   ]
+  },
+  "expected": {
+   "refused": false,
+   "position": null
+  }
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "providerOnly",
+  "input": {
+   "provider": "codex",
+   "model": "m1",
+   "listed": [
+    {
+     "provider": "claude",
+     "id": "m2"
+    },
+    {
+     "provider": "codex",
+     "id": "m9"
+    }
+   ]
+  },
+  "expected": {
+   "refused": false,
+   "position": null
+  }
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "providerOnly",
+  "input": {
+   "provider": "codex",
+   "model": "m1",
+   "listed": [
+    {
+     "provider": "claude",
+     "id": ""
+    },
+    {
+     "provider": "codex",
+     "id": "m9"
+    }
+   ]
+  },
+  "expected": {
+   "refused": false,
+   "position": null
+  }
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "inherited",
+  "input": {
+   "provider": "codex",
+   "model": "m2",
+   "listed": [
+    {
+     "provider": "codex",
+     "id": "m2"
+    },
+    {
+     "provider": "codex",
+     "id": "m9"
+    }
+   ]
+  },
+  "expected": {
+   "refused": false,
+   "position": 0
+  }
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "inherited",
+  "input": {
+   "provider": "codex",
+   "model": "",
+   "listed": [
+    {
+     "provider": "codex",
+     "id": ""
+    },
+    {
+     "provider": "codex",
+     "id": "m9"
+    }
+   ]
+  },
+  "expected": {
+   "refused": false,
+   "position": 0
+  }
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "inherited",
+  "input": {
+   "provider": "codex",
+   "model": "é",
+   "listed": [
+    {
+     "provider": "codex",
+     "id": "é"
+    },
+    {
+     "provider": "codex",
+     "id": "m9"
+    }
+   ]
+  },
+  "expected": {
+   "refused": false,
+   "position": 0
+  }
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "inherited",
+  "input": {
+   "provider": "codex",
+   "model": "😀",
+   "listed": [
+    {
+     "provider": "codex",
+     "id": "😀"
+    },
+    {
+     "provider": "codex",
+     "id": "m9"
+    }
+   ]
+  },
+  "expected": {
+   "refused": false,
+   "position": 0
+  }
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "inherited",
+  "input": {
+   "provider": "codex",
+   "model": "provider/model:tag",
+   "listed": [
+    {
+     "provider": "codex",
+     "id": "provider/model:tag"
+    },
+    {
+     "provider": "codex",
+     "id": "m9"
+    }
+   ]
+  },
+  "expected": {
+   "refused": false,
+   "position": 0
+  }
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "refusedUnlisted",
+  "input": {
+   "provider": "claude",
+   "model": "m1",
+   "listed": [
+    {
+     "provider": "codex",
+     "id": "m1"
+    },
+    {
+     "provider": "codex",
+     "id": "m9"
+    }
+   ]
+  },
+  "expected": {
+   "refused": true,
+   "position": null
+  }
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "refusedUnlisted",
+  "input": {
+   "provider": "claude",
+   "model": "m1",
+   "listed": [
+    {
+     "provider": "codex",
+     "id": "m2"
+    },
+    {
+     "provider": "codex",
+     "id": "m9"
+    }
+   ]
+  },
+  "expected": {
+   "refused": true,
+   "position": null
+  }
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "refusedUnlisted",
+  "input": {
+   "provider": "claude",
+   "model": "m1",
+   "listed": [
+    {
+     "provider": "codex",
+     "id": ""
+    },
+    {
+     "provider": "codex",
+     "id": "m9"
+    }
+   ]
+  },
+  "expected": {
+   "refused": true,
+   "position": null
+  }
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "refusedUnlisted",
+  "input": {
+   "provider": "claude",
+   "model": "m1",
+   "listed": [
+    {
+     "provider": "codex",
+     "id": "é"
+    },
+    {
+     "provider": "codex",
+     "id": "m9"
+    }
+   ]
+  },
+  "expected": {
+   "refused": true,
+   "position": null
+  }
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "refusedUnlisted",
+  "input": {
+   "provider": "claude",
+   "model": "m1",
+   "listed": [
+    {
+     "provider": "codex",
+     "id": "😀"
+    },
+    {
+     "provider": "codex",
+     "id": "m9"
+    }
+   ]
+  },
+  "expected": {
+   "refused": true,
+   "position": null
+  }
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "refusedUnlisted",
+  "input": {
+   "provider": "claude",
+   "model": "m1",
+   "listed": [
+    {
+     "provider": "codex",
+     "id": "provider/model:tag"
+    },
+    {
+     "provider": "codex",
+     "id": "m9"
+    }
+   ]
+  },
+  "expected": {
+   "refused": true,
+   "position": null
+  }
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "inherited",
+  "input": {
+   "provider": "claude",
+   "model": "m1",
+   "listed": [
+    {
+     "provider": "claude",
+     "id": "m1"
+    },
+    {
+     "provider": "codex",
+     "id": "m9"
+    }
+   ]
+  },
+  "expected": {
+   "refused": false,
+   "position": 0
+  }
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "refusedUnlisted",
+  "input": {
+   "provider": "claude",
+   "model": "m1",
+   "listed": [
+    {
+     "provider": "acp",
+     "id": "m1"
+    },
+    {
+     "provider": "codex",
+     "id": "m9"
+    }
+   ]
+  },
+  "expected": {
+   "refused": true,
+   "position": null
+  }
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "inherited",
+  "input": {
+   "provider": "claude",
+   "model": "m2",
+   "listed": [
+    {
+     "provider": "claude",
+     "id": "m2"
+    },
+    {
+     "provider": "codex",
+     "id": "m9"
+    }
+   ]
+  },
+  "expected": {
+   "refused": false,
+   "position": 0
+  }
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "refusedAcp",
+  "input": {
+   "provider": "acp",
+   "model": "m1",
+   "listed": [
+    {
+     "provider": "codex",
+     "id": "m1"
+    },
+    {
+     "provider": "codex",
+     "id": "m9"
+    }
+   ]
+  },
+  "expected": {
+   "refused": true,
+   "position": null
+  }
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "refusedAcp",
+  "input": {
+   "provider": "acp",
+   "model": "m1",
+   "listed": [
+    {
+     "provider": "codex",
+     "id": "m2"
+    },
+    {
+     "provider": "codex",
+     "id": "m9"
+    }
+   ]
+  },
+  "expected": {
+   "refused": true,
+   "position": null
+  }
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "refusedAcp",
+  "input": {
+   "provider": "acp",
+   "model": "m1",
+   "listed": [
+    {
+     "provider": "codex",
+     "id": ""
+    },
+    {
+     "provider": "codex",
+     "id": "m9"
+    }
+   ]
+  },
+  "expected": {
+   "refused": true,
+   "position": null
+  }
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "refusedAcp",
+  "input": {
+   "provider": "acp",
+   "model": "m1",
+   "listed": [
+    {
+     "provider": "codex",
+     "id": "é"
+    },
+    {
+     "provider": "codex",
+     "id": "m9"
+    }
+   ]
+  },
+  "expected": {
+   "refused": true,
+   "position": null
+  }
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "refusedAcp",
+  "input": {
+   "provider": "acp",
+   "model": "m1",
+   "listed": [
+    {
+     "provider": "codex",
+     "id": "😀"
+    },
+    {
+     "provider": "codex",
+     "id": "m9"
+    }
+   ]
+  },
+  "expected": {
+   "refused": true,
+   "position": null
+  }
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "refusedAcp",
+  "input": {
+   "provider": "acp",
+   "model": "m1",
+   "listed": [
+    {
+     "provider": "codex",
+     "id": "provider/model:tag"
+    },
+    {
+     "provider": "codex",
+     "id": "m9"
+    }
+   ]
+  },
+  "expected": {
+   "refused": true,
+   "position": null
+  }
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "refusedAcp",
+  "input": {
+   "provider": "acp",
+   "model": "m1",
+   "listed": [
+    {
+     "provider": "claude",
+     "id": "m1"
+    },
+    {
+     "provider": "codex",
+     "id": "m9"
+    }
+   ]
+  },
+  "expected": {
+   "refused": true,
+   "position": null
+  }
+ },
+ {
+  "op": "inheritedModel",
+  "branch": "refusedAcp",
+  "input": {
+   "provider": "acp",
+   "model": "m1",
+   "listed": [
+    {
+     "provider": "claude",
+     "id": "m2"
+    },
+    {
+     "provider": "codex",
+     "id": "m9"
+    }
+   ]
+  },
+  "expected": {
+   "refused": true,
+   "position": null
+  }
+ }
+]

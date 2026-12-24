@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type {StatementSync } from "node:sqlite";import queries from "../../../native/openbot-native/queries.json";export type Query = keyof typeof queries ;export type CoreReader = {statement (sql : string ) : StatementSync } ;export type Fragment = string |number |boolean ;export type Slots <P , A extends Fragment [] = [] > = `${A ["length"] }`extends keyof P ?Slots <P , [...A , Fragment ] >: A ;export type Fragments <K extends Query > = Slots <(typeof queries ) [K ] ["arguments"] >;

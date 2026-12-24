@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type {WorkflowMediaCatalogModel , WorkflowMediaInput } from "@openbot/contracts/ipc";import type { NativeRecord } from "../native-protocol-types";export type HiggsfieldPlan = NativeRecord <"HiggsfieldPlan", [WorkflowMediaInput ] >;export interface HiggsfieldCatalogEntry {model : WorkflowMediaCatalogModel ;plan : HiggsfieldPlan ;}

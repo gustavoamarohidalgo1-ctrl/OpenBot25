@@ -1,0 +1,13 @@
+[package]
+name = "openbot-image-size-memory"
+version = "0.1.0"
+edition = "2024"
+license = "PolyForm-Noncommercial-1.0.0"
+
+[lib]
+name = "openbot_image_size_memory"
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+serde_json = "1"

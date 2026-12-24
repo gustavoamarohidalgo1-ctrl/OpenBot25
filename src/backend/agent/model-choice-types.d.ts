@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type {AgentModelId , AgentModelOption } from "@openbot/contracts/ipc";import type {AgentProvider } from "../agent-client";import type { NativeRecord } from "../native-protocol-types";export type ProviderPreference = NativeRecord <"ProviderPreference", [AgentProvider , AgentModelId ] >;export type ModelChoice = NativeRecord <"ModelChoice", [AgentProvider , AgentModelOption ] >;

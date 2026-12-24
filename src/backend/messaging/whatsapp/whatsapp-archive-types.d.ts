@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type { NativeRecord } from "../../native-protocol-types";import type {MessagingHistoryStore } from "../messaging-history-store";import type {WhatsAppSession } from "./whatsapp-session";export type WhatsAppHistory = NativeRecord <"WhatsAppHistory", [MessagingHistoryStore ] >;export interface WhatsAppArchiveOptions extends WhatsAppHistory {folder : string ;session : WhatsAppSession ;now ?: () => number ;}

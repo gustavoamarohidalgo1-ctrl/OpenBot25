@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import * as n0 from "@openbot/contracts/ipc";import type {WorkflowsHandle } from "./workflows";export type WorkflowTools = Pick <WorkflowsHandle , |"list"|"listWithGraphs"|"get"|"create"|"rename"|"remove"|"saveGraph"|"startRun"|"runStep"|"runs"|"run"|"stepSettings"|"giveAnswer">;export type SavedSettings = ReadonlyMap <string , n0 .WorkflowStepSettings >;

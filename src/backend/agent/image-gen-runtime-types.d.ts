@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type {MailboxStore } from "../mailbox-store";import type {ConversationRuntime } from "./conversation-runtime";export interface ImageGenHooks {trackItem (itemId : string , turnId : string ) : void ;} export interface ImageGenRuntimeOptions {conversation : Pick <ConversationRuntime , "ensureSnapshot"|"emitConversation">;mailbox : Pick <MailboxStore , "storeGeneratedAttachment">;hooks : ImageGenHooks ;}

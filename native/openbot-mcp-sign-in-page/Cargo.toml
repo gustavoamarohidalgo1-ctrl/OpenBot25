@@ -1,0 +1,13 @@
+[package]
+name = "openbot-mcp-sign-in-page"
+version = "0.1.0"
+edition = "2024"
+license = "PolyForm-Noncommercial-1.0.0"
+
+[lib]
+name = "openbot_mcp_sign_in_page"
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+serde_json = "1"

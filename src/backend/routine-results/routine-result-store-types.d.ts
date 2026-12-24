@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type * as n0 from "@openbot/contracts/ipc";import type { NativeRecord } from "../native-protocol-types";export type RoutineResultOutgoing = NativeRecord <"RoutineResultOutgoing", [n0 .RoutineResultDestination ] >;export type RoutineResultPendingRun = NativeRecord <"RoutineResultPendingRun", [n0 .RoutineResultDestination ] >;

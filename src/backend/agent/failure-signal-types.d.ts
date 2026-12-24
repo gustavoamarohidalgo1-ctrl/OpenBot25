@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type {AgentProviderId } from "@openbot/contracts/agent-providers";import type {CauseCode } from "@openbot/telemetry";import type { NativeRecord } from "../native-protocol-types";export type FailureContext = NativeRecord <"FailureContext", [CauseCode , AgentProviderId ] >;export interface FailureSignal extends FailureContext {code : string ;causeCode : CauseCode ;agentId ?: string ;}

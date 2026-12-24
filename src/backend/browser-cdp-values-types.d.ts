@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import {type DynamicRecord } from "@openbot/contracts/runtime-values";import {Effect } from "effect";import {type BrowserOperationError } from "./browser-effects";export type CdpResult = DynamicRecord ;export type SendCommand = (method : string , params ?: DynamicRecord , sessionId ?: string , ) => Effect .Effect <CdpResult , BrowserOperationError >;

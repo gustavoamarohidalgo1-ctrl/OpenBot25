@@ -1,0 +1,10 @@
+{
+  "both-present": {
+    "OPENCODE_API_KEY": ""
+  },
+  "api-only": {},
+  "env-only": {},
+  "neither": {},
+  "empty-api": {},
+  "blank-env": {}
+}

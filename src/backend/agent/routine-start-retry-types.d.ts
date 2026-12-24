@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type {AgentProvider } from "../agent-client";export interface RoutineStartRetryOptions {retry (deliveryId : string , agentId : string , provider : AgentProvider ) : void ;} export interface Wait {readonly agentId : string ;readonly provider : AgentProvider ;readonly attempts : number ;timer : ReturnType <typeof setTimeout >|null ;}

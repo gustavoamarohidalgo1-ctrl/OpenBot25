@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import * as n0 from "@openbot/contracts/ipc";export interface StoredSidebarLayout extends n0 .SidebarLayoutSnapshot {version : 2;} export interface LegacyStoredSidebarLayout extends Omit <n0 .SidebarLayoutSnapshot , "agentOrder">{version : 1;} export interface SidebarLayoutStoreEvents {changed : [layout : n0 .SidebarLayoutSnapshot ] ;}

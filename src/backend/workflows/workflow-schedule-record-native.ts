@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type {DynamicRecord } from "@openbot/contracts/runtime-values";import { nativeDocument, nativeLibrary } from "../native-request";const callNative = nativeLibrary ("workflows/workflow-schedule-record") ;export function workflowScheduleRecordNative (output : string ) : DynamicRecord |null |undefined {const text = callNative .select ("text", {op : "scheduleRecord", output } ) ;return text === ""?null : nativeDocument ("object", text ) ;}

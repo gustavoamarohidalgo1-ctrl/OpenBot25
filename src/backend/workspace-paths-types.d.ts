@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type { NativeRecord } from "./native-protocol-types";export type ResolvedSharedFile = NativeRecord <"ResolvedSharedFile">;export interface ResolvedWorkspaceFile extends ResolvedSharedFile {insideWorkspace : boolean ;} export type WorkspacePathAccess = NativeRecord <"WorkspacePathAccess">;export type ToolHistory = NativeRecord <"ToolHistory">;

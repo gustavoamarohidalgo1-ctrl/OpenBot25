@@ -1,0 +1,296 @@
+{
+  "acpTurn": {
+    "text": "",
+    "thought": "",
+    "thoughtStarted": false,
+    "receivedOutput": false,
+    "promptConfirmed": false,
+    "reasoned": false,
+    "showedPlanOrCompaction": false,
+    "interruptedAnswer": null,
+    "providerError": null,
+    "signInLost": false,
+    "failureCause": null,
+    "stoppedByOpenBot": false,
+    "refusedTool": false,
+    "needsFreshSession": false,
+    "accountLink": null,
+    "accountVerification": false,
+    "sessionLost": false,
+    "sdkFailureAt": null,
+    "retryNotices": "",
+    "eventReplies": [],
+    "replyFailure": null,
+    "eventRetries": 0,
+    "textToolCallAt": null,
+    "answerPaused": false,
+    "messages": [],
+    "toolNames": {
+      "map": true
+    },
+    "toolKinds": {
+      "map": true
+    },
+    "mediaKinds": {
+      "map": true
+    },
+    "toolItems": {
+      "map": true
+    },
+    "toolLocations": {
+      "map": true
+    },
+    "unshownTools": {
+      "set": true
+    },
+    "heldToolFailures": {
+      "map": true
+    },
+    "attemptText": false,
+    "retriedAttemptItemId": null,
+    "approvedEdits": [],
+    "approvedEditRuns": {
+      "map": true
+    },
+    "approvedEditsRan": {
+      "set": true
+    },
+    "recentSteps": [],
+    "repeatedTexts": {
+      "map": true
+    },
+    "quietNoUpdate": false,
+    "stopped": false,
+    "completing": false,
+    "task": null,
+    "steerReplies": [],
+    "lastPrompt": null,
+    "unreadSteers": {
+      "map": true
+    },
+    "modelRetries": 0,
+    "answered": false,
+    "waitingOnUser": 0,
+    "userAnswered": null,
+    "openbotToolCalls": 0,
+    "awaitingCommands": false,
+    "abandoned": false,
+    "stallCancel": null,
+    "reportedCost": null,
+    "textMessageId": null,
+    "textMessageStart": 0,
+    "steeredReplyId": null,
+    "heldReplies": [],
+    "messageChunks": 0,
+    "lastChunkAt": null
+  },
+  "acpThread": {
+    "activeTurn": null,
+    "needsResume": false,
+    "abandonedTurn": false,
+    "openPrompts": 0,
+    "idleRelease": null,
+    "idleSince": 0,
+    "shownIds": {
+      "set": true
+    },
+    "backgroundUntil": 0,
+    "backgroundSince": 0,
+    "backgroundUpdatedAt": null,
+    "backgroundSkipUntil": 0,
+    "promptUnconfirmed": false,
+    "backgroundReplay": null,
+    "workHold": null,
+    "wakesAfterCommands": false,
+    "showsCommandWait": false,
+    "leftOutMcpServers": {
+      "map": true
+    }
+  },
+  "acpReplay": {
+    "itemsById": {
+      "map": true
+    },
+    "currentTurnId": null,
+    "currentUserMessageId": null,
+    "currentUserItemId": null,
+    "currentAgentItemId": null,
+    "turnHasOutput": false,
+    "turnSequence": 0,
+    "hasUpdates": false,
+    "queue": [],
+    "stopped": false,
+    "sourceDone": false,
+    "draining": false,
+    "pending": 0,
+    "error": null
+  },
+  "acpDaemonThread": {
+    "turnId": null,
+    "mediaKinds": {
+      "map": true
+    },
+    "receivedOutput": false,
+    "showedPlanOrCompaction": false,
+    "retrying": false,
+    "pendingAnswerStart": null,
+    "lastTurnParams": null,
+    "turnInterrupted": false,
+    "refusedTool": false,
+    "staleRecoveredTurnId": null,
+    "pendingStale": null,
+    "pendingDead": null,
+    "pendingLost": null,
+    "lostRecoveredTurnId": null,
+    "turnText": "",
+    "eventReplies": [],
+    "replyFailure": null,
+    "eventRetries": 0,
+    "retryingModel": false,
+    "pendingUsage": null,
+    "emptyAnswerCompleted": false,
+    "sdkFailureAt": null,
+    "retryNotices": "",
+    "retryNoticeText": "",
+    "harnessFailure": null,
+    "reasoned": false,
+    "toolNames": {
+      "set": true
+    },
+    "deltaItemIds": {
+      "set": true
+    },
+    "sessionLost": false,
+    "deadRecoveredTurnId": null,
+    "recovering": false,
+    "idleSince": 0,
+    "idleRelease": null
+  },
+  "piTurn": {
+    "messageIndex": 0,
+    "items": {
+      "map": true
+    },
+    "stopped": false,
+    "failure": null,
+    "failureCause": null,
+    "finishing": false,
+    "openTools": {
+      "set": true
+    },
+    "waitingOnUser": 0,
+    "compacting": false,
+    "stalled": null
+  },
+  "claudeTurn": {
+    "toolCalls": {
+      "map": true
+    },
+    "usageLimit": null,
+    "ranTools": false,
+    "authenticationFailed": false,
+    "accessDenied": false,
+    "balanceSpent": false,
+    "billingFailed": false,
+    "modelNotFound": false,
+    "retrying": false,
+    "retryStartedAt": 0,
+    "retryAttempts": 0,
+    "sandboxBlockedWarned": false,
+    "prompt": null,
+    "messageIds": {
+      "set": true
+    },
+    "untakenSteerIds": {
+      "set": true
+    },
+    "hostToolCalls": {
+      "set": true
+    },
+    "promptStarted": false,
+    "stalled": false,
+    "hostCallsStoppedAt": null,
+    "hostRequests": 0,
+    "personRequests": 0,
+    "stopRequested": false,
+    "refusedPrompt": null,
+    "clearedConversation": false
+  },
+  "claudeThread": {
+    "usageCost": 0,
+    "requestUsage": {
+      "map": true
+    },
+    "contextRequest": 0,
+    "compacting": false,
+    "fastModeDisabledReason": null,
+    "activeTurn": null,
+    "consume": null,
+    "idleRelease": null,
+    "idleSince": 0,
+    "backgroundTasks": 0,
+    "backgroundRoster": [],
+    "unreportedTasks": [],
+    "awaitsResultTurn": false,
+    "taskTurns": {
+      "map": true
+    },
+    "endedTaskTurns": [],
+    "endedTaskReports": [],
+    "subagentLimit": null,
+    "answered": false,
+    "nextTurnId": null,
+    "unreadSteers": {
+      "map": true
+    },
+    "refusedTurn": null
+  },
+  "runningTurn": {
+    "firstOutputAt": null,
+    "produced": false,
+    "acted": false,
+    "carriedHistory": false,
+    "workedBesidesReaction": false,
+    "compacted": false,
+    "handoffCompactions": 0,
+    "toolsSinceCompaction": {
+      "set": true
+    },
+    "startedBackgroundWork": false,
+    "narration": null,
+    "narrationStepKnown": false,
+    "narrationOpenTools": {
+      "set": true
+    },
+    "openTools": {
+      "set": true
+    },
+    "failureReports": {
+      "set": true
+    },
+    "reports": {
+      "map": true
+    }
+  },
+  "voiceSession": {
+    "threadId": null,
+    "userSpoke": false,
+    "heard": [],
+    "userLine": null,
+    "userLineGiven": false,
+    "userLines": 0,
+    "lastAsk": null,
+    "answeredTurns": {
+      "set": true
+    },
+    "speaking": {
+      "set": true
+    },
+    "updates": {
+      "map": true
+    },
+    "readUpdates": {
+      "set": true
+    }
+  }
+}

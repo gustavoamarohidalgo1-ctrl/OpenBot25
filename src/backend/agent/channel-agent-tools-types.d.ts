@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import * as n0 from "@openbot/contracts/ipc";import type {ChannelService } from "../channel-service";import {type AvatarImageDecoder } from "./avatar-file";export interface ChannelAgentToolDependencies {channels : ChannelService ;listAgents () : n0 .AgentSummary [] ;decodeAvatar : AvatarImageDecoder |null ;taskChannelId ?: string |null ;}

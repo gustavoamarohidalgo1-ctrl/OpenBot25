@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import * as n0 from "@openbot/contracts/ipc";export type BrowserElementPin = {id : string ;number : number ;text : string ;selector : string } ;export type PageElementNote = Omit <n0 .BrowserElementNote , "url">;export type PickerEvent = {kind : "save";note : PageElementNote } |{kind : "remove";id : string } |{kind : "stop"} ;

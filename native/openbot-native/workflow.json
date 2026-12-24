@@ -1,0 +1,122 @@
+{
+  "higgsfield": {
+    "fixed": {
+      "gpt_image_2_6": {
+        "referenceRole": "image_references",
+        "references": 16,
+        "start": false,
+        "end": false,
+        "background": {
+          "param": "background",
+          "opaque": true
+        }
+      },
+      "nano_banana_pro": {
+        "referenceRole": "image_references",
+        "references": 14,
+        "start": false,
+        "end": false
+      },
+      "seedream_v5_pro": {
+        "referenceRole": "image_references",
+        "references": 10,
+        "start": false,
+        "end": false,
+        "background": {
+          "param": "remove_bg"
+        }
+      },
+      "flux_3_image": {
+        "referenceRole": "image_references",
+        "references": 10,
+        "start": false,
+        "end": false
+      },
+      "seedance_2_0": {
+        "referenceRole": "image_references",
+        "references": 9,
+        "start": true,
+        "end": true,
+        "total": 9,
+        "videos": {
+          "role": "video_references",
+          "max": 3
+        },
+        "audios": {
+          "role": "audio_references",
+          "max": 3
+        }
+      },
+      "kling4_0": {
+        "referenceRole": "image_references",
+        "references": 10,
+        "start": true,
+        "end": true,
+        "total": 10,
+        "mode": {
+          "text": "text-to-video",
+          "frames": "image-to-video",
+          "references": "reference-to-video"
+        }
+      },
+      "wan2_7": {
+        "referenceRole": null,
+        "references": 0,
+        "start": true,
+        "end": true
+      }
+    },
+    "otherLimits": {
+      "seedance_2_0_mini": {
+        "videos": 3,
+        "audios": 3
+      }
+    },
+    "reserved": [
+      "model",
+      "prompt",
+      "count",
+      "use_unlim",
+      "get_cost",
+      "medias",
+      "aspect_ratio",
+      "duration",
+      "resolution",
+      "quality",
+      "background",
+      "remove_bg",
+      "is_inpaint",
+      "multi_shots",
+      "multi_shot_mode",
+      "batch_size",
+      "seed",
+      "extension_mode",
+      "draft_job_id",
+      "output_format",
+      "prompt_language",
+      "folder_id"
+    ]
+  },
+  "sunra": {
+    "makers": {
+      "nano-banana": "Google",
+      "veo-": "Google",
+      "gemini-": "Google",
+      "gpt-image": "OpenAI",
+      "seedream": "ByteDance",
+      "seedance": "ByteDance",
+      "flux-": "Black Forest Labs",
+      "kling-": "Kuaishou",
+      "wan-": "Alibaba",
+      "happy-horse": "Alibaba",
+      "minimax-": "MiniMax",
+      "grok-": "xAI",
+      "midjourney": "Midjourney",
+      "ideogram": "Ideogram",
+      "krea": "Krea",
+      "heygen": "HeyGen",
+      "pika": "Pika",
+      "veed": "VEED"
+    }
+  }
+}

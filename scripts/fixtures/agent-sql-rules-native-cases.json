@@ -1,0 +1,425 @@
+{
+  "sql:select-read": {
+    "ok": true,
+    "value": "SELECT id FROM t"
+  },
+  "sql:select-write-mode": {
+    "ok": false,
+    "message": "Use query_data to read rows. execute_data changes data."
+  },
+  "sql:insert-read": {
+    "ok": false,
+    "message": "Use execute_data for INSERT. query_data only reads."
+  },
+  "sql:insert-write": {
+    "ok": true,
+    "value": "INSERT INTO t VALUES (1)"
+  },
+  "sql:update-write": {
+    "ok": true,
+    "value": "UPDATE t SET x = 1"
+  },
+  "sql:delete-write": {
+    "ok": true,
+    "value": "DELETE FROM t"
+  },
+  "sql:replace-write": {
+    "ok": true,
+    "value": "REPLACE INTO t VALUES (1)"
+  },
+  "sql:create-write": {
+    "ok": true,
+    "value": "CREATE TABLE t (id INTEGER)"
+  },
+  "sql:create-read": {
+    "ok": false,
+    "message": "Use execute_data for CREATE. query_data only reads."
+  },
+  "sql:drop-read": {
+    "ok": false,
+    "message": "Use execute_data for DROP. query_data only reads."
+  },
+  "sql:alter-write": {
+    "ok": true,
+    "value": "ALTER TABLE t ADD COLUMN x TEXT"
+  },
+  "sql:explain-read": {
+    "ok": true,
+    "value": "EXPLAIN SELECT 1"
+  },
+  "sql:explain-plan-read": {
+    "ok": true,
+    "value": "EXPLAIN QUERY PLAN SELECT 1"
+  },
+  "sql:values-read": {
+    "ok": true,
+    "value": "VALUES (1), (2)"
+  },
+  "sql:pragma-refusal": {
+    "ok": false,
+    "message": "PRAGMA is not available. Use list_tables to read the schema of a table."
+  },
+  "sql:attach-refusal": {
+    "ok": false,
+    "message": "ATTACH is not available. Every table is already in the one shared database."
+  },
+  "sql:detach-refusal": {
+    "ok": false,
+    "message": "DETACH is not available."
+  },
+  "sql:vacuum-refusal": {
+    "ok": false,
+    "message": "VACUUM is not available."
+  },
+  "sql:begin-refusal": {
+    "ok": false,
+    "message": "Each call runs one statement in its own transaction."
+  },
+  "sql:rollback-refusal": {
+    "ok": false,
+    "message": "Each call runs one statement in its own transaction."
+  },
+  "sql:empty": {
+    "ok": false,
+    "message": "Send a SQL statement."
+  },
+  "sql:whitespace-only": {
+    "ok": false,
+    "message": "Send a SQL statement."
+  },
+  "sql:too-long": {
+    "ok": false,
+    "message": "A statement may be at most 20000 characters."
+  },
+  "sql:exact-length": "48f83652f9adb0e1ed98b55985c75d600776799b3ffa97e31c3989d33bce0c24",
+  "sql:trailing-statement": {
+    "ok": false,
+    "message": "Send one SQL statement per call. Everything after the first statement would be ignored."
+  },
+  "sql:trailing-semicolon": {
+    "ok": true,
+    "value": "SELECT 1;"
+  },
+  "sql:double-semicolon": {
+    "ok": true,
+    "value": "SELECT 1;;"
+  },
+  "sql:semicolon-in-string": {
+    "ok": true,
+    "value": "SELECT ';'"
+  },
+  "sql:semicolon-in-line-comment": {
+    "ok": true,
+    "value": "SELECT 1 -- ;\n"
+  },
+  "sql:semicolon-in-block-comment": {
+    "ok": true,
+    "value": "SELECT 1 /* ; */"
+  },
+  "sql:unterminated-string": {
+    "ok": false,
+    "message": "This statement has an unterminated string, identifier, or comment."
+  },
+  "sql:unterminated-comment": {
+    "ok": false,
+    "message": "This statement has an unterminated string, identifier, or comment."
+  },
+  "sql:unterminated-bracket": {
+    "ok": false,
+    "message": "This statement has an unterminated string, identifier, or comment."
+  },
+  "sql:escaped-quote": {
+    "ok": true,
+    "value": "SELECT 'it''s ; fine'"
+  },
+  "sql:blob-literal": {
+    "ok": true,
+    "value": "SELECT x'00;FF'"
+  },
+  "sql:double-quoted-semicolon": {
+    "ok": true,
+    "value": "SELECT \"a;b\""
+  },
+  "sql:backtick-semicolon": {
+    "ok": true,
+    "value": "SELECT `a;b`"
+  },
+  "sql:bracket-semicolon": {
+    "ok": true,
+    "value": "SELECT [a;b]"
+  },
+  "sql:trigger-write": {
+    "ok": true,
+    "value": "CREATE TRIGGER trg AFTER INSERT ON t BEGIN UPDATE t SET x = 1; SELECT 2; END;"
+  },
+  "sql:trigger-trailing": {
+    "ok": false,
+    "message": "Send one SQL statement per call. Everything after the first statement would be ignored."
+  },
+  "sql:create-temp-trigger": {
+    "ok": true,
+    "value": "CREATE TEMP TRIGGER trg AFTER INSERT ON t BEGIN SELECT 1; END;"
+  },
+  "sql:with-select": {
+    "ok": true,
+    "value": "WITH cte AS (SELECT 1) SELECT * FROM cte"
+  },
+  "sql:with-insert-write": {
+    "ok": true,
+    "value": "WITH cte AS (SELECT 1) INSERT INTO t SELECT * FROM cte"
+  },
+  "sql:with-insert-read": {
+    "ok": false,
+    "message": "Use execute_data for INSERT. query_data only reads."
+  },
+  "sql:with-no-target": {
+    "ok": false,
+    "message": "A WITH clause must end in SELECT, INSERT, UPDATE, or DELETE."
+  },
+  "sql:unknown-read": {
+    "ok": false,
+    "message": "GRANT is not available. query_data runs SELECT."
+  },
+  "sql:unknown-write": {
+    "ok": false,
+    "message": "GRANT is not available."
+  },
+  "sql:depth-words-hidden": {
+    "ok": false,
+    "message": "Send a SQL statement."
+  },
+  "sql:line-comment-first": {
+    "ok": true,
+    "value": "-- hello\nSELECT 1"
+  },
+  "sql:block-comment-first": {
+    "ok": true,
+    "value": "/* hello */ INSERT INTO t VALUES (1)"
+  },
+  "sql:word-prefix": {
+    "ok": false,
+    "message": "SELECTIVITY is not available. query_data runs SELECT."
+  },
+  "sql:placeholder-read": {
+    "ok": true,
+    "value": "SELECT ?"
+  },
+  "sql:nonascii": {
+    "ok": true,
+    "value": "SELECT 'café'"
+  },
+  "params:null-no-placeholders": {
+    "ok": true,
+    "value": []
+  },
+  "params:null-one-placeholder": {
+    "ok": false,
+    "message": "This statement has 1 ? placeholder, but params has 0 values. Give one value for each ? in order."
+  },
+  "params:correct-values": {
+    "ok": true,
+    "value": [
+      1,
+      "a",
+      1,
+      null
+    ]
+  },
+  "params:too-few": {
+    "ok": false,
+    "message": "This statement has 2 ? placeholders, but params has 1 value. Give one value for each ? in order."
+  },
+  "params:too-many": {
+    "ok": false,
+    "message": "This statement has 1 ? placeholder, but params has 2 values. Give one value for each ? in order."
+  },
+  "params:named-placeholder": {
+    "ok": true,
+    "value": []
+  },
+  "params:numbered-placeholder": {
+    "ok": true,
+    "value": []
+  },
+  "params:placeholder-in-string": {
+    "ok": true,
+    "value": [
+      7
+    ]
+  },
+  "params:placeholder-in-comment": {
+    "ok": true,
+    "value": [
+      3
+    ]
+  },
+  "params:placeholder-in-blob": {
+    "ok": true,
+    "value": [
+      1
+    ]
+  },
+  "params:non-array-string": {
+    "ok": false,
+    "message": "params must be an array of values, one for each ? placeholder in order."
+  },
+  "params:non-array-object": {
+    "ok": false,
+    "message": "params must be an array of values, one for each ? placeholder in order."
+  },
+  "params:object-entry": {
+    "ok": false,
+    "message": "Parameters must be text, numbers, booleans, or null."
+  },
+  "params:array-entry": {
+    "ok": false,
+    "message": "Parameters must be text, numbers, booleans, or null."
+  },
+  "params:too-many-parameters": {
+    "ok": false,
+    "message": "A statement may take at most 100 parameters."
+  },
+  "params:exact-parameters": {
+    "ok": true,
+    "value": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100
+    ]
+  },
+  "params:bytes-too-large": {
+    "ok": false,
+    "message": "The parameters together are too large. Write fewer rows per call."
+  },
+  "params:bytes-exact": "38b8256195f8afdcea147697f83353da0544aba0b75f1baf01d81d4b7ab36c29",
+  "params:bool-conversion": {
+    "ok": true,
+    "value": [
+      1,
+      0
+    ]
+  },
+  "params:float-values": {
+    "ok": true,
+    "value": [
+      1.5,
+      -2
+    ]
+  },
+  "params:unterminated-passthrough": {
+    "ok": true,
+    "value": [
+      1
+    ]
+  },
+  "params:trailing-passthrough": {
+    "ok": true,
+    "value": [
+      1,
+      2
+    ]
+  },
+  "params:numbered-then-plain": {
+    "ok": true,
+    "value": [
+      9
+    ]
+  }
+}

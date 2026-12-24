@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type {VaultItems } from "./vault-items";export interface SavedApiKey {name : string ;path : string ;source ?: "vault";} export type AgentApiKeyVault = Pick <VaultItems , "ready"|"apiKeys"|"sharedApiKeys"|"saveApiKey"|"removeAgentApiKey">;export type LinkFile = (target : string , path : string ) => Promise <void >;

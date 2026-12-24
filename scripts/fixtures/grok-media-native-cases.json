@@ -1,0 +1,82 @@
+{
+  "tool-kind-0": "image",
+  "tool-kind-1": null,
+  "tool-kind-2": "image",
+  "tool-kind-3": "video",
+  "tool-kind-4": null,
+  "tool-kind-5": "video",
+  "tool-kind-6": null,
+  "tool-kind-7": "image",
+  "tool-kind-8": "image",
+  "media-kind-0": "image",
+  "media-kind-1": "video",
+  "media-kind-2": "image",
+  "media-kind-3": "video",
+  "media-kind-4": "image",
+  "media-kind-5": "video",
+  "media-kind-6": null,
+  "media-item-0": {
+    "id": "1",
+    "type": "videoGeneration",
+    "status": "completed",
+    "prompt": "a cat",
+    "aspect_ratio": "landscape",
+    "resolution": "720p",
+    "duration": 5,
+    "saved_path": "/tmp/a.mp4"
+  },
+  "media-item-1": {
+    "id": "2",
+    "type": "imageGeneration",
+    "status": "completed",
+    "prompt": "a dog",
+    "aspect_ratio": "portrait",
+    "saved_path": "/tmp/a.png"
+  },
+  "media-item-2": {
+    "id": "3",
+    "type": "videoGeneration",
+    "status": "in_progress",
+    "saved_path": "/tmp/a.mp4"
+  },
+  "media-item-3": {
+    "id": "4",
+    "type": "imageGeneration",
+    "status": "failed",
+    "prompt": "x",
+    "error": "boom happened"
+  },
+  "media-item-4": {
+    "id": "5",
+    "type": "videoGeneration",
+    "status": "failed",
+    "error": "missing output"
+  },
+  "media-item-5": {
+    "id": "6",
+    "type": "videoGeneration",
+    "status": "failed",
+    "error": "Your Grok account cannot make videos. Generate the video with credits instead."
+  },
+  "media-item-6": {
+    "id": "7",
+    "type": "videoGeneration",
+    "status": "failed",
+    "error": "0 / 0 something else"
+  },
+  "media-item-7": {
+    "id": "8",
+    "type": "imageGeneration",
+    "status": "completed",
+    "saved_path": "/tmp/a.png"
+  },
+  "media-item-8": {
+    "id": "9",
+    "type": "videoGeneration",
+    "status": "completed",
+    "aspect_ratio": "square",
+    "resolution": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "duration": 2.5,
+    "saved_path": "/tmp/a.mp4"
+  }
+}

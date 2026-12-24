@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import {Effect } from "effect";import {type BrowserOperationError } from "./browser-effects";import type { NativeRecord } from "./native-protocol-types";export type BrowserFillFieldsReason = NativeRecord <"BrowserFillFieldsReason">;export type BrowserFillFieldsProgress = NativeRecord <"BrowserFillFieldsProgress">;export interface BrowserPreparedField {verify () : Effect .Effect <void , BrowserOperationError >;replace (onDispatch : () => void ) : Effect .Effect <void , BrowserOperationError >;}

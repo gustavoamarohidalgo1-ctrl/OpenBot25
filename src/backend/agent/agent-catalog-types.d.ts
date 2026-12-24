@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import catalog from "../../../native/openbot-native/agent.json";export type Terms = typeof catalog .terms ;export type Tools = typeof catalog .tools ;export type Selectors = typeof catalog .selectors ;export type Prompts = typeof catalog .prompts ;export type Values = Record <string , string |readonly string [] |boolean >;export type Generation = typeof catalog .generation ;export type Mode = Exclude <keyof Generation ["instructions"] , "structured">;

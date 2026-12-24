@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type {MessagingHistoryStore } from "../messaging-history-store";import * as n1 from "../messaging-types";export interface TelegramCredentials {botId : string ;chatId : string ;botUsername ?: string ;chatTitle ?: string ;} export interface TelegramDriverOptions {ingress ?: n1 .MessagingIngress ;history ?: MessagingHistoryStore ;}

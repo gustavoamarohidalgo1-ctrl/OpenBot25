@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import * as n1 from "@openbot/contracts/ui-blocks";import type {BrowserToolArguments } from "../browser-tools";export type UiBlockPromptOutcome = |{status : "answered";blockId : string ;response : n1 .UiBlockResponse ;preview ?: string |undefined } |{status : "skipped"|"expired";blockId : string } ;export type VaultRequestArguments = BrowserToolArguments <"request_vault_item">;

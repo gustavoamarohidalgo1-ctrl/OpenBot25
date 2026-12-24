@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import scripts from "../../native/openbot-native/browser.json";export type Arguments <T , A extends (string |boolean |number ) [] = [] > = `${A ["length"] }`extends keyof T ?Arguments <T , [...A , string |boolean |number ] >: A ;export type Script = keyof typeof scripts ;export type Inputs = {[K in Script ] : Arguments <(typeof scripts ) [K ] ["arguments"] >} ;

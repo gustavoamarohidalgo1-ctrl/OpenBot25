@@ -1,0 +1,19 @@
+[package]
+name = "openbot-workflows"
+version = "0.1.0"
+edition = "2024"
+license = "PolyForm-Noncommercial-1.0.0"
+
+[lib]
+name = "openbot_workflows"
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[[bin]]
+name = "openbot-workflows"
+path = "src/main.rs"
+
+[dependencies]
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }

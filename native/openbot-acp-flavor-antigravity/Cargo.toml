@@ -1,0 +1,14 @@
+[package]
+name = "openbot-acp-flavor-antigravity"
+version = "0.1.0"
+edition = "2024"
+license = "PolyForm-Noncommercial-1.0.0"
+
+[lib]
+name = "openbot_acp_flavor_antigravity"
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+fancy-regex = "0.14"
+serde_json = { version = "1", features = ["preserve_order"] }

@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type {ChannelService } from "./channel-service";export interface ChannelRoutineHooks {changed (channelId : string ) : void ;emitError (code : string , error : unknown ) : void ;excludedChannels () : ReadonlySet <string >;usageLimited (channelId : string ) : boolean ;} export interface ChannelRoutineSchedulerOptions {channels : ChannelService ;hooks : ChannelRoutineHooks ;}

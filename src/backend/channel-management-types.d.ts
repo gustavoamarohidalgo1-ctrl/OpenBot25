@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import * as n0 from "@openbot/contracts/ipc";export interface ChannelRoutineToolPort {list (channelId : string ) : n0 .ChannelRoutine [] ;create (input : n0 .CreateChannelRoutineInput ) : n0 .ChannelRoutine ;update (input : n0 .UpdateChannelRoutineInput ) : n0 .ChannelRoutine ;delete (input : n0 .DeleteChannelRoutineInput ) : void ;timezone () : string ;} export type ChannelChangeNote = (agent : string , person : string ) => string ;

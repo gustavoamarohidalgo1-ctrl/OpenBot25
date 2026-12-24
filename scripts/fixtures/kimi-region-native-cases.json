@@ -1,0 +1,35 @@
+{
+  "python-cli-0": true,
+  "python-cli-1": false,
+  "python-cli-2": true,
+  "python-cli-3": false,
+  "python-cli-4": true,
+  "python-cli-5": false,
+  "python-cli-6": false,
+  "python-cli-7": true,
+  "python-cli-8": true,
+  "python-cli-9": false,
+  "python-cli-10": false,
+  "login-env-0": {
+    "KIMI_CODE_OAUTH_HOST": "https://auth.kimi.ai",
+    "KIMI_CODE_BASE_URL": "https://api.kimi.ai/coding/v1"
+  },
+  "login-env-1": {},
+  "saved-region-0": {},
+  "saved-region-1": {
+    "KIMI_CODE_OAUTH_HOST": "https://auth.kimi.ai",
+    "KIMI_CODE_BASE_URL": "https://api.kimi.ai/coding/v1"
+  },
+  "saved-region-2": {
+    "KIMI_CODE_OAUTH_HOST": "https://auth.kimi.ai",
+    "KIMI_CODE_BASE_URL": "https://api.kimi.ai/coding/v1"
+  },
+  "saved-region-3": {},
+  "saved-region-4": {},
+  "saved-region-5": {},
+  "saved-region-6": {
+    "KIMI_CODE_OAUTH_HOST": "https://auth.kimi.ai",
+    "KIMI_CODE_BASE_URL": "https://api.kimi.ai/coding/v1"
+  },
+  "saved-region-7": {}
+}

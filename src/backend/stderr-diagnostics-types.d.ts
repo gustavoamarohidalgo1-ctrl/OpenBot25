@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+export interface DiagnosticUndecidedState {open : number ;at : number ;newline : boolean ;indented : boolean ;} export interface DiagnosticPushResult {pending : string ;cursor : number ;depth : number ;inString : boolean ;escaped : boolean ;inspect : boolean ;quote : string ;undecided : DiagnosticUndecidedState |null ;dropping : boolean ;emitted : string [] ;} export interface DiagnosticStream {push : (chunk : string ) => void ;flush : () => void ;}

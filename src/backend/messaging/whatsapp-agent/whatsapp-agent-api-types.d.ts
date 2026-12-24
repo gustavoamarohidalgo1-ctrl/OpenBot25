@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type { NativeRecord } from "../../native-protocol-types";import type {WhatsAppAgentMessage } from "./whatsapp-agent-api";export interface WhatsAppAgentUpdates {agentId : string |null ;messages : readonly WhatsAppAgentMessage [] ;names : ReadonlyMap <string , string >;nextOffset : number ;} export type WhatsAppAgentOutbound = NativeRecord <"WhatsAppAgentOutbound">;export interface WhatsAppAgentApiOptions {token : string ;origin ?: string |undefined ;}

@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import {Effect } from "effect";import type { NativeRecord } from "../native-protocol-types";export type OrchestrationEventInput = NativeRecord <"OrchestrationEventInput">;export type ReceiptRow = NativeRecord <"ReceiptRow">;export interface DatabaseCoreOptions {userDataPath : string ;checkIntegrity ?: ((databasePath : string ) => Effect .Effect <readonly unknown [] |null >) |undefined ;}

@@ -1,0 +1,16 @@
+[package]
+name = "openbot-provider-sessions"
+version = "0.1.0"
+edition = "2024"
+license = "PolyForm-Noncommercial-1.0.0"
+
+[[bin]]
+name = "openbot-provider-sessions"
+path = "src/main.rs"
+
+[dependencies]
+getrandom = "0.4"
+openbot-sql = { path = "../openbot-sql" }
+rusqlite = "0.32"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

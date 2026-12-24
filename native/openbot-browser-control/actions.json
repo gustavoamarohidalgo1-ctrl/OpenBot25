@@ -1,0 +1,42 @@
+{
+  "action": {
+    "open": "open",
+    "list_tabs": "list-tabs",
+    "snapshot": "snapshot",
+    "screenshot": "screenshot",
+    "close_tab": "close-tab",
+    "handle_dialog": "click",
+    "status": "list-tabs",
+    "click": "click",
+    "type": "type",
+    "fill_fields": "type",
+    "press": "key",
+    "hover": "click",
+    "scroll": "scroll",
+    "select_option": "click",
+    "set_checked": "click",
+    "drag": "click",
+    "upload_files": "type",
+    "wait_for": "snapshot",
+    "evaluate": "snapshot",
+    "set_environment": "snapshot",
+    "recording_start": "screenshot",
+    "recording_stop": "screenshot",
+    "run_script": "click"
+  },
+  "detail": {
+    "status": "status",
+    "navigate": "navigate",
+    "press": "press",
+    "hover": "hover",
+    "select_option": "select-option",
+    "set_checked": "set-checked",
+    "drag": "drag",
+    "upload_files": "upload-files",
+    "wait_for": "wait-for",
+    "evaluate": "evaluate",
+    "set_environment": "set-environment",
+    "recording_start": "recording-start",
+    "recording_stop": "recording-stop"
+  }
+}

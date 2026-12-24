@@ -1,0 +1,53 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type{TelegramCredentials,TelegramDriverOptions}from"./telegram-driver-types";
+import{stat}from"node:fs/promises";
+import{TELEGRAM_FILE_BYTES_LIMIT as FL,TELEGRAM_TEXT_LIMIT as TL,type TelegramCallMethod as CM,type TelegramCallParams as CP,type TelegramCallResult as CR}from"@openbot/contracts/signal-protocol/telegram-route";
+import type{DynamicRecord}from"@openbot/contracts/runtime-values";
+import{sourceText}from"@openbot/i18n/source";
+import{Effect as E,Result as R}from"effect";
+import { nativeDocument, requireNative } from "../../native-request";
+import{bridgeValue}from"../../rust-backend";
+import type{MessagingAnswerFile as AF}from"../messaging-threads";
+import{MessagingAdapterError as AE,TelegramCallError as CE,type ConnectionIdentity as CI,type ContextEntry as XE,type HistoryFilter as HF,type InboundFile as IF,type MessageBody as MB,type MessageTarget as MT,type MessagingAdapter as MA,type MessagingDriver as MD,type MessagingDriverOptions as MO,type MessagingIngress as MI,type MessagingPlaces as PS,type RecentMessages as RM,type StatusReaction as SR,type TelegramGateway as TG}from"../messaging-types";
+import{type TelegramChatState as CS,TelegramChats as TC}from"./telegram-chats";
+import{telegramChunksNative as CH,hasTelegramMentionNative as HM,telegramHistoryNative as HI,telegramHtmlNative as H,telegramPlainTextNative as PT,telegramRecentNative as RE}from"./telegram-native";
+import type{TelegramContentPlan as TCP,TelegramReactPlan as TRP}from"./telegram-native-types";
+import{TelegramTransport}from"./telegram-transport";
+const logic=<T>(op:string,fields:DynamicRecord):T=>requireNative(nativeDocument<T>("json",JSON.stringify(bridgeValue({op:`messagingDriverLogic.${op}`,...fields}))));
+const RN=3;
+const RW=60;
+const RNtc=5;
+class T implements MA{readonly platform="telegram"as const;readonly#i:MI;readonly#g:TG;readonly#b:string;readonly#c:string;readonly#s:CS;readonly#r:(a:string)=>void;
+constructor(i:MI,c:TelegramCredentials,s:CS,o:MO){this.#i=i;this.#g=i.telegram;this.#b=c.botId;this.#c=c.chatId;this.#s=s;this.#r=o.rateLimited;}
+identify():E.Effect<CI,AE>{return E.gen({self:this},function*(){if(!this.#s.botUsername){const m=yield*E.acquireUseRelease(E.sync(()=>this.#i.acquire("telegram")),()=>this.#call("getMe",{}),(r)=>E.sync(r));if(m.username)this.#s.botUsername=m.username;}return{workspaceId:this.#c,workspaceName:this.#s.title||this.#c,botUserId:this.#b,appId:this.#b,missingScopes:[]};});}
+#n(t:MT):number{return Number(t.platformChannelId);}
+#p(t:MT):DynamicRecord{return logic<DynamicRecord>("tgPlacement",{replyThreadId:t.replyThreadId});}
+#snap(t:MT){const k=logic<string>("tgThreadKey",{replyThreadId:t.replyThreadId});const v=t.replyThreadId?.includes(":")?NaN:Number(k);const i=Number.isSafeInteger(v)?v:null;return{threadKey:k,answeredId:i,rememberedThreadKey:i!==null?this.#s.threadOf(i):null};}
+#pk(t:MT):string{return logic<string>("tgReplyThreadKey",{...this.#snap(t)});}
+readonly post=E.fnUntraced(function*(this:T,t:MT,b:MB){const c=yield*this.#content(b);const p=this.#p(t);const r=yield*this.#call("sendMessage",{chat_id:this.#n(t),...c,...p});return yield*this.#posted(t,r.messageId);});
+readonly edit=E.fnUntraced(function*(this:T,t:MT,m:string,b:MB){const c=yield*this.#content(b);const r=yield*E.result(this.#call("editMessageText",{chat_id:this.#n(t),message_id:Number(m),...c}));if(R.isSuccess(r))return m;const f=r.failure;const c0=f.cause;const s=logic<boolean>("tgErrorMatch",{phase:"notModified",isCallError:c0 instanceof CE,errorCode:c0 instanceof CE?c0.errorCode:null,message:c0 instanceof CE?c0.message:""});if(!s)return yield*E.fail(f);return m;});
+readonly remove=E.fnUntraced(function*(this:T,t:MT,m:string){yield*this.#call("deleteMessage",{chat_id:this.#n(t),message_id:Number(m)});});
+postPrivate(t:MT,_u:string,x:string):E.Effect<void,AE>{return this.post(t,{text:x}).pipe(E.asVoid);}
+readonly react=E.fnUntraced(function*(this:T,t:MT,m:string,r:SR,on:boolean){const p=logic<TRP>("tgReactPlan",{chatId:this.#n(t),messageId:Number(m),reaction:r,on});yield*this.#call(p.method,p.params);});
+readonly addEmoji=E.fnUntraced(function*(this:T,t:MT,m:string,e:string){const p=logic<TRP>("tgAddEmojiPlan",{chatId:this.#n(t),messageId:Number(m),emoji:e});yield*this.#call(p.method,p.params);});
+readonly postAnswer=E.fnUntraced(function*(this:T,t:MT,md:string,rep:string|null){const[first="",...rest]=yield*CH(md);let id:string|null=null;if(rep&&!(yield*HM(first))){const u=yield*E.result(this.#ap(first,(x)=>this.#edit(t,rep,x)));if(R.isSuccess(u))id=rep;}if(id===null){id=yield*this.#ap(first,(x)=>this.#post(t,x));if(rep)yield*this.remove(t,rep).pipe(E.catch(()=>E.void));}for(const c of rest)yield*this.#ap(c,(x)=>this.#post(t,x));return id;});
+readonly upload=E.fnUntraced(function*(this:T,t:MT,files:AF[]){const sk:string[]=[];let fid:string|null=null;const pl=this.#p(t);for(const f of files){const s=yield*E.result(E.gen({self:this},function*(){const size=yield*E.tryPromise({try:()=>stat(f.path).then((i)=>i.size),catch:(c)=>new AE({cause:c})});const gate=logic<boolean>("tgUploadGate",{size,limit:FL});if(gate)return false;const tk=yield*this.#call("sendDocument",{chat_id:this.#n(t),file_name:f.name.slice(0,255)||"file",...pl});if(!tk.uploadToken)return yield*new AE({cause:new Error("no_upload_token")});const mid=yield*this.#g.upload(tk.uploadToken,f.path);if(t.replyThreadId!==null){const k=this.#pk(t);this.#s.rememberThread(mid,k);}fid??=String(mid);return true;}));if(R.isFailure(s)||!s.success)sk.push(f.name);}return{skipped:sk,firstId:fid};});
+rememberPost(t:MT,id:string,x:string):void{this.#s.rememberMessage({id,threadKey:this.#pt(t,id),authorId:this.#b,authorName:"OpenBot",text:x,sentAt:new Date().toISOString()});}
+#pt(t:MT,id:string):string{if(this.#n(t)>0)return"dm";return t.replyThreadId===null?id:this.#pk(t);}
+readonly history=E.fnUntraced(function*(this:T,_p:string,k:string,a:string|null,b:string):E.fn.Return<XE[],AE>{return yield*HI(this.#s.recentEntries(),k,a,b,new Date().toISOString());});
+get searchesHistory():boolean{return this.#s.searchesHistory;}
+readonly recent=E.fnUntraced(function*(this:T,_p:string,k:string|null,l:number,f?:HF):E.fn.Return<RM,AE>{const ef=f??{};const sv=this.#s.recentFromArchive(k,l,ef);if(sv)return{messages:sv};return{messages:yield*RE(this.#s.recentEntries(),k,l,ef)};});
+readonly download=E.fnUntraced(function*(this:T,f:IF,d:string,m:number){const t=yield*this.#call("getFile",{chat_id:Number(this.#c),file_id:f.url});const g=logic<{action:string;code:string|null}>("tgDownloadGate",{hasFileToken:Boolean(t.fileToken),fileSize:t.fileSize??0,maxBytes:m});if(g.action==="fail")return yield*new AE({cause:new Error(g.code??"no_file_token")});yield*this.#g.download(t.fileToken??"",d,m);});
+authorName(u:string):E.Effect<string,AE>{return E.sync(()=>this.#s.name(u)??u);}
+placeName(p:string):E.Effect<string,AE>{return E.sync(()=>this.#s.title||p);}
+places():E.Effect<PS,AE>{return E.sync(()=>({places:[{id:this.#c,name:this.#s.title||this.#c,kind:"chat"}]}));}
+mention(u:string):string{return/^\d+$/u.test(u)?`\u{E000}@${u}\u{E000}`:u;}
+readonly#content=E.fnUntraced(function*(this:T,b:MB){const r=yield*H(b.text);const ids=logic<string[]>("tgMentionIds",{text:r});const names=ids.map((id)=>[id,this.#s.name(id)??id]as const);const p=logic<TCP>("tgContentPlan",{rendered:r,names,buttons:b.buttons??[]});return{text:p.text,parse_mode:"HTML"as const,link_preview_options:{is_disabled:true as const},...(p.replyMarkup?{reply_markup:p.replyMarkup}:{})};});
+#ap<A>(md:string,send:(t:{text:string;html:boolean})=>E.Effect<A,AE>):E.Effect<A,AE>{return E.gen({self:this},function*(){const pl=()=>PT(md).pipe(E.flatMap((x)=>send({text:x,html:false})));const html=yield*H(md,(u)=>this.#s.name(u)??u);const h=logic<"plain"|"html">("tgAnswerMode",{byteLength:new TextEncoder().encode(html).byteLength,limit:TL});if(h==="plain")return yield*pl();const r=yield*E.result(send({text:html,html:true}));if(R.isSuccess(r))return r.success;const f=r.failure;const c=f.cause;const up=logic<boolean>("tgErrorMatch",{phase:"unparsable",isCallError:c instanceof CE,errorCode:c instanceof CE?c.errorCode:null,message:c instanceof CE?c.message:""});if(!up)return yield*E.fail(f);return yield*pl();});}
+readonly#post=E.fnUntraced(function*(this:T,t:MT,x:{text:string;html:boolean}){const p=this.#p(t);const r=yield*this.#call("sendMessage",{chat_id:this.#n(t),text:x.text,...(x.html?{parse_mode:"HTML"as const}:{}),link_preview_options:{is_disabled:true},...p});return yield*this.#posted(t,r.messageId);});
+#edit(t:MT,m:string,x:{text:string;html:boolean}):E.Effect<void,AE>{return this.#call("editMessageText",{chat_id:this.#n(t),message_id:Number(m),text:x.text,...(x.html?{parse_mode:"HTML"as const}:{}),link_preview_options:{is_disabled:true}}).pipe(E.asVoid);}
+readonly#posted=E.fnUntraced(function*(this:T,t:MT,m:number|undefined){if(m===undefined)return yield*new AE({cause:new Error("no_message_id")});if(t.replyThreadId!==null){const k=this.#pk(t);this.#s.rememberThread(m,k);}return String(m);});
+#call<M extends CM>(method:M,params:CP[M],attempt=0):E.Effect<CR,AE>{return this.#g.call(this.#b,method,params).pipe(E.catch((f)=>E.gen({self:this},function*(){const e=f.cause;const s=logic<{action:"retry"|"fail";waitS:number;notice:boolean}>("tgRateLimitStep",{isCallError:e instanceof CE,errorCode:e instanceof CE?e.errorCode:null,retryAfter:e instanceof CE?e.retryAfter:null,attempt,retries:RN,waitLimitS:RW,noticeS:RNtc});if(s.action!=="retry")return yield*E.fail(f);if(s.notice)this.#r(new Date(Date.now()+s.waitS*1_000).toISOString());return yield*E.sleep(s.waitS*1_000).pipe(E.andThen(this.#call(method,params,attempt+1)));})));}
+}
+export function telegramDriver(o:TelegramDriverOptions={}):MD{const chats=new TC();const st=(c:Record<string,string>)=>{const v=telegramCredentials(c);return{v,s:chats.get(v.botId,v.chatId,v.chatTitle??"",v.botUsername??"")};};return{platform:"telegram",requiredCredential:"botId",createAdapter(c,d){if(!o.ingress)throw new Error(sourceText("error.messaging.telegramUnsupported"));const x=st(c);if(o.history)x.s.attach({connectionId:d.connectionId,chatId:x.v.chatId,store:o.history});return new T(o.ingress,x.v,x.s,d);},createTransport(c,i){if(!o.ingress)throw new Error(sourceText("error.messaging.telegramUnsupported"));const x=st(c);return new TelegramTransport({identity:i,ingress:o.ingress,state:x.s,chatId:x.v.chatId});}};}
+const telegramCredentials=(v:Record<string,string>):TelegramCredentials=>({botId:v.botId??"",chatId:v.chatId??"",...(v.botUsername?{botUsername:v.botUsername}:{}),...(v.chatTitle?{chatTitle:v.chatTitle}:{})});

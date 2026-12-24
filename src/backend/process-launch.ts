@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type {RunningProcess } from "./process-launch-types";export type {LaunchedProcess , ProcessLaunch , ProcessLaunchOptions , RunningProcess , StreamedProcess , } from "./process-launch-types";export function stopUnspawned (child : RunningProcess ) : boolean {if (child .pid !== undefined ) return false ;child .kill ("SIGKILL") ;return true ;}

@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type {ApprovalAutomationPreference } from "@openbot/contracts/ipc";import {Effect } from "effect";import type { NativeRecord } from "../native-protocol-types";export interface ApprovalAutomationPolicy {autoApproves (agentId : string ) : boolean ;set (input : NativeRecord <"ApprovalAutomationPolicySetInput">, ) : Effect .Effect <ApprovalAutomationPreference , {readonly cause : unknown } >;}

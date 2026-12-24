@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type { NativeRecord } from "./native-protocol-types";export type PageRequestDetails = NativeRecord <"PageRequestDetails">;export type PageRequestState = NativeRecord <"PageRequestState">;export type OpenRequest = NativeRecord <"OpenRequest">;export interface ContentsRequests {readonly open : Map <number , OpenRequest >;readonly finished : Map <string , number >;changedAt : number ;}

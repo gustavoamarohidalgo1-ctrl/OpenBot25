@@ -1,0 +1,15 @@
+import type { JsonValue } from "./native-guards-types";
+export declare function isAscii(b: string): boolean;
+declare const e: (b: string) => boolean;
+export declare function hasLoneSurrogate(d: string): boolean;
+declare const f: (a: unknown) => a is number;
+export declare function finiteNumbers(a: unknown): boolean;
+declare const g: (a: unknown) => boolean;
+declare const h: (a: unknown) => boolean;
+export declare function isPlainJsonValue(c: unknown): boolean;
+export declare function isJsonValue(b: unknown, c: number): b is JsonValue;
+export declare function stringArray(b: unknown): string[] | undefined;
+export declare function nonnegativeIntegers(b: unknown): number[] | undefined;
+declare const i: (a: unknown) => a is string | null;
+export declare function strictIsoOk(a: string): boolean;
+export declare function attemptNative<T>(a: () => T | undefined): T | undefined;

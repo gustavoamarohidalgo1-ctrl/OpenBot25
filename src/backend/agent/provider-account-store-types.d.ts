@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import {type AgentProviderId } from "@openbot/contracts/agent-providers";import * as n0 from "@openbot/contracts/ipc";import type { NativeRecord } from "../native-protocol-types";export type AccountProvider = Exclude <AgentProviderId , "acp">;export type StoredProviderAccountPool = NativeRecord <"StoredProviderAccountPool", [n0 .ProviderAccountPoolStrategy ] >;export type StoredProviderAccount = NativeRecord <"StoredProviderAccount", [AccountProvider ] >;

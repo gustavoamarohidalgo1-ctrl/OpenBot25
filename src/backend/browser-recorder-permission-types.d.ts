@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type { NativeRecord } from "./native-protocol-types";export type TabCaptureRequest = NativeRecord <"TabCaptureRequest">;export interface RecorderPermissionNativeRequest {op : "isRecorderCapture";permission : string ;securityOrigin : string |null ;mediaTypes : readonly string [] |null ;captureStarting : boolean ;}

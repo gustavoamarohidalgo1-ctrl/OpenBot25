@@ -1,0 +1,650 @@
+{
+ "acp": {
+  "threadId": "sess-e2e",
+  "toolCalls": [
+   {
+    "namespace": "openbot",
+    "tool": "whoami",
+    "threadId": "sess-e2e"
+   }
+  ],
+  "models": null,
+  "notifications": [
+   "turn/started:inProgress",
+   "item/completed:agentMessage:ho",
+   "item/started:toolCall:",
+   "item/completed:toolCall:",
+   "item/completed:agentMessage:la",
+   "turn/completed:completed",
+   "turn/started:inProgress",
+   "item/completed:agentMessage:ho",
+   "item/started:toolCall:",
+   "item/completed:toolCall:",
+   "item/completed:agentMessage:la",
+   "turn/completed:completed",
+   "turn/started:inProgress",
+   "turn/completed:interrupted"
+  ],
+  "approval": {
+   "command": "{\"command\":\"ls\"}",
+   "reason": "Run ls"
+  },
+  "permissionResults": [
+   {
+    "outcome": {
+     "outcome": "selected",
+     "optionId": "allow"
+    }
+   },
+   {
+    "outcome": {
+     "outcome": "selected",
+     "optionId": "deny"
+    }
+   },
+   {
+    "outcome": {
+     "outcome": "selected",
+     "optionId": "allow"
+    }
+   }
+  ],
+  "steerError": "This provider cannot steer a running turn. Your message stays in the queue.",
+  "readTurns": [
+   {
+    "status": "completed",
+    "items": [
+     {
+      "type": "agentMessage",
+      "text": "ho"
+     },
+     {
+      "type": "agentMessage",
+      "text": "la"
+     },
+     {
+      "type": "toolCall",
+      "text": ""
+     }
+    ]
+   },
+   {
+    "status": "completed",
+    "items": [
+     {
+      "type": "agentMessage",
+      "text": "ho"
+     },
+     {
+      "type": "agentMessage",
+      "text": "la"
+     },
+     {
+      "type": "toolCall",
+      "text": ""
+     }
+    ]
+   }
+  ],
+  "history": [
+   {
+    "status": "completed",
+    "items": [
+     {
+      "type": "agentMessage",
+      "text": "ho"
+     },
+     {
+      "type": "agentMessage",
+      "text": "la"
+     },
+     {
+      "type": "toolCall",
+      "text": ""
+     }
+    ]
+   },
+   {
+    "status": "completed",
+    "items": [
+     {
+      "type": "agentMessage",
+      "text": "ho"
+     },
+     {
+      "type": "agentMessage",
+      "text": "la"
+     },
+     {
+      "type": "toolCall",
+      "text": ""
+     }
+    ]
+   }
+  ],
+  "promptCount": 3,
+  "cancelSeen": true,
+  "stored": [
+   {
+    "status": "completed",
+    "items": [
+     {
+      "type": "agentMessage",
+      "text": "ho"
+     },
+     {
+      "type": "agentMessage",
+      "text": "la"
+     },
+     {
+      "type": "toolCall",
+      "text": ""
+     }
+    ]
+   },
+   {
+    "status": "completed",
+    "items": [
+     {
+      "type": "agentMessage",
+      "text": "ho"
+     },
+     {
+      "type": "agentMessage",
+      "text": "la"
+     },
+     {
+      "type": "toolCall",
+      "text": ""
+     }
+    ]
+   },
+   {
+    "status": "interrupted",
+    "items": []
+   }
+  ],
+  "fittedSeen": true
+ },
+ "antigravity": {
+  "notifications": [
+   "turn/started:inProgress",
+   "item:agentMessage:prefix ",
+   "error:boom happened:unknown",
+   "turn/completed:failed",
+   "turn/started:inProgress",
+   "error:Agent execution error: broken thing:unknown",
+   "turn/completed:failed",
+   "turn/started:inProgress",
+   "error:Google says a Gemini usage limit is reached. The limit can be for one model, so the usage page of your plan can show more left. Choose another Gemini model, or wait for the reset.\nYou have hit your limit:usage_limit",
+   "turn/completed:failed",
+   "turn/started:inProgress",
+   "progress:The model provider is busy or has an error. Antigravity tries again: attempt 2.",
+   "progress:The model provider answers again.",
+   "item:agentMessage:recovered",
+   "turn/completed:completed",
+   "turn/started:inProgress",
+   "item:agentMessage:hola",
+   "turn/completed:completed"
+  ],
+  "completedStatuses": [
+   "failed",
+   "failed",
+   "failed",
+   "completed",
+   "completed"
+  ]
+ },
+ "cline": {
+  "modelsCount": 2,
+  "notifications": [
+   "turn/started:inProgress",
+   "usage",
+   "item/completed:agentMessage:hola::",
+   "turn/completed:completed",
+   "turn/started:inProgress",
+   "subagents:[{\"agentType\":\"general\",\"background\":false,\"id\":\"tc-spawn\",\"prompt\":\"Look around\",\"status\":\"running\",\"steps\":[],\"title\":\"Explore\"}]",
+   "item/started:toolCall::spawn_agent:in_progress",
+   "subagents:[{\"agentType\":\"general\",\"background\":false,\"id\":\"tc-spawn\",\"prompt\":\"Look around\",\"status\":\"completed\",\"steps\":[{\"kind\":\"text\",\"text\":\"spawn done\"}],\"title\":\"Explore\"}]",
+   "item/completed:toolCall::spawn_agent:completed",
+   "usage",
+   "item/completed:agentMessage:sub-done::",
+   "turn/completed:completed"
+  ],
+  "completedStatuses": [
+   "completed",
+   "completed"
+  ],
+  "resumeError": "MissingAcpSessionError:ACP session not found: sess-lost <- RequestError:internal error:-32603",
+  "readLost": "ok:sess-lost"
+ },
+ "copilot": {
+  "modelsCount": 2,
+  "notifications": [
+   "turn/started:inProgress",
+   "usage",
+   "item/completed:agentMessage:hola::",
+   "turn/completed:completed",
+   "turn/started:inProgress",
+   "usage",
+   "error:Muse says that your plan is used up. Choose another model, or upgrade your Muse plan.:usage_limit",
+   "turn/completed:failed",
+   "turn/started:inProgress",
+   "error:GitHub Copilot says that your plan is used up. Choose another model, or upgrade your GitHub Copilot plan.:usage_limit",
+   "turn/completed:failed",
+   "turn/started:inProgress",
+   "error:The model stopped before its answer was complete. Send your message again, or select a different model for this agent.:provider_internal_error",
+   "turn/completed:failed",
+   "turn/started:inProgress",
+   "error:GitHub Copilot could not use this model: the model did not accept its thinking setting. Select a different model for this agent, then send your message again.:provider_internal_error",
+   "turn/completed:failed",
+   "turn/started:inProgress",
+   "usage",
+   "item/completed:agentMessage:Error: boom happenedafter::",
+   "turn/completed:completed",
+   "turn/started:inProgress",
+   "progress:The model provider is busy or has an error. Muse tries again: attempt 1.",
+   "progress:The model provider answers again.",
+   "usage",
+   "item/completed:agentMessage:recovered::",
+   "turn/completed:completed",
+   "turn/started:inProgress",
+   "usage",
+   "error:boom ended:unknown",
+   "turn/completed:failed"
+  ],
+  "completedStatuses": [
+   "completed",
+   "failed",
+   "failed",
+   "failed",
+   "failed",
+   "completed",
+   "completed",
+   "failed"
+  ],
+  "resumeError": "MissingAcpSessionError:ACP session not found: sess-lost <- RequestError:not found:-32002",
+  "readLost": "ok:sess-lost",
+  "compactsItself": true,
+  "initializeRefused": "ProviderSignInError:GitHub does not let this account use the Copilot CLI. Signing in again does not help. Ask the administrator of your GitHub organization to turn on the Copilot CLI policy, or check your Copilot plan."
+ },
+ "cursor": {
+  "modelsCount": 2,
+  "notifications": [
+   "turn/started:inProgress",
+   "usage",
+   "item/completed:agentMessage:hola::",
+   "turn/completed:completed",
+   "turn/started:inProgress",
+   "usage",
+   "item/completed:agentMessage:hola::",
+   "turn/completed:completed",
+   "turn/started:inProgress",
+   "usage",
+   "error:Cursor says that your plan is used up. Choose another model, or upgrade your Cursor plan.:usage_limit",
+   "turn/completed:failed",
+   "turn/started:inProgress",
+   "usage",
+   "error:Cursor lost its connection. Send your message again.:network",
+   "turn/completed:failed",
+   "turn/started:inProgress",
+   "error:Cursor lost its connection. Send your message again.:network",
+   "turn/completed:failed",
+   "turn/started:inProgress",
+   "usage",
+   "item/completed:agentMessage:hola::",
+   "turn/completed:completed",
+   "turn/started:inProgress",
+   "usage",
+   "error:Cursor lost its sign-in, so OpenBot ended its process. Send your message again.:authentication",
+   "turn/completed:failed"
+  ],
+  "completedStatuses": [
+   "completed",
+   "completed",
+   "failed",
+   "failed",
+   "failed",
+   "completed",
+   "failed"
+  ],
+  "resumeError": "MissingAcpSessionError:ACP session not found: sess-lost <- RequestError:not found:-32602",
+  "readLost": "ok:sess-lost",
+  "processWideSetCalls": 0,
+  "initializeUnusable": "ProviderSignInError:Cursor could not connect to its server with your sign-in. Check your internet connection, then sign in to Cursor again.",
+  "initializeNoModels": "Error:Cursor did not send its list of models. Select Connect to sign in to Cursor again. If this message stays, check that your Cursor plan includes models."
+ },
+ "devin": {
+  "modelsCount": 2,
+  "notifications": [
+   "turn/started:inProgress",
+   "usage:",
+   "item/completed:agentMessage:hola::",
+   "turn/completed:completed",
+   "turn/started:inProgress",
+   "error:Devin ended the turn with no answer. Send the message again, or start a new chat.:empty_answer",
+   "turn/completed:failed",
+   "turn/started:inProgress",
+   "item/completed:agentMessage:partial::",
+   "turn/completed:completed",
+   "turn/started:inProgress",
+   "usage:",
+   "item/completed:agentMessage:firstsecond::",
+   "turn/completed:completed"
+  ],
+  "completedStatuses": [
+   "completed",
+   "failed",
+   "completed",
+   "completed"
+  ],
+  "steerError": "ok:",
+  "resumeError": "MissingAcpSessionError:ACP session not found: sess-lost <- RequestError:session not found:-32016",
+  "readLost": "ok:sess-lost"
+ },
+ "grok": {
+  "notices": [
+   "compaction:completed",
+   "compaction:running",
+   "progress:Grok cannot connect to its server. Retry 1 of 3.",
+   "progress:Grok gets answers from its server again."
+  ],
+  "modelsCount": 1,
+  "account": {
+   "type": "grok",
+   "email": "grok@example.com",
+   "planType": null
+  },
+  "rateLimits": {
+   "limitId": "grok",
+   "primary": null,
+   "secondary": {
+    "usedPercent": 25,
+    "windowDurationMins": 44640,
+    "resetsAt": 1798761600
+   }
+  },
+  "settingsCount": 1,
+  "settingsAfterSet": "high",
+  "notifications": [
+   "settings:1:high",
+   "settings:1:high",
+   "turn/started:inProgress",
+   "item/completed:agentMessage:after-ask::",
+   "turn/completed:completed",
+   "settings:1:high",
+   "turn/started:inProgress",
+   "item/completed:agentMessage:planned::",
+   "turn/completed:completed",
+   "settings:1:high",
+   "turn/started:inProgress",
+   "item/completed:agentMessage:elicited::",
+   "turn/completed:completed",
+   "settings:1:high",
+   "turn/started:inProgress",
+   "item/completed:imageGeneration::/tmp/cat.png:completed",
+   "item/completed:agentMessage:made::",
+   "turn/completed:completed",
+   "settings:1:high",
+   "turn/started:inProgress",
+   "item/completed:agentMessage:before-steersteered::",
+   "turn/completed:completed",
+   "settings:1:high",
+   "turn/started:inProgress",
+   "error:Grok ended the turn with no answer. Send the message again, or start a new chat.:empty_answer",
+   "turn/completed:failed",
+   "settings:1:high",
+   "turn/started:inProgress",
+   "error:Grok ended the turn with no answer. Send the message again, or start a new chat.:empty_answer",
+   "turn/completed:failed",
+   "settings:1:high",
+   "turn/started:inProgress",
+   "item/completed:agentMessage:before-cancel::",
+   "turn/completed:interrupted"
+  ],
+  "askQuestion": {
+   "question": "Hold?",
+   "options": [
+    "Yes",
+    "No"
+   ]
+  },
+  "planQuestion": {
+   "question": "Step 1",
+   "options": [
+    "Approve",
+    "Stop planning"
+   ]
+  },
+  "completedStatuses": [
+   "completed",
+   "completed",
+   "completed",
+   "completed",
+   "completed",
+   "failed",
+   "failed",
+   "interrupted"
+  ],
+  "logSummary": [
+   "auth:cached_token",
+   "account-info",
+   "billing",
+   "new:[{\"name\":\"fake-srv\",\"type\":\"http\",\"http\":true,\"auth\":true}]",
+   "set:verbosity=high",
+   "reply-77:{\"annotations\":{},\"answers\":{\"Continue?\":\"Yes\"},\"outcome\":\"accepted\"}",
+   "reply-78:{\"outcome\":\"approved\"}",
+   "reply-79:{\"content\":{\"code\":\"1234\"},\"outcome\":\"accept\"}",
+   "interject:more:msg-steer-1",
+   "reply-77:{\"annotations\":{},\"answers\":{\"Hold?\":\"Yes\"},\"outcome\":\"accepted\"}"
+  ]
+ },
+ "hermes": {
+  "notifications": [
+   "turn/started:inProgress",
+   "item:agentMessage:recovered",
+   "turn/completed:completed",
+   "turn/started:inProgress",
+   "error:RequestError: unknown_execution happened",
+   "turn/completed:failed",
+   "turn/started:inProgress",
+   "error:RequestError: unknown_execution (nothing was submitted)",
+   "turn/completed:failed"
+  ],
+  "completedStatuses": [
+   "completed",
+   "failed",
+   "failed"
+  ],
+  "discards": [
+   "sess-hermes",
+   "sess-hermes",
+   "sess-hermes"
+  ]
+ },
+ "hooks": {
+  "account": {
+   "type": "opencode",
+   "email": "dev@example.com",
+   "planType": "pro"
+  },
+  "ratePrimaryUsed": 10,
+  "steersTurns": true,
+  "modelsCount": 1,
+  "notifications": [
+   "turn/started:inProgress",
+   "item/completed:agentMessage:beforeafter-steer:",
+   "turn/completed:completed"
+  ],
+  "completedStatuses": [
+   "completed"
+  ],
+  "authMethods": [
+   "key-auth"
+  ],
+  "steering": [
+   "sess-hooks:hurry"
+  ]
+ },
+ "kimi": {
+  "rateLimits": {
+   "limitId": "kimi",
+   "primary": null,
+   "secondary": {
+    "usedPercent": 33,
+    "windowDurationMins": 43200,
+    "resetsAt": 1700000100
+   }
+  },
+  "notifications": [
+   "turn/started:inProgress",
+   "item/completed:agentMessage:recovered:",
+   "turn/completed:completed",
+   "turn/started:inProgress",
+   "error:Kimi could not load the latest version of this chat. Send your message again.",
+   "turn/completed:failed",
+   "turn/started:inProgress",
+   "error:Kimi ended the turn with no answer. Send the message again, or start a new chat.",
+   "turn/completed:failed",
+   "turn/started:inProgress",
+   "item/completed:agentMessage:hola:",
+   "turn/completed:completed",
+   "turn/started:inProgress",
+   "error:Sign in to Kimi.",
+   "turn/completed:failed",
+   "turn/started:inProgress",
+   "item/completed:agentMessage:hola:",
+   "turn/completed:completed"
+  ],
+  "completedStatuses": [
+   "completed",
+   "failed",
+   "failed",
+   "completed",
+   "failed",
+   "completed"
+  ],
+  "logMethods": [
+   "session/prompt",
+   "session/close",
+   "session/resume",
+   "session/prompt",
+   "session/prompt",
+   "session/close",
+   "session/resume",
+   "session/prompt",
+   "session/prompt",
+   "session/prompt",
+   "session/prompt",
+   "session/resume",
+   "session/prompt"
+  ]
+ },
+ "mistral": {
+  "notifications": [
+   "turn/started:inProgress",
+   "item:agentMessage:alpha-reply",
+   "turn/completed:completed",
+   "turn/started:inProgress",
+   "item:agentMessage:beta-reply",
+   "turn/completed:completed",
+   "turn/started:inProgress",
+   "item:agentMessage:alpha-reply",
+   "turn/completed:completed",
+   "turn/started:inProgress",
+   "item:agentMessage:beta-reply",
+   "turn/completed:completed",
+   "turn/started:inProgress",
+   "item:agentMessage:merged",
+   "turn/completed:completed",
+   "turn/started:inProgress",
+   "item:agentMessage:merged",
+   "turn/completed:completed"
+  ],
+  "completedStatuses": [
+   "completed",
+   "completed",
+   "completed",
+   "completed",
+   "completed",
+   "completed"
+  ],
+  "spawnCountAtLeastTwo": true,
+  "logTail": [
+   "session/prompt",
+   "session/prompt",
+   "session/prompt",
+   "session/prompt",
+   "session/prompt",
+   "session/prompt"
+  ]
+ },
+ "opencode": {
+  "modelsCount": 2,
+  "notifications": [
+   "turn/started:inProgress",
+   "item/completed:toolCall::todowrite:completed",
+   "plan:[{\"status\":\"completed\",\"step\":\"Step 1\"},{\"status\":\"pending\",\"step\":\"Step 2\"}]",
+   "item/started:agentMessage:::",
+   "delta:planned",
+   "usage",
+   "item/completed:agentMessage:planned::",
+   "turn/completed:completed",
+   "turn/started:inProgress",
+   "compaction:completed:cmp-1",
+   "item/started:agentMessage:::",
+   "delta:after-compact",
+   "usage",
+   "item/completed:agentMessage:after-compact::",
+   "turn/completed:completed",
+   "turn/started:inProgress",
+   "item/started:agentMessage:::",
+   "delta:secret plan",
+   "item/completed:agentMessage:secret plan::",
+   "item/started:agentMessage:::",
+   "delta:Visible",
+   "delta: answer",
+   "usage",
+   "item/completed:agentMessage:Visible answer::",
+   "turn/completed:completed",
+   "turn/started:inProgress",
+   "item/started:toolCall::Task:in_progress",
+   "item/completed:toolCall::Task:completed",
+   "item/started:agentMessage:::",
+   "delta:sub-done",
+   "usage",
+   "item/completed:agentMessage:sub-done::",
+   "turn/completed:completed"
+  ],
+  "completedStatuses": [
+   "completed",
+   "completed",
+   "completed",
+   "completed"
+  ]
+ },
+ "privatetemp": {
+  "text": "tmp:run-X",
+  "dirsAfterStop": 0,
+  "diskError": "FakeACP needs at least 1 GB of free disk space to start. Free up space, then refresh the providers."
+ },
+ "profile": {
+  "notifications": [
+   "turn/started:inProgress",
+   "item/completed:agentMessage:after-deny::",
+   "turn/completed:completed",
+   "turn/started:inProgress",
+   "item/completed:imageGeneration::completed:/tmp/cat.png",
+   "item/completed:agentMessage:made::",
+   "turn/completed:completed"
+  ],
+  "completedTurns": [
+   "completed:refused",
+   "completed:"
+  ],
+  "permissionOutcomes": [
+   "77:cancelled:",
+   "78:selected:allow"
+  ]
+ }
+}

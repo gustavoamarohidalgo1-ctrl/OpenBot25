@@ -1,0 +1,691 @@
+import { ACCOUNT_LIVE_BROWSER_PATH, ACCOUNT_LIVE_PATH, hostLiveHostId } from "@openbot/contracts/account-live";
+import { Effect, Result } from "effect";
+import { routeRequest as routeHostedSiteRequest } from "../../../site-router/src/index";
+import { passkeyWalletHostResponse } from "../lib/near-sign-csp";
+import { OPENBOT_SECURITY_HEADERS, OPENBOT_SITE_URL } from "../lib/site-metadata";
+import { checkAccessToken, isAccessToken } from "./access-tokens";
+import { sendAccountActivitySnapshots } from "./account-activity";
+import { createAccountAnalytics, createAccountEventDelivery } from "./account-analytics";
+import { withAccountLiveCredits } from "./account-live";
+import { applyAppsHostChanges, appsD1, appsD1Main, tickAppsD1 } from "./apps-d1";
+import {
+  type AuthRetentionResult,
+  pruneExpiredAuthData,
+  pruneExpiredRateLimits,
+  pruneExpiredRemoteSessions,
+} from "./auth-data-retention";
+import { flushBillingCopyCounts } from "./billing-copy";
+import { billingD1 } from "./billing-d1";
+import { tickBillingD1 } from "./billing-d1-copy";
+import { BillingSales } from "./billing-sales";
+import { BillingService } from "./billing-service";
+import { captureBillingSnapshot } from "./billing-snapshots";
+import { canonicalHostRedirect, permanentTrailingSlashRedirect } from "./canonical-redirect";
+import { ContaboClient } from "./contabo-client";
+import { refillContaboPool } from "./contabo-pool-refill";
+import { CreditAudit } from "./credit-audit";
+import { CreditBalanceSnapshots } from "./credit-balance-snapshots";
+import { CreditGrants } from "./credit-grants";
+import { CreditMediaService } from "./credit-media-service";
+import { withD1RequestSession } from "./d1-request-session";
+import { runApiEffect } from "./effect-runtime";
+import { retryPendingHostTruthSyncs, sweepPendingHostTruth } from "./host-truth";
+import { createHostedBilling } from "./hosted-billing";
+import { createHostedPoolAlert } from "./hosted-pool-alert";
+import { readHostedPool } from "./hosted-pool-snapshot";
+import type { HostedServerBindings } from "./hosted-server-service";
+import { HostedSiteService } from "./hosted-site-service";
+import { enforceMarketplaceIngress, MarketplaceRateLimitError } from "./marketplace-request-policy";
+import { mediaGatewayFromBinding } from "./media-gateway";
+import { flushMembershipTruthCounts } from "./membership-truth";
+import { d1OverloadedRecently, observedD1 } from "./observed-d1";
+import { sharedPageCache } from "./page-cache";
+import { pageMarkdownResponse } from "./page-markdown";
+import {
+  deliverDueRemoteAuthEvents,
+  type RemoteAuthEventBindings,
+  RemoteControlPlane,
+  type RemoteFailure,
+  retryPendingHostStateInvalidations,
+  withRequestAuthEventLeases,
+} from "./remote-control-plane";
+import { SalesAnalyticsDelivery } from "./sales-analytics-delivery";
+import {
+  sessionTruthPruneUsers,
+  syncSessionTruthUsers,
+  tickSessionTruthMinute,
+  tickSessionTruthSweep,
+} from "./session-truth";
+import { checkSignalEntry, SIGNAL_ENTRY_CRON, type SignalEntryBindings } from "./signal-entry-failover";
+import { flushSigninD1Counts, pruneSigninD1, type SigninD1Settings } from "./signin-d1";
+import { flushTicketTruthCounts } from "./ticket-truth";
+import { tokenOwnerReadsOn } from "./token-owner-reads";
+import type { WorkerBindings } from "./types";
+
+type WorkerFetch = (request: Request) => Response | Promise<Response>;
+type AuthDataPruner = typeof pruneExpiredAuthData;
+type RetentionLogger = (result: AuthRetentionResult) => void;
+type WorkerExecutionContext = Pick<ExecutionContext, "waitUntil">;
+type RemoteAuthEventDelivery = typeof deliverDueRemoteAuthEvents;
+type WorkerFetchBindings = Pick<WorkerBindings, "MARKETPLACE_INGRESS_RATE_LIMITER"> &
+  Partial<
+    Pick<
+      WorkerBindings,
+      | "SITES"
+      | "SITE_LOCAL_ORIGIN"
+      | "DB"
+      | "OPENPANEL_CLIENT_ID"
+      | "OPENPANEL_CLIENT_SECRET"
+      | "SITE_REPORT_HASH_SECRET"
+      | "CF_VERSION_METADATA"
+      | "ACCOUNT_LIVE"
+      | "HOST_STATE"
+      | "HOST_LIVE_PUSH"
+    >
+  >;
+
+const OVERLOAD_RETRY_AFTER_MIN_SECONDS = 10;
+const OVERLOAD_RETRY_AFTER_SPREAD_SECONDS = 20;
+
+const expiredAccessTokenResponse = Effect.fn("Worker.expiredAccessTokenResponse")(function* (
+  request: Request,
+  secret: string | undefined,
+) {
+  const authorization = request.headers.get("Authorization");
+  if (!secret || !authorization?.startsWith("Bearer ")) return null;
+  const token = authorization.slice("Bearer ".length);
+  if (!isAccessToken(token)) return null;
+  const check = yield* checkAccessToken(secret, token, Date.now());
+  if (check.status !== "expired") return null;
+  return Response.json(
+    { error: { code: "access_token_expired", message: "The access token has expired." } },
+    { status: 401, headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } },
+  );
+});
+
+function isAccountLiveRequest(request: Request): boolean {
+  const { pathname } = new URL(request.url);
+  return pathname === ACCOUNT_LIVE_PATH || pathname === ACCOUNT_LIVE_BROWSER_PATH;
+}
+
+function withOverloadRetryAfter(response: Response): Response {
+  if (response.status !== 500 || response.headers.has("Retry-After") || !d1OverloadedRecently(Date.now())) {
+    return response;
+  }
+  const delayed = new Response(response.body, response);
+  delayed.headers.set(
+    "Retry-After",
+    String(OVERLOAD_RETRY_AFTER_MIN_SECONDS + Math.floor(Math.random() * (OVERLOAD_RETRY_AFTER_SPREAD_SECONDS + 1))),
+  );
+  return delayed;
+}
+
+export function createWorkerHandler(
+  fetchHandler: WorkerFetch,
+  prune: AuthDataPruner = pruneExpiredAuthData,
+  log: RetentionLogger = logRetentionResult,
+  deliverRemoteAuthEvents: RemoteAuthEventDelivery = deliverDueRemoteAuthEvents,
+) {
+  async function handleFetch(
+    request: Request,
+    workerBindings: WorkerFetchBindings,
+    context: WorkerExecutionContext | undefined,
+  ): Promise<Response> {
+    const bindings = workerBindings.DB ? { ...workerBindings, DB: observedD1(workerBindings.DB) } : workerBindings;
+    const hostRedirect = canonicalHostRedirect(request) ?? passkeyWalletHostResponse(request, OPENBOT_SITE_URL);
+    if (hostRedirect) return hostRedirect;
+    if (isAccountLiveRequest(request)) {
+      const { accountLiveResponse } = await import("./account-live-route");
+      return accountLiveResponse(request, bindings);
+    }
+    const liveHostId = hostLiveHostId(new URL(request.url).pathname);
+    if (liveHostId !== null) {
+      const { hostLiveResponse } = await import("./host-live-route");
+      return hostLiveResponse(request, liveHostId, bindings);
+    }
+    if (isMissingAssetRequest(request)) return missingAssetResponse();
+    if (request.method === "GET" && new URL(request.url).pathname === "/billing/checkout-return") {
+      return runApiEffect(checkoutReturnResponse(request, bindings));
+    }
+    const earlyResponse = await runApiEffect(
+      Effect.gen(function* () {
+        const localSiteResponse = yield* serveLocalHostedSite(request, bindings);
+        if (localSiteResponse) return localSiteResponse;
+        const expiredAccessToken = yield* expiredAccessTokenResponse(request, bindings.SITE_REPORT_HASH_SECRET);
+        if (expiredAccessToken) return expiredAccessToken;
+        yield* enforceMarketplaceIngress(request, bindings);
+        return null;
+      }).pipe(
+        Effect.catchIf(
+          (error) => error instanceof MarketplaceRateLimitError,
+          (error) =>
+            Effect.succeed(
+              Response.json(
+                { error: { code: error.code, message: error.message } },
+                {
+                  status: error.status,
+                  headers: {
+                    "Cache-Control": "no-store",
+                    "Retry-After": String(error.retryAfterSeconds),
+                    "X-Content-Type-Options": "nosniff",
+                  },
+                },
+              ),
+            ),
+        ),
+      ),
+    );
+    if (earlyResponse) return earlyResponse;
+    const markdown = await pageMarkdownResponse(request, fetchHandler);
+    if (markdown) return markdown;
+    const sharedPage = sharedPageCache(request, bindings.CF_VERSION_METADATA?.id, context);
+    const cachedPage = await sharedPage?.cached();
+    if (cachedPage) return cachedPage;
+    const response = Promise.resolve(fetchHandler(request)).then((result) => {
+      const finished = withOverloadRetryAfter(permanentTrailingSlashRedirect(request, result));
+      sharedPage?.remember(finished);
+      return finished;
+    });
+    if (context && isEmailSignInStart(request)) {
+      context.waitUntil(
+        response.then(
+          () => undefined,
+          () => undefined,
+        ),
+      );
+    }
+    return response;
+  }
+
+  return {
+    async fetch(request: Request, workerBindings: WorkerFetchBindings, context?: WorkerExecutionContext) {
+      return withStrictTransportSecurity(
+        await withRequestAuthEventLeases(() =>
+          withD1RequestSession(request, workerBindings.DB, () => handleFetch(request, workerBindings, context)),
+        ),
+      );
+    },
+    async scheduled(
+      controller: Pick<ScheduledController, "scheduledTime"> & Partial<Pick<ScheduledController, "cron">>,
+      workerBindings: RemoteAuthEventBindings &
+        Partial<
+          Pick<
+            WorkerBindings,
+            | "SITES"
+            | HostedServerTickBindingKey
+            | SessionTruthBindingKey
+            | "BILLING_DB"
+            | "BILLING_D1_MODE"
+            | "BILLING_D1_BACKFILL_ROWS"
+            | "APPS_DB"
+            | "APPS_D1_MODE"
+            | "APPS_D1_BACKFILL_ROWS"
+          > &
+            SignalEntryBindings
+        > &
+        SigninD1Settings,
+    ) {
+      const bindings = { ...workerBindings, DB: observedD1(workerBindings.DB) };
+      if (controller.cron === SIGNAL_ENTRY_CRON) {
+        const [, , delivery] = await Promise.all([
+          runSignalEntryCheck(bindings),
+          runApiEffect(Effect.exit(retryPendingHostStateInvalidations(bindings, controller.scheduledTime))),
+          runApiEffect(Effect.exit(deliverRemoteAuthEvents(bindings, controller.scheduledTime))),
+          runApiEffect(Effect.exit(tickBillingD1(bindings, controller.scheduledTime))),
+          runApiEffect(flushSigninD1Counts(bindings, controller.scheduledTime)),
+          runApiEffect(
+            Effect.exit(
+              applyAppsHostChanges(bindings).pipe(Effect.andThen(tickAppsD1(bindings, controller.scheduledTime))),
+            ),
+          ),
+          runApiEffect(
+            tickSessionTruthMinute(bindings, controller.scheduledTime).pipe(
+              Effect.andThen(tickSessionTruthSweep(bindings, controller.scheduledTime)),
+            ),
+          ),
+          runApiEffect(
+            Effect.exit(
+              retryPendingHostTruthSyncs(bindings, controller.scheduledTime).pipe(
+                Effect.andThen(sweepPendingHostTruth(bindings, controller.scheduledTime)),
+                Effect.andThen(flushTicketTruthCounts(bindings, controller.scheduledTime)),
+                Effect.andThen(flushMembershipTruthCounts(bindings, controller.scheduledTime)),
+                Effect.andThen(flushBillingCopyCounts(bindings, controller.scheduledTime)),
+              ),
+            ),
+          ),
+        ]);
+        await runApiEffect(delivery);
+        return;
+      }
+      const now = controller.scheduledTime;
+      const hostingThenRetention = Effect.gen(function* () {
+        const hostingResult = bindings.BOAT_API_KEY ? yield* tickHostedServers(bindings, now) : null;
+        if (hostingResult && Object.values(hostingResult).some(Boolean)) {
+          console.info("Hosted server check completed.", hostingResult);
+        }
+        yield* pruneExpiredRateLimits(bindings.DB, now).pipe(
+          Effect.catch(() => Effect.sync(() => console.warn("Rate limit retention failed."))),
+        );
+        yield* pruneSigninD1(bindings, now, pruneExpiredRateLimits).pipe(
+          Effect.catch(() => Effect.sync(() => console.warn("Sign-in D1 retention failed."))),
+        );
+        if (isAuthRetentionRun(now)) {
+          return yield* prune(
+            bindings.DB,
+            now,
+            sessionTruthPruneUsers(bindings) ? (userIds) => syncSessionTruthUsers(bindings, userIds) : null,
+            billingD1(bindings),
+          );
+        }
+        yield* pruneExpiredRemoteSessions(bindings.DB, now).pipe(
+          Effect.catch(() => Effect.sync(() => console.warn("Remote session retention failed."))),
+        );
+        return null;
+      });
+      const [retention, sites] = await runApiEffect(
+        Effect.all(
+          [
+            Effect.exit(hostingThenRetention),
+            Effect.exit(
+              bindings.SITES
+                ? new HostedSiteService(
+                    appsD1(bindings),
+                    bindings.SITES,
+                    Date.now,
+                    undefined,
+                    undefined,
+                    false,
+                    appsD1Main(bindings),
+                  ).cleanup(now)
+                : Effect.succeed(null),
+            ),
+            Effect.exit(tickSalesAnalytics(bindings, now)),
+            Effect.exit(tickHostedPool(bindings, now)),
+            Effect.exit(tickContaboPool(bindings, now)),
+            Effect.exit(tickReferralCredit(bindings)),
+            Effect.exit(tickCreditHolds(bindings, now)),
+            Effect.exit(tickCreditGrants(bindings, now)),
+            Effect.exit(tickCreditBalanceSnapshots(bindings, now)),
+            Effect.exit(tickAccountActivity(bindings, now)),
+          ],
+          { concurrency: "unbounded" },
+        ).pipe(
+          Effect.flatMap(
+            ([
+              retentionExit,
+              sitesExit,
+              salesExit,
+              poolExit,
+              contaboExit,
+              referralExit,
+              holdsExit,
+              grantsExit,
+              snapshotsExit,
+              activityExit,
+            ]) =>
+              Effect.all([
+                retentionExit,
+                sitesExit,
+                salesExit,
+                poolExit,
+                contaboExit,
+                referralExit,
+                holdsExit,
+                grantsExit,
+                snapshotsExit,
+                activityExit,
+              ]),
+          ),
+        ),
+      );
+      if (retention) log(retention);
+      if (sites) console.info("Hosted site cleanup completed.", sites);
+    },
+  } satisfies ExportedHandler<WorkerBindings>;
+}
+
+type SessionTruthBindingKey =
+  | "SESSION_TRUTH_MODE"
+  | "SESSION_TRUTH_SOURCE"
+  | "SESSION_TRUTH_COMPARE_SAMPLE"
+  | "SESSION_TRUTH_SWEEP_USERS"
+  | "TRUTH_COUNTERS"
+  | "TRUTH_COUNTER_SINK";
+
+const STRICT_TRANSPORT_SECURITY = "Strict-Transport-Security";
+
+function withStrictTransportSecurity(response: Response): Response {
+  if (response.status === 101 || response.headers.has(STRICT_TRANSPORT_SECURITY)) return response;
+  const copy = new Response(response.body, response);
+  copy.headers.set(STRICT_TRANSPORT_SECURITY, OPENBOT_SECURITY_HEADERS[STRICT_TRANSPORT_SECURITY]);
+  return copy;
+}
+
+async function runSignalEntryCheck(bindings: Partial<SignalEntryBindings>): Promise<void> {
+  const result = await Effect.runPromise(
+    Effect.result(checkSignalEntry(bindings, { fetch: (input, init) => fetch(input, init) })),
+  );
+  if (Result.isFailure(result)) {
+    console.error("Signal entry check failed.", { operation: result.failure.operation, status: result.failure.status });
+    return;
+  }
+  const check = result.success;
+  if (check.status === "moved") console.warn("Signal entry moved.", check);
+  else if (check.status === "kept" || check.status === "unknown") console.warn("Signal entry not changed.", check);
+}
+
+type SalesBindings = Pick<WorkerBindings, "DB"> &
+  Partial<
+    Pick<
+      WorkerBindings,
+      "STRIPE_SECRET_KEY" | "OPENPANEL_CLIENT_ID" | "OPENPANEL_CLIENT_SECRET" | "HOSTED_POOL_ALERT_WEBHOOK_URL"
+    >
+  >;
+
+const tickSalesAnalytics = Effect.fn("SalesAnalytics.tick")(function* (bindings: SalesBindings, now: number) {
+  if (!bindings.OPENPANEL_CLIENT_ID?.trim() || !bindings.OPENPANEL_CLIENT_SECRET?.trim()) return;
+  const options = {
+    database: bindings.DB,
+    clientId: bindings.OPENPANEL_CLIENT_ID,
+    clientSecret: bindings.OPENPANEL_CLIENT_SECRET,
+    fetch: (input: string, init: RequestInit) => fetch(input, init),
+  };
+  const saleAlert = createHostedPoolAlert(bindings.HOSTED_POOL_ALERT_WEBHOOK_URL, options.fetch);
+  const payments = yield* Effect.exit(new BillingSales({ ...options, saleAlert }).processPending());
+  const snapshot = yield* Effect.exit(captureBillingSnapshot(bindings, now));
+  const result = yield* new SalesAnalyticsDelivery(options).drain();
+  console.info("Sales analytics delivery completed.", result);
+  yield* payments;
+  yield* snapshot;
+});
+
+const tickReferralCredit = Effect.fn("ReferralCredit.tick")(function* (bindings: SalesBindings) {
+  const secretKey = bindings.STRIPE_SECRET_KEY?.trim();
+  if (!secretKey) return;
+  const billing = new BillingService({
+    database: bindings.DB,
+    billing: billingD1(bindings),
+    secretKey,
+    webhookSecret: null,
+    fetch: (input, init) => fetch(input, init),
+  });
+  yield* billing.releaseReferralCredit();
+});
+
+type AnalyticsBindings = Pick<
+  WorkerBindings,
+  "DB" | "OPENPANEL_CLIENT_ID" | "OPENPANEL_CLIENT_SECRET" | "ACCOUNT_LIVE"
+>;
+
+function tickAnalytics(bindings: AnalyticsBindings) {
+  const sends: Effect.Effect<void>[] = [];
+  const schedule = (send: Effect.Effect<void>) => {
+    sends.push(send);
+  };
+  const tracked = createAccountAnalytics({
+    clientId: bindings.OPENPANEL_CLIENT_ID,
+    clientSecret: bindings.OPENPANEL_CLIENT_SECRET,
+    fetch: (input, init) => fetch(input, init),
+    schedule,
+    database: bindings.DB,
+  });
+  const analytics = withAccountLiveCredits(tracked, bindings, schedule);
+  return { analytics, flush: Effect.suspend(() => Effect.all(sends, { concurrency: "unbounded", discard: true })) };
+}
+
+const tickCreditHolds = Effect.fn("CreditHolds.tick")(function* (
+  bindings: AnalyticsBindings & { MEDIA_GATEWAY?: Fetcher | undefined },
+  now: number,
+) {
+  const { analytics, flush } = tickAnalytics(bindings);
+  const result = yield* new CreditMediaService({
+    database: bindings.DB,
+    billing: billingD1(bindings),
+    gateway: mediaGatewayFromBinding(bindings.MEDIA_GATEWAY),
+    now: () => now,
+    analytics,
+  })
+    .sweep()
+    .pipe(Effect.ensuring(flush));
+  const auditPruned = yield* new CreditAudit(bindings.DB, billingD1(bindings), () => now).prune();
+  if (Object.values(result).some(Boolean) || auditPruned > 0)
+    console.info("Credit hold sweep completed.", { ...result, auditPruned });
+});
+
+const tickCreditGrants = Effect.fn("CreditGrants.tick")(function* (
+  bindings: AnalyticsBindings & Pick<WorkerBindings, "TOKEN_OWNER_READS">,
+  now: number,
+) {
+  const { analytics, flush } = tickAnalytics(bindings);
+  const result = yield* new CreditGrants({
+    database: bindings.DB,
+    billing: billingD1(bindings),
+    now: () => now,
+    analytics,
+    replicaOwnerReads: tokenOwnerReadsOn(bindings),
+  })
+    .sweep()
+    .pipe(Effect.ensuring(flush));
+  if (Object.values(result).some(Boolean)) console.info("Credit grant sweep completed.", result);
+});
+
+const tickCreditBalanceSnapshots = Effect.fn("CreditBalanceSnapshots.tick")(function* (
+  bindings: Pick<WorkerBindings, "DB">,
+  now: number,
+) {
+  const folded = yield* new CreditBalanceSnapshots(billingD1(bindings), () => now).fold();
+  if (folded > 0) console.info("Credit balance snapshot completed.", { folded });
+});
+
+const tickAccountActivity = Effect.fn("AccountActivity.tick")(function* (bindings: AnalyticsBindings, now: number) {
+  const deliver = createAccountEventDelivery({
+    clientId: bindings.OPENPANEL_CLIENT_ID,
+    clientSecret: bindings.OPENPANEL_CLIENT_SECRET,
+    fetch: (input, init) => fetch(input, init),
+  });
+  yield* sendAccountActivitySnapshots(bindings.DB, deliver, now);
+});
+
+const tickHostedPool = Effect.fn("HostedPool.tick")(function* (bindings: SalesBindings, now: number) {
+  if (!bindings.OPENPANEL_CLIENT_ID?.trim() || !bindings.OPENPANEL_CLIENT_SECRET?.trim()) return;
+  const groups = yield* readHostedPool(bindings.DB, now);
+  if (groups.length === 0) return;
+  const { analytics, flush } = tickAnalytics(bindings);
+  for (const group of groups) analytics.track(null, { name: "hosted_pool_snapshot", group });
+  yield* flush;
+});
+
+type ContaboPoolBindings = Pick<WorkerBindings, "DB"> &
+  Partial<
+    Pick<
+      WorkerBindings,
+      | "CONTABO_CLIENT_ID"
+      | "CONTABO_CLIENT_SECRET"
+      | "CONTABO_API_USER"
+      | "CONTABO_API_PASSWORD"
+      | "CONTABO_POOL_AUTH_API_URL"
+      | "HOSTED_POOL_ALERT_WEBHOOK_URL"
+    >
+  >;
+
+const tickContaboPool = Effect.fn("ContaboPool.tick")(function* (bindings: ContaboPoolBindings, now: number) {
+  const clientId = bindings.CONTABO_CLIENT_ID?.trim();
+  const clientSecret = bindings.CONTABO_CLIENT_SECRET?.trim();
+  const user = bindings.CONTABO_API_USER?.trim();
+  const password = bindings.CONTABO_API_PASSWORD;
+  const authApiUrl = bindings.CONTABO_POOL_AUTH_API_URL?.trim();
+  if (!clientId || !clientSecret || !user || !password || !authApiUrl) return;
+  const send = (input: string, init: RequestInit) => fetch(input, init);
+  const alert = createHostedPoolAlert(bindings.HOSTED_POOL_ALERT_WEBHOOK_URL, send);
+  const result = yield* refillContaboPool({
+    database: bindings.DB,
+    contabo: new ContaboClient({ clientId, clientSecret, user, password }, send),
+    alert,
+    authApiUrl,
+    now,
+  }).pipe(
+    Effect.catch((error) =>
+      Effect.gen(function* () {
+        console.error("Contabo pool refill failed.", { error: error._tag, message: error.message });
+        if (alert && new Date(now).getUTCMinutes() < 5) {
+          yield* alert(`🔴 **Pool** Contabo refill failed · ${error._tag} · ${error.message}`);
+        }
+        return null;
+      }),
+    ),
+  );
+  if (result && (result.adopted || result.ordered || result.prepared || result.failed || result.dead.length > 0)) {
+    console.info("Contabo pool refill completed.", result);
+  }
+});
+
+const checkoutReturnResponse = Effect.fn("BillingSales.returnResponse")(function* (
+  request: Request,
+  bindings: Partial<SalesBindings>,
+) {
+  const url = new URL(request.url);
+  const token = url.searchParams.get("token");
+  let destination = "/billing/return?kind=plan";
+  if (token && bindings.DB && bindings.OPENPANEL_CLIENT_ID && bindings.OPENPANEL_CLIENT_SECRET) {
+    const sales = new BillingSales({
+      database: bindings.DB,
+      clientId: bindings.OPENPANEL_CLIENT_ID,
+      clientSecret: bindings.OPENPANEL_CLIENT_SECRET,
+      fetch: (input, init) => fetch(input, init),
+    });
+    destination =
+      (yield* sales.returned(token).pipe(
+        Effect.catch(() =>
+          Effect.sync(() => {
+            console.warn("Checkout return analytics failed.");
+            return null;
+          }),
+        ),
+      )) ?? destination;
+  }
+  const location = new URL(destination, url.origin);
+  location.searchParams.set("cancelled", "1");
+  return new Response(null, {
+    status: 303,
+    headers: {
+      Location: location.href,
+      "Cache-Control": "no-store",
+      "Referrer-Policy": "no-referrer",
+    },
+  });
+});
+
+type HostedServerTickBindingKey =
+  | Exclude<keyof HostedServerBindings, "DB">
+  | "REMOTE_TICKET_PRIVATE_JWK"
+  | "REMOTE_TICKET_PUBLIC_JWKS"
+  | "REMOTE_TICKET_KEY_ID"
+  | "STRIPE_SECRET_KEY"
+  | "STRIPE_WEBHOOK_SECRET"
+  | "OPENPANEL_CLIENT_ID"
+  | "OPENPANEL_CLIENT_SECRET";
+
+function tickHostedServers(
+  bindings: RemoteAuthEventBindings & Partial<Pick<WorkerBindings, HostedServerTickBindingKey>>,
+  now: number,
+) {
+  const authEvents: Effect.Effect<void, RemoteFailure>[] = [];
+  const remote = new RemoteControlPlane(bindings, {
+    schedule: (delivery) => {
+      authEvents.push(delivery);
+    },
+  });
+  const sends: Effect.Effect<void>[] = [];
+  return Effect.gen(function* () {
+    const result = yield* createHostedBilling(bindings, {
+      removeHost: (ownerUserId, hostId) => remote.deleteHost(ownerUserId, hostId),
+      planChanged: (hostId) => remote.planChanged(hostId),
+      licenseChanged: (userId) => remote.licenseChanged(userId),
+      schedule: (send) => sends.push(send),
+    }).hosting.tick(now);
+    return result;
+  }).pipe(
+    Effect.ensuring(
+      Effect.suspend(() =>
+        Effect.all(
+          [
+            ...sends,
+            Effect.forEach(
+              authEvents,
+              (delivery) =>
+                delivery.pipe(
+                  Effect.catch(() => Effect.sync(() => console.warn("Remote auth event delivery failed."))),
+                ),
+              { discard: true },
+            ),
+          ],
+          { concurrency: "unbounded", discard: true },
+        ),
+      ),
+    ),
+    Effect.catch(() =>
+      Effect.sync(() => {
+        console.warn("Hosted server check failed.");
+        return null;
+      }),
+    ),
+  );
+}
+
+function serveLocalHostedSite(
+  request: Request,
+  bindings: Partial<Pick<WorkerBindings, "SITES" | "SITE_LOCAL_ORIGIN">>,
+) {
+  if (!bindings.SITES || !bindings.SITE_LOCAL_ORIGIN) return Effect.succeed(null);
+  const requestUrl = new URL(request.url);
+  const configuredOrigin = new URL(bindings.SITE_LOCAL_ORIGIN);
+  const suffix = `.${configuredOrigin.hostname}`;
+  if (
+    requestUrl.protocol !== configuredOrigin.protocol ||
+    requestUrl.port !== configuredOrigin.port ||
+    !requestUrl.hostname.endsWith(suffix)
+  ) {
+    return Effect.succeed(null);
+  }
+  const label = requestUrl.hostname.slice(0, -suffix.length);
+  if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/u.test(label)) return Effect.succeed(null);
+  const hostedUrl = new URL(requestUrl);
+  hostedUrl.protocol = "https:";
+  hostedUrl.hostname = `${label}.openbot.site`;
+  hostedUrl.port = "";
+  return routeHostedSiteRequest(
+    new Request(hostedUrl, request),
+    { SITES: bindings.SITES, SITE_SERVE_ENABLED: "true", ACCOUNT_ORIGIN: configuredOrigin.origin },
+    Date.now(),
+  );
+}
+
+function isMissingAssetRequest(request: Request): boolean {
+  return (
+    (request.method === "GET" || request.method === "HEAD") && new URL(request.url).pathname.startsWith("/assets/")
+  );
+}
+
+function missingAssetResponse(): Response {
+  return new Response(null, {
+    status: 404,
+    headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
+  });
+}
+
+function isEmailSignInStart(request: Request): boolean {
+  return (
+    request.method === "POST" &&
+    ["/v1/auth/email/start", "/api/browser/email/start"].includes(new URL(request.url).pathname)
+  );
+}
+
+const AUTH_RETENTION_MINUTE = 35;
+
+function isAuthRetentionRun(scheduledTime: number): boolean {
+  return new Date(scheduledTime).getUTCMinutes() === AUTH_RETENTION_MINUTE;
+}
+
+function logRetentionResult(result: AuthRetentionResult): void {
+  console.info("Auth data retention completed.", result);
+}

@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import * as n0 from "@openbot/contracts/ipc";import {type DynamicRecord } from "@openbot/contracts/runtime-values";import type { NativeRecord } from "./native-protocol-types";export type StoredServer = NativeRecord <"StoredServer", [n0 .McpServerConfig ] >;export type ReportRow = (row : DynamicRecord , message : string , reason : string ) => void ;

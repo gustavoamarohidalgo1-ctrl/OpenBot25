@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type {ConversationPlan , ConversationTraceStep } from "@openbot/contracts/ipc";import type { NativeRecord } from "../native-protocol-types";import type {FinishCheckChatLine } from "./finish-check";export interface FinishCheckStep extends ConversationTraceStep {tool ?: string |undefined ;result ?: string |undefined ;} export type FinishCheckInput = NativeRecord <"FinishCheckInput", [FinishCheckChatLine , FinishCheckStep , ConversationPlan ] >;

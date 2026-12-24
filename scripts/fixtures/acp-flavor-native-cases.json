@@ -1,0 +1,244 @@
+{
+  "cline-not-found-hit": {
+    "value": true
+  },
+  "cline-not-found-miss": {
+    "value": false
+  },
+  "cline-not-found-other-code": {
+    "value": null
+  },
+  "cursor-not-found": {
+    "value": true
+  },
+  "cursor-signin": {},
+  "cursor-turn-failure-stream": {
+    "value": "NO_FLAVOR"
+  },
+  "cursor-turn-failure-plain": {
+    "value": "NO_FLAVOR"
+  },
+  "cursor-failure-cause": {},
+  "kimi-not-found-by-session-id-field": {
+    "value": true
+  },
+  "kimi-not-found-by-session-id-text": {
+    "value": true
+  },
+  "kimi-model-unsaved": {},
+  "kimi-stale": {},
+  "kimi-unknown-restore": {},
+  "devin-not-found": {
+    "value": true
+  },
+  "mistral-not-found": {
+    "value": true
+  },
+  "mistral-config-unsaved": {
+    "value": true
+  },
+  "copilot-reply-error": {
+    "value": {
+      "sessionId": "s1",
+      "reply": "Error: boom",
+      "failure": "boom"
+    }
+  },
+  "copilot-reply-retry-info": {
+    "value": {
+      "sessionId": "s1",
+      "reply": "Info: retrying",
+      "failure": null
+    }
+  },
+  "copilot-reply-agent-id-skipped": {
+    "value": null
+  },
+  "copilot-turn-failure-quota": {
+    "value": "GitHub Copilot says that your plan is used up. Choose another model, or upgrade your GitHub Copilot plan."
+  },
+  "copilot-turn-failure-thinking": {
+    "value": "GitHub Copilot could not use this model: the model did not accept its thinking setting. Select a different model for this agent, then send your message again."
+  },
+  "copilot-failure-cause": {
+    "value": "usage_limit"
+  },
+  "copilot-signin-unusable": {
+    "value": "GitHub does not let this account use the Copilot CLI. Signing in again does not help. Ask the administrator of your GitHub organization to turn on the Copilot CLI policy, or check your Copilot plan."
+  },
+  "grok-mcp-failure-detail": {
+    "value": {
+      "sessionId": "s1",
+      "name": "srv",
+      "reason": "connection refused"
+    }
+  },
+  "grok-mcp-failure-no-detail": {
+    "value": {
+      "sessionId": "s1",
+      "name": "srv",
+      "reason": "handshake_failed"
+    }
+  },
+  "grok-retry-notice-http": {
+    "value": {
+      "sessionId": "s1",
+      "attempts": {
+        "attempt": 2,
+        "maxAttempts": 5
+      },
+      "unreachable": true
+    }
+  },
+  "grok-retry-notice-api": {
+    "value": {
+      "sessionId": "s1",
+      "attempts": {
+        "attempt": 1,
+        "maxAttempts": 3
+      },
+      "unreachable": false
+    }
+  },
+  "grok-retry-notice-unknown-type": {
+    "value": null
+  },
+  "grok-compaction-running": {
+    "value": {
+      "sessionId": "s1",
+      "status": "running"
+    }
+  },
+  "grok-compaction-cancelled": {
+    "value": {
+      "sessionId": "s1",
+      "status": "failed"
+    }
+  },
+  "grok-turn-failure-non-sdk": {
+    "value": "some detail"
+  },
+  "grok-plan-reply-approved": {
+    "value": {
+      "outcome": "request_changes",
+      "feedback": "Approve plan"
+    }
+  },
+  "grok-plan-reply-changes": {
+    "value": {
+      "outcome": "request_changes",
+      "feedback": "Please change step 2"
+    }
+  },
+  "grok-plan-reply-missing": {
+    "value": {
+      "outcome": "abandoned",
+      "feedback": "The user did not answer the plan approval, so plan mode is off. Do not edit files yet. Show the plan to the user and wait for their reply."
+    }
+  },
+  "vibe-retry-connection": {
+    "value": {
+      "sessionId": "s1",
+      "attempts": null,
+      "unreachable": true
+    }
+  },
+  "vibe-retry-other-category": {
+    "value": {
+      "sessionId": "s1",
+      "attempts": null,
+      "unreachable": false
+    }
+  },
+  "hermes-gateway-lost": {
+    "value": true
+  },
+  "hermes-gateway-boundary": {
+    "value": false
+  },
+  "hermes-refusal": {
+    "value": true
+  },
+  "hermes-busy": {
+    "value": true
+  },
+  "hermes-revision-conflict": {
+    "value": true
+  },
+  "hermes-model-unresolved": {
+    "value": true
+  },
+  "hermes-not-found": {
+    "value": true
+  },
+  "hermes-turn-failure-admitted": {
+    "value": "Hermes could not finish this turn because its model provider returned an error. Do what the provider's message below says, or select a different model for this agent, then send your message again.\nquota hit"
+  },
+  "hermes-turn-failure-admitted-no-reason": {
+    "value": "Hermes could not finish this turn. If its reply gives a reason, do what it says. If not, an MCP server of this agent can be unavailable: check it in Marketplace, Apps, then send your message again."
+  },
+  "hermes-turn-failure-gateway": {
+    "value": "Hermes lost its connection during this message, so it does not know if the work finished. Check what the agent did before you send the message again."
+  },
+  "hermes-failure-cause-billing": {
+    "value": "billing"
+  },
+  "hermes-failure-cause-unmapped": {
+    "value": null
+  },
+  "hermes-failure-cause-not-admitted": {
+    "value": null
+  },
+  "shown-detail-short": {
+    "value": "short text"
+  },
+  "shown-detail-exact-limit": {
+    "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "shown-detail-over-limit": {
+    "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb…"
+  },
+  "shown-detail-astral": {
+    "value": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀…"
+  },
+  "custom-flavor-omp-command": {
+    "value": true
+  },
+  "agy-usage-cached-sum": {
+    "value": {
+      "inputTokens": 15,
+      "cachedReadTokens": 2,
+      "cachedWriteTokens": 3,
+      "outputTokens": 5,
+      "totalTokens": 15
+    }
+  },
+  "agy-usage-missing": {
+    "value": null
+  },
+  "custom-flavor-hermes-limit": {
+    "value": 16
+  },
+  "custom-flavor-agy-hidden-tools": {
+    "value": true
+  },
+  "custom-still-active-message": {
+    "value": true
+  },
+  "custom-still-active-refused": {
+    "value": true
+  },
+  "custom-refusal-turn": {
+    "value": "Label stopped without an answer. Send the message again."
+  },
+  "custom-refusal-cause": {
+    "value": "unknown"
+  },
+  "custom-empty-answer-failure": {
+    "value": "OmpLabel ended the turn with no answer. Send the message again, or start a new chat."
+  },
+  "kimi-task-starts": {},
+  "kimi-task-starts-task-id": {},
+  "kimi-task-key": {},
+  "kimi-task-key-plain": {}
+}

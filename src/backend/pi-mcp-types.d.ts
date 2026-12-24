@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import {Effect } from "effect";export interface PiMcpExtension {path : string ;environment : Record <string , string >;secrets : string [] ;close : () => Effect .Effect <void , import ("./provider-client-effects") .ProviderClientOperationError >;} export interface PiStdioRelayOptions {environment : Record <string , string >;cwd : string ;}

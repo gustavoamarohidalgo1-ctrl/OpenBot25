@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import * as n0 from "@openbot/contracts/ipc";import {Effect } from "effect";import type { NativeRecord } from "../native-protocol-types";export type ProviderKeyCheck = (key : string , providerVariables : Readonly <Record <string , string >>, ) => Effect .Effect <boolean , {readonly cause : unknown } >;export type AccountLogin = NativeRecord <"AccountLogin">;export type AccountState = NativeRecord <"AccountState", [n0 .ProviderAccountState ] >;

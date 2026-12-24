@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import mutations from "../../../native/openbot-native/mutations.json";export type Mutation = keyof typeof mutations ;export type Fragments <S , A extends string [] = [] > = `${A ["length"] }`extends keyof S ?Fragments <S , [...A , string ] >: A ;export type Inputs <K extends Mutation > = Fragments <(typeof mutations ) [K ] ["arguments"] >;

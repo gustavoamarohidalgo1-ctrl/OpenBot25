@@ -1,0 +1,7260 @@
+[
+  {
+    "op": "browserProfileRefusal",
+    "input": {
+      "named": false,
+      "hasName": false,
+      "hasProfiles": true,
+      "requestedByPerson": true,
+      "requestersCanAdminister": true
+    },
+    "output": null
+  },
+  {
+    "op": "browserProfileRefusal",
+    "input": {
+      "named": false,
+      "hasName": true,
+      "hasProfiles": true,
+      "requestedByPerson": true,
+      "requestersCanAdminister": true
+    },
+    "output": "Pass name with profile named, and only then."
+  },
+  {
+    "op": "browserProfileRefusal",
+    "input": {
+      "named": true,
+      "hasName": true,
+      "hasProfiles": false,
+      "requestedByPerson": true,
+      "requestersCanAdminister": true
+    },
+    "output": "This OpenBot has no browser profiles."
+  },
+  {
+    "op": "browserProfileRefusal",
+    "input": {
+      "named": true,
+      "hasName": true,
+      "hasProfiles": true,
+      "requestedByPerson": false,
+      "requestersCanAdminister": true
+    },
+    "output": "Only a person's message, in your OpenBot chat or a thread they opened, can change a browser profile. Tell the user that they can change it in the agent's settings, Advanced, Browser profile."
+  },
+  {
+    "op": "browserProfileRefusal",
+    "input": {
+      "named": false,
+      "hasName": false,
+      "hasProfiles": true,
+      "requestedByPerson": false,
+      "requestersCanAdminister": false
+    },
+    "output": "A server member who is not an owner or admin sent this request. Only an owner or admin can change a browser profile or its proxy, and a member does not see the Browser profile setting. Tell the user to ask an owner or admin of the server to change it."
+  },
+  {
+    "op": "browserProfilePlan",
+    "input": {
+      "profile": "own",
+      "decomposedName": null,
+      "profiles": [
+        {
+          "id": "p0",
+          "decomposedName": "e"
+        },
+        {
+          "id": "p1",
+          "decomposedName": "e"
+        },
+        {
+          "id": "p2",
+          "decomposedName": "__proto__40"
+        }
+      ],
+      "limit": 100,
+      "agents": [
+        {
+          "id": "a0",
+          "ownSession": false,
+          "profileId": null
+        },
+        {
+          "id": "a1",
+          "ownSession": false,
+          "profileId": null
+        },
+        {
+          "id": "a2",
+          "ownSession": false,
+          "profileId": null
+        },
+        {
+          "id": "a3",
+          "ownSession": false,
+          "profileId": null
+        }
+      ]
+    },
+    "output": {
+      "kind": "own",
+      "saved": null,
+      "limitReached": false,
+      "moving": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "unchanged": []
+    }
+  },
+  {
+    "op": "browserProfilePlan",
+    "input": {
+      "profile": "own",
+      "decomposedName": null,
+      "profiles": [
+        {
+          "id": "p0",
+          "decomposedName": "﻿z"
+        },
+        {
+          "id": "p1",
+          "decomposedName": "Ze"
+        },
+        {
+          "id": "p2",
+          "decomposedName": "Ze"
+        },
+        {
+          "id": "p3",
+          "decomposedName": "null"
+        }
+      ],
+      "limit": 100,
+      "agents": [
+        {
+          "id": "a0",
+          "ownSession": true,
+          "profileId": null
+        },
+        {
+          "id": "a1",
+          "ownSession": false,
+          "profileId": "p1"
+        },
+        {
+          "id": "a2",
+          "ownSession": false,
+          "profileId": null
+        }
+      ]
+    },
+    "output": {
+      "kind": "own",
+      "saved": null,
+      "limitReached": false,
+      "moving": [
+        1,
+        2
+      ],
+      "unchanged": [
+        {
+          "agentId": "a0",
+          "ok": true,
+          "unchanged": true
+        }
+      ]
+    }
+  },
+  {
+    "op": "browserProfilePlan",
+    "input": {
+      "profile": "own",
+      "decomposedName": null,
+      "profiles": [
+        {
+          "id": "p0",
+          "decomposedName": "a"
+        },
+        {
+          "id": "p1",
+          "decomposedName": "Work"
+        }
+      ],
+      "limit": 100,
+      "agents": [
+        {
+          "id": "a0",
+          "ownSession": false,
+          "profileId": null
+        },
+        {
+          "id": "a1",
+          "ownSession": false,
+          "profileId": null
+        }
+      ]
+    },
+    "output": {
+      "kind": "own",
+      "saved": null,
+      "limitReached": false,
+      "moving": [
+        0,
+        1
+      ],
+      "unchanged": []
+    }
+  },
+  {
+    "op": "browserProfilePlan",
+    "input": {
+      "profile": "named",
+      "decomposedName": "é",
+      "profiles": [
+        {
+          "id": "p0",
+          "decomposedName": "e"
+        },
+        {
+          "id": "p1",
+          "decomposedName": "-0"
+        },
+        {
+          "id": "p2",
+          "decomposedName": "漢字"
+        }
+      ],
+      "limit": 100,
+      "agents": [
+        {
+          "id": "a3",
+          "ownSession": false,
+          "profileId": "p0"
+        }
+      ]
+    },
+    "output": {
+      "kind": "named",
+      "saved": 0,
+      "limitReached": false,
+      "moving": [],
+      "unchanged": [
+        {
+          "agentId": "a3",
+          "ok": true,
+          "unchanged": true
+        }
+      ]
+    }
+  },
+  {
+    "op": "browserProfilePlan",
+    "input": {
+      "profile": "named",
+      "decomposedName": "ä",
+      "profiles": [
+        {
+          "id": "p0",
+          "decomposedName": "—"
+        },
+        {
+          "id": "p1",
+          "decomposedName": "Ze"
+        }
+      ],
+      "limit": 100,
+      "agents": [
+        {
+          "id": "a0",
+          "ownSession": false,
+          "profileId": "p0"
+        },
+        {
+          "id": "a1",
+          "ownSession": false,
+          "profileId": null
+        },
+        {
+          "id": "a2",
+          "ownSession": false,
+          "profileId": null
+        },
+        {
+          "id": "a3",
+          "ownSession": false,
+          "profileId": null
+        }
+      ]
+    },
+    "output": {
+      "kind": "new",
+      "saved": null,
+      "limitReached": false,
+      "moving": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "unchanged": []
+    }
+  },
+  {
+    "op": "browserProfilePlan",
+    "input": {
+      "profile": "shared",
+      "decomposedName": null,
+      "profiles": [
+        {
+          "id": "p0",
+          "decomposedName": "null23"
+        },
+        {
+          "id": "p1",
+          "decomposedName": "Home"
+        },
+        {
+          "id": "p2",
+          "decomposedName": "﻿z"
+        },
+        {
+          "id": "p3",
+          "decomposedName": "ﬁ"
+        }
+      ],
+      "limit": 100,
+      "agents": [
+        {
+          "id": "a2",
+          "ownSession": true,
+          "profileId": null
+        },
+        {
+          "id": "a3",
+          "ownSession": true,
+          "profileId": null
+        },
+        {
+          "id": "a4",
+          "ownSession": false,
+          "profileId": "p2"
+        }
+      ]
+    },
+    "output": {
+      "kind": "shared",
+      "saved": null,
+      "limitReached": false,
+      "moving": [
+        0,
+        1,
+        2
+      ],
+      "unchanged": []
+    }
+  },
+  {
+    "op": "browserProfilePlan",
+    "input": {
+      "profile": "own",
+      "decomposedName": null,
+      "profiles": [
+        {
+          "id": "p0",
+          "decomposedName": "Ze"
+        },
+        {
+          "id": "p1",
+          "decomposedName": "Work"
+        },
+        {
+          "id": "p2",
+          "decomposedName": " x 33"
+        }
+      ],
+      "limit": 100,
+      "agents": [
+        {
+          "id": "a0",
+          "ownSession": false,
+          "profileId": null
+        },
+        {
+          "id": "a1",
+          "ownSession": false,
+          "profileId": null
+        },
+        {
+          "id": "a3",
+          "ownSession": false,
+          "profileId": null
+        },
+        {
+          "id": "a5",
+          "ownSession": false,
+          "profileId": null
+        }
+      ]
+    },
+    "output": {
+      "kind": "own",
+      "saved": null,
+      "limitReached": false,
+      "moving": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "unchanged": []
+    }
+  },
+  {
+    "op": "browserProfilePlan",
+    "input": {
+      "profile": "shared",
+      "decomposedName": null,
+      "profiles": [
+        {
+          "id": "p0",
+          "decomposedName": "Home"
+        },
+        {
+          "id": "p1",
+          "decomposedName": "e"
+        }
+      ],
+      "limit": 100,
+      "agents": [
+        {
+          "id": "a1",
+          "ownSession": false,
+          "profileId": "p1"
+        },
+        {
+          "id": "a2",
+          "ownSession": true,
+          "profileId": null
+        }
+      ]
+    },
+    "output": {
+      "kind": "shared",
+      "saved": null,
+      "limitReached": false,
+      "moving": [
+        0,
+        1
+      ],
+      "unchanged": []
+    }
+  },
+  {
+    "op": "browserProfilePlan",
+    "input": {
+      "profile": "own",
+      "decomposedName": null,
+      "profiles": [
+        {
+          "id": "p0",
+          "decomposedName": "Ze"
+        },
+        {
+          "id": "p1",
+          "decomposedName": "constructor22"
+        }
+      ],
+      "limit": 100,
+      "agents": [
+        {
+          "id": "a1",
+          "ownSession": false,
+          "profileId": null
+        },
+        {
+          "id": "a2",
+          "ownSession": true,
+          "profileId": null
+        },
+        {
+          "id": "a3",
+          "ownSession": true,
+          "profileId": null
+        },
+        {
+          "id": "a4",
+          "ownSession": true,
+          "profileId": "p2"
+        }
+      ]
+    },
+    "output": {
+      "kind": "own",
+      "saved": null,
+      "limitReached": false,
+      "moving": [
+        0,
+        3
+      ],
+      "unchanged": [
+        {
+          "agentId": "a2",
+          "ok": true,
+          "unchanged": true
+        },
+        {
+          "agentId": "a3",
+          "ok": true,
+          "unchanged": true
+        }
+      ]
+    }
+  },
+  {
+    "op": "browserProfilePlan",
+    "input": {
+      "profile": "shared",
+      "decomposedName": null,
+      "profiles": [
+        {
+          "id": "p0",
+          "decomposedName": "Work"
+        }
+      ],
+      "limit": 100,
+      "agents": [
+        {
+          "id": "a0",
+          "ownSession": false,
+          "profileId": null
+        },
+        {
+          "id": "a1",
+          "ownSession": false,
+          "profileId": "p1"
+        }
+      ]
+    },
+    "output": {
+      "kind": "shared",
+      "saved": null,
+      "limitReached": false,
+      "moving": [
+        1
+      ],
+      "unchanged": [
+        {
+          "agentId": "a0",
+          "ok": true,
+          "unchanged": true
+        }
+      ]
+    }
+  },
+  {
+    "op": "browserProfilePlan",
+    "input": {
+      "profile": "named",
+      "decomposedName": "Zé",
+      "profiles": [
+        {
+          "id": "p0",
+          "decomposedName": "a‍b"
+        },
+        {
+          "id": "p1",
+          "decomposedName": "a"
+        },
+        {
+          "id": "p2",
+          "decomposedName": "Work"
+        },
+        {
+          "id": "p3",
+          "decomposedName": "😀 ok"
+        }
+      ],
+      "limit": 100,
+      "agents": [
+        {
+          "id": "a0",
+          "ownSession": false,
+          "profileId": null
+        }
+      ]
+    },
+    "output": {
+      "kind": "new",
+      "saved": null,
+      "limitReached": false,
+      "moving": [
+        0
+      ],
+      "unchanged": []
+    }
+  },
+  {
+    "op": "browserProfilePlan",
+    "input": {
+      "profile": "named",
+      "decomposedName": "Wórk",
+      "profiles": [
+        {
+          "id": "p0",
+          "decomposedName": "Ze"
+        }
+      ],
+      "limit": 100,
+      "agents": [
+        {
+          "id": "a0",
+          "ownSession": false,
+          "profileId": "p2"
+        },
+        {
+          "id": "a1",
+          "ownSession": true,
+          "profileId": null
+        }
+      ]
+    },
+    "output": {
+      "kind": "new",
+      "saved": null,
+      "limitReached": false,
+      "moving": [
+        0,
+        1
+      ],
+      "unchanged": []
+    }
+  },
+  {
+    "op": "browserProfilePlan",
+    "input": {
+      "profile": "shared",
+      "decomposedName": null,
+      "profiles": [
+        {
+          "id": "p0",
+          "decomposedName": "1e21"
+        },
+        {
+          "id": "p1",
+          "decomposedName": "﻿z"
+        },
+        {
+          "id": "p2",
+          "decomposedName": "Home"
+        }
+      ],
+      "limit": 100,
+      "agents": [
+        {
+          "id": "a1",
+          "ownSession": false,
+          "profileId": null
+        }
+      ]
+    },
+    "output": {
+      "kind": "shared",
+      "saved": null,
+      "limitReached": false,
+      "moving": [],
+      "unchanged": [
+        {
+          "agentId": "a1",
+          "ok": true,
+          "unchanged": true
+        }
+      ]
+    }
+  },
+  {
+    "op": "browserProfilePlan",
+    "input": {
+      "profile": "named",
+      "decomposedName": "Zé",
+      "profiles": [
+        {
+          "id": "p0",
+          "decomposedName": "Work"
+        },
+        {
+          "id": "p1",
+          "decomposedName": "Work"
+        },
+        {
+          "id": "p2",
+          "decomposedName": "e"
+        }
+      ],
+      "limit": 100,
+      "agents": [
+        {
+          "id": "a0",
+          "ownSession": false,
+          "profileId": "p1"
+        },
+        {
+          "id": "a2",
+          "ownSession": false,
+          "profileId": null
+        }
+      ]
+    },
+    "output": {
+      "kind": "new",
+      "saved": null,
+      "limitReached": false,
+      "moving": [
+        0,
+        1
+      ],
+      "unchanged": []
+    }
+  },
+  {
+    "op": "browserProfilePlan",
+    "input": {
+      "profile": "own",
+      "decomposedName": null,
+      "profiles": [
+        {
+          "id": "p0",
+          "decomposedName": "😀 ok"
+        },
+        {
+          "id": "p1",
+          "decomposedName": "e"
+        },
+        {
+          "id": "p2",
+          "decomposedName": "Ze"
+        },
+        {
+          "id": "p3",
+          "decomposedName": "�"
+        },
+        {
+          "id": "p4",
+          "decomposedName": "Home"
+        }
+      ],
+      "limit": 100,
+      "agents": [
+        {
+          "id": "a0",
+          "ownSession": true,
+          "profileId": "p0"
+        },
+        {
+          "id": "a1",
+          "ownSession": false,
+          "profileId": null
+        }
+      ]
+    },
+    "output": {
+      "kind": "own",
+      "saved": null,
+      "limitReached": false,
+      "moving": [
+        0,
+        1
+      ],
+      "unchanged": []
+    }
+  },
+  {
+    "op": "browserProfilePlan",
+    "input": {
+      "profile": "named",
+      "decomposedName": "Zé",
+      "profiles": [],
+      "limit": 100,
+      "agents": [
+        {
+          "id": "a0",
+          "ownSession": false,
+          "profileId": "p0"
+        },
+        {
+          "id": "a1",
+          "ownSession": false,
+          "profileId": "p1"
+        },
+        {
+          "id": "a3",
+          "ownSession": true,
+          "profileId": null
+        }
+      ]
+    },
+    "output": {
+      "kind": "new",
+      "saved": null,
+      "limitReached": false,
+      "moving": [
+        0,
+        1,
+        2
+      ],
+      "unchanged": []
+    }
+  },
+  {
+    "op": "browserProfilePlan",
+    "input": {
+      "profile": "own",
+      "decomposedName": null,
+      "profiles": [
+        {
+          "id": "p0",
+          "decomposedName": "a"
+        },
+        {
+          "id": "p1",
+          "decomposedName": "Work"
+        },
+        {
+          "id": "p2",
+          "decomposedName": "a"
+        },
+        {
+          "id": "p3",
+          "decomposedName": "Work"
+        }
+      ],
+      "limit": 100,
+      "agents": [
+        {
+          "id": "a0",
+          "ownSession": false,
+          "profileId": "p1"
+        },
+        {
+          "id": "a1",
+          "ownSession": false,
+          "profileId": null
+        },
+        {
+          "id": "a2",
+          "ownSession": false,
+          "profileId": "p1"
+        }
+      ]
+    },
+    "output": {
+      "kind": "own",
+      "saved": null,
+      "limitReached": false,
+      "moving": [
+        0,
+        1,
+        2
+      ],
+      "unchanged": []
+    }
+  },
+  {
+    "op": "browserProfilePlan",
+    "input": {
+      "profile": "named",
+      "decomposedName": "é",
+      "profiles": [
+        {
+          "id": "p0",
+          "decomposedName": "a"
+        },
+        {
+          "id": "p1",
+          "decomposedName": "e"
+        },
+        {
+          "id": "p2",
+          "decomposedName": "Work"
+        },
+        {
+          "id": "p3",
+          "decomposedName": "Work"
+        },
+        {
+          "id": "p4",
+          "decomposedName": "constructor33"
+        }
+      ],
+      "limit": 100,
+      "agents": [
+        {
+          "id": "a0",
+          "ownSession": true,
+          "profileId": null
+        }
+      ]
+    },
+    "output": {
+      "kind": "named",
+      "saved": 1,
+      "limitReached": false,
+      "moving": [
+        0
+      ],
+      "unchanged": []
+    }
+  },
+  {
+    "op": "browserProfilePlan",
+    "input": {
+      "profile": "shared",
+      "decomposedName": null,
+      "profiles": [
+        {
+          "id": "p0",
+          "decomposedName": "e"
+        },
+        {
+          "id": "p1",
+          "decomposedName": ""
+        },
+        {
+          "id": "p2",
+          "decomposedName": "Work"
+        }
+      ],
+      "limit": 100,
+      "agents": [
+        {
+          "id": "a0",
+          "ownSession": false,
+          "profileId": null
+        }
+      ]
+    },
+    "output": {
+      "kind": "shared",
+      "saved": null,
+      "limitReached": false,
+      "moving": [],
+      "unchanged": [
+        {
+          "agentId": "a0",
+          "ok": true,
+          "unchanged": true
+        }
+      ]
+    }
+  },
+  {
+    "op": "browserProfilePlan",
+    "input": {
+      "profile": "shared",
+      "decomposedName": null,
+      "profiles": [],
+      "limit": 100,
+      "agents": [
+        {
+          "id": "a0",
+          "ownSession": false,
+          "profileId": null
+        }
+      ]
+    },
+    "output": {
+      "kind": "shared",
+      "saved": null,
+      "limitReached": false,
+      "moving": [],
+      "unchanged": [
+        {
+          "agentId": "a0",
+          "ok": true,
+          "unchanged": true
+        }
+      ]
+    }
+  },
+  {
+    "op": "browserProfilePlan",
+    "input": {
+      "profile": "shared",
+      "decomposedName": null,
+      "profiles": [
+        {
+          "id": "p0",
+          "decomposedName": "Work"
+        },
+        {
+          "id": "p1",
+          "decomposedName": "漢字"
+        },
+        {
+          "id": "p2",
+          "decomposedName": "E"
+        }
+      ],
+      "limit": 100,
+      "agents": [
+        {
+          "id": "a0",
+          "ownSession": false,
+          "profileId": "p0"
+        }
+      ]
+    },
+    "output": {
+      "kind": "shared",
+      "saved": null,
+      "limitReached": false,
+      "moving": [
+        0
+      ],
+      "unchanged": []
+    }
+  },
+  {
+    "op": "browserProfilePlan",
+    "input": {
+      "profile": "named",
+      "decomposedName": "Zé",
+      "profiles": [
+        {
+          "id": "p0",
+          "decomposedName": "\"q\""
+        },
+        {
+          "id": "p1",
+          "decomposedName": "a"
+        }
+      ],
+      "limit": 100,
+      "agents": [
+        {
+          "id": "a0",
+          "ownSession": false,
+          "profileId": "p2"
+        }
+      ]
+    },
+    "output": {
+      "kind": "new",
+      "saved": null,
+      "limitReached": false,
+      "moving": [
+        0
+      ],
+      "unchanged": []
+    }
+  },
+  {
+    "op": "browserProfilePlan",
+    "input": {
+      "profile": "named",
+      "decomposedName": "é46",
+      "profiles": [],
+      "limit": 100,
+      "agents": [
+        {
+          "id": "a1",
+          "ownSession": false,
+          "profileId": "p0"
+        },
+        {
+          "id": "a2",
+          "ownSession": false,
+          "profileId": null
+        },
+        {
+          "id": "a3",
+          "ownSession": false,
+          "profileId": "p0"
+        }
+      ]
+    },
+    "output": {
+      "kind": "new",
+      "saved": null,
+      "limitReached": false,
+      "moving": [
+        0,
+        1,
+        2
+      ],
+      "unchanged": []
+    }
+  },
+  {
+    "op": "browserProfilePlan",
+    "input": {
+      "profile": "named",
+      "decomposedName": "ﬁ23",
+      "profiles": [
+        {
+          "id": "p0",
+          "decomposedName": "a‍b21"
+        },
+        {
+          "id": "p1",
+          "decomposedName": "漢字"
+        },
+        {
+          "id": "p2",
+          "decomposedName": "1e2142"
+        },
+        {
+          "id": "p3",
+          "decomposedName": "Ze"
+        }
+      ],
+      "limit": 100,
+      "agents": [
+        {
+          "id": "a0",
+          "ownSession": false,
+          "profileId": null
+        }
+      ]
+    },
+    "output": {
+      "kind": "new",
+      "saved": null,
+      "limitReached": false,
+      "moving": [
+        0
+      ],
+      "unchanged": []
+    }
+  },
+  {
+    "op": "approvalAnswer",
+    "input": {
+      "tool": "browserProfile",
+      "decision": "accept"
+    },
+    "output": null
+  },
+  {
+    "op": "approvalAnswer",
+    "input": {
+      "tool": "browserProfile",
+      "decision": "cancel"
+    },
+    "output": {
+      "status": "cancelled",
+      "next": "Nobody answered the card, so no browser profile changed."
+    }
+  },
+  {
+    "op": "approvalAnswer",
+    "input": {
+      "tool": "browserProfile",
+      "decision": "decline"
+    },
+    "output": {
+      "status": "declined",
+      "next": "The user selected Deny, so no browser profile changed. Do not change it another way, and do not ask again for this request."
+    }
+  },
+  {
+    "op": "approvalAnswer",
+    "input": {
+      "tool": "deleteAgent",
+      "decision": "decline"
+    },
+    "output": {
+      "status": "declined",
+      "next": "The user selected Deny, so no agent was deleted. Do not delete them another way, and do not ask again for this request."
+    }
+  },
+  {
+    "op": "approvalAnswer",
+    "input": {
+      "tool": "deleteAgent",
+      "decision": "accept"
+    },
+    "output": null
+  },
+  {
+    "op": "approvalAnswer",
+    "input": {
+      "tool": "deleteAgent",
+      "decision": "cancel"
+    },
+    "output": {
+      "status": "cancelled",
+      "next": "Nobody answered the card, so no agent was deleted."
+    }
+  },
+  {
+    "op": "approvalAnswer",
+    "input": {
+      "tool": "folders",
+      "decision": "\"q\""
+    },
+    "output": {
+      "status": "declined",
+      "next": "The user selected Deny, so nothing changed. Do not add these folders another way, and do not ask again for this request."
+    }
+  },
+  {
+    "op": "approvalAnswer",
+    "input": {
+      "tool": "folders",
+      "decision": "accept"
+    },
+    "output": null
+  },
+  {
+    "op": "approvalAnswer",
+    "input": {
+      "tool": "folders",
+      "decision": "cancel"
+    },
+    "output": {
+      "status": "cancelled",
+      "next": "Nobody answered the card, so nothing changed."
+    }
+  },
+  {
+    "op": "approvalAnswer",
+    "input": {
+      "tool": "folders",
+      "decision": "1e21"
+    },
+    "output": {
+      "status": "declined",
+      "next": "The user selected Deny, so nothing changed. Do not add these folders another way, and do not ask again for this request."
+    }
+  },
+  {
+    "op": "approvalAnswer",
+    "input": {
+      "tool": "folders",
+      "decision": "decline"
+    },
+    "output": {
+      "status": "declined",
+      "next": "The user selected Deny, so nothing changed. Do not add these folders another way, and do not ask again for this request."
+    }
+  },
+  {
+    "op": "approvalAnswer",
+    "input": {
+      "tool": "folders",
+      "decision": "—44"
+    },
+    "output": {
+      "status": "declined",
+      "next": "The user selected Deny, so nothing changed. Do not add these folders another way, and do not ask again for this request."
+    }
+  },
+  {
+    "op": "approvalAnswer",
+    "input": {
+      "tool": "folders",
+      "decision": "zz"
+    },
+    "output": {
+      "status": "declined",
+      "next": "The user selected Deny, so nothing changed. Do not add these folders another way, and do not ask again for this request."
+    }
+  },
+  {
+    "op": "approvalAnswer",
+    "input": {
+      "tool": "folders",
+      "decision": "Zażółć gęślą"
+    },
+    "output": {
+      "status": "declined",
+      "next": "The user selected Deny, so nothing changed. Do not add these folders another way, and do not ask again for this request."
+    }
+  },
+  {
+    "op": "approvalAnswer",
+    "input": {
+      "tool": "folders",
+      "decision": "—"
+    },
+    "output": {
+      "status": "declined",
+      "next": "The user selected Deny, so nothing changed. Do not add these folders another way, and do not ask again for this request."
+    }
+  },
+  {
+    "op": "approvalAnswer",
+    "input": {
+      "tool": "folders",
+      "decision": "line\nbreak32"
+    },
+    "output": {
+      "status": "declined",
+      "next": "The user selected Deny, so nothing changed. Do not add these folders another way, and do not ask again for this request."
+    }
+  },
+  {
+    "op": "approvalAnswer",
+    "input": {
+      "tool": "folders",
+      "decision": "ﬁ"
+    },
+    "output": {
+      "status": "declined",
+      "next": "The user selected Deny, so nothing changed. Do not add these folders another way, and do not ask again for this request."
+    }
+  },
+  {
+    "op": "approvalAnswer",
+    "input": {
+      "tool": "folders",
+      "decision": "\"q\"45"
+    },
+    "output": {
+      "status": "declined",
+      "next": "The user selected Deny, so nothing changed. Do not add these folders another way, and do not ask again for this request."
+    }
+  },
+  {
+    "op": "approvalAnswer",
+    "input": {
+      "tool": "folders",
+      "decision": "__proto__"
+    },
+    "output": {
+      "status": "declined",
+      "next": "The user selected Deny, so nothing changed. Do not add these folders another way, and do not ask again for this request."
+    }
+  },
+  {
+    "op": "approvalAnswer",
+    "input": {
+      "tool": "folders",
+      "decision": "39"
+    },
+    "output": {
+      "status": "declined",
+      "next": "The user selected Deny, so nothing changed. Do not add these folders another way, and do not ask again for this request."
+    }
+  },
+  {
+    "op": "approvalAnswer",
+    "input": {
+      "tool": "folders",
+      "decision": "漢字"
+    },
+    "output": {
+      "status": "declined",
+      "next": "The user selected Deny, so nothing changed. Do not add these folders another way, and do not ask again for this request."
+    }
+  },
+  {
+    "op": "approvalAnswer",
+    "input": {
+      "tool": "folders",
+      "decision": "z"
+    },
+    "output": {
+      "status": "declined",
+      "next": "The user selected Deny, so nothing changed. Do not add these folders another way, and do not ask again for this request."
+    }
+  },
+  {
+    "op": "approvalAnswer",
+    "input": {
+      "tool": "folders",
+      "decision": "a35"
+    },
+    "output": {
+      "status": "declined",
+      "next": "The user selected Deny, so nothing changed. Do not add these folders another way, and do not ask again for this request."
+    }
+  },
+  {
+    "op": "approvalAnswer",
+    "input": {
+      "tool": "folders",
+      "decision": "😀 ok"
+    },
+    "output": {
+      "status": "declined",
+      "next": "The user selected Deny, so nothing changed. Do not add these folders another way, and do not ask again for this request."
+    }
+  },
+  {
+    "op": "browserProfileResult",
+    "input": {
+      "created": false,
+      "moved": [
+        {
+          "agentId": "a0",
+          "ok": false,
+          "error": "r:a8"
+        },
+        {
+          "agentId": "a1",
+          "ok": false,
+          "error": "r:a8"
+        },
+        {
+          "agentId": "a2",
+          "ok": false,
+          "error": "r:a8"
+        },
+        {
+          "agentId": "a3",
+          "ok": false,
+          "error": "r:a8"
+        }
+      ],
+      "unchanged": []
+    },
+    "output": {
+      "status": "changed",
+      "moved": 0,
+      "failed": 4,
+      "results": [
+        {
+          "agentId": "a0",
+          "ok": false,
+          "error": "r:a8"
+        },
+        {
+          "agentId": "a1",
+          "ok": false,
+          "error": "r:a8"
+        },
+        {
+          "agentId": "a2",
+          "ok": false,
+          "error": "r:a8"
+        },
+        {
+          "agentId": "a3",
+          "ok": false,
+          "error": "r:a8"
+        }
+      ],
+      "next": "The moved agents start with no open tabs. A new profile has no sign-ins: the user signs in once in it, and request_takeover can hand them the page."
+    }
+  },
+  {
+    "op": "browserProfileResult",
+    "input": {
+      "created": false,
+      "moved": [
+        {
+          "agentId": "a1",
+          "ok": true
+        },
+        {
+          "agentId": "a2",
+          "ok": true
+        }
+      ],
+      "unchanged": [
+        {
+          "agentId": "a0",
+          "ok": true,
+          "unchanged": true
+        }
+      ]
+    },
+    "output": {
+      "status": "changed",
+      "moved": 2,
+      "failed": 0,
+      "results": [
+        {
+          "agentId": "a1",
+          "ok": true
+        },
+        {
+          "agentId": "a2",
+          "ok": true
+        },
+        {
+          "agentId": "a0",
+          "ok": true,
+          "unchanged": true
+        }
+      ],
+      "next": "The moved agents start with no open tabs. A new profile has no sign-ins: the user signs in once in it, and request_takeover can hand them the page."
+    }
+  },
+  {
+    "op": "browserProfileResult",
+    "input": {
+      "created": false,
+      "moved": [
+        {
+          "agentId": "a0",
+          "ok": true
+        },
+        {
+          "agentId": "a1",
+          "ok": true
+        }
+      ],
+      "unchanged": [
+        {
+          "agentId": "a2",
+          "ok": true,
+          "unchanged": true
+        }
+      ]
+    },
+    "output": {
+      "status": "changed",
+      "moved": 2,
+      "failed": 0,
+      "results": [
+        {
+          "agentId": "a0",
+          "ok": true
+        },
+        {
+          "agentId": "a1",
+          "ok": true
+        },
+        {
+          "agentId": "a2",
+          "ok": true,
+          "unchanged": true
+        }
+      ],
+      "next": "The moved agents start with no open tabs. A new profile has no sign-ins: the user signs in once in it, and request_takeover can hand them the page."
+    }
+  },
+  {
+    "op": "browserProfileResult",
+    "input": {
+      "created": false,
+      "moved": [],
+      "unchanged": [
+        {
+          "agentId": "a3",
+          "ok": true,
+          "unchanged": true
+        }
+      ]
+    },
+    "output": {
+      "status": "unchanged",
+      "results": [
+        {
+          "agentId": "a3",
+          "ok": true,
+          "unchanged": true
+        }
+      ]
+    }
+  },
+  {
+    "op": "browserProfileResult",
+    "input": {
+      "created": false,
+      "moved": [
+        {
+          "agentId": "a1",
+          "ok": false,
+          "error": "r:ﬁ"
+        }
+      ],
+      "unchanged": [
+        {
+          "agentId": "a0",
+          "ok": true,
+          "unchanged": true
+        }
+      ]
+    },
+    "output": {
+      "status": "changed",
+      "moved": 0,
+      "failed": 1,
+      "results": [
+        {
+          "agentId": "a1",
+          "ok": false,
+          "error": "r:ﬁ"
+        },
+        {
+          "agentId": "a0",
+          "ok": true,
+          "unchanged": true
+        }
+      ],
+      "next": "The moved agents start with no open tabs. A new profile has no sign-ins: the user signs in once in it, and request_takeover can hand them the page."
+    }
+  },
+  {
+    "op": "browserProfileResult",
+    "input": {
+      "created": false,
+      "moved": [],
+      "unchanged": [
+        {
+          "agentId": "a1",
+          "ok": true,
+          "unchanged": true
+        }
+      ]
+    },
+    "output": {
+      "status": "unchanged",
+      "results": [
+        {
+          "agentId": "a1",
+          "ok": true,
+          "unchanged": true
+        }
+      ]
+    }
+  },
+  {
+    "op": "browserProfileResult",
+    "input": {
+      "created": false,
+      "moved": [
+        {
+          "agentId": "a0",
+          "ok": false,
+          "error": "r:漢字"
+        }
+      ],
+      "unchanged": []
+    },
+    "output": {
+      "status": "changed",
+      "moved": 0,
+      "failed": 1,
+      "results": [
+        {
+          "agentId": "a0",
+          "ok": false,
+          "error": "r:漢字"
+        }
+      ],
+      "next": "The moved agents start with no open tabs. A new profile has no sign-ins: the user signs in once in it, and request_takeover can hand them the page."
+    }
+  },
+  {
+    "op": "browserProfileResult",
+    "input": {
+      "created": false,
+      "moved": [],
+      "unchanged": [
+        {
+          "agentId": "a0",
+          "ok": true,
+          "unchanged": true
+        }
+      ]
+    },
+    "output": {
+      "status": "unchanged",
+      "results": [
+        {
+          "agentId": "a0",
+          "ok": true,
+          "unchanged": true
+        }
+      ]
+    }
+  },
+  {
+    "op": "browserProfileResult",
+    "input": {
+      "created": false,
+      "moved": [
+        {
+          "agentId": "a2",
+          "ok": true
+        }
+      ],
+      "unchanged": [
+        {
+          "agentId": "a3",
+          "ok": true,
+          "unchanged": true
+        }
+      ]
+    },
+    "output": {
+      "status": "changed",
+      "moved": 1,
+      "failed": 0,
+      "results": [
+        {
+          "agentId": "a2",
+          "ok": true
+        },
+        {
+          "agentId": "a3",
+          "ok": true,
+          "unchanged": true
+        }
+      ],
+      "next": "The moved agents start with no open tabs. A new profile has no sign-ins: the user signs in once in it, and request_takeover can hand them the page."
+    }
+  },
+  {
+    "op": "browserProfileResult",
+    "input": {
+      "created": false,
+      "moved": [
+        {
+          "agentId": "a0",
+          "ok": false,
+          "error": "r:﻿z"
+        }
+      ],
+      "unchanged": []
+    },
+    "output": {
+      "status": "changed",
+      "moved": 0,
+      "failed": 1,
+      "results": [
+        {
+          "agentId": "a0",
+          "ok": false,
+          "error": "r:﻿z"
+        }
+      ],
+      "next": "The moved agents start with no open tabs. A new profile has no sign-ins: the user signs in once in it, and request_takeover can hand them the page."
+    }
+  },
+  {
+    "op": "browserProfileResult",
+    "input": {
+      "created": true,
+      "moved": [
+        {
+          "agentId": "a0",
+          "ok": true
+        },
+        {
+          "agentId": "a1",
+          "ok": false,
+          "error": "r:😀 ok"
+        },
+        {
+          "agentId": "a3",
+          "ok": true
+        },
+        {
+          "agentId": "a4",
+          "ok": true
+        }
+      ],
+      "unchanged": []
+    },
+    "output": {
+      "status": "changed",
+      "created": true,
+      "moved": 3,
+      "failed": 1,
+      "results": [
+        {
+          "agentId": "a0",
+          "ok": true
+        },
+        {
+          "agentId": "a1",
+          "ok": false,
+          "error": "r:😀 ok"
+        },
+        {
+          "agentId": "a3",
+          "ok": true
+        },
+        {
+          "agentId": "a4",
+          "ok": true
+        }
+      ],
+      "next": "The moved agents start with no open tabs. A new profile has no sign-ins: the user signs in once in it, and request_takeover can hand them the page."
+    }
+  },
+  {
+    "op": "browserProfileResult",
+    "input": {
+      "created": false,
+      "moved": [
+        {
+          "agentId": "a1",
+          "ok": false,
+          "error": "r:constructor"
+        },
+        {
+          "agentId": "a2",
+          "ok": false,
+          "error": "r:constructor"
+        }
+      ],
+      "unchanged": [
+        {
+          "agentId": "a0",
+          "ok": true,
+          "unchanged": true
+        }
+      ]
+    },
+    "output": {
+      "status": "changed",
+      "moved": 0,
+      "failed": 2,
+      "results": [
+        {
+          "agentId": "a1",
+          "ok": false,
+          "error": "r:constructor"
+        },
+        {
+          "agentId": "a2",
+          "ok": false,
+          "error": "r:constructor"
+        },
+        {
+          "agentId": "a0",
+          "ok": true,
+          "unchanged": true
+        }
+      ],
+      "next": "The moved agents start with no open tabs. A new profile has no sign-ins: the user signs in once in it, and request_takeover can hand them the page."
+    }
+  },
+  {
+    "op": "browserProfileResult",
+    "input": {
+      "created": true,
+      "moved": [
+        {
+          "agentId": "a0",
+          "ok": false,
+          "error": "r:null"
+        },
+        {
+          "agentId": "a1",
+          "ok": false,
+          "error": "r:null"
+        },
+        {
+          "agentId": "a2",
+          "ok": false,
+          "error": "r:null"
+        },
+        {
+          "agentId": "a3",
+          "ok": true
+        }
+      ],
+      "unchanged": []
+    },
+    "output": {
+      "status": "changed",
+      "created": true,
+      "moved": 1,
+      "failed": 3,
+      "results": [
+        {
+          "agentId": "a0",
+          "ok": false,
+          "error": "r:null"
+        },
+        {
+          "agentId": "a1",
+          "ok": false,
+          "error": "r:null"
+        },
+        {
+          "agentId": "a2",
+          "ok": false,
+          "error": "r:null"
+        },
+        {
+          "agentId": "a3",
+          "ok": true
+        }
+      ],
+      "next": "The moved agents start with no open tabs. A new profile has no sign-ins: the user signs in once in it, and request_takeover can hand them the page."
+    }
+  },
+  {
+    "op": "browserProfileResult",
+    "input": {
+      "created": true,
+      "moved": [
+        {
+          "agentId": "a0",
+          "ok": false,
+          "error": "r:-035"
+        },
+        {
+          "agentId": "a1",
+          "ok": false,
+          "error": "r:-035"
+        },
+        {
+          "agentId": "a2",
+          "ok": false,
+          "error": "r:-035"
+        }
+      ],
+      "unchanged": []
+    },
+    "output": {
+      "status": "changed",
+      "created": true,
+      "moved": 0,
+      "failed": 3,
+      "results": [
+        {
+          "agentId": "a0",
+          "ok": false,
+          "error": "r:-035"
+        },
+        {
+          "agentId": "a1",
+          "ok": false,
+          "error": "r:-035"
+        },
+        {
+          "agentId": "a2",
+          "ok": false,
+          "error": "r:-035"
+        }
+      ],
+      "next": "The moved agents start with no open tabs. A new profile has no sign-ins: the user signs in once in it, and request_takeover can hand them the page."
+    }
+  },
+  {
+    "op": "browserProfileResult",
+    "input": {
+      "created": false,
+      "moved": [
+        {
+          "agentId": "a2",
+          "ok": false,
+          "error": "r:"
+        },
+        {
+          "agentId": "a3",
+          "ok": true
+        },
+        {
+          "agentId": "a4",
+          "ok": true
+        }
+      ],
+      "unchanged": []
+    },
+    "output": {
+      "status": "changed",
+      "moved": 2,
+      "failed": 1,
+      "results": [
+        {
+          "agentId": "a2",
+          "ok": false,
+          "error": "r:"
+        },
+        {
+          "agentId": "a3",
+          "ok": true
+        },
+        {
+          "agentId": "a4",
+          "ok": true
+        }
+      ],
+      "next": "The moved agents start with no open tabs. A new profile has no sign-ins: the user signs in once in it, and request_takeover can hand them the page."
+    }
+  },
+  {
+    "op": "browserProfileResult",
+    "input": {
+      "created": false,
+      "moved": [],
+      "unchanged": [
+        {
+          "agentId": "a2",
+          "ok": true,
+          "unchanged": true
+        }
+      ]
+    },
+    "output": {
+      "status": "unchanged",
+      "results": [
+        {
+          "agentId": "a2",
+          "ok": true,
+          "unchanged": true
+        }
+      ]
+    }
+  },
+  {
+    "op": "browserProfileResult",
+    "input": {
+      "created": false,
+      "moved": [
+        {
+          "agentId": "a4",
+          "ok": false,
+          "error": "r:a‍b"
+        }
+      ],
+      "unchanged": [
+        {
+          "agentId": "a1",
+          "ok": true,
+          "unchanged": true
+        }
+      ]
+    },
+    "output": {
+      "status": "changed",
+      "moved": 0,
+      "failed": 1,
+      "results": [
+        {
+          "agentId": "a4",
+          "ok": false,
+          "error": "r:a‍b"
+        },
+        {
+          "agentId": "a1",
+          "ok": true,
+          "unchanged": true
+        }
+      ],
+      "next": "The moved agents start with no open tabs. A new profile has no sign-ins: the user signs in once in it, and request_takeover can hand them the page."
+    }
+  },
+  {
+    "op": "browserProfileResult",
+    "input": {
+      "created": true,
+      "moved": [
+        {
+          "agentId": "a0",
+          "ok": true
+        }
+      ],
+      "unchanged": []
+    },
+    "output": {
+      "status": "changed",
+      "created": true,
+      "moved": 1,
+      "failed": 0,
+      "results": [
+        {
+          "agentId": "a0",
+          "ok": true
+        }
+      ],
+      "next": "The moved agents start with no open tabs. A new profile has no sign-ins: the user signs in once in it, and request_takeover can hand them the page."
+    }
+  },
+  {
+    "op": "browserProfileResult",
+    "input": {
+      "created": false,
+      "moved": [
+        {
+          "agentId": "a0",
+          "ok": true
+        },
+        {
+          "agentId": "a1",
+          "ok": true
+        },
+        {
+          "agentId": "a3",
+          "ok": true
+        },
+        {
+          "agentId": "a5",
+          "ok": false,
+          "error": "r:line\nbreak"
+        }
+      ],
+      "unchanged": [
+        {
+          "agentId": "a2",
+          "ok": true,
+          "unchanged": true
+        },
+        {
+          "agentId": "a4",
+          "ok": true,
+          "unchanged": true
+        }
+      ]
+    },
+    "output": {
+      "status": "changed",
+      "moved": 3,
+      "failed": 1,
+      "results": [
+        {
+          "agentId": "a0",
+          "ok": true
+        },
+        {
+          "agentId": "a1",
+          "ok": true
+        },
+        {
+          "agentId": "a3",
+          "ok": true
+        },
+        {
+          "agentId": "a5",
+          "ok": false,
+          "error": "r:line\nbreak"
+        },
+        {
+          "agentId": "a2",
+          "ok": true,
+          "unchanged": true
+        },
+        {
+          "agentId": "a4",
+          "ok": true,
+          "unchanged": true
+        }
+      ],
+      "next": "The moved agents start with no open tabs. A new profile has no sign-ins: the user signs in once in it, and request_takeover can hand them the page."
+    }
+  },
+  {
+    "op": "browserProfileResult",
+    "input": {
+      "created": false,
+      "moved": [
+        {
+          "agentId": "a0",
+          "ok": false,
+          "error": "r:line\nbreak20"
+        },
+        {
+          "agentId": "a1",
+          "ok": true
+        },
+        {
+          "agentId": "a3",
+          "ok": false,
+          "error": "r:line\nbreak20"
+        },
+        {
+          "agentId": "a4",
+          "ok": false,
+          "error": "r:line\nbreak20"
+        }
+      ],
+      "unchanged": [
+        {
+          "agentId": "a2",
+          "ok": true,
+          "unchanged": true
+        }
+      ]
+    },
+    "output": {
+      "status": "changed",
+      "moved": 1,
+      "failed": 3,
+      "results": [
+        {
+          "agentId": "a0",
+          "ok": false,
+          "error": "r:line\nbreak20"
+        },
+        {
+          "agentId": "a1",
+          "ok": true
+        },
+        {
+          "agentId": "a3",
+          "ok": false,
+          "error": "r:line\nbreak20"
+        },
+        {
+          "agentId": "a4",
+          "ok": false,
+          "error": "r:line\nbreak20"
+        },
+        {
+          "agentId": "a2",
+          "ok": true,
+          "unchanged": true
+        }
+      ],
+      "next": "The moved agents start with no open tabs. A new profile has no sign-ins: the user signs in once in it, and request_takeover can hand them the page."
+    }
+  },
+  {
+    "op": "browserProfileResult",
+    "input": {
+      "created": false,
+      "moved": [
+        {
+          "agentId": "a4",
+          "ok": true
+        },
+        {
+          "agentId": "a5",
+          "ok": true
+        }
+      ],
+      "unchanged": []
+    },
+    "output": {
+      "status": "changed",
+      "moved": 2,
+      "failed": 0,
+      "results": [
+        {
+          "agentId": "a4",
+          "ok": true
+        },
+        {
+          "agentId": "a5",
+          "ok": true
+        }
+      ],
+      "next": "The moved agents start with no open tabs. A new profile has no sign-ins: the user signs in once in it, and request_takeover can hand them the page."
+    }
+  },
+  {
+    "op": "browserProfileResult",
+    "input": {
+      "created": false,
+      "moved": [
+        {
+          "agentId": "a2",
+          "ok": false,
+          "error": "r:back\\slash"
+        },
+        {
+          "agentId": "a3",
+          "ok": true
+        },
+        {
+          "agentId": "a4",
+          "ok": false,
+          "error": "r:back\\slash"
+        }
+      ],
+      "unchanged": []
+    },
+    "output": {
+      "status": "changed",
+      "moved": 1,
+      "failed": 2,
+      "results": [
+        {
+          "agentId": "a2",
+          "ok": false,
+          "error": "r:back\\slash"
+        },
+        {
+          "agentId": "a3",
+          "ok": true
+        },
+        {
+          "agentId": "a4",
+          "ok": false,
+          "error": "r:back\\slash"
+        }
+      ],
+      "next": "The moved agents start with no open tabs. A new profile has no sign-ins: the user signs in once in it, and request_takeover can hand them the page."
+    }
+  },
+  {
+    "op": "browserProfileResult",
+    "input": {
+      "created": false,
+      "moved": [
+        {
+          "agentId": "a0",
+          "ok": false,
+          "error": "r: x "
+        },
+        {
+          "agentId": "a1",
+          "ok": false,
+          "error": "r: x "
+        }
+      ],
+      "unchanged": []
+    },
+    "output": {
+      "status": "changed",
+      "moved": 0,
+      "failed": 2,
+      "results": [
+        {
+          "agentId": "a0",
+          "ok": false,
+          "error": "r: x "
+        },
+        {
+          "agentId": "a1",
+          "ok": false,
+          "error": "r: x "
+        }
+      ],
+      "next": "The moved agents start with no open tabs. A new profile has no sign-ins: the user signs in once in it, and request_takeover can hand them the page."
+    }
+  },
+  {
+    "op": "browserProfileResult",
+    "input": {
+      "created": false,
+      "moved": [
+        {
+          "agentId": "a1",
+          "ok": false,
+          "error": "r:😀 ok34"
+        }
+      ],
+      "unchanged": [
+        {
+          "agentId": "a0",
+          "ok": true,
+          "unchanged": true
+        }
+      ]
+    },
+    "output": {
+      "status": "changed",
+      "moved": 0,
+      "failed": 1,
+      "results": [
+        {
+          "agentId": "a1",
+          "ok": false,
+          "error": "r:😀 ok34"
+        },
+        {
+          "agentId": "a0",
+          "ok": true,
+          "unchanged": true
+        }
+      ],
+      "next": "The moved agents start with no open tabs. A new profile has no sign-ins: the user signs in once in it, and request_takeover can hand them the page."
+    }
+  },
+  {
+    "op": "deleteAgentRefusal",
+    "input": {
+      "agentIds": [
+        "a2",
+        "a3"
+      ],
+      "ownId": "__proto__",
+      "requestedByPerson": true
+    },
+    "output": null
+  },
+  {
+    "op": "deleteAgentRefusal",
+    "input": {
+      "agentIds": [
+        "a0"
+      ],
+      "ownId": "",
+      "requestedByPerson": true
+    },
+    "output": null
+  },
+  {
+    "op": "deleteAgentRefusal",
+    "input": {
+      "agentIds": [
+        "a0",
+        "__proto__"
+      ],
+      "ownId": "me",
+      "requestedByPerson": true
+    },
+    "output": null
+  },
+  {
+    "op": "deleteAgentRefusal",
+    "input": {
+      "agentIds": [
+        "a1"
+      ],
+      "ownId": "__proto__",
+      "requestedByPerson": true
+    },
+    "output": null
+  },
+  {
+    "op": "deleteAgentRefusal",
+    "input": {
+      "agentIds": [
+        "é0"
+      ],
+      "ownId": "漢",
+      "requestedByPerson": true
+    },
+    "output": null
+  },
+  {
+    "op": "deleteAgentRefusal",
+    "input": {
+      "agentIds": [
+        "é0",
+        "ghost"
+      ],
+      "ownId": "me",
+      "requestedByPerson": true
+    },
+    "output": null
+  },
+  {
+    "op": "deleteAgentRefusal",
+    "input": {
+      "agentIds": [
+        "a3",
+        "a5"
+      ],
+      "ownId": "",
+      "requestedByPerson": true
+    },
+    "output": null
+  },
+  {
+    "op": "deleteAgentRefusal",
+    "input": {
+      "agentIds": [
+        "a0",
+        "é1",
+        "a2"
+      ],
+      "ownId": "漢",
+      "requestedByPerson": true
+    },
+    "output": null
+  },
+  {
+    "op": "deleteAgentRefusal",
+    "input": {
+      "agentIds": [
+        "a0"
+      ],
+      "ownId": "a0",
+      "requestedByPerson": true
+    },
+    "output": "You cannot delete yourself. Remove your id and retry for the others. To delete you, the user opens your menu in the sidebar and selects Delete agent."
+  },
+  {
+    "op": "deleteAgentRefusal",
+    "input": {
+      "agentIds": [
+        "é0",
+        "a1",
+        "a2"
+      ],
+      "ownId": "__proto__",
+      "requestedByPerson": true
+    },
+    "output": null
+  },
+  {
+    "op": "deleteAgentRefusal",
+    "input": {
+      "agentIds": [
+        "a2",
+        "é3",
+        "a4",
+        "a5"
+      ],
+      "ownId": "me",
+      "requestedByPerson": true
+    },
+    "output": null
+  },
+  {
+    "op": "deleteAgentRefusal",
+    "input": {
+      "agentIds": [
+        "a0"
+      ],
+      "ownId": "me",
+      "requestedByPerson": false
+    },
+    "output": "Only a person's message, in your OpenBot chat or a thread they opened, can delete an agent. Do not retry in this turn: tell the user to send the request there as a new message, or to delete the agent from its menu in the sidebar."
+  },
+  {
+    "op": "deleteAgentRefusal",
+    "input": {
+      "agentIds": [
+        "a0",
+        "a1",
+        "a2"
+      ],
+      "ownId": "__proto__",
+      "requestedByPerson": true
+    },
+    "output": null
+  },
+  {
+    "op": "deleteAgentRefusal",
+    "input": {
+      "agentIds": [
+        "é1"
+      ],
+      "ownId": "",
+      "requestedByPerson": true
+    },
+    "output": null
+  },
+  {
+    "op": "deleteAgentRefusal",
+    "input": {
+      "agentIds": [
+        "a1",
+        "a3",
+        "é4"
+      ],
+      "ownId": "me",
+      "requestedByPerson": true
+    },
+    "output": null
+  },
+  {
+    "op": "deleteAgentRefusal",
+    "input": {
+      "agentIds": [
+        "a0",
+        "a1",
+        "a2",
+        "é3",
+        "a4"
+      ],
+      "ownId": "a0",
+      "requestedByPerson": false
+    },
+    "output": "You cannot delete yourself. Remove your id and retry for the others. To delete you, the user opens your menu in the sidebar and selects Delete agent."
+  },
+  {
+    "op": "deleteAgentRefusal",
+    "input": {
+      "agentIds": [
+        "a1",
+        "a2",
+        "a3"
+      ],
+      "ownId": "漢",
+      "requestedByPerson": true
+    },
+    "output": null
+  },
+  {
+    "op": "deleteAgentRefusal",
+    "input": {
+      "agentIds": [
+        "a2"
+      ],
+      "ownId": "",
+      "requestedByPerson": true
+    },
+    "output": null
+  },
+  {
+    "op": "deleteAgentRefusal",
+    "input": {
+      "agentIds": [
+        "a0"
+      ],
+      "ownId": "__proto__",
+      "requestedByPerson": false
+    },
+    "output": "Only a person's message, in your OpenBot chat or a thread they opened, can delete an agent. Do not retry in this turn: tell the user to send the request there as a new message, or to delete the agent from its menu in the sidebar."
+  },
+  {
+    "op": "deleteAgentRefusal",
+    "input": {
+      "agentIds": [
+        "a2"
+      ],
+      "ownId": "__proto__",
+      "requestedByPerson": false
+    },
+    "output": "Only a person's message, in your OpenBot chat or a thread they opened, can delete an agent. Do not retry in this turn: tell the user to send the request there as a new message, or to delete the agent from its menu in the sidebar."
+  },
+  {
+    "op": "deleteAgentRefusal",
+    "input": {
+      "agentIds": [
+        "é3"
+      ],
+      "ownId": "__proto__",
+      "requestedByPerson": true
+    },
+    "output": null
+  },
+  {
+    "op": "deleteAgentRefusal",
+    "input": {
+      "agentIds": [
+        "a1",
+        "a2"
+      ],
+      "ownId": "漢",
+      "requestedByPerson": false
+    },
+    "output": "Only a person's message, in your OpenBot chat or a thread they opened, can delete an agent. Do not retry in this turn: tell the user to send the request there as a new message, or to delete the agent from its menu in the sidebar."
+  },
+  {
+    "op": "deleteAgentRefusal",
+    "input": {
+      "agentIds": [
+        "é0"
+      ],
+      "ownId": "",
+      "requestedByPerson": false
+    },
+    "output": "Only a person's message, in your OpenBot chat or a thread they opened, can delete an agent. Do not retry in this turn: tell the user to send the request there as a new message, or to delete the agent from its menu in the sidebar."
+  },
+  {
+    "op": "deleteAgentRefusal",
+    "input": {
+      "agentIds": [
+        "é0",
+        "a1",
+        "a2",
+        "a3"
+      ],
+      "ownId": "é0",
+      "requestedByPerson": true
+    },
+    "output": "You cannot delete yourself. Remove your id and retry for the others. To delete you, the user opens your menu in the sidebar and selects Delete agent."
+  },
+  {
+    "op": "deleteAgentResult",
+    "input": {
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "x'y",
+          "ok": true
+        }
+      ]
+    },
+    "output": {
+      "status": "deleted",
+      "deleted": 1,
+      "failed": 0,
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "x'y",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "op": "deleteAgentResult",
+    "input": {
+      "results": [
+        {
+          "agentId": "a0",
+          "name": " x ",
+          "ok": false,
+          "error": "r:漢字"
+        },
+        {
+          "agentId": "a1",
+          "name": "line\nbreak",
+          "ok": false,
+          "error": "r:漢字"
+        },
+        {
+          "agentId": "a2",
+          "name": "Bob",
+          "ok": true
+        },
+        {
+          "agentId": "a3",
+          "name": "Ann0",
+          "ok": true
+        }
+      ]
+    },
+    "output": {
+      "status": "deleted",
+      "deleted": 2,
+      "failed": 2,
+      "results": [
+        {
+          "agentId": "a0",
+          "name": " x ",
+          "ok": false,
+          "error": "r:漢字"
+        },
+        {
+          "agentId": "a1",
+          "name": "line\nbreak",
+          "ok": false,
+          "error": "r:漢字"
+        },
+        {
+          "agentId": "a2",
+          "name": "Bob",
+          "ok": true
+        },
+        {
+          "agentId": "a3",
+          "name": "Ann0",
+          "ok": true
+        }
+      ],
+      "next": "Tell the user which agents were not deleted, and why. Do not delete their folders or files another way."
+    }
+  },
+  {
+    "op": "deleteAgentResult",
+    "input": {
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "x'y",
+          "ok": false,
+          "error": "r:27"
+        },
+        {
+          "agentId": "a3",
+          "name": "Q0",
+          "ok": true
+        }
+      ]
+    },
+    "output": {
+      "status": "deleted",
+      "deleted": 1,
+      "failed": 1,
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "x'y",
+          "ok": false,
+          "error": "r:27"
+        },
+        {
+          "agentId": "a3",
+          "name": "Q0",
+          "ok": true
+        }
+      ],
+      "next": "Tell the user which agents were not deleted, and why. Do not delete their folders or files another way."
+    }
+  },
+  {
+    "op": "deleteAgentResult",
+    "input": {
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "a,b5",
+          "ok": false,
+          "error": "r:1e21"
+        }
+      ]
+    },
+    "output": {
+      "status": "deleted",
+      "deleted": 0,
+      "failed": 1,
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "a,b5",
+          "ok": false,
+          "error": "r:1e21"
+        }
+      ],
+      "next": "Tell the user which agents were not deleted, and why. Do not delete their folders or files another way."
+    }
+  },
+  {
+    "op": "deleteAgentResult",
+    "input": {
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "Ann3",
+          "ok": false,
+          "error": "r:😀 ok"
+        },
+        {
+          "agentId": "a1",
+          "name": "Bob",
+          "ok": true
+        },
+        {
+          "agentId": "a2",
+          "name": "Q1",
+          "ok": true
+        }
+      ]
+    },
+    "output": {
+      "status": "deleted",
+      "deleted": 2,
+      "failed": 1,
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "Ann3",
+          "ok": false,
+          "error": "r:😀 ok"
+        },
+        {
+          "agentId": "a1",
+          "name": "Bob",
+          "ok": true
+        },
+        {
+          "agentId": "a2",
+          "name": "Q1",
+          "ok": true
+        }
+      ],
+      "next": "Tell the user which agents were not deleted, and why. Do not delete their folders or files another way."
+    }
+  },
+  {
+    "op": "deleteAgentResult",
+    "input": {
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "Q1",
+          "ok": true
+        },
+        {
+          "agentId": "a1",
+          "name": "x'y8",
+          "ok": true
+        },
+        {
+          "agentId": "a2",
+          "name": "x'y",
+          "ok": true
+        }
+      ]
+    },
+    "output": {
+      "status": "deleted",
+      "deleted": 3,
+      "failed": 0,
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "Q1",
+          "ok": true
+        },
+        {
+          "agentId": "a1",
+          "name": "x'y8",
+          "ok": true
+        },
+        {
+          "agentId": "a2",
+          "name": "x'y",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "op": "deleteAgentResult",
+    "input": {
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "a,b5",
+          "ok": true
+        }
+      ]
+    },
+    "output": {
+      "status": "deleted",
+      "deleted": 1,
+      "failed": 0,
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "a,b5",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "op": "deleteAgentResult",
+    "input": {
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "Bob1",
+          "ok": true
+        }
+      ]
+    },
+    "output": {
+      "status": "deleted",
+      "deleted": 1,
+      "failed": 0,
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "Bob1",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "op": "deleteAgentResult",
+    "input": {
+      "results": [
+        {
+          "agentId": "a2",
+          "name": "Ann",
+          "ok": true
+        },
+        {
+          "agentId": "a3",
+          "name": "x'y",
+          "ok": true
+        },
+        {
+          "agentId": "a5",
+          "name": "Q",
+          "ok": true
+        }
+      ]
+    },
+    "output": {
+      "status": "deleted",
+      "deleted": 3,
+      "failed": 0,
+      "results": [
+        {
+          "agentId": "a2",
+          "name": "Ann",
+          "ok": true
+        },
+        {
+          "agentId": "a3",
+          "name": "x'y",
+          "ok": true
+        },
+        {
+          "agentId": "a5",
+          "name": "Q",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "op": "deleteAgentResult",
+    "input": {
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "Bob8",
+          "ok": true
+        }
+      ]
+    },
+    "output": {
+      "status": "deleted",
+      "deleted": 1,
+      "failed": 0,
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "Bob8",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "op": "deleteAgentResult",
+    "input": {
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "Q2",
+          "ok": true
+        },
+        {
+          "agentId": "a4",
+          "name": "Q",
+          "ok": true
+        }
+      ]
+    },
+    "output": {
+      "status": "deleted",
+      "deleted": 2,
+      "failed": 0,
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "Q2",
+          "ok": true
+        },
+        {
+          "agentId": "a4",
+          "name": "Q",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "op": "deleteAgentResult",
+    "input": {
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "Max5",
+          "ok": true
+        },
+        {
+          "agentId": "a1",
+          "name": "x'y",
+          "ok": true
+        },
+        {
+          "agentId": "a2",
+          "name": "Bob",
+          "ok": false,
+          "error": "r:é30"
+        }
+      ]
+    },
+    "output": {
+      "status": "deleted",
+      "deleted": 2,
+      "failed": 1,
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "Max5",
+          "ok": true
+        },
+        {
+          "agentId": "a1",
+          "name": "x'y",
+          "ok": true
+        },
+        {
+          "agentId": "a2",
+          "name": "Bob",
+          "ok": false,
+          "error": "r:é30"
+        }
+      ],
+      "next": "Tell the user which agents were not deleted, and why. Do not delete their folders or files another way."
+    }
+  },
+  {
+    "op": "deleteAgentResult",
+    "input": {
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "Q8",
+          "ok": false,
+          "error": "r: x 47"
+        }
+      ]
+    },
+    "output": {
+      "status": "deleted",
+      "deleted": 0,
+      "failed": 1,
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "Q8",
+          "ok": false,
+          "error": "r: x 47"
+        }
+      ],
+      "next": "Tell the user which agents were not deleted, and why. Do not delete their folders or files another way."
+    }
+  },
+  {
+    "op": "deleteAgentResult",
+    "input": {
+      "results": [
+        {
+          "agentId": "a1",
+          "name": "Bob8",
+          "ok": true
+        },
+        {
+          "agentId": "a2",
+          "name": "a,b",
+          "ok": true
+        },
+        {
+          "agentId": "a3",
+          "name": "a,b",
+          "ok": true
+        }
+      ]
+    },
+    "output": {
+      "status": "deleted",
+      "deleted": 3,
+      "failed": 0,
+      "results": [
+        {
+          "agentId": "a1",
+          "name": "Bob8",
+          "ok": true
+        },
+        {
+          "agentId": "a2",
+          "name": "a,b",
+          "ok": true
+        },
+        {
+          "agentId": "a3",
+          "name": "a,b",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "op": "deleteAgentResult",
+    "input": {
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "Ann7",
+          "ok": false,
+          "error": "r:漢字"
+        },
+        {
+          "agentId": "a1",
+          "name": "Bob",
+          "ok": false,
+          "error": "r:漢字"
+        },
+        {
+          "agentId": "a2",
+          "name": "Bob",
+          "ok": true
+        }
+      ]
+    },
+    "output": {
+      "status": "deleted",
+      "deleted": 1,
+      "failed": 2,
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "Ann7",
+          "ok": false,
+          "error": "r:漢字"
+        },
+        {
+          "agentId": "a1",
+          "name": "Bob",
+          "ok": false,
+          "error": "r:漢字"
+        },
+        {
+          "agentId": "a2",
+          "name": "Bob",
+          "ok": true
+        }
+      ],
+      "next": "Tell the user which agents were not deleted, and why. Do not delete their folders or files another way."
+    }
+  },
+  {
+    "op": "deleteAgentResult",
+    "input": {
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "a",
+          "ok": true
+        },
+        {
+          "agentId": "a1",
+          "name": "Ann5",
+          "ok": true
+        },
+        {
+          "agentId": "a4",
+          "name": "Bob5",
+          "ok": false,
+          "error": "r:32"
+        }
+      ]
+    },
+    "output": {
+      "status": "deleted",
+      "deleted": 2,
+      "failed": 1,
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "a",
+          "ok": true
+        },
+        {
+          "agentId": "a1",
+          "name": "Ann5",
+          "ok": true
+        },
+        {
+          "agentId": "a4",
+          "name": "Bob5",
+          "ok": false,
+          "error": "r:32"
+        }
+      ],
+      "next": "Tell the user which agents were not deleted, and why. Do not delete their folders or files another way."
+    }
+  },
+  {
+    "op": "deleteAgentResult",
+    "input": {
+      "results": [
+        {
+          "agentId": "a2",
+          "name": "Bob",
+          "ok": true
+        }
+      ]
+    },
+    "output": {
+      "status": "deleted",
+      "deleted": 1,
+      "failed": 0,
+      "results": [
+        {
+          "agentId": "a2",
+          "name": "Bob",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "op": "deleteAgentResult",
+    "input": {
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "Q",
+          "ok": false,
+          "error": "r:a‍b"
+        }
+      ]
+    },
+    "output": {
+      "status": "deleted",
+      "deleted": 0,
+      "failed": 1,
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "Q",
+          "ok": false,
+          "error": "r:a‍b"
+        }
+      ],
+      "next": "Tell the user which agents were not deleted, and why. Do not delete their folders or files another way."
+    }
+  },
+  {
+    "op": "deleteAgentResult",
+    "input": {
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "Bob",
+          "ok": true
+        }
+      ]
+    },
+    "output": {
+      "status": "deleted",
+      "deleted": 1,
+      "failed": 0,
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "Bob",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "op": "deleteAgentResult",
+    "input": {
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "x'y",
+          "ok": false,
+          "error": "r:Work"
+        },
+        {
+          "agentId": "a1",
+          "name": "Q8",
+          "ok": true
+        },
+        {
+          "agentId": "a3",
+          "name": "Max",
+          "ok": true
+        }
+      ]
+    },
+    "output": {
+      "status": "deleted",
+      "deleted": 2,
+      "failed": 1,
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "x'y",
+          "ok": false,
+          "error": "r:Work"
+        },
+        {
+          "agentId": "a1",
+          "name": "Q8",
+          "ok": true
+        },
+        {
+          "agentId": "a3",
+          "name": "Max",
+          "ok": true
+        }
+      ],
+      "next": "Tell the user which agents were not deleted, and why. Do not delete their folders or files another way."
+    }
+  },
+  {
+    "op": "deleteAgentResult",
+    "input": {
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "Max8",
+          "ok": false,
+          "error": "r:1e2143"
+        }
+      ]
+    },
+    "output": {
+      "status": "deleted",
+      "deleted": 0,
+      "failed": 1,
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "Max8",
+          "ok": false,
+          "error": "r:1e2143"
+        }
+      ],
+      "next": "Tell the user which agents were not deleted, and why. Do not delete their folders or files another way."
+    }
+  },
+  {
+    "op": "deleteAgentResult",
+    "input": {
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "Q7",
+          "ok": true
+        }
+      ]
+    },
+    "output": {
+      "status": "deleted",
+      "deleted": 1,
+      "failed": 0,
+      "results": [
+        {
+          "agentId": "a0",
+          "name": "Q7",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "op": "deleteAgentResult",
+    "input": {
+      "results": [
+        {
+          "agentId": "a1",
+          "name": "Ann",
+          "ok": true
+        }
+      ]
+    },
+    "output": {
+      "status": "deleted",
+      "deleted": 1,
+      "failed": 0,
+      "results": [
+        {
+          "agentId": "a1",
+          "name": "Ann",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "op": "deleteAgentResult",
+    "input": {
+      "results": [
+        {
+          "agentId": "a2",
+          "name": "a,b",
+          "ok": true
+        },
+        {
+          "agentId": "a4",
+          "name": "Ann3",
+          "ok": true
+        },
+        {
+          "agentId": "a5",
+          "name": "34",
+          "ok": true
+        }
+      ]
+    },
+    "output": {
+      "status": "deleted",
+      "deleted": 3,
+      "failed": 0,
+      "results": [
+        {
+          "agentId": "a2",
+          "name": "a,b",
+          "ok": true
+        },
+        {
+          "agentId": "a4",
+          "name": "Ann3",
+          "ok": true
+        },
+        {
+          "agentId": "a5",
+          "name": "34",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "op": "folderAddResult",
+    "input": {
+      "added": [],
+      "replaced": [],
+      "notPlanned": [
+        {
+          "path": "/45",
+          "outcome": "covered",
+          "reason": "It is in /constructor, which the agent already has."
+        },
+        {
+          "path": "/z39",
+          "outcome": "covered",
+          "reason": "It is in /Zażółć gęślą43, which the agent already has."
+        }
+      ],
+      "notGranted": []
+    },
+    "output": {
+      "status": "unchanged",
+      "added": [],
+      "notAdded": [
+        {
+          "path": "/45",
+          "outcome": "covered",
+          "reason": "It is in /constructor, which the agent already has."
+        },
+        {
+          "path": "/z39",
+          "outcome": "covered",
+          "reason": "It is in /Zażółć gęślą43, which the agent already has."
+        }
+      ]
+    }
+  },
+  {
+    "op": "folderAddResult",
+    "input": {
+      "added": [],
+      "replaced": [],
+      "notPlanned": [
+        {
+          "path": "/a",
+          "outcome": "covered",
+          "reason": "It is in /﻿z22, which the agent already has."
+        }
+      ],
+      "notGranted": []
+    },
+    "output": {
+      "status": "unchanged",
+      "added": [],
+      "notAdded": [
+        {
+          "path": "/a",
+          "outcome": "covered",
+          "reason": "It is in /﻿z22, which the agent already has."
+        }
+      ]
+    }
+  },
+  {
+    "op": "folderAddResult",
+    "input": {
+      "added": [],
+      "replaced": [],
+      "notPlanned": [
+        {
+          "path": "/1e2115",
+          "outcome": "covered",
+          "reason": "It is in /1e21, which the agent already has."
+        }
+      ],
+      "notGranted": []
+    },
+    "output": {
+      "status": "unchanged",
+      "added": [],
+      "notAdded": [
+        {
+          "path": "/1e2115",
+          "outcome": "covered",
+          "reason": "It is in /1e21, which the agent already has."
+        }
+      ]
+    }
+  },
+  {
+    "op": "folderAddResult",
+    "input": {
+      "added": [],
+      "replaced": [],
+      "notPlanned": [
+        {
+          "path": "/z",
+          "outcome": "covered",
+          "reason": "It is in /a, which the agent already has."
+        }
+      ],
+      "notGranted": []
+    },
+    "output": {
+      "status": "unchanged",
+      "added": [],
+      "notAdded": [
+        {
+          "path": "/z",
+          "outcome": "covered",
+          "reason": "It is in /a, which the agent already has."
+        }
+      ]
+    }
+  },
+  {
+    "op": "folderAddResult",
+    "input": {
+      "added": [],
+      "replaced": [],
+      "notPlanned": [
+        {
+          "path": "/null",
+          "outcome": "covered",
+          "reason": "It is in /line\nbreak, which the agent already has."
+        }
+      ],
+      "notGranted": []
+    },
+    "output": {
+      "status": "unchanged",
+      "added": [],
+      "notAdded": [
+        {
+          "path": "/null",
+          "outcome": "covered",
+          "reason": "It is in /line\nbreak, which the agent already has."
+        }
+      ]
+    }
+  },
+  {
+    "op": "folderAddResult",
+    "input": {
+      "added": [],
+      "replaced": [],
+      "notPlanned": [
+        {
+          "path": "/x",
+          "outcome": "covered",
+          "reason": "It is in /ﬁ15, which the agent already has."
+        }
+      ],
+      "notGranted": []
+    },
+    "output": {
+      "status": "unchanged",
+      "added": [],
+      "notAdded": [
+        {
+          "path": "/x",
+          "outcome": "covered",
+          "reason": "It is in /ﬁ15, which the agent already has."
+        }
+      ]
+    }
+  },
+  {
+    "op": "folderAddResult",
+    "input": {
+      "added": [],
+      "replaced": [],
+      "notPlanned": [
+        {
+          "path": "/é",
+          "outcome": "covered",
+          "reason": "It is in /-0, which the agent already has."
+        }
+      ],
+      "notGranted": []
+    },
+    "output": {
+      "status": "unchanged",
+      "added": [],
+      "notAdded": [
+        {
+          "path": "/é",
+          "outcome": "covered",
+          "reason": "It is in /-0, which the agent already has."
+        }
+      ]
+    }
+  },
+  {
+    "op": "folderAddResult",
+    "input": {
+      "added": [],
+      "replaced": [],
+      "notPlanned": [
+        {
+          "path": "/",
+          "outcome": "covered",
+          "reason": "It is in /漢字, which the agent already has."
+        }
+      ],
+      "notGranted": []
+    },
+    "output": {
+      "status": "unchanged",
+      "added": [],
+      "notAdded": [
+        {
+          "path": "/",
+          "outcome": "covered",
+          "reason": "It is in /漢字, which the agent already has."
+        }
+      ]
+    }
+  },
+  {
+    "op": "folderAddResult",
+    "input": {
+      "added": [],
+      "replaced": [],
+      "notPlanned": [
+        {
+          "path": "/-0",
+          "outcome": "covered",
+          "reason": "It is in /xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx33, which the agent already has."
+        }
+      ],
+      "notGranted": []
+    },
+    "output": {
+      "status": "unchanged",
+      "added": [],
+      "notAdded": [
+        {
+          "path": "/-0",
+          "outcome": "covered",
+          "reason": "It is in /xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx33, which the agent already has."
+        }
+      ]
+    }
+  },
+  {
+    "op": "folderAddResult",
+    "input": {
+      "added": [],
+      "replaced": [],
+      "notPlanned": [
+        {
+          "path": "/Work",
+          "outcome": "covered",
+          "reason": "It is in /1e21, which the agent already has."
+        },
+        {
+          "path": "/x",
+          "outcome": "covered",
+          "reason": "It is in /constructor, which the agent already has."
+        },
+        {
+          "path": "/x 1",
+          "outcome": "covered",
+          "reason": "It is in /—, which the agent already has."
+        }
+      ],
+      "notGranted": []
+    },
+    "output": {
+      "status": "unchanged",
+      "added": [],
+      "notAdded": [
+        {
+          "path": "/Work",
+          "outcome": "covered",
+          "reason": "It is in /1e21, which the agent already has."
+        },
+        {
+          "path": "/x",
+          "outcome": "covered",
+          "reason": "It is in /constructor, which the agent already has."
+        },
+        {
+          "path": "/x 1",
+          "outcome": "covered",
+          "reason": "It is in /—, which the agent already has."
+        }
+      ]
+    }
+  },
+  {
+    "op": "folderAddResult",
+    "input": {
+      "added": [],
+      "replaced": [],
+      "notPlanned": [
+        {
+          "path": "/😀 ok",
+          "outcome": "covered",
+          "reason": "It is in /E45, which the agent already has."
+        },
+        {
+          "path": "/E",
+          "outcome": "covered",
+          "reason": "It is in /a‍b, which the agent already has."
+        },
+        {
+          "path": "/—",
+          "outcome": "covered",
+          "reason": "It is in /ﬁ19, which the agent already has."
+        }
+      ],
+      "notGranted": []
+    },
+    "output": {
+      "status": "unchanged",
+      "added": [],
+      "notAdded": [
+        {
+          "path": "/😀 ok",
+          "outcome": "covered",
+          "reason": "It is in /E45, which the agent already has."
+        },
+        {
+          "path": "/E",
+          "outcome": "covered",
+          "reason": "It is in /a‍b, which the agent already has."
+        },
+        {
+          "path": "/—",
+          "outcome": "covered",
+          "reason": "It is in /ﬁ19, which the agent already has."
+        }
+      ]
+    }
+  },
+  {
+    "op": "folderAddResult",
+    "input": {
+      "added": [],
+      "replaced": [],
+      "notPlanned": [
+        {
+          "path": "/é",
+          "outcome": "covered",
+          "reason": "It is in /é, which the agent already has."
+        },
+        {
+          "path": "/z",
+          "outcome": "covered",
+          "reason": "It is in /null, which the agent already has."
+        }
+      ],
+      "notGranted": []
+    },
+    "output": {
+      "status": "unchanged",
+      "added": [],
+      "notAdded": [
+        {
+          "path": "/é",
+          "outcome": "covered",
+          "reason": "It is in /é, which the agent already has."
+        },
+        {
+          "path": "/z",
+          "outcome": "covered",
+          "reason": "It is in /null, which the agent already has."
+        }
+      ]
+    }
+  },
+  {
+    "op": "folderAddResult",
+    "input": {
+      "added": [],
+      "replaced": [],
+      "notPlanned": [
+        {
+          "path": "/a",
+          "outcome": "covered",
+          "reason": "It is in /-049, which the agent already has."
+        }
+      ],
+      "notGranted": []
+    },
+    "output": {
+      "status": "unchanged",
+      "added": [],
+      "notAdded": [
+        {
+          "path": "/a",
+          "outcome": "covered",
+          "reason": "It is in /-049, which the agent already has."
+        }
+      ]
+    }
+  },
+  {
+    "op": "folderAddResult",
+    "input": {
+      "added": [],
+      "replaced": [],
+      "notPlanned": [
+        {
+          "path": "/16",
+          "outcome": "covered",
+          "reason": "It is in /a‍b, which the agent already has."
+        },
+        {
+          "path": "/line\nbreak43",
+          "outcome": "covered",
+          "reason": "It is in /a43, which the agent already has."
+        },
+        {
+          "path": "/__proto__",
+          "outcome": "covered",
+          "reason": "It is in /back\\slash16, which the agent already has."
+        },
+        {
+          "path": "/—",
+          "outcome": "covered",
+          "reason": "It is in /﻿z, which the agent already has."
+        }
+      ],
+      "notGranted": []
+    },
+    "output": {
+      "status": "unchanged",
+      "added": [],
+      "notAdded": [
+        {
+          "path": "/16",
+          "outcome": "covered",
+          "reason": "It is in /a‍b, which the agent already has."
+        },
+        {
+          "path": "/line\nbreak43",
+          "outcome": "covered",
+          "reason": "It is in /a43, which the agent already has."
+        },
+        {
+          "path": "/__proto__",
+          "outcome": "covered",
+          "reason": "It is in /back\\slash16, which the agent already has."
+        },
+        {
+          "path": "/—",
+          "outcome": "covered",
+          "reason": "It is in /﻿z, which the agent already has."
+        }
+      ]
+    }
+  },
+  {
+    "op": "folderAddResult",
+    "input": {
+      "added": [],
+      "replaced": [],
+      "notPlanned": [
+        {
+          "path": "/a30",
+          "outcome": "covered",
+          "reason": "It is in /constructor13, which the agent already has."
+        }
+      ],
+      "notGranted": []
+    },
+    "output": {
+      "status": "unchanged",
+      "added": [],
+      "notAdded": [
+        {
+          "path": "/a30",
+          "outcome": "covered",
+          "reason": "It is in /constructor13, which the agent already has."
+        }
+      ]
+    }
+  },
+  {
+    "op": "folderAddResult",
+    "input": {
+      "added": [],
+      "replaced": [],
+      "notPlanned": [
+        {
+          "path": "/",
+          "outcome": "covered",
+          "reason": "It is in /back\\slash, which the agent already has."
+        },
+        {
+          "path": "/E",
+          "outcome": "covered",
+          "reason": "It is in /ﬁ, which the agent already has."
+        },
+        {
+          "path": "/é",
+          "outcome": "covered",
+          "reason": "It is in /constructor, which the agent already has."
+        },
+        {
+          "path": "/a",
+          "outcome": "covered",
+          "reason": "It is in /ﬁ, which the agent already has."
+        }
+      ],
+      "notGranted": []
+    },
+    "output": {
+      "status": "unchanged",
+      "added": [],
+      "notAdded": [
+        {
+          "path": "/",
+          "outcome": "covered",
+          "reason": "It is in /back\\slash, which the agent already has."
+        },
+        {
+          "path": "/E",
+          "outcome": "covered",
+          "reason": "It is in /ﬁ, which the agent already has."
+        },
+        {
+          "path": "/é",
+          "outcome": "covered",
+          "reason": "It is in /constructor, which the agent already has."
+        },
+        {
+          "path": "/a",
+          "outcome": "covered",
+          "reason": "It is in /ﬁ, which the agent already has."
+        }
+      ]
+    }
+  },
+  {
+    "op": "folderAddResult",
+    "input": {
+      "added": [],
+      "replaced": [],
+      "notPlanned": [
+        {
+          "path": "/\"q\"",
+          "outcome": "covered",
+          "reason": "It is in /é, which the agent already has."
+        },
+        {
+          "path": "/null24",
+          "outcome": "covered",
+          "reason": "It is in /1e21, which the agent already has."
+        },
+        {
+          "path": "/😀 ok",
+          "outcome": "covered",
+          "reason": "It is in /E, which the agent already has."
+        }
+      ],
+      "notGranted": []
+    },
+    "output": {
+      "status": "unchanged",
+      "added": [],
+      "notAdded": [
+        {
+          "path": "/\"q\"",
+          "outcome": "covered",
+          "reason": "It is in /é, which the agent already has."
+        },
+        {
+          "path": "/null24",
+          "outcome": "covered",
+          "reason": "It is in /1e21, which the agent already has."
+        },
+        {
+          "path": "/😀 ok",
+          "outcome": "covered",
+          "reason": "It is in /E, which the agent already has."
+        }
+      ]
+    }
+  },
+  {
+    "op": "folderAddResult",
+    "input": {
+      "added": [],
+      "replaced": [],
+      "notPlanned": [
+        {
+          "path": "/z",
+          "outcome": "covered",
+          "reason": "It is in /xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx45, which the agent already has."
+        },
+        {
+          "path": "/ﬁ",
+          "outcome": "covered",
+          "reason": "It is in /—, which the agent already has."
+        }
+      ],
+      "notGranted": []
+    },
+    "output": {
+      "status": "unchanged",
+      "added": [],
+      "notAdded": [
+        {
+          "path": "/z",
+          "outcome": "covered",
+          "reason": "It is in /xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx45, which the agent already has."
+        },
+        {
+          "path": "/ﬁ",
+          "outcome": "covered",
+          "reason": "It is in /—, which the agent already has."
+        }
+      ]
+    }
+  },
+  {
+    "op": "folderAddResult",
+    "input": {
+      "added": [],
+      "replaced": [],
+      "notPlanned": [
+        {
+          "path": "/x",
+          "outcome": "covered",
+          "reason": "It is in /a, which the agent already has."
+        }
+      ],
+      "notGranted": []
+    },
+    "output": {
+      "status": "unchanged",
+      "added": [],
+      "notAdded": [
+        {
+          "path": "/x",
+          "outcome": "covered",
+          "reason": "It is in /a, which the agent already has."
+        }
+      ]
+    }
+  },
+  {
+    "op": "folderAddResult",
+    "input": {
+      "added": [],
+      "replaced": [],
+      "notPlanned": [
+        {
+          "path": "/1e2147",
+          "outcome": "covered",
+          "reason": "It is in /E4, which the agent already has."
+        },
+        {
+          "path": "/—",
+          "outcome": "covered",
+          "reason": "It is in /😀 ok, which the agent already has."
+        },
+        {
+          "path": "/line\nbreak",
+          "outcome": "covered",
+          "reason": "It is in /E, which the agent already has."
+        },
+        {
+          "path": "/__proto__37",
+          "outcome": "covered",
+          "reason": "It is in /xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx46, which the agent already has."
+        },
+        {
+          "path": "/Zażółć gęślą",
+          "outcome": "covered",
+          "reason": "It is in /\"q\", which the agent already has."
+        }
+      ],
+      "notGranted": []
+    },
+    "output": {
+      "status": "unchanged",
+      "added": [],
+      "notAdded": [
+        {
+          "path": "/1e2147",
+          "outcome": "covered",
+          "reason": "It is in /E4, which the agent already has."
+        },
+        {
+          "path": "/—",
+          "outcome": "covered",
+          "reason": "It is in /😀 ok, which the agent already has."
+        },
+        {
+          "path": "/line\nbreak",
+          "outcome": "covered",
+          "reason": "It is in /E, which the agent already has."
+        },
+        {
+          "path": "/__proto__37",
+          "outcome": "covered",
+          "reason": "It is in /xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx46, which the agent already has."
+        },
+        {
+          "path": "/Zażółć gęślą",
+          "outcome": "covered",
+          "reason": "It is in /\"q\", which the agent already has."
+        }
+      ]
+    }
+  },
+  {
+    "op": "folderAddResult",
+    "input": {
+      "added": [],
+      "replaced": [],
+      "notPlanned": [
+        {
+          "path": "/back\\slash",
+          "outcome": "covered",
+          "reason": "It is in /漢字17, which the agent already has."
+        },
+        {
+          "path": "/Zażółć gęślą10",
+          "outcome": "covered",
+          "reason": "It is in /-022, which the agent already has."
+        },
+        {
+          "path": "/ﬁ",
+          "outcome": "covered",
+          "reason": "It is in /漢字, which the agent already has."
+        },
+        {
+          "path": "/__proto__",
+          "outcome": "covered",
+          "reason": "It is in /😀 ok, which the agent already has."
+        }
+      ],
+      "notGranted": []
+    },
+    "output": {
+      "status": "unchanged",
+      "added": [],
+      "notAdded": [
+        {
+          "path": "/back\\slash",
+          "outcome": "covered",
+          "reason": "It is in /漢字17, which the agent already has."
+        },
+        {
+          "path": "/Zażółć gęślą10",
+          "outcome": "covered",
+          "reason": "It is in /-022, which the agent already has."
+        },
+        {
+          "path": "/ﬁ",
+          "outcome": "covered",
+          "reason": "It is in /漢字, which the agent already has."
+        },
+        {
+          "path": "/__proto__",
+          "outcome": "covered",
+          "reason": "It is in /😀 ok, which the agent already has."
+        }
+      ]
+    }
+  },
+  {
+    "op": "folderAddResult",
+    "input": {
+      "added": [],
+      "replaced": [],
+      "notPlanned": [
+        {
+          "path": "/a‍b",
+          "outcome": "covered",
+          "reason": "It is in /a, which the agent already has."
+        }
+      ],
+      "notGranted": []
+    },
+    "output": {
+      "status": "unchanged",
+      "added": [],
+      "notAdded": [
+        {
+          "path": "/a‍b",
+          "outcome": "covered",
+          "reason": "It is in /a, which the agent already has."
+        }
+      ]
+    }
+  },
+  {
+    "op": "folderAddResult",
+    "input": {
+      "added": [],
+      "replaced": [],
+      "notPlanned": [
+        {
+          "path": "/ﬁ",
+          "outcome": "covered",
+          "reason": "It is in /Work, which the agent already has."
+        },
+        {
+          "path": "/漢字",
+          "outcome": "covered",
+          "reason": "It is in /—, which the agent already has."
+        }
+      ],
+      "notGranted": []
+    },
+    "output": {
+      "status": "unchanged",
+      "added": [],
+      "notAdded": [
+        {
+          "path": "/ﬁ",
+          "outcome": "covered",
+          "reason": "It is in /Work, which the agent already has."
+        },
+        {
+          "path": "/漢字",
+          "outcome": "covered",
+          "reason": "It is in /—, which the agent already has."
+        }
+      ]
+    }
+  },
+  {
+    "op": "folderAddResult",
+    "input": {
+      "added": [],
+      "replaced": [],
+      "notPlanned": [
+        {
+          "path": "/😀 ok44",
+          "outcome": "covered",
+          "reason": "It is in /constructor39, which the agent already has."
+        },
+        {
+          "path": "/Zażółć gęślą",
+          "outcome": "covered",
+          "reason": "It is in /__proto__, which the agent already has."
+        }
+      ],
+      "notGranted": []
+    },
+    "output": {
+      "status": "unchanged",
+      "added": [],
+      "notAdded": [
+        {
+          "path": "/😀 ok44",
+          "outcome": "covered",
+          "reason": "It is in /constructor39, which the agent already has."
+        },
+        {
+          "path": "/Zażółć gęślą",
+          "outcome": "covered",
+          "reason": "It is in /__proto__, which the agent already has."
+        }
+      ]
+    }
+  },
+  {
+    "op": "dashboardChangeResult",
+    "input": {
+      "type": "update",
+      "cardId": "__proto__",
+      "cards": [
+        {
+          "id": "__proto__",
+          "cols": 1,
+          "rows": 4
+        },
+        {
+          "id": "c1",
+          "cols": 1,
+          "rows": 1
+        },
+        {
+          "id": "c2",
+          "cols": 2,
+          "rows": 3
+        },
+        {
+          "id": "c3",
+          "cols": 2,
+          "rows": 2
+        },
+        {
+          "id": "c4",
+          "cols": 3,
+          "rows": 2
+        },
+        {
+          "id": "c5",
+          "cols": 1,
+          "rows": 1
+        }
+      ]
+    },
+    "output": {
+      "cardId": "__proto__",
+      "cols": 1,
+      "rows": 4
+    }
+  },
+  {
+    "op": "dashboardChangeResult",
+    "input": {
+      "type": "move",
+      "cardId": "missing",
+      "cards": []
+    },
+    "output": {
+      "cardId": "missing",
+      "position": 0
+    }
+  },
+  {
+    "op": "dashboardChangeResult",
+    "input": {
+      "type": "remove",
+      "cardId": "\"q\"31",
+      "cards": []
+    },
+    "output": {
+      "cardId": "\"q\"31",
+      "removed": true
+    }
+  },
+  {
+    "op": "dashboardChangeResult",
+    "input": {
+      "type": "remove",
+      "cardId": "c2",
+      "cards": [
+        {
+          "id": "a",
+          "cols": 4,
+          "rows": 2
+        },
+        {
+          "id": "c1",
+          "cols": 3,
+          "rows": 3
+        },
+        {
+          "id": "c2",
+          "cols": 3,
+          "rows": 2
+        },
+        {
+          "id": "c3",
+          "cols": 4,
+          "rows": 4
+        },
+        {
+          "id": "c4",
+          "cols": 2,
+          "rows": 4
+        }
+      ]
+    },
+    "output": {
+      "cardId": "c2",
+      "removed": true
+    }
+  },
+  {
+    "op": "dashboardChangeResult",
+    "input": {
+      "type": "update",
+      "cardId": "c0",
+      "cards": [
+        {
+          "id": "c0",
+          "cols": 3,
+          "rows": 4
+        }
+      ]
+    },
+    "output": {
+      "cardId": "c0",
+      "cols": 3,
+      "rows": 4
+    }
+  },
+  {
+    "op": "dashboardChangeResult",
+    "input": {
+      "type": "resize",
+      "cardId": "line\nbreak",
+      "cards": [
+        {
+          "id": "line\nbreak",
+          "cols": 2,
+          "rows": 1
+        }
+      ]
+    },
+    "output": {
+      "cardId": "line\nbreak",
+      "cols": 2,
+      "rows": 1
+    }
+  },
+  {
+    "op": "dashboardChangeResult",
+    "input": {
+      "type": "add",
+      "cardId": "new",
+      "cards": [
+        {
+          "id": "c0",
+          "cols": 4,
+          "rows": 2
+        },
+        {
+          "id": "new",
+          "cols": 3,
+          "rows": 2
+        }
+      ]
+    },
+    "output": {
+      "cardId": "new",
+      "cols": 3,
+      "rows": 2
+    }
+  },
+  {
+    "op": "dashboardChangeResult",
+    "input": {
+      "type": "remove",
+      "cardId": "missing",
+      "cards": [
+        {
+          "id": "c0",
+          "cols": 1,
+          "rows": 3
+        },
+        {
+          "id": "c1",
+          "cols": 3,
+          "rows": 1
+        }
+      ]
+    },
+    "output": {
+      "cardId": "missing",
+      "removed": true
+    }
+  },
+  {
+    "op": "dashboardChangeResult",
+    "input": {
+      "type": "update",
+      "cardId": "missing",
+      "cards": []
+    },
+    "output": {
+      "cardId": "missing"
+    }
+  },
+  {
+    "op": "dashboardChangeResult",
+    "input": {
+      "type": "remove",
+      "cardId": "c1",
+      "cards": [
+        {
+          "id": "c0",
+          "cols": 3,
+          "rows": 2
+        },
+        {
+          "id": "c1",
+          "cols": 3,
+          "rows": 4
+        }
+      ]
+    },
+    "output": {
+      "cardId": "c1",
+      "removed": true
+    }
+  },
+  {
+    "op": "dashboardChangeResult",
+    "input": {
+      "type": "add",
+      "cardId": "new",
+      "cards": []
+    },
+    "output": {
+      "cardId": "new"
+    }
+  },
+  {
+    "op": "dashboardChangeResult",
+    "input": {
+      "type": "remove",
+      "cardId": "\"q\"",
+      "cards": []
+    },
+    "output": {
+      "cardId": "\"q\"",
+      "removed": true
+    }
+  },
+  {
+    "op": "dashboardChangeResult",
+    "input": {
+      "type": "move",
+      "cardId": "c0",
+      "cards": [
+        {
+          "id": "c0",
+          "cols": 3,
+          "rows": 2
+        },
+        {
+          "id": "c1",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "id": "c2",
+          "cols": 1,
+          "rows": 2
+        },
+        {
+          "id": "c3",
+          "cols": 3,
+          "rows": 2
+        },
+        {
+          "id": "c4",
+          "cols": 2,
+          "rows": 3
+        },
+        {
+          "id": "c5",
+          "cols": 4,
+          "rows": 1
+        }
+      ]
+    },
+    "output": {
+      "cardId": "c0",
+      "position": 1
+    }
+  },
+  {
+    "op": "dashboardChangeResult",
+    "input": {
+      "type": "move",
+      "cardId": "c1",
+      "cards": [
+        {
+          "id": "c0",
+          "cols": 1,
+          "rows": 4
+        },
+        {
+          "id": "c1",
+          "cols": 3,
+          "rows": 3
+        },
+        {
+          "id": "c2",
+          "cols": 4,
+          "rows": 4
+        }
+      ]
+    },
+    "output": {
+      "cardId": "c1",
+      "position": 2
+    }
+  },
+  {
+    "op": "dashboardChangeResult",
+    "input": {
+      "type": "update",
+      "cardId": "漢字",
+      "cards": []
+    },
+    "output": {
+      "cardId": "漢字"
+    }
+  },
+  {
+    "op": "dashboardChangeResult",
+    "input": {
+      "type": "remove",
+      "cardId": "é37",
+      "cards": [
+        {
+          "id": "c0",
+          "cols": 2,
+          "rows": 3
+        },
+        {
+          "id": "é37",
+          "cols": 2,
+          "rows": 4
+        },
+        {
+          "id": "c2",
+          "cols": 1,
+          "rows": 4
+        }
+      ]
+    },
+    "output": {
+      "cardId": "é37",
+      "removed": true
+    }
+  },
+  {
+    "op": "dashboardChangeResult",
+    "input": {
+      "type": "move",
+      "cardId": "c2",
+      "cards": [
+        {
+          "id": "c0",
+          "cols": 4,
+          "rows": 2
+        },
+        {
+          "id": "c1",
+          "cols": 1,
+          "rows": 1
+        },
+        {
+          "id": "c2",
+          "cols": 3,
+          "rows": 3
+        }
+      ]
+    },
+    "output": {
+      "cardId": "c2",
+      "position": 3
+    }
+  },
+  {
+    "op": "dashboardChangeResult",
+    "input": {
+      "type": "move",
+      "cardId": "back\\slash34",
+      "cards": []
+    },
+    "output": {
+      "cardId": "back\\slash34",
+      "position": 0
+    }
+  },
+  {
+    "op": "dashboardChangeResult",
+    "input": {
+      "type": "remove",
+      "cardId": "c3",
+      "cards": [
+        {
+          "id": "c0",
+          "cols": 2,
+          "rows": 3
+        },
+        {
+          "id": "c1",
+          "cols": 2,
+          "rows": 4
+        },
+        {
+          "id": "c2",
+          "cols": 4,
+          "rows": 2
+        },
+        {
+          "id": "c3",
+          "cols": 1,
+          "rows": 3
+        }
+      ]
+    },
+    "output": {
+      "cardId": "c3",
+      "removed": true
+    }
+  },
+  {
+    "op": "dashboardChangeResult",
+    "input": {
+      "type": "move",
+      "cardId": "line\nbreak42",
+      "cards": []
+    },
+    "output": {
+      "cardId": "line\nbreak42",
+      "position": 0
+    }
+  },
+  {
+    "op": "dashboardChangeResult",
+    "input": {
+      "type": "update",
+      "cardId": "c1",
+      "cards": [
+        {
+          "id": "c0",
+          "cols": 4,
+          "rows": 4
+        },
+        {
+          "id": "c1",
+          "cols": 4,
+          "rows": 4
+        },
+        {
+          "id": "c2",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "id": "c3",
+          "cols": 1,
+          "rows": 2
+        },
+        {
+          "id": "c4",
+          "cols": 4,
+          "rows": 2
+        },
+        {
+          "id": "c5",
+          "cols": 1,
+          "rows": 3
+        }
+      ]
+    },
+    "output": {
+      "cardId": "c1",
+      "cols": 4,
+      "rows": 4
+    }
+  },
+  {
+    "op": "dashboardChangeResult",
+    "input": {
+      "type": "remove",
+      "cardId": "c0",
+      "cards": [
+        {
+          "id": "c0",
+          "cols": 1,
+          "rows": 3
+        },
+        {
+          "id": "c1",
+          "cols": 4,
+          "rows": 1
+        },
+        {
+          "id": "c2",
+          "cols": 4,
+          "rows": 2
+        }
+      ]
+    },
+    "output": {
+      "cardId": "c0",
+      "removed": true
+    }
+  },
+  {
+    "op": "dashboardChangeResult",
+    "input": {
+      "type": "remove",
+      "cardId": "漢字",
+      "cards": [
+        {
+          "id": "c0",
+          "cols": 4,
+          "rows": 2
+        },
+        {
+          "id": "漢字",
+          "cols": 1,
+          "rows": 3
+        }
+      ]
+    },
+    "output": {
+      "cardId": "漢字",
+      "removed": true
+    }
+  },
+  {
+    "op": "dashboardChangeResult",
+    "input": {
+      "type": "update",
+      "cardId": "﻿z32",
+      "cards": []
+    },
+    "output": {
+      "cardId": "﻿z32"
+    }
+  },
+  {
+    "op": "mediaGenerationMark",
+    "input": {
+      "status": "failed",
+      "hasAttachments": false,
+      "hasError": false
+    },
+    "output": {
+      "error": "missing",
+      "failed": false
+    }
+  },
+  {
+    "op": "mediaGenerationMark",
+    "input": {
+      "status": "completed",
+      "hasAttachments": true,
+      "hasError": true
+    },
+    "output": {
+      "error": null,
+      "failed": false
+    }
+  },
+  {
+    "op": "mediaGenerationMark",
+    "input": {
+      "status": "interrupted",
+      "hasAttachments": true,
+      "hasError": false
+    },
+    "output": {
+      "error": "interrupted",
+      "failed": false
+    }
+  },
+  {
+    "op": "mediaGenerationMark",
+    "input": {
+      "status": "completed",
+      "hasAttachments": false,
+      "hasError": false
+    },
+    "output": {
+      "error": "missing",
+      "failed": true
+    }
+  },
+  {
+    "op": "mediaGenerationMark",
+    "input": {
+      "status": "completed",
+      "hasAttachments": false,
+      "hasError": true
+    },
+    "output": {
+      "error": null,
+      "failed": true
+    }
+  },
+  {
+    "op": "chromeRoute",
+    "input": {
+      "tool": "type",
+      "tabId": "chrome:8aca4f36:",
+      "sharers": []
+    },
+    "output": {
+      "sharer": null,
+      "chrome": "",
+      "tab": ""
+    }
+  },
+  {
+    "op": "chromeRoute",
+    "input": {
+      "tool": "navigate",
+      "tabId": "chrom😀8aca4f36:ch0:t1",
+      "sharers": []
+    },
+    "output": {
+      "sharer": null,
+      "chrome": "",
+      "tab": ""
+    }
+  },
+  {
+    "op": "chromeRoute",
+    "input": {
+      "tool": "snapshot",
+      "tabId": "chrome:8aca4f36:漢:é:x",
+      "sharers": []
+    },
+    "output": {
+      "sharer": null,
+      "chrome": "",
+      "tab": ""
+    }
+  },
+  {
+    "op": "chromeRoute",
+    "input": {
+      "tool": "run_script",
+      "tabId": "chrome:4a60bf7d:ch0",
+      "sharers": [
+        {
+          "key": "ca0df2c9",
+          "firstChrome": "ch0"
+        }
+      ]
+    },
+    "output": {
+      "sharer": null,
+      "chrome": "",
+      "tab": ""
+    }
+  },
+  {
+    "op": "chromeRoute",
+    "input": {
+      "tool": "press",
+      "tabId": "chrome:4a60bf7d:ch0:a:b:c",
+      "sharers": [
+        {
+          "key": "29c1b289",
+          "firstChrome": ""
+        }
+      ]
+    },
+    "output": {
+      "sharer": null,
+      "chrome": "",
+      "tab": ""
+    }
+  },
+  {
+    "op": "chromeRoute",
+    "input": {
+      "tool": "submit_secret",
+      "tabId": "chrome:8aca4f36:ch0",
+      "sharers": []
+    },
+    "output": {
+      "sharer": null,
+      "chrome": "",
+      "tab": ""
+    }
+  },
+  {
+    "op": "chromeRoute",
+    "input": {
+      "tool": "wait_for",
+      "tabId": "chrome:e4223ed2:ch0",
+      "sharers": []
+    },
+    "output": {
+      "sharer": null,
+      "chrome": "",
+      "tab": ""
+    }
+  },
+  {
+    "op": "chromeRoute",
+    "input": {
+      "tool": "scroll",
+      "tabId": "漢漢漢漢漢漢漢8aca4f36:ch0:t1",
+      "sharers": []
+    },
+    "output": {
+      "sharer": null,
+      "chrome": "",
+      "tab": ""
+    }
+  },
+  {
+    "op": "chromeRoute",
+    "input": {
+      "tool": "snapshot",
+      "tabId": "chrome:e4223ed2:ch1:t1",
+      "sharers": [
+        {
+          "key": "e4223ed2",
+          "firstChrome": "ch0"
+        }
+      ]
+    },
+    "output": {
+      "sharer": 0,
+      "chrome": "ch1",
+      "tab": "t1"
+    }
+  },
+  {
+    "op": "chromeRoute",
+    "input": {
+      "tool": "close_tab",
+      "tabId": "chrome:8aca4f36:ch0",
+      "sharers": []
+    },
+    "output": {
+      "sharer": null,
+      "chrome": "",
+      "tab": ""
+    }
+  },
+  {
+    "op": "chromeRoute",
+    "input": {
+      "tool": "snapshot",
+      "tabId": "chrome:8aca4f36:",
+      "sharers": []
+    },
+    "output": {
+      "sharer": null,
+      "chrome": "",
+      "tab": ""
+    }
+  },
+  {
+    "op": "chromeRoute",
+    "input": {
+      "tool": "navigate",
+      "tabId": "chrome:e4223ed2:ch0:t1",
+      "sharers": [
+        {
+          "key": "e4223ed2",
+          "firstChrome": "ch0"
+        }
+      ]
+    },
+    "output": {
+      "sharer": 0,
+      "chrome": "ch0",
+      "tab": "t1"
+    }
+  },
+  {
+    "op": "chromeRoute",
+    "input": {
+      "tool": "press",
+      "tabId": "chrome:8aca4f36:",
+      "sharers": []
+    },
+    "output": {
+      "sharer": null,
+      "chrome": "",
+      "tab": ""
+    }
+  },
+  {
+    "op": "chromeRoute",
+    "input": {
+      "tool": "wait_for",
+      "tabId": "chrome:9c68d423:",
+      "sharers": [
+        {
+          "key": "9c68d423",
+          "firstChrome": ""
+        }
+      ]
+    },
+    "output": {
+      "sharer": 0,
+      "chrome": "",
+      "tab": ""
+    }
+  },
+  {
+    "op": "chromeRoute",
+    "input": {
+      "tool": "screenshot",
+      "tabId": "chrome:8aca4f36:ch0:t1",
+      "sharers": []
+    },
+    "output": {
+      "sharer": null,
+      "chrome": "",
+      "tab": ""
+    }
+  },
+  {
+    "op": "chromeRoute",
+    "input": {
+      "tool": "navigate",
+      "tabId": "chrome:8aca4f36:ch0:t1",
+      "sharers": []
+    },
+    "output": {
+      "sharer": null,
+      "chrome": "",
+      "tab": ""
+    }
+  },
+  {
+    "op": "chromeRoute",
+    "input": {
+      "tool": "hover",
+      "tabId": "chrome:e4223ed2:ch0:t1",
+      "sharers": [
+        {
+          "key": "e4223ed2",
+          "firstChrome": "ch0"
+        }
+      ]
+    },
+    "output": {
+      "sharer": 0,
+      "chrome": "ch0",
+      "tab": "t1"
+    }
+  },
+  {
+    "op": "chromeRoute",
+    "input": {
+      "tool": "hover",
+      "tabId": "chrome:e4223ed2:漢:é:x",
+      "sharers": []
+    },
+    "output": {
+      "sharer": null,
+      "chrome": "",
+      "tab": ""
+    }
+  },
+  {
+    "op": "chromeRoute",
+    "input": {
+      "tool": "screenshot",
+      "tabId": "chrome:4a60bf7d:ch0:t1",
+      "sharers": []
+    },
+    "output": {
+      "sharer": null,
+      "chrome": "",
+      "tab": ""
+    }
+  },
+  {
+    "op": "chromeRoute",
+    "input": {
+      "tool": "type",
+      "tabId": "chrome:8aca4f36:ch0",
+      "sharers": []
+    },
+    "output": {
+      "sharer": null,
+      "chrome": "",
+      "tab": ""
+    }
+  },
+  {
+    "op": "chromeRoute",
+    "input": {
+      "tool": "scroll",
+      "tabId": "chrome:2cb200da:ch0:",
+      "sharers": [
+        {
+          "key": "2cb200da",
+          "firstChrome": "ch0"
+        }
+      ]
+    },
+    "output": {
+      "sharer": 0,
+      "chrome": "ch0",
+      "tab": ""
+    }
+  },
+  {
+    "op": "chromeRoute",
+    "input": {
+      "tool": "run_script",
+      "tabId": "chrome:4a60bf7d:ch0",
+      "sharers": []
+    },
+    "output": {
+      "sharer": null,
+      "chrome": "",
+      "tab": ""
+    }
+  },
+  {
+    "op": "chromeRoute",
+    "input": {
+      "tool": "press",
+      "tabId": "chrome:e4223ed2:ch0:a:b:c",
+      "sharers": [
+        {
+          "key": "e4223ed2",
+          "firstChrome": "ch0"
+        }
+      ]
+    },
+    "output": {
+      "sharer": 0,
+      "chrome": "ch0",
+      "tab": "a:b:c"
+    }
+  },
+  {
+    "op": "chromeRoute",
+    "input": {
+      "tool": "submit_secret",
+      "tabId": "chrome:ca0df2c9:ch0:",
+      "sharers": [
+        {
+          "key": "ca0df2c9",
+          "firstChrome": "ch0"
+        }
+      ]
+    },
+    "output": {
+      "sharer": 0,
+      "chrome": "ch0",
+      "tab": ""
+    }
+  },
+  {
+    "op": "chromeSnapshotTab",
+    "input": {
+      "tool": "navigate",
+      "kind": "navigate",
+      "waitsForTime": false,
+      "snapshotRequested": false,
+      "tabId": "t1",
+      "openedTabId": "t9"
+    },
+    "output": "t1"
+  },
+  {
+    "op": "chromeSnapshotTab",
+    "input": {
+      "tool": "scroll",
+      "kind": "scroll",
+      "waitsForTime": false,
+      "snapshotRequested": true,
+      "tabId": "",
+      "openedTabId": "t9"
+    },
+    "output": null
+  },
+  {
+    "op": "chromeSnapshotTab",
+    "input": {
+      "tool": "press",
+      "kind": "press",
+      "waitsForTime": false,
+      "snapshotRequested": false,
+      "tabId": "a:b:c",
+      "openedTabId": ""
+    },
+    "output": null
+  },
+  {
+    "op": "chromeSnapshotTab",
+    "input": {
+      "tool": "open",
+      "kind": "open",
+      "waitsForTime": false,
+      "snapshotRequested": false,
+      "tabId": "",
+      "openedTabId": "t9"
+    },
+    "output": "t9"
+  },
+  {
+    "op": "chromeSnapshotTab",
+    "input": {
+      "tool": "click",
+      "kind": "click",
+      "waitsForTime": false,
+      "snapshotRequested": false,
+      "tabId": "",
+      "openedTabId": null
+    },
+    "output": null
+  },
+  {
+    "op": "chromeSnapshotTab",
+    "input": {
+      "tool": "screenshot",
+      "kind": "screenshot",
+      "waitsForTime": false,
+      "snapshotRequested": false,
+      "tabId": "",
+      "openedTabId": "t9"
+    },
+    "output": null
+  },
+  {
+    "op": "chromeSnapshotTab",
+    "input": {
+      "tool": "screenshot",
+      "kind": "screenshot",
+      "waitsForTime": false,
+      "snapshotRequested": false,
+      "tabId": "t1",
+      "openedTabId": ""
+    },
+    "output": null
+  },
+  {
+    "op": "chromeSnapshotTab",
+    "input": {
+      "tool": "scroll",
+      "kind": "scroll",
+      "waitsForTime": false,
+      "snapshotRequested": false,
+      "tabId": "é:x",
+      "openedTabId": "t9"
+    },
+    "output": null
+  },
+  {
+    "op": "chromeSnapshotTab",
+    "input": {
+      "tool": "type",
+      "kind": "type",
+      "waitsForTime": false,
+      "snapshotRequested": true,
+      "tabId": "",
+      "openedTabId": "t9"
+    },
+    "output": null
+  },
+  {
+    "op": "chromeSnapshotTab",
+    "input": {
+      "tool": "click",
+      "kind": "click",
+      "waitsForTime": false,
+      "snapshotRequested": false,
+      "tabId": "t1",
+      "openedTabId": ""
+    },
+    "output": null
+  },
+  {
+    "op": "chromeSnapshotTab",
+    "input": {
+      "tool": "scroll",
+      "kind": "scroll",
+      "waitsForTime": false,
+      "snapshotRequested": false,
+      "tabId": "é:x",
+      "openedTabId": null
+    },
+    "output": null
+  },
+  {
+    "op": "chromeSnapshotTab",
+    "input": {
+      "tool": "type",
+      "kind": "type",
+      "waitsForTime": false,
+      "snapshotRequested": false,
+      "tabId": "t1",
+      "openedTabId": "t9"
+    },
+    "output": null
+  },
+  {
+    "op": "chromeSnapshotTab",
+    "input": {
+      "tool": "wait_for",
+      "kind": "wait_for",
+      "waitsForTime": false,
+      "snapshotRequested": false,
+      "tabId": "",
+      "openedTabId": null
+    },
+    "output": null
+  },
+  {
+    "op": "chromeSnapshotTab",
+    "input": {
+      "tool": "wait_for",
+      "kind": "wait_for",
+      "waitsForTime": true,
+      "snapshotRequested": false,
+      "tabId": "t1",
+      "openedTabId": null
+    },
+    "output": null
+  },
+  {
+    "op": "chromeSnapshotTab",
+    "input": {
+      "tool": "navigate",
+      "kind": "navigate",
+      "waitsForTime": false,
+      "snapshotRequested": false,
+      "tabId": "t1",
+      "openedTabId": null
+    },
+    "output": "t1"
+  },
+  {
+    "op": "chromeSnapshotTab",
+    "input": {
+      "tool": "scroll",
+      "kind": "scroll",
+      "waitsForTime": false,
+      "snapshotRequested": false,
+      "tabId": "t1",
+      "openedTabId": "t9"
+    },
+    "output": null
+  },
+  {
+    "op": "chromeSnapshotTab",
+    "input": {
+      "tool": "scroll",
+      "kind": "scroll",
+      "waitsForTime": false,
+      "snapshotRequested": false,
+      "tabId": "",
+      "openedTabId": null
+    },
+    "output": null
+  },
+  {
+    "op": "chromeSnapshotTab",
+    "input": {
+      "tool": "close_tab",
+      "kind": "close_tab",
+      "waitsForTime": false,
+      "snapshotRequested": false,
+      "tabId": "",
+      "openedTabId": "t9"
+    },
+    "output": null
+  },
+  {
+    "op": "chromeSnapshotTab",
+    "input": {
+      "tool": "snapshot",
+      "kind": "snapshot",
+      "waitsForTime": false,
+      "snapshotRequested": false,
+      "tabId": "t1",
+      "openedTabId": "t9"
+    },
+    "output": null
+  },
+  {
+    "op": "chromeSnapshotTab",
+    "input": {
+      "tool": "open",
+      "kind": "open",
+      "waitsForTime": false,
+      "snapshotRequested": false,
+      "tabId": "",
+      "openedTabId": ""
+    },
+    "output": null
+  },
+  {
+    "op": "chromeSnapshotTab",
+    "input": {
+      "tool": "open",
+      "kind": "open",
+      "waitsForTime": false,
+      "snapshotRequested": false,
+      "tabId": "",
+      "openedTabId": null
+    },
+    "output": null
+  },
+  {
+    "op": "chromeSnapshotTab",
+    "input": {
+      "tool": "press",
+      "kind": "press",
+      "waitsForTime": false,
+      "snapshotRequested": false,
+      "tabId": "é:x",
+      "openedTabId": "t9"
+    },
+    "output": null
+  },
+  {
+    "op": "chromeSnapshotTab",
+    "input": {
+      "tool": "snapshot",
+      "kind": "snapshot",
+      "waitsForTime": false,
+      "snapshotRequested": false,
+      "tabId": "t1",
+      "openedTabId": null
+    },
+    "output": null
+  },
+  {
+    "op": "chromeSnapshotTab",
+    "input": {
+      "tool": "close_tab",
+      "kind": "close_tab",
+      "waitsForTime": false,
+      "snapshotRequested": false,
+      "tabId": "a:b:c",
+      "openedTabId": ""
+    },
+    "output": null
+  },
+  {
+    "op": "chromeScriptSnapshot",
+    "input": {
+      "status": "completed",
+      "finalSnapshot": true,
+      "hasRead": false,
+      "valueIsRead": false
+    },
+    "output": "take"
+  },
+  {
+    "op": "chromeScriptSnapshot",
+    "input": {
+      "status": "completed",
+      "finalSnapshot": true,
+      "hasRead": true,
+      "valueIsRead": false
+    },
+    "output": "read"
+  },
+  {
+    "op": "chromeScriptSnapshot",
+    "input": {
+      "status": "completed",
+      "finalSnapshot": true,
+      "hasRead": true,
+      "valueIsRead": true
+    },
+    "output": "readWithoutText"
+  },
+  {
+    "op": "chromeScriptSnapshot",
+    "input": {
+      "status": "tab_closed",
+      "finalSnapshot": true,
+      "hasRead": true,
+      "valueIsRead": false
+    },
+    "output": "none"
+  },
+  {
+    "op": "attachedFilesResult",
+    "input": {
+      "messageId": "m1",
+      "attachments": [
+        {
+          "id": "s0",
+          "name": "漢.txt"
+        },
+        {
+          "id": "s1",
+          "name": "a.txt"
+        }
+      ],
+      "alreadyShown": [],
+      "folder": null
+    },
+    "output": {
+      "status": "attached",
+      "messageId": "m1",
+      "attachments": [
+        {
+          "id": "s0",
+          "name": "漢.txt"
+        },
+        {
+          "id": "s1",
+          "name": "a.txt"
+        }
+      ]
+    }
+  },
+  {
+    "op": "attachedFilesResult",
+    "input": {
+      "messageId": "m1",
+      "attachments": [
+        {
+          "id": "s0",
+          "name": "😀.txt"
+        },
+        {
+          "id": "s1",
+          "name": "a.txt"
+        }
+      ],
+      "alreadyShown": [],
+      "folder": null
+    },
+    "output": {
+      "status": "attached",
+      "messageId": "m1",
+      "attachments": [
+        {
+          "id": "s0",
+          "name": "😀.txt"
+        },
+        {
+          "id": "s1",
+          "name": "a.txt"
+        }
+      ]
+    }
+  },
+  {
+    "op": "attachedFilesResult",
+    "input": {
+      "messageId": null,
+      "attachments": [],
+      "alreadyShown": [
+        {
+          "id": "f0\"q\"",
+          "name": "Work"
+        },
+        {
+          "id": "f0\"q\"",
+          "name": "Work"
+        }
+      ],
+      "folder": {
+        "placed": false,
+        "reason": "Native operation is unavailable."
+      }
+    },
+    "output": {
+      "status": "attached",
+      "attachments": [],
+      "alreadyShown": [
+        {
+          "id": "f0\"q\"",
+          "name": "Work"
+        },
+        {
+          "id": "f0\"q\"",
+          "name": "Work"
+        }
+      ],
+      "folder": {
+        "placed": false,
+        "reason": "Native operation is unavailable."
+      }
+    }
+  },
+  {
+    "op": "attachedFilesResult",
+    "input": {
+      "messageId": "é😀",
+      "attachments": [
+        {
+          "id": "s0",
+          "name": "a.txt"
+        },
+        {
+          "id": "s1",
+          "name": "zażółć.txt"
+        }
+      ],
+      "alreadyShown": [],
+      "folder": {
+        "placed": false,
+        "reason": "Library folders are not available on this OpenBot."
+      }
+    },
+    "output": {
+      "status": "attached",
+      "messageId": "é😀",
+      "attachments": [
+        {
+          "id": "s0",
+          "name": "a.txt"
+        },
+        {
+          "id": "s1",
+          "name": "zażółć.txt"
+        }
+      ],
+      "folder": {
+        "placed": false,
+        "reason": "Library folders are not available on this OpenBot."
+      }
+    }
+  },
+  {
+    "op": "attachedFilesResult",
+    "input": {
+      "messageId": "m1",
+      "attachments": [
+        {
+          "id": "f0﻿z",
+          "name": "__proto__"
+        },
+        {
+          "id": "f1Work12",
+          "name": "\"q\"26"
+        },
+        {
+          "id": "f2a‍b7",
+          "name": "a"
+        }
+      ],
+      "alreadyShown": [],
+      "folder": {
+        "placed": false,
+        "reason": "Library folders are not available on this OpenBot."
+      }
+    },
+    "output": {
+      "status": "attached",
+      "messageId": "m1",
+      "attachments": [
+        {
+          "id": "f0﻿z",
+          "name": "__proto__"
+        },
+        {
+          "id": "f1Work12",
+          "name": "\"q\"26"
+        },
+        {
+          "id": "f2a‍b7",
+          "name": "a"
+        }
+      ],
+      "folder": {
+        "placed": false,
+        "reason": "Library folders are not available on this OpenBot."
+      }
+    }
+  },
+  {
+    "op": "attachedFilesResult",
+    "input": {
+      "messageId": "é😀",
+      "attachments": [
+        {
+          "id": "s0",
+          "name": "漢.txt"
+        },
+        {
+          "id": "s1",
+          "name": "😀.txt"
+        }
+      ],
+      "alreadyShown": [],
+      "folder": {
+        "placed": false,
+        "reason": "Library folders are not available on this OpenBot."
+      }
+    },
+    "output": {
+      "status": "attached",
+      "messageId": "é😀",
+      "attachments": [
+        {
+          "id": "s0",
+          "name": "漢.txt"
+        },
+        {
+          "id": "s1",
+          "name": "😀.txt"
+        }
+      ],
+      "folder": {
+        "placed": false,
+        "reason": "Library folders are not available on this OpenBot."
+      }
+    }
+  },
+  {
+    "op": "attachedFilesResult",
+    "input": {
+      "messageId": "m1",
+      "attachments": [
+        {
+          "id": "s0",
+          "name": "😀.txt"
+        }
+      ],
+      "alreadyShown": [],
+      "folder": {
+        "placed": false,
+        "reason": "Library folders are not available on this OpenBot."
+      }
+    },
+    "output": {
+      "status": "attached",
+      "messageId": "m1",
+      "attachments": [
+        {
+          "id": "s0",
+          "name": "😀.txt"
+        }
+      ],
+      "folder": {
+        "placed": false,
+        "reason": "Library folders are not available on this OpenBot."
+      }
+    }
+  },
+  {
+    "op": "attachedFilesResult",
+    "input": {
+      "messageId": "m1",
+      "attachments": [
+        {
+          "id": "f0back\\slash",
+          "name": "é19"
+        }
+      ],
+      "alreadyShown": [],
+      "folder": {
+        "placed": false,
+        "reason": "Native operation is unavailable."
+      }
+    },
+    "output": {
+      "status": "attached",
+      "messageId": "m1",
+      "attachments": [
+        {
+          "id": "f0back\\slash",
+          "name": "é19"
+        }
+      ],
+      "folder": {
+        "placed": false,
+        "reason": "Native operation is unavailable."
+      }
+    }
+  },
+  {
+    "op": "attachedFilesResult",
+    "input": {
+      "messageId": null,
+      "attachments": [],
+      "alreadyShown": [
+        {
+          "id": "f0漢字",
+          "name": "Work"
+        },
+        {
+          "id": "f0漢字",
+          "name": "Work"
+        }
+      ],
+      "folder": {
+        "placed": false,
+        "reason": "Work"
+      }
+    },
+    "output": {
+      "status": "attached",
+      "attachments": [],
+      "alreadyShown": [
+        {
+          "id": "f0漢字",
+          "name": "Work"
+        },
+        {
+          "id": "f0漢字",
+          "name": "Work"
+        }
+      ],
+      "folder": {
+        "placed": false,
+        "reason": "Work"
+      }
+    }
+  },
+  {
+    "op": "attachedFilesResult",
+    "input": {
+      "messageId": "m1",
+      "attachments": [
+        {
+          "id": "s0",
+          "name": "zażółć.txt"
+        }
+      ],
+      "alreadyShown": [],
+      "folder": {
+        "placed": false,
+        "reason": "Library folders are not available on this OpenBot."
+      }
+    },
+    "output": {
+      "status": "attached",
+      "messageId": "m1",
+      "attachments": [
+        {
+          "id": "s0",
+          "name": "zażółć.txt"
+        }
+      ],
+      "folder": {
+        "placed": false,
+        "reason": "Library folders are not available on this OpenBot."
+      }
+    }
+  },
+  {
+    "op": "attachedFilesResult",
+    "input": {
+      "messageId": "m1",
+      "attachments": [
+        {
+          "id": "s0",
+          "name": "漢.txt"
+        }
+      ],
+      "alreadyShown": [],
+      "folder": {
+        "placed": false,
+        "reason": "Library folders are not available on this OpenBot."
+      }
+    },
+    "output": {
+      "status": "attached",
+      "messageId": "m1",
+      "attachments": [
+        {
+          "id": "s0",
+          "name": "漢.txt"
+        }
+      ],
+      "folder": {
+        "placed": false,
+        "reason": "Library folders are not available on this OpenBot."
+      }
+    }
+  },
+  {
+    "op": "attachedFilesResult",
+    "input": {
+      "messageId": null,
+      "attachments": [],
+      "alreadyShown": [
+        {
+          "id": "f0-0",
+          "name": "Work"
+        },
+        {
+          "id": "f0-0",
+          "name": "Work"
+        }
+      ],
+      "folder": {
+        "placed": false,
+        "reason": "Native operation is unavailable."
+      }
+    },
+    "output": {
+      "status": "attached",
+      "attachments": [],
+      "alreadyShown": [
+        {
+          "id": "f0-0",
+          "name": "Work"
+        },
+        {
+          "id": "f0-0",
+          "name": "Work"
+        }
+      ],
+      "folder": {
+        "placed": false,
+        "reason": "Native operation is unavailable."
+      }
+    }
+  },
+  {
+    "op": "attachedFilesResult",
+    "input": {
+      "messageId": "m1",
+      "attachments": [
+        {
+          "id": "f0E",
+          "name": "é"
+        },
+        {
+          "id": "f1\"q\"",
+          "name": "\"q\"7"
+        },
+        {
+          "id": "f2 x ",
+          "name": "back\\slash46"
+        }
+      ],
+      "alreadyShown": [],
+      "folder": {
+        "placed": false,
+        "reason": "Library folders are not available on this OpenBot."
+      }
+    },
+    "output": {
+      "status": "attached",
+      "messageId": "m1",
+      "attachments": [
+        {
+          "id": "f0E",
+          "name": "é"
+        },
+        {
+          "id": "f1\"q\"",
+          "name": "\"q\"7"
+        },
+        {
+          "id": "f2 x ",
+          "name": "back\\slash46"
+        }
+      ],
+      "folder": {
+        "placed": false,
+        "reason": "Library folders are not available on this OpenBot."
+      }
+    }
+  },
+  {
+    "op": "attachedFilesResult",
+    "input": {
+      "messageId": "m1",
+      "attachments": [],
+      "alreadyShown": [],
+      "folder": {
+        "placed": false,
+        "reason": "Native operation is unavailable."
+      }
+    },
+    "output": {
+      "status": "attached",
+      "messageId": "m1",
+      "attachments": [],
+      "folder": {
+        "placed": false,
+        "reason": "Native operation is unavailable."
+      }
+    }
+  },
+  {
+    "op": "attachedFilesResult",
+    "input": {
+      "messageId": null,
+      "attachments": [],
+      "alreadyShown": [
+        {
+          "id": "f0E44",
+          "name": "E"
+        },
+        {
+          "id": "f0E44",
+          "name": "E"
+        }
+      ],
+      "folder": {
+        "placed": false,
+        "reason": "Native operation is unavailable."
+      }
+    },
+    "output": {
+      "status": "attached",
+      "attachments": [],
+      "alreadyShown": [
+        {
+          "id": "f0E44",
+          "name": "E"
+        },
+        {
+          "id": "f0E44",
+          "name": "E"
+        }
+      ],
+      "folder": {
+        "placed": false,
+        "reason": "Native operation is unavailable."
+      }
+    }
+  },
+  {
+    "op": "attachedFilesResult",
+    "input": {
+      "messageId": "m1",
+      "attachments": [],
+      "alreadyShown": [],
+      "folder": null
+    },
+    "output": {
+      "status": "attached",
+      "messageId": "m1",
+      "attachments": []
+    }
+  },
+  {
+    "op": "attachedFilesResult",
+    "input": {
+      "messageId": null,
+      "attachments": [],
+      "alreadyShown": [
+        {
+          "id": "f0﻿z",
+          "name": "—14"
+        },
+        {
+          "id": "f0﻿z",
+          "name": "—14"
+        }
+      ],
+      "folder": {
+        "placed": false,
+        "reason": "Library folders are not available on this OpenBot."
+      }
+    },
+    "output": {
+      "status": "attached",
+      "attachments": [],
+      "alreadyShown": [
+        {
+          "id": "f0﻿z",
+          "name": "—14"
+        },
+        {
+          "id": "f0﻿z",
+          "name": "—14"
+        }
+      ],
+      "folder": {
+        "placed": false,
+        "reason": "Library folders are not available on this OpenBot."
+      }
+    }
+  },
+  {
+    "op": "attachedFilesResult",
+    "input": {
+      "messageId": "m1",
+      "attachments": [
+        {
+          "id": "s0",
+          "name": "zażółć.txt"
+        },
+        {
+          "id": "s1",
+          "name": "漢.txt"
+        }
+      ],
+      "alreadyShown": [],
+      "folder": {
+        "placed": false,
+        "reason": "Native operation is unavailable."
+      }
+    },
+    "output": {
+      "status": "attached",
+      "messageId": "m1",
+      "attachments": [
+        {
+          "id": "s0",
+          "name": "zażółć.txt"
+        },
+        {
+          "id": "s1",
+          "name": "漢.txt"
+        }
+      ],
+      "folder": {
+        "placed": false,
+        "reason": "Native operation is unavailable."
+      }
+    }
+  },
+  {
+    "op": "attachedFilesResult",
+    "input": {
+      "messageId": "m1",
+      "attachments": [
+        {
+          "id": "f0line\nbreak",
+          "name": "漢字"
+        },
+        {
+          "id": "f1é",
+          "name": "é"
+        }
+      ],
+      "alreadyShown": [],
+      "folder": null
+    },
+    "output": {
+      "status": "attached",
+      "messageId": "m1",
+      "attachments": [
+        {
+          "id": "f0line\nbreak",
+          "name": "漢字"
+        },
+        {
+          "id": "f1é",
+          "name": "é"
+        }
+      ]
+    }
+  },
+  {
+    "op": "attachedFilesResult",
+    "input": {
+      "messageId": null,
+      "attachments": [],
+      "alreadyShown": [
+        {
+          "id": "f0ﬁ10",
+          "name": " x "
+        },
+        {
+          "id": "f0ﬁ10",
+          "name": " x "
+        }
+      ],
+      "folder": {
+        "placed": false,
+        "reason": "Library folders are not available on this OpenBot."
+      }
+    },
+    "output": {
+      "status": "attached",
+      "attachments": [],
+      "alreadyShown": [
+        {
+          "id": "f0ﬁ10",
+          "name": " x "
+        },
+        {
+          "id": "f0ﬁ10",
+          "name": " x "
+        }
+      ],
+      "folder": {
+        "placed": false,
+        "reason": "Library folders are not available on this OpenBot."
+      }
+    }
+  },
+  {
+    "op": "attachedFilesResult",
+    "input": {
+      "messageId": "m1",
+      "attachments": [
+        {
+          "id": "f0ﬁ",
+          "name": ""
+        }
+      ],
+      "alreadyShown": [],
+      "folder": {
+        "path": "null9/x",
+        "created": true
+      }
+    },
+    "output": {
+      "status": "attached",
+      "messageId": "m1",
+      "attachments": [
+        {
+          "id": "f0ﬁ",
+          "name": ""
+        }
+      ],
+      "folder": {
+        "path": "null9/x",
+        "created": true
+      }
+    }
+  },
+  {
+    "op": "attachedFilesResult",
+    "input": {
+      "messageId": "m1",
+      "attachments": [
+        {
+          "id": "f0Work",
+          "name": "\"q\""
+        }
+      ],
+      "alreadyShown": [],
+      "folder": {
+        "placed": false,
+        "reason": "Library folders are not available on this OpenBot."
+      }
+    },
+    "output": {
+      "status": "attached",
+      "messageId": "m1",
+      "attachments": [
+        {
+          "id": "f0Work",
+          "name": "\"q\""
+        }
+      ],
+      "folder": {
+        "placed": false,
+        "reason": "Library folders are not available on this OpenBot."
+      }
+    }
+  },
+  {
+    "op": "attachedFilesResult",
+    "input": {
+      "messageId": "m1",
+      "attachments": [
+        {
+          "id": "f0line\nbreak",
+          "name": ""
+        },
+        {
+          "id": "f1ﬁ",
+          "name": "1e21"
+        },
+        {
+          "id": "f21e21",
+          "name": "Work"
+        }
+      ],
+      "alreadyShown": [],
+      "folder": null
+    },
+    "output": {
+      "status": "attached",
+      "messageId": "m1",
+      "attachments": [
+        {
+          "id": "f0line\nbreak",
+          "name": ""
+        },
+        {
+          "id": "f1ﬁ",
+          "name": "1e21"
+        },
+        {
+          "id": "f21e21",
+          "name": "Work"
+        }
+      ]
+    }
+  },
+  {
+    "op": "attachedFilesResult",
+    "input": {
+      "messageId": null,
+      "attachments": [],
+      "alreadyShown": [
+        {
+          "id": "f0line\nbreak42",
+          "name": "null"
+        },
+        {
+          "id": "f0line\nbreak42",
+          "name": "null"
+        }
+      ],
+      "folder": null
+    },
+    "output": {
+      "status": "attached",
+      "attachments": [],
+      "alreadyShown": [
+        {
+          "id": "f0line\nbreak42",
+          "name": "null"
+        },
+        {
+          "id": "f0line\nbreak42",
+          "name": "null"
+        }
+      ]
+    }
+  },
+  {
+    "op": "channelUpdatePlan",
+    "input": {
+      "archived": false,
+      "isArchived": true,
+      "hasRunningTask": false,
+      "editedFields": [
+        "title"
+      ],
+      "image": "clear",
+      "setsIcon": false
+    },
+    "output": {
+      "blockedByRunningTask": false,
+      "checkBeforeRestore": true,
+      "restore": true,
+      "save": true,
+      "picture": "clear",
+      "archive": false
+    }
+  },
+  {
+    "op": "channelUpdatePlan",
+    "input": {
+      "archived": true,
+      "isArchived": false,
+      "hasRunningTask": true,
+      "editedFields": [
+        "name",
+        "leadAgentId"
+      ],
+      "image": "set",
+      "setsIcon": false
+    },
+    "output": {
+      "blockedByRunningTask": true,
+      "checkBeforeRestore": false,
+      "restore": false,
+      "save": true,
+      "picture": "set",
+      "archive": true
+    }
+  },
+  {
+    "op": "channelUpdatePlan",
+    "input": {
+      "archived": true,
+      "isArchived": false,
+      "hasRunningTask": true,
+      "editedFields": [
+        "name",
+        "instructions"
+      ],
+      "image": "keep",
+      "setsIcon": false
+    },
+    "output": {
+      "blockedByRunningTask": true,
+      "checkBeforeRestore": false,
+      "restore": false,
+      "save": true,
+      "picture": "keep",
+      "archive": true
+    }
+  },
+  {
+    "op": "channelUpdatePlan",
+    "input": {
+      "archived": null,
+      "isArchived": false,
+      "hasRunningTask": false,
+      "editedFields": [
+        "name"
+      ],
+      "image": "keep",
+      "setsIcon": false
+    },
+    "output": {
+      "blockedByRunningTask": false,
+      "checkBeforeRestore": false,
+      "restore": false,
+      "save": true,
+      "picture": "keep",
+      "archive": false
+    }
+  },
+  {
+    "op": "channelUpdatePlan",
+    "input": {
+      "archived": true,
+      "isArchived": true,
+      "hasRunningTask": false,
+      "editedFields": [
+        "name",
+        "icon"
+      ],
+      "image": "keep",
+      "setsIcon": false
+    },
+    "output": {
+      "blockedByRunningTask": false,
+      "checkBeforeRestore": false,
+      "restore": false,
+      "save": true,
+      "picture": "keep",
+      "archive": true
+    }
+  },
+  {
+    "op": "channelUpdatePlan",
+    "input": {
+      "archived": false,
+      "isArchived": false,
+      "hasRunningTask": false,
+      "editedFields": [
+        "title",
+        "icon"
+      ],
+      "image": "set",
+      "setsIcon": false
+    },
+    "output": {
+      "blockedByRunningTask": false,
+      "checkBeforeRestore": false,
+      "restore": false,
+      "save": true,
+      "picture": "set",
+      "archive": false
+    }
+  },
+  {
+    "op": "channelUpdatePlan",
+    "input": {
+      "archived": false,
+      "isArchived": true,
+      "hasRunningTask": false,
+      "editedFields": [],
+      "image": "keep",
+      "setsIcon": false
+    },
+    "output": {
+      "blockedByRunningTask": false,
+      "checkBeforeRestore": false,
+      "restore": true,
+      "save": false,
+      "picture": "keep",
+      "archive": false
+    }
+  },
+  {
+    "op": "channelUpdatePlan",
+    "input": {
+      "archived": null,
+      "isArchived": false,
+      "hasRunningTask": false,
+      "editedFields": [
+        "instructions"
+      ],
+      "image": "clear",
+      "setsIcon": false
+    },
+    "output": {
+      "blockedByRunningTask": false,
+      "checkBeforeRestore": false,
+      "restore": false,
+      "save": true,
+      "picture": "clear",
+      "archive": false
+    }
+  },
+  {
+    "op": "channelUpdatePlan",
+    "input": {
+      "archived": false,
+      "isArchived": true,
+      "hasRunningTask": false,
+      "editedFields": [
+        "title",
+        "addMemberAgentIds"
+      ],
+      "image": "keep",
+      "setsIcon": false
+    },
+    "output": {
+      "blockedByRunningTask": false,
+      "checkBeforeRestore": true,
+      "restore": true,
+      "save": true,
+      "picture": "keep",
+      "archive": false
+    }
+  },
+  {
+    "op": "channelUpdatePlan",
+    "input": {
+      "archived": true,
+      "isArchived": false,
+      "hasRunningTask": true,
+      "editedFields": [
+        "name",
+        "icon"
+      ],
+      "image": "keep",
+      "setsIcon": true
+    },
+    "output": {
+      "blockedByRunningTask": true,
+      "checkBeforeRestore": false,
+      "restore": false,
+      "save": true,
+      "picture": "clear",
+      "archive": true
+    }
+  },
+  {
+    "op": "channelUpdatePlan",
+    "input": {
+      "archived": false,
+      "isArchived": false,
+      "hasRunningTask": false,
+      "editedFields": [],
+      "image": "keep",
+      "setsIcon": false
+    },
+    "output": {
+      "blockedByRunningTask": false,
+      "checkBeforeRestore": false,
+      "restore": false,
+      "save": false,
+      "picture": "keep",
+      "archive": false
+    }
+  },
+  {
+    "op": "channelUpdatePlan",
+    "input": {
+      "archived": null,
+      "isArchived": false,
+      "hasRunningTask": false,
+      "editedFields": [],
+      "image": "clear",
+      "setsIcon": false
+    },
+    "output": {
+      "blockedByRunningTask": false,
+      "checkBeforeRestore": false,
+      "restore": false,
+      "save": false,
+      "picture": "clear",
+      "archive": false
+    }
+  },
+  {
+    "op": "channelUpdatePlan",
+    "input": {
+      "archived": false,
+      "isArchived": true,
+      "hasRunningTask": false,
+      "editedFields": [
+        "name"
+      ],
+      "image": "set",
+      "setsIcon": false
+    },
+    "output": {
+      "blockedByRunningTask": false,
+      "checkBeforeRestore": true,
+      "restore": true,
+      "save": true,
+      "picture": "set",
+      "archive": false
+    }
+  },
+  {
+    "op": "channelUpdatePlan",
+    "input": {
+      "archived": true,
+      "isArchived": false,
+      "hasRunningTask": false,
+      "editedFields": [],
+      "image": "keep",
+      "setsIcon": false
+    },
+    "output": {
+      "blockedByRunningTask": false,
+      "checkBeforeRestore": false,
+      "restore": false,
+      "save": false,
+      "picture": "keep",
+      "archive": true
+    }
+  },
+  {
+    "op": "channelUpdatePlan",
+    "input": {
+      "archived": true,
+      "isArchived": false,
+      "hasRunningTask": false,
+      "editedFields": [
+        "icon"
+      ],
+      "image": "set",
+      "setsIcon": false
+    },
+    "output": {
+      "blockedByRunningTask": false,
+      "checkBeforeRestore": false,
+      "restore": false,
+      "save": true,
+      "picture": "set",
+      "archive": true
+    }
+  },
+  {
+    "op": "channelUpdatePlan",
+    "input": {
+      "archived": true,
+      "isArchived": true,
+      "hasRunningTask": false,
+      "editedFields": [
+        "name"
+      ],
+      "image": "clear",
+      "setsIcon": false
+    },
+    "output": {
+      "blockedByRunningTask": false,
+      "checkBeforeRestore": false,
+      "restore": false,
+      "save": true,
+      "picture": "clear",
+      "archive": true
+    }
+  },
+  {
+    "op": "channelUpdatePlan",
+    "input": {
+      "archived": null,
+      "isArchived": false,
+      "hasRunningTask": false,
+      "editedFields": [],
+      "image": "set",
+      "setsIcon": false
+    },
+    "output": {
+      "blockedByRunningTask": false,
+      "checkBeforeRestore": false,
+      "restore": false,
+      "save": false,
+      "picture": "set",
+      "archive": false
+    }
+  },
+  {
+    "op": "channelUpdatePlan",
+    "input": {
+      "archived": true,
+      "isArchived": true,
+      "hasRunningTask": false,
+      "editedFields": [],
+      "image": "set",
+      "setsIcon": false
+    },
+    "output": {
+      "blockedByRunningTask": false,
+      "checkBeforeRestore": false,
+      "restore": false,
+      "save": false,
+      "picture": "set",
+      "archive": true
+    }
+  },
+  {
+    "op": "channelUpdatePlan",
+    "input": {
+      "archived": true,
+      "isArchived": false,
+      "hasRunningTask": false,
+      "editedFields": [],
+      "image": "clear",
+      "setsIcon": false
+    },
+    "output": {
+      "blockedByRunningTask": false,
+      "checkBeforeRestore": false,
+      "restore": false,
+      "save": false,
+      "picture": "clear",
+      "archive": true
+    }
+  },
+  {
+    "op": "channelUpdatePlan",
+    "input": {
+      "archived": false,
+      "isArchived": true,
+      "hasRunningTask": false,
+      "editedFields": [],
+      "image": "set",
+      "setsIcon": false
+    },
+    "output": {
+      "blockedByRunningTask": false,
+      "checkBeforeRestore": false,
+      "restore": true,
+      "save": false,
+      "picture": "set",
+      "archive": false
+    }
+  },
+  {
+    "op": "channelUpdatePlan",
+    "input": {
+      "archived": true,
+      "isArchived": false,
+      "hasRunningTask": true,
+      "editedFields": [],
+      "image": "keep",
+      "setsIcon": false
+    },
+    "output": {
+      "blockedByRunningTask": true,
+      "checkBeforeRestore": false,
+      "restore": false,
+      "save": false,
+      "picture": "keep",
+      "archive": true
+    }
+  },
+  {
+    "op": "channelUpdatePlan",
+    "input": {
+      "archived": true,
+      "isArchived": false,
+      "hasRunningTask": true,
+      "editedFields": [],
+      "image": "set",
+      "setsIcon": false
+    },
+    "output": {
+      "blockedByRunningTask": true,
+      "checkBeforeRestore": false,
+      "restore": false,
+      "save": false,
+      "picture": "set",
+      "archive": true
+    }
+  },
+  {
+    "op": "channelUpdatePlan",
+    "input": {
+      "archived": false,
+      "isArchived": true,
+      "hasRunningTask": false,
+      "editedFields": [],
+      "image": "clear",
+      "setsIcon": false
+    },
+    "output": {
+      "blockedByRunningTask": false,
+      "checkBeforeRestore": false,
+      "restore": true,
+      "save": false,
+      "picture": "clear",
+      "archive": false
+    }
+  },
+  {
+    "op": "channelUpdatePlan",
+    "input": {
+      "archived": true,
+      "isArchived": false,
+      "hasRunningTask": true,
+      "editedFields": [],
+      "image": "clear",
+      "setsIcon": false
+    },
+    "output": {
+      "blockedByRunningTask": true,
+      "checkBeforeRestore": false,
+      "restore": false,
+      "save": false,
+      "picture": "clear",
+      "archive": true
+    }
+  },
+  {
+    "op": "historySearchOrder",
+    "input": {
+      "currentThreadId": "th5",
+      "pageSize": 8,
+      "threads": [
+        {
+          "threadId": "main",
+          "recent": false
+        },
+        {
+          "threadId": "th0",
+          "recent": true
+        },
+        {
+          "threadId": "th1",
+          "recent": true
+        },
+        {
+          "threadId": "th2",
+          "recent": true
+        }
+      ]
+    },
+    "output": {
+      "order": [
+        null,
+        0,
+        1,
+        2,
+        3
+      ],
+      "more": false
+    }
+  },
+  {
+    "op": "historySearchOrder",
+    "input": {
+      "currentThreadId": "th5",
+      "pageSize": 8,
+      "threads": [
+        {
+          "threadId": "th0",
+          "recent": true
+        },
+        {
+          "threadId": "th1",
+          "recent": true
+        },
+        {
+          "threadId": "th2",
+          "recent": true
+        },
+        {
+          "threadId": "th3",
+          "recent": true
+        },
+        {
+          "threadId": "th4",
+          "recent": true
+        },
+        {
+          "threadId": "th5",
+          "recent": true
+        },
+        {
+          "threadId": "th6",
+          "recent": true
+        },
+        {
+          "threadId": "th7",
+          "recent": true
+        }
+      ]
+    },
+    "output": {
+      "order": [
+        5,
+        0,
+        1,
+        2,
+        3,
+        4,
+        6,
+        7
+      ],
+      "more": true
+    }
+  },
+  {
+    "op": "historySearchOrder",
+    "input": {
+      "currentThreadId": "th5",
+      "pageSize": 8,
+      "threads": [
+        {
+          "threadId": "main",
+          "recent": false
+        },
+        {
+          "threadId": "th0",
+          "recent": true
+        },
+        {
+          "threadId": "th1",
+          "recent": true
+        },
+        {
+          "threadId": " x 22",
+          "recent": true
+        },
+        {
+          "threadId": "th3",
+          "recent": true
+        },
+        {
+          "threadId": "th4",
+          "recent": true
+        },
+        {
+          "threadId": "th5",
+          "recent": true
+        },
+        {
+          "threadId": "th6",
+          "recent": true
+        }
+      ]
+    },
+    "output": {
+      "order": [
+        6,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        7
+      ],
+      "more": false
+    }
+  },
+  {
+    "op": "historySearchOrder",
+    "input": {
+      "currentThreadId": "gone",
+      "pageSize": 8,
+      "threads": [
+        {
+          "threadId": "th0",
+          "recent": true
+        },
+        {
+          "threadId": "th1",
+          "recent": true
+        },
+        {
+          "threadId": "th2",
+          "recent": true
+        },
+        {
+          "threadId": "th3",
+          "recent": true
+        },
+        {
+          "threadId": "th4",
+          "recent": true
+        },
+        {
+          "threadId": "th5",
+          "recent": true
+        },
+        {
+          "threadId": "th6",
+          "recent": true
+        },
+        {
+          "threadId": "th7",
+          "recent": true
+        }
+      ]
+    },
+    "output": {
+      "order": [
+        null,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "more": true
+    }
+  },
+  {
+    "op": "historySearchOrder",
+    "input": {
+      "currentThreadId": "main",
+      "pageSize": 8,
+      "threads": [
+        {
+          "threadId": "main",
+          "recent": false
+        },
+        {
+          "threadId": "th0",
+          "recent": true
+        },
+        {
+          "threadId": "th1",
+          "recent": true
+        },
+        {
+          "threadId": "th2",
+          "recent": true
+        }
+      ]
+    },
+    "output": {
+      "order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "more": false
+    }
+  },
+  {
+    "op": "historySearchOrder",
+    "input": {
+      "currentThreadId": "main",
+      "pageSize": 8,
+      "threads": [
+        {
+          "threadId": "main",
+          "recent": false
+        },
+        {
+          "threadId": "th0",
+          "recent": true
+        },
+        {
+          "threadId": "th1",
+          "recent": true
+        },
+        {
+          "threadId": "th2",
+          "recent": true
+        },
+        {
+          "threadId": "th3",
+          "recent": true
+        },
+        {
+          "threadId": "-0",
+          "recent": true
+        },
+        {
+          "threadId": "th5",
+          "recent": true
+        },
+        {
+          "threadId": "ﬁ48",
+          "recent": true
+        },
+        {
+          "threadId": "th7",
+          "recent": true
+        }
+      ]
+    },
+    "output": {
+      "order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "more": true
+    }
+  }
+]

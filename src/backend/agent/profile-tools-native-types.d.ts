@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type { NativeRecord } from "../native-protocol-types";export type RestrictionInputNative = NativeRecord <"RestrictionInputNative">;export interface ProfileIssueNative {readonly code : string ;readonly path : readonly PropertyKey [] ;readonly message : string ;readonly origin ?: string |null ;readonly maximum ?: number |bigint |null ;readonly input ?: unknown ;readonly unsupportedText ?: string |null ;}

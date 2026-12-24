@@ -1,0 +1,11 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import{createHash}from"node:crypto";import{createReadStream}from"node:fs";import{stat}from"node:fs/promises";import{Worker}from"node:worker_threads";import{Effect,Schema,Semaphore,Stream}from"effect";import{nativeSha256}from"./native-compute";class FileHashFailure extends Schema.TaggedError<FileHashFailure>()("FileHashFailure",{cause:Schema.Defect()}){}class HashWorkerUnavailable extends Schema.TaggedError<HashWorkerUnavailable>()("HashWorkerUnavailable",{cause:Schema.Defect()}){}const e=4*1024*1024;const f=Semaphore.makeUnsafe(2);const g=`
+const { createHash } = require("node:crypto");
+const { createReadStream } = require("node:fs");
+const { parentPort, workerData } = require("node:worker_threads");
+(async () => {
+  const hash = createHash("sha256");
+  for await (const chunk of createReadStream(workerData)) hash.update(chunk);
+  parentPort.postMessage(hash.digest("hex"));
+})();
+`;const h=Effect.fn("FileHash.inline")(function*(c:string){const d=createHash("sha256");yield*Effect.acquireUseRelease(Effect.sync(()=>createReadStream(c)),b=>Stream.fromAsyncIterable(b,a=>new FileHashFailure({cause:a})).pipe(Stream.runForEach(a=>Effect.sync(()=>{d.update(a);}))),a=>Effect.sync(()=>{a.destroy();}));return d.digest("hex");});const i=(d:string)=>f.withPermits(1)(Effect.callback<string,HashWorkerUnavailable>(b=>{let c:Worker;try{c=new Worker(g,{eval:true,workerData:d});}catch(a){b(Effect.fail(new HashWorkerUnavailable({cause:a})));return;}c.once("message",(a:unknown)=>b(typeof a==="string"?Effect.succeed(a):Effect.fail(new HashWorkerUnavailable({cause:a}))));c.once("error",a=>b(Effect.fail(new HashWorkerUnavailable({cause:a}))));c.once("exit",a=>b(Effect.fail(new HashWorkerUnavailable({cause:a}))));return Effect.promise(async()=>{await c.terminate();});}));const j=Effect.fn("FileHash.sha256")(function*(b:string){const c=nativeSha256();if(c)return yield*Effect.tryPromise({try:()=>c(b),catch:a=>new FileHashFailure({cause:a})});const d=yield*Effect.tryPromise(()=>stat(b)).pipe(Effect.map(a=>a.size),Effect.catch(()=>Effect.succeed(0)));if(d<e)return yield*h(b);return yield*i(b).pipe(Effect.catch(()=>h(b)));});export{j as sha256File};

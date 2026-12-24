@@ -1,0 +1,14 @@
+[package]
+name = "openbot-messaging-prompt-builder"
+version = "0.1.0"
+edition = "2024"
+license = "PolyForm-Noncommercial-1.0.0"
+
+[lib]
+name = "openbot_messaging_prompt_builder"
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+serde_json = "1"
+

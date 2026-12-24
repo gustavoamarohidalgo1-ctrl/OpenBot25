@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type {Effect } from "effect";import type {MessagingOperationFailed } from "../messaging-service";export interface TelegramAppPort {createLink () : Effect .Effect <{botUsername : string ;code : string } , MessagingOperationFailed >;unlink (chatId : string ) : Effect .Effect <void , MessagingOperationFailed >;openExternal (url : string ) : Promise <void >;}

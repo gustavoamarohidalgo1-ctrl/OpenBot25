@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type { NativeRecord } from "../../native-protocol-types";import {type MessagingHistoryStore , type ThreadedEntry } from "../messaging-history-store";export interface TelegramMessage extends ThreadedEntry {authorId : string ;} export type TelegramArchive = NativeRecord <"TelegramArchive", [MessagingHistoryStore ] >;

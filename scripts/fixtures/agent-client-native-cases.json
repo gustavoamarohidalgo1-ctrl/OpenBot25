@@ -1,0 +1,61 @@
+{
+  "compaction-0": "native",
+  "compaction-1": "unsupported",
+  "compaction-2": null,
+  "compaction-3": null,
+  "missing-claude-0": true,
+  "missing-claude-1": true,
+  "missing-claude-2": false,
+  "missing-claude-3": false,
+  "missing-claude-4": true,
+  "missing-claude-5": false,
+  "missing-claude-6": false,
+  "missing-claude-7": false,
+  "missing-processor-0": true,
+  "missing-processor-1": true,
+  "missing-processor-2": true,
+  "missing-processor-3": false,
+  "missing-processor-4": false,
+  "missing-processor-5": false,
+  "missing-processor-6": true,
+  "missing-processor-7": true,
+  "missing-processor-8": false,
+  "kernel-reason-0": "error.provider.largeMemoryPages",
+  "kernel-reason-1": "error.provider.largeMemoryPages",
+  "kernel-reason-2": "error.provider.ipv6Missing",
+  "kernel-reason-3": "error.provider.ipv6Missing",
+  "kernel-reason-4": "error.provider.largeMemoryPages",
+  "kernel-reason-5": null,
+  "kernel-reason-6": null,
+  "kernel-reason-7": null,
+  "exit-detail-0": {
+    "message": "process exited",
+    "name": "AgentProcessExitError",
+    "same": true
+  },
+  "exit-detail-1": {
+    "message": "process exited",
+    "name": "AgentProcessExitError",
+    "same": true
+  },
+  "exit-detail-2": {
+    "message": "process exited abc",
+    "name": "AgentProcessExitError",
+    "same": false
+  },
+  "exit-detail-3": {
+    "message": "process exited xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "name": "AgentProcessExitError",
+    "same": false
+  },
+  "exit-detail-4": {
+    "message": "process exited SECRET",
+    "name": "AgentProcessExitError",
+    "same": false
+  },
+  "exit-detail-5": {
+    "message": "process exited ",
+    "name": "AgentProcessExitError",
+    "same": false
+  }
+}

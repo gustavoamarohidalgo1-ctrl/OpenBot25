@@ -1,0 +1,79 @@
+{
+  "single-secret": "Key sk-ant-api03-abcdefghijkl, header •••",
+  "repeated-occurrences": "••• and ••• again •••",
+  "start-and-end": "••• middle •••",
+  "whole-text": "•••",
+  "no-match": "nothing to hide here",
+  "empty-text": "",
+  "empty-values": "hunter22 stays in fallback rules only",
+  "short-values-skipped": "abc ab a •••",
+  "exactly-four-masked": "code ••• code •••",
+  "config-literals-kept": "true FALSE Null none TRUE false",
+  "config-literal-with-space-masked": "•••shall pass",
+  "secret-next-to-literal": "PIN=••• DEBUG=true",
+  "order-long-first": "value ••• end",
+  "order-short-first": "value •••22 end",
+  "overlap-left-to-right": "•••aa",
+  "overlap-values": "x•••efghy",
+  "adjacent-secrets": "••• •••",
+  "duplicate-values": "••• •••",
+  "regex-characters-literal": "••• and •••",
+  "dot-and-backslash-literal": "path ••• end",
+  "newline-in-value": "first ••• second",
+  "tab-in-text": "a\t•••\tb",
+  "crlf-in-text": "one\r\n•••\r\nthree",
+  "mask-already-in-text": "seen ••• then •••",
+  "created-occurrence-needs-order": "se•••cret and •••",
+  "many-values": "v0 v1 v2 v3 v4 v5 v6 v7 v8 v9",
+  "many-repeats": "token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• token ••• ",
+  "email-kept-secret-masked": "admin@example.com password=•••",
+  "batch-basic": [
+    "••• one",
+    "two •••",
+    "clean"
+  ],
+  "batch-empty": [],
+  "batch-config-literals": [
+    "true •••",
+    "NULL",
+    "•••shall pass"
+  ],
+  "batch-order": [
+    "•••22",
+    "•••22"
+  ],
+  "record-secret-key-and-values": {
+    "refresh_•••": "[redacted]",
+    "mode": "••• auth",
+    "count": 3,
+    "nested": {
+      "pin": "•••",
+      "list": [
+        "•••",
+        true,
+        null
+      ]
+    }
+  },
+  "record-config-literals": {
+    "enabled": true,
+    "label": "true story",
+    "flag": "QA_READY=TRUE",
+    "note": null
+  },
+  "spanish-text": "café 😀 “•••” ",
+  "spanish-value": "clave ••• fin",
+  "spanish-short-value-kept": "un ñoñ más",
+  "astral-value": "key ••• end",
+  "bullet-value": "key ••• end",
+  "batch-spanish": [
+    "café •••",
+    "••• 😀"
+  ],
+  "record-spanish": {
+    "año": "café •••",
+    "lista": [
+      "••• 😀"
+    ]
+  }
+}

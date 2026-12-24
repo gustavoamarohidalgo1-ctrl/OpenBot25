@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type {AgentStore } from "../agent-store";import type {AgentTasks } from "../agent-tasks/agent-tasks";import {MessagePinRefused } from "../message-pins";export interface MessagePinsOptions {store : AgentStore ;tasks : AgentTasks ;changed : (agentId : string ) => void ;} export type AgentPinRefusal = MessagePinRefused ["reason"] |"pinned-by-person"|"not-pinnable-chat";

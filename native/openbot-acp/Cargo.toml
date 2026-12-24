@@ -1,0 +1,23 @@
+[package]
+name = "openbot-acp"
+version = "0.1.0"
+edition = "2024"
+license = "PolyForm-Noncommercial-1.0.0"
+
+[[bin]]
+name = "openbot-acp"
+path = "src/main.rs"
+
+[dependencies]
+getrandom = "0.2"
+indexmap = "2"
+openbot-acp-helpers = { path = "../openbot-acp-helpers" }
+openbot-acp-logic = { path = "../openbot-acp-logic" }
+openbot-subagent-updates = { path = "../openbot-subagent-updates" }
+serde_json = { version = "1", features = ["preserve_order"] }
+tokio = { version = "1", features = ["rt", "process", "io-util", "io-std", "time", "sync", "macros", "fs", "signal"] }
+base64 = "0.22"
+regex = "1"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

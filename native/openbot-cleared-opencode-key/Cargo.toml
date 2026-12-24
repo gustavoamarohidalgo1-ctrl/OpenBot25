@@ -1,0 +1,14 @@
+[package]
+name = "openbot-cleared-opencode-key"
+version = "0.1.0"
+edition = "2024"
+license = "PolyForm-Noncommercial-1.0.0"
+
+[lib]
+name = "openbot_cleared_opencode_key"
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+serde_json = "1"
+

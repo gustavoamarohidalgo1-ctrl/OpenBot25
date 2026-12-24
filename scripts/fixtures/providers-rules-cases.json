@@ -1,0 +1,5613 @@
+{
+  "operations": [
+    {
+      "op": "dueAccountChecks",
+      "input": {
+        "nowMs": 299999,
+        "accounts": [
+          {
+            "busy": true,
+            "checkedAt": 1766361600005
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361300001
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361299999
+          },
+          {
+            "busy": false,
+            "checkedAt": 0
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361300001
+          }
+        ]
+      },
+      "expected": []
+    },
+    {
+      "op": "dueAccountChecks",
+      "input": {
+        "nowMs": 299999,
+        "accounts": [
+          {
+            "busy": true,
+            "checkedAt": 0
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766360959967
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361300000
+          }
+        ]
+      },
+      "expected": []
+    },
+    {
+      "op": "dueAccountChecks",
+      "input": {
+        "nowMs": 0,
+        "accounts": [
+          {
+            "busy": false,
+            "checkedAt": null
+          }
+        ]
+      },
+      "expected": []
+    },
+    {
+      "op": "dueAccountChecks",
+      "input": {
+        "nowMs": 0,
+        "accounts": [
+          {
+            "busy": false,
+            "checkedAt": 1766361299999
+          },
+          {
+            "busy": true,
+            "checkedAt": 1766361600000
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361300001
+          },
+          {
+            "busy": true,
+            "checkedAt": 1766361300000
+          },
+          {
+            "busy": false,
+            "checkedAt": null
+          }
+        ]
+      },
+      "expected": []
+    },
+    {
+      "op": "dueAccountChecks",
+      "input": {
+        "nowMs": 1766361600000,
+        "accounts": [
+          {
+            "busy": false,
+            "checkedAt": 1766361300000
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361299999
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361300000
+          },
+          {
+            "busy": true,
+            "checkedAt": 1766361300001
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361262674
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361600005
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361300000
+          }
+        ]
+      },
+      "expected": [
+        0,
+        1,
+        2,
+        4,
+        6
+      ]
+    },
+    {
+      "op": "dueAccountChecks",
+      "input": {
+        "nowMs": 1766361600000,
+        "accounts": [
+          {
+            "busy": false,
+            "checkedAt": null
+          },
+          {
+            "busy": true,
+            "checkedAt": 1766361300000
+          },
+          {
+            "busy": true,
+            "checkedAt": 0
+          },
+          {
+            "busy": true,
+            "checkedAt": 1766361300000
+          }
+        ]
+      },
+      "expected": [
+        0
+      ]
+    },
+    {
+      "op": "dueAccountChecks",
+      "input": {
+        "nowMs": 1766361600000,
+        "accounts": [
+          {
+            "busy": true,
+            "checkedAt": 1766361299999
+          },
+          {
+            "busy": true,
+            "checkedAt": 0
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361600005
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361300001
+          },
+          {
+            "busy": false,
+            "checkedAt": null
+          },
+          {
+            "busy": true,
+            "checkedAt": null
+          },
+          {
+            "busy": true,
+            "checkedAt": 1766361600005
+          }
+        ]
+      },
+      "expected": [
+        4
+      ]
+    },
+    {
+      "op": "dueAccountChecks",
+      "input": {
+        "nowMs": 1766361600000,
+        "accounts": [
+          {
+            "busy": false,
+            "checkedAt": 0
+          },
+          {
+            "busy": true,
+            "checkedAt": 1766361300001
+          }
+        ]
+      },
+      "expected": [
+        0
+      ]
+    },
+    {
+      "op": "dueAccountChecks",
+      "input": {
+        "nowMs": 1766361600000,
+        "accounts": [
+          {
+            "busy": false,
+            "checkedAt": 1766361299999
+          },
+          {
+            "busy": true,
+            "checkedAt": 1766361300001
+          },
+          {
+            "busy": true,
+            "checkedAt": 1766361299999
+          }
+        ]
+      },
+      "expected": [
+        0
+      ]
+    },
+    {
+      "op": "dueAccountChecks",
+      "input": {
+        "nowMs": 1766361600000,
+        "accounts": [
+          {
+            "busy": false,
+            "checkedAt": 1766361299999
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361300000
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361600005
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361300000
+          },
+          {
+            "busy": true,
+            "checkedAt": 1766361223461
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361600000
+          },
+          {
+            "busy": true,
+            "checkedAt": 1766361600005
+          }
+        ]
+      },
+      "expected": [
+        0,
+        1,
+        3
+      ]
+    },
+    {
+      "op": "dueAccountChecks",
+      "input": {
+        "nowMs": 1766361600000,
+        "accounts": [
+          {
+            "busy": false,
+            "checkedAt": 1766361600005
+          },
+          {
+            "busy": true,
+            "checkedAt": 1766361600005
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361300001
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361299999
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361600000
+          },
+          {
+            "busy": false,
+            "checkedAt": null
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361600005
+          }
+        ]
+      },
+      "expected": [
+        3,
+        5
+      ]
+    },
+    {
+      "op": "dueAccountChecks",
+      "input": {
+        "nowMs": 1766361600000,
+        "accounts": [
+          {
+            "busy": false,
+            "checkedAt": 1766361300000
+          },
+          {
+            "busy": true,
+            "checkedAt": 1766361300000
+          },
+          {
+            "busy": false,
+            "checkedAt": null
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361600005
+          },
+          {
+            "busy": true,
+            "checkedAt": 0
+          }
+        ]
+      },
+      "expected": [
+        0,
+        2
+      ]
+    },
+    {
+      "op": "dueAccountChecks",
+      "input": {
+        "nowMs": 1766361600000,
+        "accounts": [
+          {
+            "busy": false,
+            "checkedAt": 0
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361299999
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361299999
+          },
+          {
+            "busy": false,
+            "checkedAt": 0
+          },
+          {
+            "busy": true,
+            "checkedAt": 1766361300000
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361299999
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361299999
+          }
+        ]
+      },
+      "expected": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        6
+      ]
+    },
+    {
+      "op": "dueAccountChecks",
+      "input": {
+        "nowMs": 1766361600000,
+        "accounts": [
+          {
+            "busy": true,
+            "checkedAt": 1766361300001
+          },
+          {
+            "busy": false,
+            "checkedAt": 0
+          },
+          {
+            "busy": false,
+            "checkedAt": null
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361600000
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361300001
+          }
+        ]
+      },
+      "expected": [
+        1,
+        2
+      ]
+    },
+    {
+      "op": "dueAccountChecks",
+      "input": {
+        "nowMs": 1766361600000,
+        "accounts": [
+          {
+            "busy": false,
+            "checkedAt": 1766361188189
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361299999
+          },
+          {
+            "busy": true,
+            "checkedAt": 1766361299999
+          },
+          {
+            "busy": true,
+            "checkedAt": 1766361299999
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361458729
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361300000
+          }
+        ]
+      },
+      "expected": [
+        0,
+        1,
+        5
+      ]
+    },
+    {
+      "op": "dueAccountChecks",
+      "input": {
+        "nowMs": 1766361600000,
+        "accounts": [
+          {
+            "busy": true,
+            "checkedAt": 0
+          },
+          {
+            "busy": false,
+            "checkedAt": 0
+          },
+          {
+            "busy": true,
+            "checkedAt": 1766361313278
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361300001
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361300000
+          },
+          {
+            "busy": true,
+            "checkedAt": 1766361196188
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361600000
+          }
+        ]
+      },
+      "expected": [
+        1,
+        4
+      ]
+    },
+    {
+      "op": "dueAccountChecks",
+      "input": {
+        "nowMs": 1766361600000,
+        "accounts": [
+          {
+            "busy": true,
+            "checkedAt": 1766361299999
+          },
+          {
+            "busy": true,
+            "checkedAt": 1766361300001
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361299999
+          },
+          {
+            "busy": true,
+            "checkedAt": 1766361300000
+          },
+          {
+            "busy": false,
+            "checkedAt": null
+          },
+          {
+            "busy": false,
+            "checkedAt": null
+          }
+        ]
+      },
+      "expected": [
+        2,
+        4,
+        5
+      ]
+    },
+    {
+      "op": "dueAccountChecks",
+      "input": {
+        "nowMs": 1766361600000,
+        "accounts": [
+          {
+            "busy": false,
+            "checkedAt": null
+          },
+          {
+            "busy": true,
+            "checkedAt": 0
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361300000
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361600005
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361299999
+          }
+        ]
+      },
+      "expected": [
+        0,
+        2,
+        4
+      ]
+    },
+    {
+      "op": "dueAccountChecks",
+      "input": {
+        "nowMs": 1766361600000,
+        "accounts": [
+          {
+            "busy": false,
+            "checkedAt": 0
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361300000
+          },
+          {
+            "busy": false,
+            "checkedAt": null
+          },
+          {
+            "busy": true,
+            "checkedAt": 1766361600005
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361300000
+          },
+          {
+            "busy": true,
+            "checkedAt": null
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766360920166
+          }
+        ]
+      },
+      "expected": [
+        0,
+        1,
+        2,
+        4,
+        6
+      ]
+    },
+    {
+      "op": "dueAccountChecks",
+      "input": {
+        "nowMs": 1766361600000,
+        "accounts": [
+          {
+            "busy": false,
+            "checkedAt": null
+          },
+          {
+            "busy": false,
+            "checkedAt": 0
+          },
+          {
+            "busy": false,
+            "checkedAt": 0
+          },
+          {
+            "busy": false,
+            "checkedAt": 0
+          }
+        ]
+      },
+      "expected": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "op": "dueAccountChecks",
+      "input": {
+        "nowMs": 1766361600000,
+        "accounts": [
+          {
+            "busy": false,
+            "checkedAt": 0
+          },
+          {
+            "busy": false,
+            "checkedAt": null
+          },
+          {
+            "busy": false,
+            "checkedAt": 0
+          },
+          {
+            "busy": false,
+            "checkedAt": 0
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766360989429
+          }
+        ]
+      },
+      "expected": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "op": "dueAccountChecks",
+      "input": {
+        "nowMs": 1766361600000,
+        "accounts": [
+          {
+            "busy": false,
+            "checkedAt": 1766361300000
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361600000
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361349311
+          },
+          {
+            "busy": true,
+            "checkedAt": 1766361600000
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361300000
+          },
+          {
+            "busy": false,
+            "checkedAt": null
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361300000
+          }
+        ]
+      },
+      "expected": [
+        0,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "op": "dueAccountChecks",
+      "input": {
+        "nowMs": 1766361600000,
+        "accounts": [
+          {
+            "busy": false,
+            "checkedAt": null
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361156938
+          },
+          {
+            "busy": false,
+            "checkedAt": null
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361068697
+          },
+          {
+            "busy": true,
+            "checkedAt": 1766361300000
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361600005
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361600000
+          }
+        ]
+      },
+      "expected": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "op": "dueAccountChecks",
+      "input": {
+        "nowMs": 1766361600000,
+        "accounts": [
+          {
+            "busy": false,
+            "checkedAt": 1766361300000
+          },
+          {
+            "busy": false,
+            "checkedAt": 0
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361300000
+          },
+          {
+            "busy": true,
+            "checkedAt": 1766361600005
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361299999
+          }
+        ]
+      },
+      "expected": [
+        0,
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "op": "dueAccountChecks",
+      "input": {
+        "nowMs": 1766361600000,
+        "accounts": [
+          {
+            "busy": false,
+            "checkedAt": 0
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361299999
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361299999
+          },
+          {
+            "busy": false,
+            "checkedAt": 0
+          },
+          {
+            "busy": true,
+            "checkedAt": 1766361300000
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361299999
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361299999
+          }
+        ]
+      },
+      "expected": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        6
+      ]
+    },
+    {
+      "op": "dueAccountChecks",
+      "input": {
+        "nowMs": 1766361600000,
+        "accounts": [
+          {
+            "busy": false,
+            "checkedAt": 0
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361300000
+          },
+          {
+            "busy": false,
+            "checkedAt": null
+          },
+          {
+            "busy": true,
+            "checkedAt": 1766361600005
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361300000
+          },
+          {
+            "busy": true,
+            "checkedAt": null
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766360920166
+          }
+        ]
+      },
+      "expected": [
+        0,
+        1,
+        2,
+        4,
+        6
+      ]
+    },
+    {
+      "op": "dueAccountChecks",
+      "input": {
+        "nowMs": 1766361600000,
+        "accounts": [
+          {
+            "busy": false,
+            "checkedAt": 0
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361299999
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361299999
+          },
+          {
+            "busy": false,
+            "checkedAt": 0
+          },
+          {
+            "busy": true,
+            "checkedAt": 1766361300000
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361299999
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361299999
+          }
+        ]
+      },
+      "expected": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        6
+      ]
+    },
+    {
+      "op": "dueAccountChecks",
+      "input": {
+        "nowMs": 1766361600000,
+        "accounts": [
+          {
+            "busy": false,
+            "checkedAt": 0
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361299999
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361299999
+          },
+          {
+            "busy": false,
+            "checkedAt": 0
+          },
+          {
+            "busy": true,
+            "checkedAt": 1766361300000
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361299999
+          },
+          {
+            "busy": false,
+            "checkedAt": 1766361299999
+          }
+        ]
+      },
+      "expected": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        6
+      ]
+    },
+    {
+      "op": "signedInPlan",
+      "input": {
+        "accountType": "apiKey",
+        "keyAccountType": null,
+        "hasOwnKey": false,
+        "afterSignIn": true,
+        "reportsUsage": true,
+        "keyAccount": true
+      },
+      "expected": {
+        "usesApiKey": false,
+        "checksKey": false,
+        "readsUsage": false
+      }
+    },
+    {
+      "op": "signedInPlan",
+      "input": {
+        "accountType": "apiKey",
+        "keyAccountType": null,
+        "hasOwnKey": false,
+        "afterSignIn": true,
+        "reportsUsage": true,
+        "keyAccount": false
+      },
+      "expected": {
+        "usesApiKey": false,
+        "checksKey": false,
+        "readsUsage": true
+      }
+    },
+    {
+      "op": "signedInPlan",
+      "input": {
+        "accountType": "apiKey",
+        "keyAccountType": null,
+        "hasOwnKey": false,
+        "afterSignIn": true,
+        "reportsUsage": false,
+        "keyAccount": true
+      },
+      "expected": {
+        "usesApiKey": false,
+        "checksKey": false,
+        "readsUsage": false
+      }
+    },
+    {
+      "op": "signedInPlan",
+      "input": {
+        "accountType": "apiKey",
+        "keyAccountType": null,
+        "hasOwnKey": false,
+        "afterSignIn": true,
+        "reportsUsage": false,
+        "keyAccount": false
+      },
+      "expected": {
+        "usesApiKey": false,
+        "checksKey": false,
+        "readsUsage": false
+      }
+    },
+    {
+      "op": "signedInPlan",
+      "input": {
+        "accountType": "apiKey",
+        "keyAccountType": null,
+        "hasOwnKey": false,
+        "afterSignIn": false,
+        "reportsUsage": true,
+        "keyAccount": true
+      },
+      "expected": {
+        "usesApiKey": false,
+        "checksKey": false,
+        "readsUsage": false
+      }
+    },
+    {
+      "op": "signedInPlan",
+      "input": {
+        "accountType": "apiKey",
+        "keyAccountType": null,
+        "hasOwnKey": false,
+        "afterSignIn": false,
+        "reportsUsage": true,
+        "keyAccount": false
+      },
+      "expected": {
+        "usesApiKey": false,
+        "checksKey": false,
+        "readsUsage": true
+      }
+    },
+    {
+      "op": "signedInPlan",
+      "input": {
+        "accountType": "apiKey",
+        "keyAccountType": null,
+        "hasOwnKey": true,
+        "afterSignIn": true,
+        "reportsUsage": true,
+        "keyAccount": true
+      },
+      "expected": {
+        "usesApiKey": true,
+        "checksKey": false,
+        "readsUsage": false
+      }
+    },
+    {
+      "op": "signedInPlan",
+      "input": {
+        "accountType": "apiKey",
+        "keyAccountType": null,
+        "hasOwnKey": true,
+        "afterSignIn": true,
+        "reportsUsage": true,
+        "keyAccount": false
+      },
+      "expected": {
+        "usesApiKey": true,
+        "checksKey": false,
+        "readsUsage": false
+      }
+    },
+    {
+      "op": "signedInPlan",
+      "input": {
+        "accountType": "apiKey",
+        "keyAccountType": null,
+        "hasOwnKey": true,
+        "afterSignIn": true,
+        "reportsUsage": false,
+        "keyAccount": true
+      },
+      "expected": {
+        "usesApiKey": true,
+        "checksKey": false,
+        "readsUsage": false
+      }
+    },
+    {
+      "op": "signedInPlan",
+      "input": {
+        "accountType": "apiKey",
+        "keyAccountType": null,
+        "hasOwnKey": true,
+        "afterSignIn": true,
+        "reportsUsage": false,
+        "keyAccount": false
+      },
+      "expected": {
+        "usesApiKey": true,
+        "checksKey": false,
+        "readsUsage": false
+      }
+    },
+    {
+      "op": "signedInPlan",
+      "input": {
+        "accountType": "chatgpt",
+        "keyAccountType": null,
+        "hasOwnKey": false,
+        "afterSignIn": true,
+        "reportsUsage": true,
+        "keyAccount": false
+      },
+      "expected": {
+        "usesApiKey": false,
+        "checksKey": false,
+        "readsUsage": true
+      }
+    },
+    {
+      "op": "signedInPlan",
+      "input": {
+        "accountType": "chatgpt",
+        "keyAccountType": null,
+        "hasOwnKey": false,
+        "afterSignIn": false,
+        "reportsUsage": true,
+        "keyAccount": false
+      },
+      "expected": {
+        "usesApiKey": false,
+        "checksKey": false,
+        "readsUsage": true
+      }
+    },
+    {
+      "op": "signedInPlan",
+      "input": {
+        "accountType": "apiKey",
+        "keyAccountType": "apiKey",
+        "hasOwnKey": false,
+        "afterSignIn": true,
+        "reportsUsage": true,
+        "keyAccount": true
+      },
+      "expected": {
+        "usesApiKey": true,
+        "checksKey": true,
+        "readsUsage": false
+      }
+    },
+    {
+      "op": "signedInPlan",
+      "input": {
+        "accountType": "apiKey",
+        "keyAccountType": "apiKey",
+        "hasOwnKey": false,
+        "afterSignIn": true,
+        "reportsUsage": true,
+        "keyAccount": false
+      },
+      "expected": {
+        "usesApiKey": true,
+        "checksKey": true,
+        "readsUsage": false
+      }
+    },
+    {
+      "op": "signedInPlan",
+      "input": {
+        "accountType": "apiKey",
+        "keyAccountType": "apiKey",
+        "hasOwnKey": false,
+        "afterSignIn": true,
+        "reportsUsage": false,
+        "keyAccount": true
+      },
+      "expected": {
+        "usesApiKey": true,
+        "checksKey": true,
+        "readsUsage": false
+      }
+    },
+    {
+      "op": "signedInPlan",
+      "input": {
+        "accountType": "apiKey",
+        "keyAccountType": "apiKey",
+        "hasOwnKey": false,
+        "afterSignIn": true,
+        "reportsUsage": false,
+        "keyAccount": false
+      },
+      "expected": {
+        "usesApiKey": true,
+        "checksKey": true,
+        "readsUsage": false
+      }
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": false,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": false,
+        "codeFlow": null,
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "unsupported"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": false,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": false,
+        "codeFlow": null,
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "unsupported"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": false,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": true,
+        "codeFlow": null,
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "unsupported"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": false,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": true,
+        "codeFlow": null,
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "unsupported"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": false,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": false,
+        "codeFlow": null,
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "unsupported"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": false,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": false,
+        "codeFlow": null,
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "unsupported"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": false,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": true,
+        "codeFlow": null,
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "unsupported"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": false,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": true,
+        "codeFlow": null,
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "unsupported"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": true,
+        "cliFound": false,
+        "codeRequested": false,
+        "codeFlow": null,
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "needsKey"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": true,
+        "cliFound": false,
+        "codeRequested": false,
+        "codeFlow": null,
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "needsKey"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": true,
+        "cliFound": false,
+        "codeRequested": true,
+        "codeFlow": null,
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "needsKey"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": true,
+        "cliFound": false,
+        "codeRequested": true,
+        "codeFlow": null,
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "needsKey"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": true,
+        "cliFound": false,
+        "codeRequested": false,
+        "codeFlow": null,
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "needsKey"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": true,
+        "cliFound": false,
+        "codeRequested": false,
+        "codeFlow": null,
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "needsKey"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": true,
+        "cliFound": false,
+        "codeRequested": true,
+        "codeFlow": null,
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "needsKey"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": true,
+        "cliFound": false,
+        "codeRequested": true,
+        "codeFlow": null,
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "needsKey"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": false,
+        "codeFlow": null,
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "needsConnection"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": false,
+        "codeFlow": null,
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "needsConnection"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": true,
+        "codeFlow": null,
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "needsConnection"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": true,
+        "codeFlow": null,
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "needsConnection"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": true,
+        "codeRequested": false,
+        "codeFlow": null,
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": null
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": true,
+        "codeRequested": false,
+        "codeFlow": null,
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": null
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": true,
+        "codeRequested": true,
+        "codeFlow": null,
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "noCodeSignIn"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": true,
+        "codeRequested": true,
+        "codeFlow": null,
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "noCodeSignIn"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": false,
+        "codeFlow": "device",
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "needsConnection"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": false,
+        "codeFlow": "device",
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "needsConnection"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": true,
+        "codeFlow": "device",
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "needsConnection"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": true,
+        "codeFlow": "device",
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "needsConnection"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": true,
+        "codeRequested": false,
+        "codeFlow": "device",
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": null
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": true,
+        "codeRequested": false,
+        "codeFlow": "device",
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": null
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": true,
+        "codeRequested": true,
+        "codeFlow": "device",
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": null
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": true,
+        "codeRequested": true,
+        "codeFlow": "device",
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": null
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": false,
+        "codeFlow": "device",
+        "codePiped": true,
+        "pasteSupported": true
+      },
+      "expected": "needsConnection"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": false,
+        "codeFlow": "device",
+        "codePiped": true,
+        "pasteSupported": true
+      },
+      "expected": "needsConnection"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": true,
+        "codeFlow": "device",
+        "codePiped": true,
+        "pasteSupported": true
+      },
+      "expected": "needsConnection"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": true,
+        "codeFlow": "device",
+        "codePiped": true,
+        "pasteSupported": true
+      },
+      "expected": "needsConnection"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": true,
+        "codeRequested": false,
+        "codeFlow": "device",
+        "codePiped": true,
+        "pasteSupported": true
+      },
+      "expected": null
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": true,
+        "codeRequested": false,
+        "codeFlow": "device",
+        "codePiped": true,
+        "pasteSupported": true
+      },
+      "expected": null
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": true,
+        "codeRequested": true,
+        "codeFlow": "device",
+        "codePiped": true,
+        "pasteSupported": true
+      },
+      "expected": null
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": true,
+        "codeRequested": true,
+        "codeFlow": "device",
+        "codePiped": true,
+        "pasteSupported": true
+      },
+      "expected": null
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": false,
+        "codeFlow": "paste",
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "needsConnection"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": false,
+        "codeFlow": "paste",
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "needsConnection"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": true,
+        "codeFlow": "paste",
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "needsConnection"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": true,
+        "codeFlow": "paste",
+        "codePiped": false,
+        "pasteSupported": false
+      },
+      "expected": "needsConnection"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": true,
+        "codeRequested": false,
+        "codeFlow": "paste",
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": null
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": true,
+        "codeRequested": false,
+        "codeFlow": "paste",
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": null
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": true,
+        "codeRequested": true,
+        "codeFlow": "paste",
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": null
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": true,
+        "codeRequested": true,
+        "codeFlow": "paste",
+        "codePiped": false,
+        "pasteSupported": false
+      },
+      "expected": "codeLoginUnsupported"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": false,
+        "codeFlow": "paste",
+        "codePiped": true,
+        "pasteSupported": true
+      },
+      "expected": "needsConnection"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": false,
+        "codeFlow": "paste",
+        "codePiped": true,
+        "pasteSupported": true
+      },
+      "expected": "needsConnection"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": true,
+        "codeFlow": "paste",
+        "codePiped": true,
+        "pasteSupported": true
+      },
+      "expected": "needsConnection"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": true,
+        "codeFlow": "paste",
+        "codePiped": true,
+        "pasteSupported": false
+      },
+      "expected": "needsConnection"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": true,
+        "codeRequested": false,
+        "codeFlow": "paste",
+        "codePiped": true,
+        "pasteSupported": true
+      },
+      "expected": null
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": true,
+        "codeRequested": false,
+        "codeFlow": "paste",
+        "codePiped": true,
+        "pasteSupported": true
+      },
+      "expected": null
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": true,
+        "codeRequested": true,
+        "codeFlow": "paste",
+        "codePiped": true,
+        "pasteSupported": true
+      },
+      "expected": null
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": true,
+        "codeRequested": true,
+        "codeFlow": "paste",
+        "codePiped": true,
+        "pasteSupported": false
+      },
+      "expected": null
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": false,
+        "codeFlow": "link",
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "needsConnection"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": false,
+        "codeFlow": "link",
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "needsConnection"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": true,
+        "codeFlow": "link",
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "needsConnection"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": true,
+        "codeFlow": "link",
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": "needsConnection"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": true,
+        "codeRequested": false,
+        "codeFlow": "link",
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": null
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": true,
+        "codeRequested": false,
+        "codeFlow": "link",
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": null
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": true,
+        "codeRequested": true,
+        "codeFlow": "link",
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": null
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": true,
+        "codeRequested": true,
+        "codeFlow": "link",
+        "codePiped": false,
+        "pasteSupported": true
+      },
+      "expected": null
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": false,
+        "codeFlow": "link",
+        "codePiped": true,
+        "pasteSupported": true
+      },
+      "expected": "needsConnection"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": false,
+        "codeFlow": "link",
+        "codePiped": true,
+        "pasteSupported": true
+      },
+      "expected": "needsConnection"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": true,
+        "codeFlow": "link",
+        "codePiped": true,
+        "pasteSupported": true
+      },
+      "expected": "needsConnection"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": false,
+        "codeRequested": true,
+        "codeFlow": "link",
+        "codePiped": true,
+        "pasteSupported": true
+      },
+      "expected": "needsConnection"
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": true,
+        "codeRequested": false,
+        "codeFlow": "link",
+        "codePiped": true,
+        "pasteSupported": true
+      },
+      "expected": null
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": true,
+        "codeRequested": false,
+        "codeFlow": "link",
+        "codePiped": true,
+        "pasteSupported": true
+      },
+      "expected": null
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": true,
+        "codeRequested": true,
+        "codeFlow": "link",
+        "codePiped": true,
+        "pasteSupported": true
+      },
+      "expected": null
+    },
+    {
+      "op": "signInRefusal",
+      "input": {
+        "supported": true,
+        "takesKey": false,
+        "cliFound": true,
+        "codeRequested": true,
+        "codeFlow": "link",
+        "codePiped": true,
+        "pasteSupported": true
+      },
+      "expected": null
+    },
+    {
+      "op": "museServers",
+      "input": {
+        "optional": [],
+        "required": [
+          {
+            "name": "",
+            "command": "ſ: —\n",
+            "args": [],
+            "env": [
+              {
+                "name": "A",
+                "value": "."
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "": {
+          "transport": "stdio",
+          "mode": "required",
+          "command": "ſ: —\n",
+          "args": [],
+          "env": {
+            "A": "."
+          }
+        }
+      }
+    },
+    {
+      "op": "museServers",
+      "input": {
+        "optional": [],
+        "required": [
+          {
+            "name": "é",
+            "command": "",
+            "args": [],
+            "env": [
+              {
+                "name": "toString",
+                "value": " acan only afford漢字"
+              }
+            ]
+          },
+          {
+            "type": "http",
+            "name": "__proto__",
+            "url": "https://é.example/😀:can only affordCAN ONLY AFFORD",
+            "headers": []
+          }
+        ]
+      },
+      "expected": {
+        "é": {
+          "transport": "stdio",
+          "mode": "required",
+          "command": "",
+          "args": [],
+          "env": {
+            "toString": " acan only afford漢字"
+          }
+        },
+        "__proto__": {
+          "transport": "streamableHttp",
+          "mode": "required",
+          "url": "https://é.example/😀:can only affordCAN ONLY AFFORD",
+          "headers": {}
+        }
+      }
+    },
+    {
+      "op": "museServers",
+      "input": {
+        "optional": [],
+        "required": []
+      },
+      "expected": {}
+    },
+    {
+      "op": "museServers",
+      "input": {
+        "optional": [],
+        "required": [
+          {
+            "type": "http",
+            "name": "mail",
+            "url": "https://é.example/. K",
+            "headers": [
+              {
+                "name": "",
+                "value": "᠎9K"
+              },
+              {
+                "name": "10",
+                "value": "9"
+              },
+              {
+                "name": "toString",
+                "value": "\\漢字"
+              },
+              {
+                "name": "__proto__",
+                "value": "error9"
+              }
+            ]
+          },
+          {
+            "name": "10",
+            "command": "CAN ONLY AFFORDCAN ONLY AFFORDCAN ONLY AFFORD",
+            "args": [
+              ""
+            ],
+            "env": [
+              {
+                "name": "A",
+                "value": "9"
+              },
+              {
+                "name": "😀",
+                "value": "\nſCAN ONLY AFFORD:"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "10": {
+          "transport": "stdio",
+          "mode": "required",
+          "command": "CAN ONLY AFFORDCAN ONLY AFFORDCAN ONLY AFFORD",
+          "args": [
+            ""
+          ],
+          "env": {
+            "A": "9",
+            "😀": "\nſCAN ONLY AFFORD:"
+          }
+        },
+        "mail": {
+          "transport": "streamableHttp",
+          "mode": "required",
+          "url": "https://é.example/. K",
+          "headers": {
+            "10": "9",
+            "": "᠎9K",
+            "toString": "\\漢字",
+            "__proto__": "error9"
+          }
+        }
+      }
+    },
+    {
+      "op": "museServers",
+      "input": {
+        "optional": [],
+        "required": []
+      },
+      "expected": {}
+    },
+    {
+      "op": "museServers",
+      "input": {
+        "optional": [],
+        "required": []
+      },
+      "expected": {}
+    },
+    {
+      "op": "museServers",
+      "input": {
+        "optional": [],
+        "required": [
+          {
+            "type": "http",
+            "name": "mail",
+            "url": "https://é.example/—\\",
+            "headers": [
+              {
+                "name": "😀",
+                "value": "error _9"
+              },
+              {
+                "name": "PATH",
+                "value": ""
+              }
+            ]
+          },
+          {
+            "name": "toString",
+            "command": ": Kſ: \u0000",
+            "args": [
+              "erroré ",
+              ".creditcan only afford\ncan only afford"
+            ],
+            "env": [],
+            "cwd": "/x"
+          }
+        ]
+      },
+      "expected": {
+        "mail": {
+          "transport": "streamableHttp",
+          "mode": "required",
+          "url": "https://é.example/—\\",
+          "headers": {
+            "😀": "error _9",
+            "PATH": ""
+          }
+        },
+        "toString": {
+          "transport": "stdio",
+          "mode": "required",
+          "command": ": Kſ: \u0000",
+          "args": [
+            "erroré ",
+            ".creditcan only afford\ncan only afford"
+          ],
+          "env": {}
+        }
+      }
+    },
+    {
+      "op": "museServers",
+      "input": {
+        "optional": [
+          {
+            "name": "2",
+            "command": "﻿K",
+            "args": [
+              "x: .can only afford",
+              "﻿é ",
+              "\n  "
+            ],
+            "env": [
+              {
+                "name": "toString",
+                "value": ".x"
+              },
+              {
+                "name": "PATH",
+                "value": "a{\"a\":1}"
+              }
+            ]
+          }
+        ],
+        "required": []
+      },
+      "expected": {
+        "2": {
+          "transport": "stdio",
+          "mode": "optional",
+          "command": "﻿K",
+          "args": [
+            "x: .can only afford",
+            "﻿é ",
+            "\n  "
+          ],
+          "env": {
+            "toString": ".x",
+            "PATH": "a{\"a\":1}"
+          }
+        }
+      }
+    },
+    {
+      "op": "museServers",
+      "input": {
+        "optional": [
+          {
+            "name": "😀",
+            "command": "﻿a{\"a\":1}᠎—",
+            "args": [
+              "éacan only afford"
+            ],
+            "env": []
+          },
+          {
+            "type": "http",
+            "name": "PATH",
+            "url": "https://é.example/—a漢字",
+            "headers": []
+          }
+        ],
+        "required": []
+      },
+      "expected": {
+        "😀": {
+          "transport": "stdio",
+          "mode": "optional",
+          "command": "﻿a{\"a\":1}᠎—",
+          "args": [
+            "éacan only afford"
+          ],
+          "env": {}
+        },
+        "PATH": {
+          "transport": "streamableHttp",
+          "mode": "optional",
+          "url": "https://é.example/—a漢字",
+          "headers": {}
+        }
+      }
+    },
+    {
+      "op": "museServers",
+      "input": {
+        "optional": [
+          {
+            "type": "http",
+            "name": "PATH",
+            "url": "https://é.example/_",
+            "headers": [
+              {
+                "name": "toString",
+                "value": ""
+              },
+              {
+                "name": "10",
+                "value": "CAN ONLY AFFORD"
+              }
+            ]
+          }
+        ],
+        "required": []
+      },
+      "expected": {
+        "PATH": {
+          "transport": "streamableHttp",
+          "mode": "optional",
+          "url": "https://é.example/_",
+          "headers": {
+            "10": "CAN ONLY AFFORD",
+            "toString": ""
+          }
+        }
+      }
+    },
+    {
+      "op": "museServers",
+      "input": {
+        "optional": [
+          {
+            "type": "http",
+            "name": "10",
+            "url": "https://é.example/9 x",
+            "headers": [
+              {
+                "name": "2",
+                "value": "error.\u0000"
+              },
+              {
+                "name": "__proto__",
+                "value": "K"
+              },
+              {
+                "name": "2",
+                "value": "\u0000{\"a\":1}_"
+              }
+            ]
+          }
+        ],
+        "required": []
+      },
+      "expected": {
+        "10": {
+          "transport": "streamableHttp",
+          "mode": "optional",
+          "url": "https://é.example/9 x",
+          "headers": {
+            "2": "\u0000{\"a\":1}_",
+            "__proto__": "K"
+          }
+        }
+      }
+    },
+    {
+      "op": "museServers",
+      "input": {
+        "optional": [],
+        "required": []
+      },
+      "expected": {}
+    },
+    {
+      "op": "museServers",
+      "input": {
+        "optional": [
+          {
+            "type": "http",
+            "name": "😀",
+            "url": "https://é.example/",
+            "headers": [
+              {
+                "name": "😀",
+                "value": ": "
+              }
+            ]
+          }
+        ],
+        "required": [
+          {
+            "name": "A",
+            "command": "",
+            "args": [
+              "漢字errorK",
+              ""
+            ],
+            "env": [
+              {
+                "name": "2",
+                "value": "xCAN ONLY AFFORD"
+              },
+              {
+                "name": "",
+                "value": "creditſ\n:ſ"
+              }
+            ]
+          },
+          {
+            "type": "http",
+            "name": "__proto__",
+            "url": "https://é.example/",
+            "headers": []
+          }
+        ]
+      },
+      "expected": {
+        "😀": {
+          "transport": "streamableHttp",
+          "mode": "optional",
+          "url": "https://é.example/",
+          "headers": {
+            "😀": ": "
+          }
+        },
+        "A": {
+          "transport": "stdio",
+          "mode": "required",
+          "command": "",
+          "args": [
+            "漢字errorK",
+            ""
+          ],
+          "env": {
+            "2": "xCAN ONLY AFFORD",
+            "": "creditſ\n:ſ"
+          }
+        },
+        "__proto__": {
+          "transport": "streamableHttp",
+          "mode": "required",
+          "url": "https://é.example/",
+          "headers": {}
+        }
+      }
+    },
+    {
+      "op": "museServers",
+      "input": {
+        "optional": [
+          {
+            "type": "http",
+            "name": "crm",
+            "url": "https://é.example/é\u0000",
+            "headers": [
+              {
+                "name": "toString",
+                "value": "_error"
+              },
+              {
+                "name": "é",
+                "value": "—ſ"
+              }
+            ]
+          },
+          {
+            "type": "http",
+            "name": "A",
+            "url": "https://é.example/x{\"a\":1}errorx",
+            "headers": [
+              {
+                "name": "PATH",
+                "value": "9a{\"a\":1}᠎"
+              }
+            ]
+          }
+        ],
+        "required": [
+          {
+            "type": "http",
+            "name": "mail",
+            "url": "https://é.example/{\"a\":1}\\᠎",
+            "headers": []
+          }
+        ]
+      },
+      "expected": {
+        "crm": {
+          "transport": "streamableHttp",
+          "mode": "optional",
+          "url": "https://é.example/é\u0000",
+          "headers": {
+            "toString": "_error",
+            "é": "—ſ"
+          }
+        },
+        "A": {
+          "transport": "streamableHttp",
+          "mode": "optional",
+          "url": "https://é.example/x{\"a\":1}errorx",
+          "headers": {
+            "PATH": "9a{\"a\":1}᠎"
+          }
+        },
+        "mail": {
+          "transport": "streamableHttp",
+          "mode": "required",
+          "url": "https://é.example/{\"a\":1}\\᠎",
+          "headers": {}
+        }
+      }
+    },
+    {
+      "op": "museServers",
+      "input": {
+        "optional": [
+          {
+            "type": "http",
+            "name": "é",
+            "url": "https://é.example/",
+            "headers": []
+          },
+          {
+            "name": "mail",
+            "command": "_",
+            "args": [
+              "᠎credit"
+            ],
+            "env": [
+              {
+                "name": "10",
+                "value": "creditx \\é"
+              },
+              {
+                "name": "",
+                "value": "can only afford"
+              },
+              {
+                "name": "",
+                "value": ""
+              }
+            ]
+          }
+        ],
+        "required": [
+          {
+            "name": "A",
+            "command": "—errorerror﻿ ",
+            "args": [
+              "",
+              "écan only affordKerror漢字"
+            ],
+            "env": [],
+            "cwd": "/x"
+          },
+          {
+            "name": "constructor",
+            "command": "a😀",
+            "args": [
+              "ſ"
+            ],
+            "env": [
+              {
+                "name": "PATH",
+                "value": ":—"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "é": {
+          "transport": "streamableHttp",
+          "mode": "optional",
+          "url": "https://é.example/",
+          "headers": {}
+        },
+        "mail": {
+          "transport": "stdio",
+          "mode": "optional",
+          "command": "_",
+          "args": [
+            "᠎credit"
+          ],
+          "env": {
+            "10": "creditx \\é",
+            "": ""
+          }
+        },
+        "A": {
+          "transport": "stdio",
+          "mode": "required",
+          "command": "—errorerror﻿ ",
+          "args": [
+            "",
+            "écan only affordKerror漢字"
+          ],
+          "env": {}
+        },
+        "constructor": {
+          "transport": "stdio",
+          "mode": "required",
+          "command": "a😀",
+          "args": [
+            "ſ"
+          ],
+          "env": {
+            "PATH": ":—"
+          }
+        }
+      }
+    },
+    {
+      "op": "museServers",
+      "input": {
+        "optional": [
+          {
+            "type": "http",
+            "name": "constructor",
+            "url": "https://é.example/— ",
+            "headers": [
+              {
+                "name": "10",
+                "value": "\n"
+              },
+              {
+                "name": "toString",
+                "value": ""
+              },
+              {
+                "name": "2",
+                "value": "9᠎"
+              },
+              {
+                "name": "toString",
+                "value": ":\u0000—x"
+              }
+            ]
+          },
+          {
+            "name": "__proto__",
+            "command": "",
+            "args": [
+              "\né",
+              ""
+            ],
+            "env": [
+              {
+                "name": "toString",
+                "value": ""
+              },
+              {
+                "name": "é",
+                "value": "errorCAN ONLY AFFORD{\"a\":1}"
+              }
+            ],
+            "cwd": "/x"
+          }
+        ],
+        "required": [
+          {
+            "name": "toString",
+            "command": "error😀\né漢字",
+            "args": [
+              " —᠎\\"
+            ],
+            "env": [
+              {
+                "name": "PATH",
+                "value": " 9ſcredit😀"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "constructor": {
+          "transport": "streamableHttp",
+          "mode": "optional",
+          "url": "https://é.example/— ",
+          "headers": {
+            "2": "9᠎",
+            "10": "\n",
+            "toString": ":\u0000—x"
+          }
+        },
+        "__proto__": {
+          "transport": "stdio",
+          "mode": "optional",
+          "command": "",
+          "args": [
+            "\né",
+            ""
+          ],
+          "env": {
+            "toString": "",
+            "é": "errorCAN ONLY AFFORD{\"a\":1}"
+          }
+        },
+        "toString": {
+          "transport": "stdio",
+          "mode": "required",
+          "command": "error😀\né漢字",
+          "args": [
+            " —᠎\\"
+          ],
+          "env": {
+            "PATH": " 9ſcredit😀"
+          }
+        }
+      }
+    },
+    {
+      "op": "museServers",
+      "input": {
+        "optional": [
+          {
+            "name": "mail",
+            "command": "x",
+            "args": [
+              "",
+              "a\\",
+              "x"
+            ],
+            "env": [
+              {
+                "name": "2",
+                "value": "\u0000_"
+              },
+              {
+                "name": "",
+                "value": ""
+              },
+              {
+                "name": "é",
+                "value": " can only afforda"
+              }
+            ]
+          },
+          {
+            "name": "PATH",
+            "command": "",
+            "args": [
+              "can only afford{\"a\":1}",
+              ""
+            ],
+            "env": [
+              {
+                "name": "constructor",
+                "value": "Ké{\"a\":1}_"
+              },
+              {
+                "name": "10",
+                "value": "\u0000can only afford\\ſ"
+              },
+              {
+                "name": "A",
+                "value": "\n"
+              }
+            ]
+          }
+        ],
+        "required": [
+          {
+            "name": "é",
+            "command": "",
+            "args": [
+              "_creditCAN ONLY AFFORD{\"a\":1}"
+            ],
+            "env": [
+              {
+                "name": "PATH",
+                "value": ""
+              },
+              {
+                "name": "😀",
+                "value": "éa_a\n"
+              },
+              {
+                "name": "",
+                "value": "\\ſ: "
+              },
+              {
+                "name": "",
+                "value": "漢字᠎.\n{\"a\":1}"
+              }
+            ],
+            "cwd": "/x"
+          }
+        ]
+      },
+      "expected": {
+        "mail": {
+          "transport": "stdio",
+          "mode": "optional",
+          "command": "x",
+          "args": [
+            "",
+            "a\\",
+            "x"
+          ],
+          "env": {
+            "2": "\u0000_",
+            "": "",
+            "é": " can only afforda"
+          }
+        },
+        "PATH": {
+          "transport": "stdio",
+          "mode": "optional",
+          "command": "",
+          "args": [
+            "can only afford{\"a\":1}",
+            ""
+          ],
+          "env": {
+            "10": "\u0000can only afford\\ſ",
+            "constructor": "Ké{\"a\":1}_",
+            "A": "\n"
+          }
+        },
+        "é": {
+          "transport": "stdio",
+          "mode": "required",
+          "command": "",
+          "args": [
+            "_creditCAN ONLY AFFORD{\"a\":1}"
+          ],
+          "env": {
+            "PATH": "",
+            "😀": "éa_a\n",
+            "": "漢字᠎.\n{\"a\":1}"
+          }
+        }
+      }
+    },
+    {
+      "op": "museServers",
+      "input": {
+        "optional": [
+          {
+            "type": "http",
+            "name": "10",
+            "url": "https://é.example/CAN ONLY AFFORD",
+            "headers": [
+              {
+                "name": "toString",
+                "value": "K"
+              },
+              {
+                "name": "__proto__",
+                "value": "99"
+              },
+              {
+                "name": "😀",
+                "value": " CAN ONLY AFFORD"
+              },
+              {
+                "name": "PATH",
+                "value": ":  CAN ONLY AFFORD"
+              }
+            ]
+          },
+          {
+            "type": "http",
+            "name": "constructor",
+            "url": "https://é.example/——",
+            "headers": [
+              {
+                "name": "constructor",
+                "value": "😀"
+              },
+              {
+                "name": "PATH",
+                "value": "\u0000\n"
+              }
+            ]
+          },
+          {
+            "name": "__proto__",
+            "command": "{\"a\":1}",
+            "args": [
+              "crediterror漢字"
+            ],
+            "env": []
+          },
+          {
+            "type": "http",
+            "name": "PATH",
+            "url": "https://é.example/— 漢字",
+            "headers": [
+              {
+                "name": "é",
+                "value": " —"
+              }
+            ]
+          }
+        ],
+        "required": [
+          {
+            "type": "http",
+            "name": "2",
+            "url": "https://é.example/ KCAN ONLY AFFORD_",
+            "headers": [
+              {
+                "name": "PATH",
+                "value": "ſa."
+              },
+              {
+                "name": "é",
+                "value": "error"
+              },
+              {
+                "name": "A",
+                "value": ""
+              }
+            ]
+          },
+          {
+            "type": "http",
+            "name": "crm",
+            "url": "https://é.example/  ",
+            "headers": [
+              {
+                "name": "toString",
+                "value": ""
+              },
+              {
+                "name": "é",
+                "value": "K: "
+              },
+              {
+                "name": "10",
+                "value": "ſCAN ONLY AFFORD: ſ"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "2": {
+          "transport": "streamableHttp",
+          "mode": "required",
+          "url": "https://é.example/ KCAN ONLY AFFORD_",
+          "headers": {
+            "PATH": "ſa.",
+            "é": "error",
+            "A": ""
+          }
+        },
+        "10": {
+          "transport": "streamableHttp",
+          "mode": "optional",
+          "url": "https://é.example/CAN ONLY AFFORD",
+          "headers": {
+            "toString": "K",
+            "__proto__": "99",
+            "😀": " CAN ONLY AFFORD",
+            "PATH": ":  CAN ONLY AFFORD"
+          }
+        },
+        "constructor": {
+          "transport": "streamableHttp",
+          "mode": "optional",
+          "url": "https://é.example/——",
+          "headers": {
+            "constructor": "😀",
+            "PATH": "\u0000\n"
+          }
+        },
+        "__proto__": {
+          "transport": "stdio",
+          "mode": "optional",
+          "command": "{\"a\":1}",
+          "args": [
+            "crediterror漢字"
+          ],
+          "env": {}
+        },
+        "PATH": {
+          "transport": "streamableHttp",
+          "mode": "optional",
+          "url": "https://é.example/— 漢字",
+          "headers": {
+            "é": " —"
+          }
+        },
+        "crm": {
+          "transport": "streamableHttp",
+          "mode": "required",
+          "url": "https://é.example/  ",
+          "headers": {
+            "10": "ſCAN ONLY AFFORD: ſ",
+            "toString": "",
+            "é": "K: "
+          }
+        }
+      }
+    },
+    {
+      "op": "museServers",
+      "input": {
+        "optional": [
+          {
+            "type": "http",
+            "name": "toString",
+            "url": "https://é.example/a",
+            "headers": [
+              {
+                "name": "toString",
+                "value": "\\9᠎credit"
+              },
+              {
+                "name": "constructor",
+                "value": "᠎:error"
+              },
+              {
+                "name": "é",
+                "value": "é9_"
+              }
+            ]
+          },
+          {
+            "name": "crm",
+            "command": "",
+            "args": [
+              ": CAN ONLY AFFORD漢字error "
+            ],
+            "env": []
+          },
+          {
+            "name": "PATH",
+            "command": "😀 K",
+            "args": [],
+            "env": [
+              {
+                "name": "😀",
+                "value": "é :_\u0000"
+              },
+              {
+                "name": "A",
+                "value": " "
+              },
+              {
+                "name": "A",
+                "value": ": \\᠎"
+              },
+              {
+                "name": "",
+                "value": "9"
+              }
+            ]
+          }
+        ],
+        "required": [
+          {
+            "name": "A",
+            "command": "CAN ONLY AFFORDcan only afford",
+            "args": [
+              "\nCAN ONLY AFFORD",
+              "{\"a\":1}_a.{\"a\":1}",
+              " "
+            ],
+            "env": [
+              {
+                "name": "10",
+                "value": "\n."
+              },
+              {
+                "name": "A",
+                "value": ""
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "toString": {
+          "transport": "streamableHttp",
+          "mode": "optional",
+          "url": "https://é.example/a",
+          "headers": {
+            "toString": "\\9᠎credit",
+            "constructor": "᠎:error",
+            "é": "é9_"
+          }
+        },
+        "crm": {
+          "transport": "stdio",
+          "mode": "optional",
+          "command": "",
+          "args": [
+            ": CAN ONLY AFFORD漢字error "
+          ],
+          "env": {}
+        },
+        "PATH": {
+          "transport": "stdio",
+          "mode": "optional",
+          "command": "😀 K",
+          "args": [],
+          "env": {
+            "😀": "é :_\u0000",
+            "A": ": \\᠎",
+            "": "9"
+          }
+        },
+        "A": {
+          "transport": "stdio",
+          "mode": "required",
+          "command": "CAN ONLY AFFORDcan only afford",
+          "args": [
+            "\nCAN ONLY AFFORD",
+            "{\"a\":1}_a.{\"a\":1}",
+            " "
+          ],
+          "env": {
+            "10": "\n.",
+            "A": ""
+          }
+        }
+      }
+    },
+    {
+      "op": "museServers",
+      "input": {
+        "optional": [
+          {
+            "name": "constructor",
+            "command": "acan only afford漢字",
+            "args": [
+              "",
+              ".: xCAN ONLY AFFORDcan only afford",
+              ""
+            ],
+            "env": [
+              {
+                "name": "",
+                "value": "😀\u0000a"
+              }
+            ]
+          },
+          {
+            "type": "http",
+            "name": "PATH",
+            "url": "https://é.example/\na_—",
+            "headers": []
+          }
+        ],
+        "required": [
+          {
+            "name": "2",
+            "command": "\u0000a",
+            "args": [
+              "﻿ "
+            ],
+            "env": [
+              {
+                "name": "2",
+                "value": "😀"
+              },
+              {
+                "name": "__proto__",
+                "value": ""
+              },
+              {
+                "name": "constructor",
+                "value": "credit😀"
+              },
+              {
+                "name": "PATH",
+                "value": ".error "
+              }
+            ]
+          },
+          {
+            "name": "A",
+            "command": "{\"a\":1}can only afford\n",
+            "args": [
+              "😀error"
+            ],
+            "env": [
+              {
+                "name": "10",
+                "value": ".error"
+              },
+              {
+                "name": "toString",
+                "value": "\u0000: \\—"
+              },
+              {
+                "name": "10",
+                "value": ": ﻿"
+              },
+              {
+                "name": "😀",
+                "value": "error\n"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "2": {
+          "transport": "stdio",
+          "mode": "required",
+          "command": "\u0000a",
+          "args": [
+            "﻿ "
+          ],
+          "env": {
+            "2": "😀",
+            "__proto__": "",
+            "constructor": "credit😀",
+            "PATH": ".error "
+          }
+        },
+        "constructor": {
+          "transport": "stdio",
+          "mode": "optional",
+          "command": "acan only afford漢字",
+          "args": [
+            "",
+            ".: xCAN ONLY AFFORDcan only afford",
+            ""
+          ],
+          "env": {
+            "": "😀\u0000a"
+          }
+        },
+        "PATH": {
+          "transport": "streamableHttp",
+          "mode": "optional",
+          "url": "https://é.example/\na_—",
+          "headers": {}
+        },
+        "A": {
+          "transport": "stdio",
+          "mode": "required",
+          "command": "{\"a\":1}can only afford\n",
+          "args": [
+            "😀error"
+          ],
+          "env": {
+            "10": ": ﻿",
+            "toString": "\u0000: \\—",
+            "😀": "error\n"
+          }
+        }
+      }
+    },
+    {
+      "op": "museServers",
+      "input": {
+        "optional": [
+          {
+            "type": "http",
+            "name": "constructor",
+            "url": "https://é.example/xerrorerroré",
+            "headers": []
+          },
+          {
+            "type": "http",
+            "name": "",
+            "url": "https://é.example/",
+            "headers": [
+              {
+                "name": "toString",
+                "value": "error"
+              },
+              {
+                "name": "A",
+                "value": "."
+              },
+              {
+                "name": "é",
+                "value": "᠎"
+              },
+              {
+                "name": "😀",
+                "value": ""
+              }
+            ]
+          },
+          {
+            "type": "http",
+            "name": "PATH",
+            "url": "https://é.example/ \u0000CAN ONLY AFFORD{\"a\":1}",
+            "headers": [
+              {
+                "name": "PATH",
+                "value": "aKx😀"
+              },
+              {
+                "name": "constructor",
+                "value": " "
+              },
+              {
+                "name": "__proto__",
+                "value": "a"
+              }
+            ]
+          }
+        ],
+        "required": [
+          {
+            "type": "http",
+            "name": "__proto__",
+            "url": "https://é.example/xſ᠎",
+            "headers": [
+              {
+                "name": "é",
+                "value": "\u0000"
+              },
+              {
+                "name": "2",
+                "value": "\u0000😀"
+              },
+              {
+                "name": "10",
+                "value": "é.{\"a\":1}_"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "constructor": {
+          "transport": "streamableHttp",
+          "mode": "optional",
+          "url": "https://é.example/xerrorerroré",
+          "headers": {}
+        },
+        "": {
+          "transport": "streamableHttp",
+          "mode": "optional",
+          "url": "https://é.example/",
+          "headers": {
+            "toString": "error",
+            "A": ".",
+            "é": "᠎",
+            "😀": ""
+          }
+        },
+        "PATH": {
+          "transport": "streamableHttp",
+          "mode": "optional",
+          "url": "https://é.example/ \u0000CAN ONLY AFFORD{\"a\":1}",
+          "headers": {
+            "PATH": "aKx😀",
+            "constructor": " ",
+            "__proto__": "a"
+          }
+        },
+        "__proto__": {
+          "transport": "streamableHttp",
+          "mode": "required",
+          "url": "https://é.example/xſ᠎",
+          "headers": {
+            "2": "\u0000😀",
+            "10": "é.{\"a\":1}_",
+            "é": "\u0000"
+          }
+        }
+      }
+    },
+    {
+      "op": "museServers",
+      "input": {
+        "optional": [
+          {
+            "type": "http",
+            "name": "10",
+            "url": "https://é.example/CAN ONLY AFFORD",
+            "headers": [
+              {
+                "name": "toString",
+                "value": "K"
+              },
+              {
+                "name": "__proto__",
+                "value": "99"
+              },
+              {
+                "name": "😀",
+                "value": " CAN ONLY AFFORD"
+              },
+              {
+                "name": "PATH",
+                "value": ":  CAN ONLY AFFORD"
+              }
+            ]
+          },
+          {
+            "type": "http",
+            "name": "constructor",
+            "url": "https://é.example/——",
+            "headers": [
+              {
+                "name": "constructor",
+                "value": "😀"
+              },
+              {
+                "name": "PATH",
+                "value": "\u0000\n"
+              }
+            ]
+          },
+          {
+            "name": "__proto__",
+            "command": "{\"a\":1}",
+            "args": [
+              "crediterror漢字"
+            ],
+            "env": []
+          },
+          {
+            "type": "http",
+            "name": "PATH",
+            "url": "https://é.example/— 漢字",
+            "headers": [
+              {
+                "name": "é",
+                "value": " —"
+              }
+            ]
+          }
+        ],
+        "required": [
+          {
+            "type": "http",
+            "name": "2",
+            "url": "https://é.example/ KCAN ONLY AFFORD_",
+            "headers": [
+              {
+                "name": "PATH",
+                "value": "ſa."
+              },
+              {
+                "name": "é",
+                "value": "error"
+              },
+              {
+                "name": "A",
+                "value": ""
+              }
+            ]
+          },
+          {
+            "type": "http",
+            "name": "crm",
+            "url": "https://é.example/  ",
+            "headers": [
+              {
+                "name": "toString",
+                "value": ""
+              },
+              {
+                "name": "é",
+                "value": "K: "
+              },
+              {
+                "name": "10",
+                "value": "ſCAN ONLY AFFORD: ſ"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "2": {
+          "transport": "streamableHttp",
+          "mode": "required",
+          "url": "https://é.example/ KCAN ONLY AFFORD_",
+          "headers": {
+            "PATH": "ſa.",
+            "é": "error",
+            "A": ""
+          }
+        },
+        "10": {
+          "transport": "streamableHttp",
+          "mode": "optional",
+          "url": "https://é.example/CAN ONLY AFFORD",
+          "headers": {
+            "toString": "K",
+            "__proto__": "99",
+            "😀": " CAN ONLY AFFORD",
+            "PATH": ":  CAN ONLY AFFORD"
+          }
+        },
+        "constructor": {
+          "transport": "streamableHttp",
+          "mode": "optional",
+          "url": "https://é.example/——",
+          "headers": {
+            "constructor": "😀",
+            "PATH": "\u0000\n"
+          }
+        },
+        "__proto__": {
+          "transport": "stdio",
+          "mode": "optional",
+          "command": "{\"a\":1}",
+          "args": [
+            "crediterror漢字"
+          ],
+          "env": {}
+        },
+        "PATH": {
+          "transport": "streamableHttp",
+          "mode": "optional",
+          "url": "https://é.example/— 漢字",
+          "headers": {
+            "é": " —"
+          }
+        },
+        "crm": {
+          "transport": "streamableHttp",
+          "mode": "required",
+          "url": "https://é.example/  ",
+          "headers": {
+            "10": "ſCAN ONLY AFFORD: ſ",
+            "toString": "",
+            "é": "K: "
+          }
+        }
+      }
+    },
+    {
+      "op": "museServers",
+      "input": {
+        "optional": [
+          {
+            "type": "http",
+            "name": "10",
+            "url": "https://é.example/CAN ONLY AFFORD",
+            "headers": [
+              {
+                "name": "toString",
+                "value": "K"
+              },
+              {
+                "name": "__proto__",
+                "value": "99"
+              },
+              {
+                "name": "😀",
+                "value": " CAN ONLY AFFORD"
+              },
+              {
+                "name": "PATH",
+                "value": ":  CAN ONLY AFFORD"
+              }
+            ]
+          },
+          {
+            "type": "http",
+            "name": "constructor",
+            "url": "https://é.example/——",
+            "headers": [
+              {
+                "name": "constructor",
+                "value": "😀"
+              },
+              {
+                "name": "PATH",
+                "value": "\u0000\n"
+              }
+            ]
+          },
+          {
+            "name": "__proto__",
+            "command": "{\"a\":1}",
+            "args": [
+              "crediterror漢字"
+            ],
+            "env": []
+          },
+          {
+            "type": "http",
+            "name": "PATH",
+            "url": "https://é.example/— 漢字",
+            "headers": [
+              {
+                "name": "é",
+                "value": " —"
+              }
+            ]
+          }
+        ],
+        "required": [
+          {
+            "type": "http",
+            "name": "2",
+            "url": "https://é.example/ KCAN ONLY AFFORD_",
+            "headers": [
+              {
+                "name": "PATH",
+                "value": "ſa."
+              },
+              {
+                "name": "é",
+                "value": "error"
+              },
+              {
+                "name": "A",
+                "value": ""
+              }
+            ]
+          },
+          {
+            "type": "http",
+            "name": "crm",
+            "url": "https://é.example/  ",
+            "headers": [
+              {
+                "name": "toString",
+                "value": ""
+              },
+              {
+                "name": "é",
+                "value": "K: "
+              },
+              {
+                "name": "10",
+                "value": "ſCAN ONLY AFFORD: ſ"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "2": {
+          "transport": "streamableHttp",
+          "mode": "required",
+          "url": "https://é.example/ KCAN ONLY AFFORD_",
+          "headers": {
+            "PATH": "ſa.",
+            "é": "error",
+            "A": ""
+          }
+        },
+        "10": {
+          "transport": "streamableHttp",
+          "mode": "optional",
+          "url": "https://é.example/CAN ONLY AFFORD",
+          "headers": {
+            "toString": "K",
+            "__proto__": "99",
+            "😀": " CAN ONLY AFFORD",
+            "PATH": ":  CAN ONLY AFFORD"
+          }
+        },
+        "constructor": {
+          "transport": "streamableHttp",
+          "mode": "optional",
+          "url": "https://é.example/——",
+          "headers": {
+            "constructor": "😀",
+            "PATH": "\u0000\n"
+          }
+        },
+        "__proto__": {
+          "transport": "stdio",
+          "mode": "optional",
+          "command": "{\"a\":1}",
+          "args": [
+            "crediterror漢字"
+          ],
+          "env": {}
+        },
+        "PATH": {
+          "transport": "streamableHttp",
+          "mode": "optional",
+          "url": "https://é.example/— 漢字",
+          "headers": {
+            "é": " —"
+          }
+        },
+        "crm": {
+          "transport": "streamableHttp",
+          "mode": "required",
+          "url": "https://é.example/  ",
+          "headers": {
+            "10": "ſCAN ONLY AFFORD: ſ",
+            "toString": "",
+            "é": "K: "
+          }
+        }
+      }
+    },
+    {
+      "op": "museServers",
+      "input": {
+        "optional": [
+          {
+            "type": "http",
+            "name": "10",
+            "url": "https://é.example/CAN ONLY AFFORD",
+            "headers": [
+              {
+                "name": "toString",
+                "value": "K"
+              },
+              {
+                "name": "__proto__",
+                "value": "99"
+              },
+              {
+                "name": "😀",
+                "value": " CAN ONLY AFFORD"
+              },
+              {
+                "name": "PATH",
+                "value": ":  CAN ONLY AFFORD"
+              }
+            ]
+          },
+          {
+            "type": "http",
+            "name": "constructor",
+            "url": "https://é.example/——",
+            "headers": [
+              {
+                "name": "constructor",
+                "value": "😀"
+              },
+              {
+                "name": "PATH",
+                "value": "\u0000\n"
+              }
+            ]
+          },
+          {
+            "name": "__proto__",
+            "command": "{\"a\":1}",
+            "args": [
+              "crediterror漢字"
+            ],
+            "env": []
+          },
+          {
+            "type": "http",
+            "name": "PATH",
+            "url": "https://é.example/— 漢字",
+            "headers": [
+              {
+                "name": "é",
+                "value": " —"
+              }
+            ]
+          }
+        ],
+        "required": [
+          {
+            "type": "http",
+            "name": "2",
+            "url": "https://é.example/ KCAN ONLY AFFORD_",
+            "headers": [
+              {
+                "name": "PATH",
+                "value": "ſa."
+              },
+              {
+                "name": "é",
+                "value": "error"
+              },
+              {
+                "name": "A",
+                "value": ""
+              }
+            ]
+          },
+          {
+            "type": "http",
+            "name": "crm",
+            "url": "https://é.example/  ",
+            "headers": [
+              {
+                "name": "toString",
+                "value": ""
+              },
+              {
+                "name": "é",
+                "value": "K: "
+              },
+              {
+                "name": "10",
+                "value": "ſCAN ONLY AFFORD: ſ"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "2": {
+          "transport": "streamableHttp",
+          "mode": "required",
+          "url": "https://é.example/ KCAN ONLY AFFORD_",
+          "headers": {
+            "PATH": "ſa.",
+            "é": "error",
+            "A": ""
+          }
+        },
+        "10": {
+          "transport": "streamableHttp",
+          "mode": "optional",
+          "url": "https://é.example/CAN ONLY AFFORD",
+          "headers": {
+            "toString": "K",
+            "__proto__": "99",
+            "😀": " CAN ONLY AFFORD",
+            "PATH": ":  CAN ONLY AFFORD"
+          }
+        },
+        "constructor": {
+          "transport": "streamableHttp",
+          "mode": "optional",
+          "url": "https://é.example/——",
+          "headers": {
+            "constructor": "😀",
+            "PATH": "\u0000\n"
+          }
+        },
+        "__proto__": {
+          "transport": "stdio",
+          "mode": "optional",
+          "command": "{\"a\":1}",
+          "args": [
+            "crediterror漢字"
+          ],
+          "env": {}
+        },
+        "PATH": {
+          "transport": "streamableHttp",
+          "mode": "optional",
+          "url": "https://é.example/— 漢字",
+          "headers": {
+            "é": " —"
+          }
+        },
+        "crm": {
+          "transport": "streamableHttp",
+          "mode": "required",
+          "url": "https://é.example/  ",
+          "headers": {
+            "10": "ſCAN ONLY AFFORD: ſ",
+            "toString": "",
+            "é": "K: "
+          }
+        }
+      }
+    },
+    {
+      "op": "antigravityEnvironment",
+      "input": {
+        "agent": {
+          "GEMINI_API_KEY": "",
+          "HOME": "",
+          "__proto__": ":aerror"
+        },
+        "account": {
+          "AGY_LLM_GATEWAY_URL": "error᠎᠎ſ😀",
+          "PATH": "{\"a\":1}"
+        },
+        "savedKey": null,
+        "provider": {
+          "10": "error�K",
+          "é": "ſé {\"a\":1}",
+          "HOME": ":—CAN ONLY AFFORD�",
+          "AGY_LLM_GATEWAY_URL": "",
+          "GEMINI_API_KEY": "﻿"
+        }
+      },
+      "expected": {
+        "10": "error�K",
+        "GEMINI_API_KEY": "﻿",
+        "HOME": ":—CAN ONLY AFFORD�",
+        "__proto__": ":aerror",
+        "AGY_LLM_GATEWAY_URL": "",
+        "PATH": "{\"a\":1}",
+        "é": "ſé {\"a\":1}"
+      }
+    },
+    {
+      "op": "antigravityEnvironment",
+      "input": {
+        "agent": {},
+        "account": {
+          "AGY_LLM_GATEWAY_URL": "error᠎᠎ſ😀",
+          "PATH": "{\"a\":1}"
+        },
+        "savedKey": null,
+        "provider": {
+          "10": "error�K",
+          "é": "ſé {\"a\":1}",
+          "HOME": ":—CAN ONLY AFFORD�",
+          "AGY_LLM_GATEWAY_URL": "",
+          "GEMINI_API_KEY": "﻿"
+        }
+      },
+      "expected": {
+        "10": "error�K",
+        "AGY_LLM_GATEWAY_URL": "",
+        "PATH": "{\"a\":1}",
+        "é": "ſé {\"a\":1}",
+        "HOME": ":—CAN ONLY AFFORD�",
+        "GEMINI_API_KEY": "﻿"
+      }
+    },
+    {
+      "op": "antigravityEnvironment",
+      "input": {
+        "agent": {
+          "GEMINI_API_KEY": "",
+          "PATH": "😀: é漢字"
+        },
+        "account": {
+          "2": "9ſ᠎",
+          "__proto__": "a",
+          "HOME": "{\"a\":1}\\\\:"
+        },
+        "savedKey": null,
+        "provider": {}
+      },
+      "expected": {
+        "2": "9ſ᠎",
+        "GEMINI_API_KEY": "",
+        "PATH": "😀: é漢字",
+        "__proto__": "a",
+        "HOME": "{\"a\":1}\\\\:"
+      }
+    },
+    {
+      "op": "antigravityEnvironment",
+      "input": {
+        "agent": {},
+        "account": {
+          "2": "9ſ᠎",
+          "__proto__": "a",
+          "HOME": "{\"a\":1}\\\\:"
+        },
+        "savedKey": null,
+        "provider": {}
+      },
+      "expected": {
+        "2": "9ſ᠎",
+        "__proto__": "a",
+        "HOME": "{\"a\":1}\\\\:"
+      }
+    },
+    {
+      "op": "antigravityEnvironment",
+      "input": {
+        "agent": {
+          "AGY_LLM_GATEWAY_URL": "erroraerror😀"
+        },
+        "account": {
+          "2": "a{\"a\":1}error{\"a\":1}.",
+          "10": ": ſa",
+          "A": "credit�_ ",
+          "PATH": ":creditCAN ONLY AFFORD"
+        },
+        "savedKey": null,
+        "provider": {
+          "10": "x\n",
+          "GEMINI_API_KEY": "�.᠎",
+          "AGY_LLM_GATEWAY_URL": "",
+          "é": ""
+        }
+      },
+      "expected": {
+        "2": "a{\"a\":1}error{\"a\":1}.",
+        "10": "x\n",
+        "AGY_LLM_GATEWAY_URL": "",
+        "A": "credit�_ ",
+        "PATH": ":creditCAN ONLY AFFORD",
+        "GEMINI_API_KEY": "�.᠎",
+        "é": ""
+      }
+    },
+    {
+      "op": "antigravityEnvironment",
+      "input": {
+        "agent": {},
+        "account": {
+          "2": "a{\"a\":1}error{\"a\":1}.",
+          "10": ": ſa",
+          "A": "credit�_ ",
+          "PATH": ":creditCAN ONLY AFFORD"
+        },
+        "savedKey": null,
+        "provider": {
+          "10": "x\n",
+          "GEMINI_API_KEY": "�.᠎",
+          "AGY_LLM_GATEWAY_URL": "",
+          "é": ""
+        }
+      },
+      "expected": {
+        "2": "a{\"a\":1}error{\"a\":1}.",
+        "10": "x\n",
+        "A": "credit�_ ",
+        "PATH": ":creditCAN ONLY AFFORD",
+        "GEMINI_API_KEY": "�.᠎",
+        "AGY_LLM_GATEWAY_URL": "",
+        "é": ""
+      }
+    },
+    {
+      "op": "antigravityEnvironment",
+      "input": {
+        "agent": {},
+        "account": {
+          "é": ""
+        },
+        "savedKey": null,
+        "provider": {
+          "__proto__": "᠎ſCAN ONLY AFFORD"
+        }
+      },
+      "expected": {
+        "é": "",
+        "__proto__": "᠎ſCAN ONLY AFFORD"
+      }
+    },
+    {
+      "op": "antigravityEnvironment",
+      "input": {
+        "agent": {},
+        "account": {
+          "é": ""
+        },
+        "savedKey": null,
+        "provider": {
+          "__proto__": "᠎ſCAN ONLY AFFORD"
+        }
+      },
+      "expected": {
+        "é": "",
+        "__proto__": "᠎ſCAN ONLY AFFORD"
+      }
+    },
+    {
+      "op": "antigravityEnvironment",
+      "input": {
+        "agent": {
+          "2": "é.\\漢字",
+          "10": "",
+          "A": "é",
+          "__proto__": ".can only afford"
+        },
+        "account": {},
+        "savedKey": null,
+        "provider": {
+          "AGY_LLM_GATEWAY_URL": "ſ\\credit"
+        }
+      },
+      "expected": {
+        "2": "é.\\漢字",
+        "10": "",
+        "A": "é",
+        "__proto__": ".can only afford",
+        "AGY_LLM_GATEWAY_URL": "ſ\\credit"
+      }
+    },
+    {
+      "op": "antigravityEnvironment",
+      "input": {
+        "agent": {},
+        "account": {},
+        "savedKey": null,
+        "provider": {
+          "AGY_LLM_GATEWAY_URL": "ſ\\credit"
+        }
+      },
+      "expected": {
+        "AGY_LLM_GATEWAY_URL": "ſ\\credit"
+      }
+    },
+    {
+      "op": "antigravityEnvironment",
+      "input": {
+        "agent": {
+          "é": "CAN ONLY AFFORD  😀",
+          "__proto__": "erroré"
+        },
+        "account": {},
+        "savedKey": "clé😀",
+        "provider": {}
+      },
+      "expected": {
+        "é": "CAN ONLY AFFORD  😀",
+        "__proto__": "erroré",
+        "GEMINI_API_KEY": "clé😀"
+      }
+    },
+    {
+      "op": "antigravityEnvironment",
+      "input": {
+        "agent": {},
+        "account": {},
+        "savedKey": "clé😀",
+        "provider": {}
+      },
+      "expected": {
+        "GEMINI_API_KEY": "clé😀"
+      }
+    },
+    {
+      "op": "antigravityEnvironment",
+      "input": {
+        "agent": {
+          "AGY_LLM_GATEWAY_URL": "",
+          "é": "",
+          "HOME": "\\erroracan only afford"
+        },
+        "account": {},
+        "savedKey": "clé😀",
+        "provider": {
+          "A": "CAN ONLY AFFORD",
+          "é": "",
+          "__proto__": ""
+        }
+      },
+      "expected": {
+        "AGY_LLM_GATEWAY_URL": "",
+        "é": "",
+        "HOME": "\\erroracan only afford",
+        "GEMINI_API_KEY": "clé😀",
+        "A": "CAN ONLY AFFORD",
+        "__proto__": ""
+      }
+    },
+    {
+      "op": "antigravityEnvironment",
+      "input": {
+        "agent": {},
+        "account": {},
+        "savedKey": "clé😀",
+        "provider": {
+          "A": "CAN ONLY AFFORD",
+          "é": "",
+          "__proto__": ""
+        }
+      },
+      "expected": {
+        "GEMINI_API_KEY": "clé😀",
+        "A": "CAN ONLY AFFORD",
+        "é": "",
+        "__proto__": ""
+      }
+    },
+    {
+      "op": "antigravityEnvironment",
+      "input": {
+        "agent": {},
+        "account": {
+          "A": "",
+          "GEMINI_API_KEY": ""
+        },
+        "savedKey": null,
+        "provider": {}
+      },
+      "expected": {
+        "A": "",
+        "GEMINI_API_KEY": ""
+      }
+    },
+    {
+      "op": "antigravityEnvironment",
+      "input": {
+        "agent": {},
+        "account": {
+          "A": "",
+          "GEMINI_API_KEY": ""
+        },
+        "savedKey": null,
+        "provider": {}
+      },
+      "expected": {
+        "A": "",
+        "GEMINI_API_KEY": ""
+      }
+    },
+    {
+      "op": "antigravityEnvironment",
+      "input": {
+        "agent": {
+          "2": "a\n",
+          "10": "a ſ",
+          "PATH": "",
+          "__proto__": "\\:error"
+        },
+        "account": {
+          "GEMINI_API_KEY": "\n  9",
+          "AGY_LLM_GATEWAY_URL": "\\—creditſ",
+          "A": "᠎._ can only afford"
+        },
+        "savedKey": null,
+        "provider": {}
+      },
+      "expected": {
+        "2": "a\n",
+        "10": "a ſ",
+        "PATH": "",
+        "__proto__": "\\:error",
+        "GEMINI_API_KEY": "\n  9",
+        "AGY_LLM_GATEWAY_URL": "\\—creditſ",
+        "A": "᠎._ can only afford"
+      }
+    },
+    {
+      "op": "antigravityEnvironment",
+      "input": {
+        "agent": {},
+        "account": {
+          "GEMINI_API_KEY": "\n  9",
+          "AGY_LLM_GATEWAY_URL": "\\—creditſ",
+          "A": "᠎._ can only afford"
+        },
+        "savedKey": null,
+        "provider": {}
+      },
+      "expected": {
+        "GEMINI_API_KEY": "\n  9",
+        "AGY_LLM_GATEWAY_URL": "\\—creditſ",
+        "A": "᠎._ can only afford"
+      }
+    },
+    {
+      "op": "antigravityEnvironment",
+      "input": {
+        "agent": {
+          "GEMINI_API_KEY": ":{\"a\":1}ſxK"
+        },
+        "account": {},
+        "savedKey": "saved",
+        "provider": {}
+      },
+      "expected": {
+        "GEMINI_API_KEY": "saved"
+      }
+    },
+    {
+      "op": "antigravityEnvironment",
+      "input": {
+        "agent": {
+          "2": "",
+          "HOME": "�\u0000",
+          "__proto__": "ſerror😀"
+        },
+        "account": {
+          "é": "",
+          "GEMINI_API_KEY": ":{\"a\":1}"
+        },
+        "savedKey": null,
+        "provider": {
+          "2": "🐀x",
+          "HOME": "\\",
+          "PATH": ""
+        }
+      },
+      "expected": {
+        "2": "🐀x",
+        "HOME": "\\",
+        "__proto__": "ſerror😀",
+        "é": "",
+        "GEMINI_API_KEY": ":{\"a\":1}",
+        "PATH": ""
+      }
+    },
+    {
+      "op": "grokAuthMethod",
+      "input": {
+        "keySet": false,
+        "signedIn": false,
+        "methodIds": [
+          "grok.com",
+          "grok.com",
+          "xai.api_key"
+        ]
+      },
+      "expected": null
+    },
+    {
+      "op": "grokAuthMethod",
+      "input": {
+        "keySet": false,
+        "signedIn": false,
+        "methodIds": [
+          "cached_token",
+          "xai.api_key",
+          "😀"
+        ]
+      },
+      "expected": "cached_token"
+    },
+    {
+      "op": "grokAuthMethod",
+      "input": {
+        "keySet": true,
+        "signedIn": false,
+        "methodIds": []
+      },
+      "expected": null
+    },
+    {
+      "op": "grokAuthMethod",
+      "input": {
+        "keySet": true,
+        "signedIn": true,
+        "methodIds": [
+          "",
+          ""
+        ]
+      },
+      "expected": null
+    },
+    {
+      "op": "grokAuthMethod",
+      "input": {
+        "keySet": false,
+        "signedIn": false,
+        "methodIds": [
+          "grok.com",
+          "grok.com",
+          "é"
+        ]
+      },
+      "expected": null
+    },
+    {
+      "op": "grokAuthMethod",
+      "input": {
+        "keySet": true,
+        "signedIn": false,
+        "methodIds": [
+          "grok.com"
+        ]
+      },
+      "expected": null
+    },
+    {
+      "op": "grokAuthMethod",
+      "input": {
+        "keySet": false,
+        "signedIn": false,
+        "methodIds": [
+          "xai.api_key",
+          "cached_token"
+        ]
+      },
+      "expected": "cached_token"
+    },
+    {
+      "op": "grokAuthMethod",
+      "input": {
+        "keySet": false,
+        "signedIn": false,
+        "methodIds": [
+          "grok.com",
+          "cached_token",
+          "",
+          "xai.api_key"
+        ]
+      },
+      "expected": "cached_token"
+    },
+    {
+      "op": "grokAuthMethod",
+      "input": {
+        "keySet": false,
+        "signedIn": false,
+        "methodIds": [
+          "xai.api_key",
+          "é"
+        ]
+      },
+      "expected": null
+    },
+    {
+      "op": "grokAuthMethod",
+      "input": {
+        "keySet": false,
+        "signedIn": false,
+        "methodIds": [
+          "",
+          ""
+        ]
+      },
+      "expected": null
+    },
+    {
+      "op": "grokAuthMethod",
+      "input": {
+        "keySet": true,
+        "signedIn": true,
+        "methodIds": [
+          "cached_token",
+          "cached_token",
+          "é",
+          "é"
+        ]
+      },
+      "expected": "cached_token"
+    },
+    {
+      "op": "grokAuthMethod",
+      "input": {
+        "keySet": true,
+        "signedIn": false,
+        "methodIds": [
+          "é"
+        ]
+      },
+      "expected": null
+    },
+    {
+      "op": "grokAuthMethod",
+      "input": {
+        "keySet": false,
+        "signedIn": false,
+        "methodIds": [
+          "cached_token"
+        ]
+      },
+      "expected": "cached_token"
+    },
+    {
+      "op": "grokAuthMethod",
+      "input": {
+        "keySet": true,
+        "signedIn": true,
+        "methodIds": [
+          "cached_token"
+        ]
+      },
+      "expected": "cached_token"
+    },
+    {
+      "op": "grokAuthMethod",
+      "input": {
+        "keySet": true,
+        "signedIn": false,
+        "methodIds": [
+          "😀",
+          "é",
+          "cached_token"
+        ]
+      },
+      "expected": "cached_token"
+    },
+    {
+      "op": "grokAuthMethod",
+      "input": {
+        "keySet": true,
+        "signedIn": true,
+        "methodIds": [
+          "cached_token",
+          "grok.com",
+          "",
+          "😀"
+        ]
+      },
+      "expected": "cached_token"
+    },
+    {
+      "op": "grokAuthMethod",
+      "input": {
+        "keySet": true,
+        "signedIn": false,
+        "methodIds": [
+          "😀",
+          "xai.api_key"
+        ]
+      },
+      "expected": "xai.api_key"
+    },
+    {
+      "op": "grokAuthMethod",
+      "input": {
+        "keySet": true,
+        "signedIn": false,
+        "methodIds": [
+          "xai.api_key",
+          "é",
+          "cached_token",
+          "😀"
+        ]
+      },
+      "expected": "xai.api_key"
+    },
+    {
+      "op": "grokAuthMethod",
+      "input": {
+        "keySet": true,
+        "signedIn": false,
+        "methodIds": [
+          "cached_token",
+          "😀",
+          "é",
+          "xai.api_key"
+        ]
+      },
+      "expected": "xai.api_key"
+    },
+    {
+      "op": "grokAuthMethod",
+      "input": {
+        "keySet": true,
+        "signedIn": false,
+        "methodIds": [
+          "😀",
+          "xai.api_key",
+          "xai.api_key",
+          "😀"
+        ]
+      },
+      "expected": "xai.api_key"
+    }
+  ],
+  "texts": [
+    {
+      "message": null,
+      "provider": "pi",
+      "text": "Pi model request failed.",
+      "cause": "unknown"
+    },
+    {
+      "message": null,
+      "provider": "openrouter",
+      "text": "Pi model request failed.",
+      "cause": "unknown"
+    },
+    {
+      "message": null,
+      "provider": "deepseek",
+      "text": "Pi model request failed.",
+      "cause": "unknown"
+    },
+    {
+      "message": null,
+      "provider": "inception",
+      "text": "Pi model request failed.",
+      "cause": "unknown"
+    },
+    {
+      "message": "",
+      "provider": "pi",
+      "text": "",
+      "cause": "unknown"
+    },
+    {
+      "message": "",
+      "provider": "openrouter",
+      "text": "",
+      "cause": "unknown"
+    },
+    {
+      "message": "",
+      "provider": "deepseek",
+      "text": "",
+      "cause": "unknown"
+    },
+    {
+      "message": "",
+      "provider": "inception",
+      "text": "",
+      "cause": "unknown"
+    },
+    {
+      "message": "403",
+      "provider": "pi",
+      "text": "The model service refused the request. Select a different model, or check your access to this model at the service.",
+      "cause": "unknown"
+    },
+    {
+      "message": "403",
+      "provider": "openrouter",
+      "text": "The model service refused the request. Select a different model, or check your access to this model at the service.",
+      "cause": "unknown"
+    },
+    {
+      "message": "403",
+      "provider": "deepseek",
+      "text": "The model service refused the request. Select a different model, or check your access to this model at the service.",
+      "cause": "unknown"
+    },
+    {
+      "message": "403",
+      "provider": "inception",
+      "text": "The model service refused the request. Select a different model, or check your access to this model at the service.",
+      "cause": "unknown"
+    },
+    {
+      "message": "403:",
+      "provider": "pi",
+      "text": "The model service refused the request. Select a different model, or check your access to this model at the service.",
+      "cause": "unknown"
+    },
+    {
+      "message": "403:",
+      "provider": "openrouter",
+      "text": "The model service refused the request. Select a different model, or check your access to this model at the service.",
+      "cause": "unknown"
+    },
+    {
+      "message": "403:",
+      "provider": "deepseek",
+      "text": "The model service refused the request. Select a different model, or check your access to this model at the service.",
+      "cause": "unknown"
+    },
+    {
+      "message": "403:",
+      "provider": "inception",
+      "text": "The model service refused the request. Select a different model, or check your access to this model at the service.",
+      "cause": "unknown"
+    },
+    {
+      "message": "403 no access",
+      "provider": "pi",
+      "text": "The model service refused the request: no access. Select a different model, or check your access to this model at the service.",
+      "cause": "permission"
+    },
+    {
+      "message": "403 no access",
+      "provider": "openrouter",
+      "text": "The model service refused the request: no access. Select a different model, or check your access to this model at the service.",
+      "cause": "permission"
+    },
+    {
+      "message": "403 no access",
+      "provider": "deepseek",
+      "text": "The model service refused the request: no access. Select a different model, or check your access to this model at the service.",
+      "cause": "permission"
+    },
+    {
+      "message": "403 no access",
+      "provider": "inception",
+      "text": "The model service refused the request: no access. Select a different model, or check your access to this model at the service.",
+      "cause": "permission"
+    },
+    {
+      "message": "403: {\"error\":{\"message\":\"x\"}}",
+      "provider": "pi",
+      "text": "The model service refused the request: x. Select a different model, or check your access to this model at the service.",
+      "cause": "permission"
+    },
+    {
+      "message": "403: {\"error\":{\"message\":\"x\"}}",
+      "provider": "openrouter",
+      "text": "The model service refused the request: x. Select a different model, or check your access to this model at the service.",
+      "cause": "permission"
+    },
+    {
+      "message": "403: {\"error\":{\"message\":\"x\"}}",
+      "provider": "deepseek",
+      "text": "The model service refused the request: x. Select a different model, or check your access to this model at the service.",
+      "cause": "permission"
+    },
+    {
+      "message": "403: {\"error\":{\"message\":\"x\"}}",
+      "provider": "inception",
+      "text": "The model service refused the request: x. Select a different model, or check your access to this model at the service.",
+      "cause": "permission"
+    },
+    {
+      "message": "402 can only afford 3",
+      "provider": "pi",
+      "text": "402 can only afford 3",
+      "cause": "billing"
+    },
+    {
+      "message": "402 can only afford 3",
+      "provider": "openrouter",
+      "text": "The OpenRouter account of the saved API key does not have enough credit for a reply from this model. Add credit to the account, or select a different model, then try again.",
+      "cause": "billing"
+    },
+    {
+      "message": "402 can only afford 3",
+      "provider": "deepseek",
+      "text": "The DeepSeek account of the saved API key does not have enough credit for a reply from this model. Add credit to the account, or select a different model, then try again.",
+      "cause": "billing"
+    },
+    {
+      "message": "402 can only afford 3",
+      "provider": "inception",
+      "text": "The Inception account of the saved API key does not have enough credit for a reply from this model. Add credit to the account, or select a different model, then try again.",
+      "cause": "billing"
+    },
+    {
+      "message": "402 xcan only afford 3",
+      "provider": "pi",
+      "text": "402 xcan only afford 3",
+      "cause": "billing"
+    },
+    {
+      "message": "402 xcan only afford 3",
+      "provider": "openrouter",
+      "text": "The OpenRouter account of the saved API key has no balance. Add credit to the account, then try again.",
+      "cause": "billing"
+    },
+    {
+      "message": "402 xcan only afford 3",
+      "provider": "deepseek",
+      "text": "The DeepSeek account of the saved API key has no balance. Add credit to the account, then try again.",
+      "cause": "billing"
+    },
+    {
+      "message": "402 xcan only afford 3",
+      "provider": "inception",
+      "text": "The Inception account of the saved API key has no balance. Add credit to the account, then try again.",
+      "cause": "billing"
+    },
+    {
+      "message": "402 can only affordable",
+      "provider": "pi",
+      "text": "402 can only affordable",
+      "cause": "billing"
+    },
+    {
+      "message": "402 ſcan only afford",
+      "provider": "pi",
+      "text": "402 ſcan only afford",
+      "cause": "billing"
+    },
+    {
+      "message": "402: can only affordK",
+      "provider": "pi",
+      "text": "402: can only affordK",
+      "cause": "billing"
+    },
+    {
+      "message": "maximum context length exceeded",
+      "provider": "pi",
+      "text": "maximum context length exceeded",
+      "cause": "context_too_long"
+    },
+    {
+      "message": "maximum context length exceeded",
+      "provider": "openrouter",
+      "text": "maximum context length exceeded",
+      "cause": "context_too_long"
+    },
+    {
+      "message": "maximum context length exceeded",
+      "provider": "deepseek",
+      "text": "maximum context length exceeded",
+      "cause": "context_too_long"
+    },
+    {
+      "message": "maximum context length exceeded",
+      "provider": "inception",
+      "text": "maximum context length exceeded",
+      "cause": "context_too_long"
+    },
+    {
+      "message": "This model's maximum context length is 8192 tokens. However, you requested 9000",
+      "provider": "pi",
+      "text": "This model's maximum context length is 8192 tokens. However, you requested 9000",
+      "cause": "context_too_long"
+    },
+    {
+      "message": "This model's maximum context length is 8192 tokens. However, you requested 9000",
+      "provider": "openrouter",
+      "text": "This model's maximum context length is 8192 tokens. However, you requested 9000",
+      "cause": "context_too_long"
+    },
+    {
+      "message": "This model's maximum context length is 8192 tokens. However, you requested 9000",
+      "provider": "deepseek",
+      "text": "This model's maximum context length is 8192 tokens. However, you requested 9000",
+      "cause": "context_too_long"
+    },
+    {
+      "message": "This model's maximum context length is 8192 tokens. However, you requested 9000",
+      "provider": "inception",
+      "text": "This model's maximum context length is 8192 tokens. However, you requested 9000",
+      "cause": "context_too_long"
+    },
+    {
+      "message": "599K᠎😀K",
+      "provider": "pi",
+      "text": "599K᠎😀K",
+      "cause": "unknown"
+    },
+    {
+      "message": "599K᠎😀K",
+      "provider": "openrouter",
+      "text": "599K᠎😀K",
+      "cause": "unknown"
+    },
+    {
+      "message": "599K᠎😀K",
+      "provider": "deepseek",
+      "text": "599K᠎😀K",
+      "cause": "unknown"
+    },
+    {
+      "message": "599K᠎😀K",
+      "provider": "inception",
+      "text": "599K᠎😀K",
+      "cause": "unknown"
+    },
+    {
+      "message": "Provider returned an errorcan only afford",
+      "provider": "pi",
+      "text": "Provider returned an errorcan only afford",
+      "cause": "unknown"
+    },
+    {
+      "message": "Provider returned an errorcan only afford",
+      "provider": "openrouter",
+      "text": "Provider returned an errorcan only afford",
+      "cause": "unknown"
+    },
+    {
+      "message": "Provider returned an errorcan only afford",
+      "provider": "deepseek",
+      "text": "Provider returned an errorcan only afford",
+      "cause": "unknown"
+    },
+    {
+      "message": "Provider returned an errorcan only afford",
+      "provider": "inception",
+      "text": "Provider returned an errorcan only afford",
+      "cause": "unknown"
+    },
+    {
+      "message": "40 \\ can only afford\u0000",
+      "provider": "pi",
+      "text": "40 \\ can only afford\u0000",
+      "cause": "unknown"
+    },
+    {
+      "message": "40 \\ can only afford\u0000",
+      "provider": "openrouter",
+      "text": "40 \\ can only afford\u0000",
+      "cause": "unknown"
+    },
+    {
+      "message": "40 \\ can only afford\u0000",
+      "provider": "deepseek",
+      "text": "40 \\ can only afford\u0000",
+      "cause": "unknown"
+    },
+    {
+      "message": "40 \\ can only afford\u0000",
+      "provider": "inception",
+      "text": "40 \\ can only afford\u0000",
+      "cause": "unknown"
+    },
+    {
+      "message": "4écan only afford",
+      "provider": "pi",
+      "text": "4écan only afford",
+      "cause": "unknown"
+    },
+    {
+      "message": "4écan only afford",
+      "provider": "openrouter",
+      "text": "4écan only afford",
+      "cause": "unknown"
+    },
+    {
+      "message": "4écan only afford",
+      "provider": "deepseek",
+      "text": "4écan only afford",
+      "cause": "unknown"
+    },
+    {
+      "message": "4écan only afford",
+      "provider": "inception",
+      "text": "4écan only afford",
+      "cause": "unknown"
+    },
+    {
+      "message": "4error᠎ ",
+      "provider": "pi",
+      "text": "4error᠎ ",
+      "cause": "unknown"
+    },
+    {
+      "message": "4error᠎ ",
+      "provider": "openrouter",
+      "text": "4error᠎ ",
+      "cause": "unknown"
+    },
+    {
+      "message": "4error᠎ ",
+      "provider": "deepseek",
+      "text": "4error᠎ ",
+      "cause": "unknown"
+    },
+    {
+      "message": "4error᠎ ",
+      "provider": "inception",
+      "text": "4error᠎ ",
+      "cause": "unknown"
+    },
+    {
+      "message": "can only afford{\"a\":1}errorſ",
+      "provider": "pi",
+      "text": "can only afford{\"a\":1}errorſ",
+      "cause": "unknown"
+    },
+    {
+      "message": "can only afford{\"a\":1}errorſ",
+      "provider": "openrouter",
+      "text": "can only afford{\"a\":1}errorſ",
+      "cause": "unknown"
+    },
+    {
+      "message": "can only afford{\"a\":1}errorſ",
+      "provider": "deepseek",
+      "text": "can only afford{\"a\":1}errorſ",
+      "cause": "unknown"
+    },
+    {
+      "message": "can only afford{\"a\":1}errorſ",
+      "provider": "inception",
+      "text": "can only afford{\"a\":1}errorſ",
+      "cause": "unknown"
+    },
+    {
+      "message": "4: \n ",
+      "provider": "pi",
+      "text": "4: \n ",
+      "cause": "unknown"
+    },
+    {
+      "message": "4: \n ",
+      "provider": "openrouter",
+      "text": "4: \n ",
+      "cause": "unknown"
+    },
+    {
+      "message": "4: \n ",
+      "provider": "deepseek",
+      "text": "4: \n ",
+      "cause": "unknown"
+    },
+    {
+      "message": "4: \n ",
+      "provider": "inception",
+      "text": "4: \n ",
+      "cause": "unknown"
+    },
+    {
+      "message": "099",
+      "provider": "pi",
+      "text": "099",
+      "cause": "unknown"
+    },
+    {
+      "message": "099",
+      "provider": "openrouter",
+      "text": "099",
+      "cause": "unknown"
+    },
+    {
+      "message": "099",
+      "provider": "deepseek",
+      "text": "099",
+      "cause": "unknown"
+    },
+    {
+      "message": "099",
+      "provider": "inception",
+      "text": "099",
+      "cause": "unknown"
+    },
+    {
+      "message": "4creditx{\"a\":1}xx\n",
+      "provider": "pi",
+      "text": "4creditx{\"a\":1}xx\n",
+      "cause": "unknown"
+    },
+    {
+      "message": "4creditx{\"a\":1}xx\n",
+      "provider": "openrouter",
+      "text": "4creditx{\"a\":1}xx\n",
+      "cause": "unknown"
+    },
+    {
+      "message": "4creditx{\"a\":1}xx\n",
+      "provider": "deepseek",
+      "text": "4creditx{\"a\":1}xx\n",
+      "cause": "unknown"
+    },
+    {
+      "message": "4creditx{\"a\":1}xx\n",
+      "provider": "inception",
+      "text": "4creditx{\"a\":1}xx\n",
+      "cause": "unknown"
+    },
+    {
+      "message": "Provider returned an error😀 \n{\"a\":1}écan only affordſx",
+      "provider": "pi",
+      "text": "Provider returned an error😀 \n{\"a\":1}écan only affordſx",
+      "cause": "provider_unavailable"
+    },
+    {
+      "message": "Provider returned an error😀 \n{\"a\":1}écan only affordſx",
+      "provider": "openrouter",
+      "text": "Provider returned an error😀 \n{\"a\":1}écan only affordſx",
+      "cause": "provider_unavailable"
+    },
+    {
+      "message": "Provider returned an error😀 \n{\"a\":1}écan only affordſx",
+      "provider": "deepseek",
+      "text": "Provider returned an error😀 \n{\"a\":1}écan only affordſx",
+      "cause": "provider_unavailable"
+    },
+    {
+      "message": "Provider returned an error😀 \n{\"a\":1}écan only affordſx",
+      "provider": "inception",
+      "text": "Provider returned an error😀 \n{\"a\":1}écan only affordſx",
+      "cause": "provider_unavailable"
+    },
+    {
+      "message": "provider returned errorCAN ONLY AFFORDerrorécreditcreditſ",
+      "provider": "pi",
+      "text": "provider returned errorCAN ONLY AFFORDerrorécreditcreditſ",
+      "cause": "unknown"
+    },
+    {
+      "message": "provider returned errorCAN ONLY AFFORDerrorécreditcreditſ",
+      "provider": "openrouter",
+      "text": "provider returned errorCAN ONLY AFFORDerrorécreditcreditſ",
+      "cause": "unknown"
+    },
+    {
+      "message": "provider returned errorCAN ONLY AFFORDerrorécreditcreditſ",
+      "provider": "deepseek",
+      "text": "provider returned errorCAN ONLY AFFORDerrorécreditcreditſ",
+      "cause": "unknown"
+    },
+    {
+      "message": "provider returned errorCAN ONLY AFFORDerrorécreditcreditſ",
+      "provider": "inception",
+      "text": "provider returned errorCAN ONLY AFFORDerrorécreditcreditſ",
+      "cause": "unknown"
+    },
+    {
+      "message": "429KK{\"a\":1} xa﻿\nx—",
+      "provider": "pi",
+      "text": "429KK{\"a\":1} xa﻿\nx—",
+      "cause": "unknown"
+    },
+    {
+      "message": "429KK{\"a\":1} xa﻿\nx—",
+      "provider": "openrouter",
+      "text": "429KK{\"a\":1} xa﻿\nx—",
+      "cause": "unknown"
+    },
+    {
+      "message": "429KK{\"a\":1} xa﻿\nx—",
+      "provider": "deepseek",
+      "text": "429KK{\"a\":1} xa﻿\nx—",
+      "cause": "unknown"
+    },
+    {
+      "message": "429KK{\"a\":1} xa﻿\nx—",
+      "provider": "inception",
+      "text": "429KK{\"a\":1} xa﻿\nx—",
+      "cause": "unknown"
+    },
+    {
+      "message": "Provider returned errorK{\"a\":1}",
+      "provider": "pi",
+      "text": "Provider returned errorK{\"a\":1}",
+      "cause": "provider_unavailable"
+    },
+    {
+      "message": "Provider returned errorK{\"a\":1}",
+      "provider": "openrouter",
+      "text": "Provider returned errorK{\"a\":1}",
+      "cause": "provider_unavailable"
+    },
+    {
+      "message": "Provider returned errorK{\"a\":1}",
+      "provider": "deepseek",
+      "text": "Provider returned errorK{\"a\":1}",
+      "cause": "provider_unavailable"
+    },
+    {
+      "message": "Provider returned errorK{\"a\":1}",
+      "provider": "inception",
+      "text": "Provider returned errorK{\"a\":1}",
+      "cause": "provider_unavailable"
+    },
+    {
+      "message": "429erroré\u0000{\"a\":1}_CAN ONLY AFFORD",
+      "provider": "pi",
+      "text": "429erroré\u0000{\"a\":1}_CAN ONLY AFFORD",
+      "cause": "unknown"
+    },
+    {
+      "message": "429erroré\u0000{\"a\":1}_CAN ONLY AFFORD",
+      "provider": "openrouter",
+      "text": "429erroré\u0000{\"a\":1}_CAN ONLY AFFORD",
+      "cause": "unknown"
+    },
+    {
+      "message": "429erroré\u0000{\"a\":1}_CAN ONLY AFFORD",
+      "provider": "deepseek",
+      "text": "429erroré\u0000{\"a\":1}_CAN ONLY AFFORD",
+      "cause": "unknown"
+    },
+    {
+      "message": "429erroré\u0000{\"a\":1}_CAN ONLY AFFORD",
+      "provider": "inception",
+      "text": "429erroré\u0000{\"a\":1}_CAN ONLY AFFORD",
+      "cause": "unknown"
+    },
+    {
+      "message": "4CAN ONLY AFFORDcan only afford.ſ\n\u0000",
+      "provider": "pi",
+      "text": "4CAN ONLY AFFORDcan only afford.ſ\n\u0000",
+      "cause": "unknown"
+    },
+    {
+      "message": "4CAN ONLY AFFORDcan only afford.ſ\n\u0000",
+      "provider": "openrouter",
+      "text": "4CAN ONLY AFFORDcan only afford.ſ\n\u0000",
+      "cause": "unknown"
+    },
+    {
+      "message": "4CAN ONLY AFFORDcan only afford.ſ\n\u0000",
+      "provider": "deepseek",
+      "text": "4CAN ONLY AFFORDcan only afford.ſ\n\u0000",
+      "cause": "unknown"
+    },
+    {
+      "message": "4CAN ONLY AFFORDcan only afford.ſ\n\u0000",
+      "provider": "inception",
+      "text": "4CAN ONLY AFFORDcan only afford.ſ\n\u0000",
+      "cause": "unknown"
+    },
+    {
+      "message": "Stream ended without finish_reason9漢字\u0000K: ",
+      "provider": "pi",
+      "text": "Stream ended without finish_reason9漢字\u0000K: ",
+      "cause": "provider_unavailable"
+    },
+    {
+      "message": "Stream ended without finish_reason9漢字\u0000K: ",
+      "provider": "openrouter",
+      "text": "Stream ended without finish_reason9漢字\u0000K: ",
+      "cause": "provider_unavailable"
+    },
+    {
+      "message": "Stream ended without finish_reason9漢字\u0000K: ",
+      "provider": "deepseek",
+      "text": "Stream ended without finish_reason9漢字\u0000K: ",
+      "cause": "provider_unavailable"
+    },
+    {
+      "message": "Stream ended without finish_reason9漢字\u0000K: ",
+      "provider": "inception",
+      "text": "Stream ended without finish_reason9漢字\u0000K: ",
+      "cause": "provider_unavailable"
+    },
+    {
+      "message": "500.9:can only affordK᠎ ",
+      "provider": "pi",
+      "text": "500.9:can only affordK᠎ ",
+      "cause": "unknown"
+    },
+    {
+      "message": "500.9:can only affordK᠎ ",
+      "provider": "openrouter",
+      "text": "500.9:can only affordK᠎ ",
+      "cause": "unknown"
+    },
+    {
+      "message": "500.9:can only affordK᠎ ",
+      "provider": "deepseek",
+      "text": "500.9:can only affordK᠎ ",
+      "cause": "unknown"
+    },
+    {
+      "message": "500.9:can only affordK᠎ ",
+      "provider": "inception",
+      "text": "500.9:can only affordK᠎ ",
+      "cause": "unknown"
+    },
+    {
+      "message": " 403::﻿ .",
+      "provider": "pi",
+      "text": " 403::﻿ .",
+      "cause": "unknown"
+    },
+    {
+      "message": " 403::﻿ .",
+      "provider": "openrouter",
+      "text": " 403::﻿ .",
+      "cause": "unknown"
+    },
+    {
+      "message": " 403::﻿ .",
+      "provider": "deepseek",
+      "text": " 403::﻿ .",
+      "cause": "unknown"
+    },
+    {
+      "message": " 403::﻿ .",
+      "provider": "inception",
+      "text": " 403::﻿ .",
+      "cause": "unknown"
+    },
+    {
+      "message": "Provider finish_reason: error:acredité",
+      "provider": "pi",
+      "text": "Provider finish_reason: error:acredité",
+      "cause": "provider_unavailable"
+    },
+    {
+      "message": "Provider finish_reason: error:acredité",
+      "provider": "openrouter",
+      "text": "Provider finish_reason: error:acredité",
+      "cause": "provider_unavailable"
+    },
+    {
+      "message": "Provider finish_reason: error:acredité",
+      "provider": "deepseek",
+      "text": "Provider finish_reason: error:acredité",
+      "cause": "provider_unavailable"
+    },
+    {
+      "message": "Provider finish_reason: error:acredité",
+      "provider": "inception",
+      "text": "Provider finish_reason: error:acredité",
+      "cause": "provider_unavailable"
+    },
+    {
+      "message": "429  ﻿: can only affordx—.ſ",
+      "provider": "pi",
+      "text": "429  ﻿: can only affordx—.ſ",
+      "cause": "unknown"
+    },
+    {
+      "message": "429  ﻿: can only affordx—.ſ",
+      "provider": "openrouter",
+      "text": "429  ﻿: can only affordx—.ſ",
+      "cause": "unknown"
+    },
+    {
+      "message": "429  ﻿: can only affordx—.ſ",
+      "provider": "deepseek",
+      "text": "429  ﻿: can only affordx—.ſ",
+      "cause": "unknown"
+    },
+    {
+      "message": "429  ﻿: can only affordx—.ſ",
+      "provider": "inception",
+      "text": "429  ﻿: can only affordx—.ſ",
+      "cause": "unknown"
+    },
+    {
+      "message": "429漢字can only afford",
+      "provider": "pi",
+      "text": "429漢字can only afford",
+      "cause": "unknown"
+    },
+    {
+      "message": "429漢字can only afford",
+      "provider": "openrouter",
+      "text": "429漢字can only afford",
+      "cause": "unknown"
+    },
+    {
+      "message": "429漢字can only afford",
+      "provider": "deepseek",
+      "text": "429漢字can only afford",
+      "cause": "unknown"
+    },
+    {
+      "message": "429漢字can only afford",
+      "provider": "inception",
+      "text": "429漢字can only afford",
+      "cause": "unknown"
+    },
+    {
+      "message": "provider returned error.﻿\\can only affordcan only affordK",
+      "provider": "pi",
+      "text": "provider returned error.﻿\\can only affordcan only affordK",
+      "cause": "unknown"
+    },
+    {
+      "message": "provider returned error.﻿\\can only affordcan only affordK",
+      "provider": "openrouter",
+      "text": "provider returned error.﻿\\can only affordcan only affordK",
+      "cause": "unknown"
+    },
+    {
+      "message": "provider returned error.﻿\\can only affordcan only affordK",
+      "provider": "deepseek",
+      "text": "provider returned error.﻿\\can only affordcan only affordK",
+      "cause": "unknown"
+    },
+    {
+      "message": "provider returned error.﻿\\can only affordcan only affordK",
+      "provider": "inception",
+      "text": "provider returned error.﻿\\can only affordcan only affordK",
+      "cause": "unknown"
+    },
+    {
+      "message": "099credita_",
+      "provider": "pi",
+      "text": "099credita_",
+      "cause": "unknown"
+    },
+    {
+      "message": "099credita_",
+      "provider": "openrouter",
+      "text": "099credita_",
+      "cause": "unknown"
+    },
+    {
+      "message": "099credita_",
+      "provider": "deepseek",
+      "text": "099credita_",
+      "cause": "unknown"
+    },
+    {
+      "message": "099credita_",
+      "provider": "inception",
+      "text": "099credita_",
+      "cause": "unknown"
+    },
+    {
+      "message": "٤٠٣K9can only afford{\"a\":1}",
+      "provider": "pi",
+      "text": "٤٠٣K9can only afford{\"a\":1}",
+      "cause": "unknown"
+    },
+    {
+      "message": "٤٠٣K9can only afford{\"a\":1}",
+      "provider": "openrouter",
+      "text": "٤٠٣K9can only afford{\"a\":1}",
+      "cause": "unknown"
+    },
+    {
+      "message": "٤٠٣K9can only afford{\"a\":1}",
+      "provider": "deepseek",
+      "text": "٤٠٣K9can only afford{\"a\":1}",
+      "cause": "unknown"
+    },
+    {
+      "message": "٤٠٣K9can only afford{\"a\":1}",
+      "provider": "inception",
+      "text": "٤٠٣K9can only afford{\"a\":1}",
+      "cause": "unknown"
+    },
+    {
+      "message": "Stream ended without finish_reasoncredit:{\"a\":1}.﻿漢字",
+      "provider": "pi",
+      "text": "Stream ended without finish_reasoncredit:{\"a\":1}.﻿漢字",
+      "cause": "unknown"
+    },
+    {
+      "message": "Stream ended without finish_reasoncredit:{\"a\":1}.﻿漢字",
+      "provider": "openrouter",
+      "text": "Stream ended without finish_reasoncredit:{\"a\":1}.﻿漢字",
+      "cause": "unknown"
+    },
+    {
+      "message": "Stream ended without finish_reasoncredit:{\"a\":1}.﻿漢字",
+      "provider": "deepseek",
+      "text": "Stream ended without finish_reasoncredit:{\"a\":1}.﻿漢字",
+      "cause": "unknown"
+    },
+    {
+      "message": "Stream ended without finish_reasoncredit:{\"a\":1}.﻿漢字",
+      "provider": "inception",
+      "text": "Stream ended without finish_reasoncredit:{\"a\":1}.﻿漢字",
+      "cause": "unknown"
+    },
+    {
+      "message": "Provider returned an erroré9😀ſ",
+      "provider": "pi",
+      "text": "Provider returned an erroré9😀ſ",
+      "cause": "provider_unavailable"
+    },
+    {
+      "message": "Provider returned an erroré9😀ſ",
+      "provider": "openrouter",
+      "text": "Provider returned an erroré9😀ſ",
+      "cause": "provider_unavailable"
+    },
+    {
+      "message": "Provider returned an erroré9😀ſ",
+      "provider": "deepseek",
+      "text": "Provider returned an erroré9😀ſ",
+      "cause": "provider_unavailable"
+    },
+    {
+      "message": "Provider returned an erroré9😀ſ",
+      "provider": "inception",
+      "text": "Provider returned an erroré9😀ſ",
+      "cause": "provider_unavailable"
+    },
+    {
+      "message": "Provider returned an error:xcredit:",
+      "provider": "pi",
+      "text": "Provider returned an error:xcredit:",
+      "cause": "provider_unavailable"
+    },
+    {
+      "message": "Provider returned an error:xcredit:",
+      "provider": "openrouter",
+      "text": "Provider returned an error:xcredit:",
+      "cause": "provider_unavailable"
+    },
+    {
+      "message": "Provider returned an error:xcredit:",
+      "provider": "deepseek",
+      "text": "Provider returned an error:xcredit:",
+      "cause": "provider_unavailable"
+    }
+  ]
+}

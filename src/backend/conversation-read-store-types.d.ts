@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type {ConversationReadState } from "@openbot/contracts/ipc";export interface ThreadUnreadMemo {readonly changeSequence : number |null ;readonly states : Map <string |null , ConversationReadState >;} export type MessageOrderKey = [groupStart : string , groupFirst : number , groupId : string , turnRank : number , createdAt : string , ordinal : number , messageId : string , ] ;

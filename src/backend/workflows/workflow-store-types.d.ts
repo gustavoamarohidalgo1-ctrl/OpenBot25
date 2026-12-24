@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import * as n0 from "@openbot/contracts/ipc";import type { NativeRecord } from "../native-protocol-types";import type {OpenBotDatabase } from "../openbot-database";export type DueWorkflowTrigger = NativeRecord <"DueWorkflowTrigger", [n0 .RoutineSchedule ] >;export interface WorkflowStoreOptions {database : OpenBotDatabase ;createId ?: () => string ;nextDueAt ?: (schedule : n0 .RoutineSchedule , timezone : string |null , now : Date ) => string |null ;}

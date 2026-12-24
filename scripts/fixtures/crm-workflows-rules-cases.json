@@ -1,0 +1,1238 @@
+{
+  "activity": [
+    {
+      "name": "amount-change-two-digits",
+      "input": {
+        "activities": [
+          {
+            "at": "2026-12-01T10:00:00.000Z",
+            "proposedBy": null,
+            "kind": "payment-updated",
+            "actor": {
+              "kind": "person",
+              "id": "u1",
+              "name": "José Ñandú"
+            },
+            "details": {
+              "field": "amountMinor",
+              "from": 5,
+              "to": 123456,
+              "currency": "USD"
+            },
+            "hideFromTo": false,
+            "drop": [],
+            "amountKeys": [
+              "amountMinor",
+              "from",
+              "to"
+            ],
+            "digits": 2
+          }
+        ],
+        "hiddenMarker": "hidden"
+      },
+      "expected": [
+        {
+          "at": "2026-12-01T10:00:00.000Z",
+          "kind": "payment-updated",
+          "by": "José Ñandú",
+          "field": "amount",
+          "from": "0.05 USD",
+          "to": "1234.56 USD"
+        }
+      ]
+    },
+    {
+      "name": "amount-no-digits",
+      "input": {
+        "activities": [
+          {
+            "at": "2026-12-01T10:00:00.000Z",
+            "proposedBy": null,
+            "kind": "payment-paid",
+            "actor": {
+              "kind": "agent",
+              "id": "agent-1",
+              "name": "Bot"
+            },
+            "details": {
+              "amountMinor": 500,
+              "currency": "JPY",
+              "label": "漢字"
+            },
+            "hideFromTo": false,
+            "drop": [],
+            "amountKeys": [
+              "amountMinor"
+            ],
+            "digits": 0
+          }
+        ],
+        "hiddenMarker": "hidden"
+      },
+      "expected": [
+        {
+          "at": "2026-12-01T10:00:00.000Z",
+          "kind": "payment-paid",
+          "by": "agent-1",
+          "label": "漢字",
+          "amount": "500 JPY"
+        }
+      ]
+    },
+    {
+      "name": "amount-three-digits",
+      "input": {
+        "activities": [
+          {
+            "at": "2026-12-01T10:00:00.000Z",
+            "proposedBy": null,
+            "kind": "payment-paid",
+            "actor": {
+              "kind": "agent",
+              "id": "agent-1",
+              "name": "Bot"
+            },
+            "details": {
+              "amountMinor": 7,
+              "currency": "KWD"
+            },
+            "hideFromTo": false,
+            "drop": [],
+            "amountKeys": [
+              "amountMinor"
+            ],
+            "digits": 3
+          }
+        ],
+        "hiddenMarker": "hidden"
+      },
+      "expected": [
+        {
+          "at": "2026-12-01T10:00:00.000Z",
+          "kind": "payment-paid",
+          "by": "agent-1",
+          "amount": "0.007 KWD"
+        }
+      ]
+    },
+    {
+      "name": "amount-negative",
+      "input": {
+        "activities": [
+          {
+            "at": "2026-12-01T10:00:00.000Z",
+            "proposedBy": null,
+            "kind": "payment-updated",
+            "actor": {
+              "kind": "agent",
+              "id": "agent-1",
+              "name": "Bot"
+            },
+            "details": {
+              "amountMinor": -12345,
+              "currency": "EUR"
+            },
+            "hideFromTo": false,
+            "drop": [],
+            "amountKeys": [
+              "amountMinor"
+            ],
+            "digits": 2
+          }
+        ],
+        "hiddenMarker": "hidden"
+      },
+      "expected": [
+        {
+          "at": "2026-12-01T10:00:00.000Z",
+          "kind": "payment-updated",
+          "by": "agent-1",
+          "amount": "-123.45 EUR"
+        }
+      ]
+    },
+    {
+      "name": "amount-replaces-existing",
+      "input": {
+        "activities": [
+          {
+            "at": "2026-12-01T10:00:00.000Z",
+            "proposedBy": null,
+            "kind": "payment-paid",
+            "actor": {
+              "kind": "agent",
+              "id": "agent-1",
+              "name": "Bot"
+            },
+            "details": {
+              "amount": "old",
+              "amountMinor": 100,
+              "currency": "USD",
+              "paidAt": "2026-12-01"
+            },
+            "hideFromTo": false,
+            "drop": [],
+            "amountKeys": [
+              "amountMinor"
+            ],
+            "digits": 2
+          }
+        ],
+        "hiddenMarker": "hidden"
+      },
+      "expected": [
+        {
+          "at": "2026-12-01T10:00:00.000Z",
+          "kind": "payment-paid",
+          "by": "agent-1",
+          "amount": "1.00 USD",
+          "paidAt": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "name": "amount-text-stays",
+      "input": {
+        "activities": [
+          {
+            "at": "2026-12-01T10:00:00.000Z",
+            "proposedBy": null,
+            "kind": "payment-updated",
+            "actor": {
+              "kind": "agent",
+              "id": "agent-1",
+              "name": "Bot"
+            },
+            "details": {
+              "field": "amountMinor",
+              "from": "1",
+              "to": null,
+              "currency": "USD"
+            },
+            "hideFromTo": false,
+            "drop": [],
+            "amountKeys": [
+              "amountMinor",
+              "from",
+              "to"
+            ],
+            "digits": 2
+          }
+        ],
+        "hiddenMarker": "hidden"
+      },
+      "expected": [
+        {
+          "at": "2026-12-01T10:00:00.000Z",
+          "kind": "payment-updated",
+          "by": "agent-1",
+          "field": "amount",
+          "from": "1"
+        }
+      ]
+    },
+    {
+      "name": "amount-without-currency",
+      "input": {
+        "activities": [
+          {
+            "at": "2026-12-01T10:00:00.000Z",
+            "proposedBy": null,
+            "kind": "payment-updated",
+            "actor": {
+              "kind": "agent",
+              "id": "agent-1",
+              "name": "Bot"
+            },
+            "details": {
+              "field": "amountMinor",
+              "amountMinor": 100
+            },
+            "hideFromTo": false,
+            "drop": [],
+            "amountKeys": [
+              "amountMinor",
+              "from",
+              "to"
+            ],
+            "digits": null
+          }
+        ],
+        "hiddenMarker": "hidden"
+      },
+      "expected": [
+        {
+          "at": "2026-12-01T10:00:00.000Z",
+          "kind": "payment-updated",
+          "by": "agent-1",
+          "field": "amountMinor",
+          "amountMinor": 100
+        }
+      ]
+    },
+    {
+      "name": "amounts-hidden",
+      "input": {
+        "activities": [
+          {
+            "at": "2026-12-01T10:00:00.000Z",
+            "proposedBy": null,
+            "kind": "payment-paid",
+            "actor": {
+              "kind": "agent",
+              "id": "agent-1",
+              "name": "Bot"
+            },
+            "details": {
+              "amountMinor": 100,
+              "currency": "USD",
+              "label": "a"
+            },
+            "hideFromTo": false,
+            "drop": [
+              "amountMinor",
+              "amount"
+            ],
+            "amountKeys": [],
+            "digits": 2
+          }
+        ],
+        "hiddenMarker": "hidden"
+      },
+      "expected": [
+        {
+          "at": "2026-12-01T10:00:00.000Z",
+          "kind": "payment-paid",
+          "by": "agent-1",
+          "label": "a"
+        }
+      ]
+    },
+    {
+      "name": "text-field-hidden",
+      "input": {
+        "activities": [
+          {
+            "at": "2026-12-01T10:00:00.000Z",
+            "proposedBy": null,
+            "kind": "customer-updated",
+            "actor": {
+              "kind": "person",
+              "id": "u1",
+              "name": "José Ñandú"
+            },
+            "details": {
+              "field": "notes",
+              "from": "secreto",
+              "to": "é 😀"
+            },
+            "hideFromTo": true,
+            "drop": [],
+            "amountKeys": [
+              "amountMinor"
+            ],
+            "digits": null
+          }
+        ],
+        "hiddenMarker": "hidden"
+      },
+      "expected": [
+        {
+          "at": "2026-12-01T10:00:00.000Z",
+          "kind": "customer-updated",
+          "by": "José Ñandú",
+          "field": "notes",
+          "from": "hidden",
+          "to": "hidden"
+        }
+      ]
+    },
+    {
+      "name": "dates-and-plans-hidden",
+      "input": {
+        "activities": [
+          {
+            "at": "2026-12-01T10:00:00.000Z",
+            "proposedBy": null,
+            "kind": "payment-paid",
+            "actor": {
+              "kind": "agent",
+              "id": "agent-1",
+              "name": "Bot"
+            },
+            "details": {
+              "dueOn": "2026-01-01",
+              "plan": "Pro",
+              "label": "x",
+              "method": "card"
+            },
+            "hideFromTo": false,
+            "drop": [
+              "dueOn",
+              "paidAt",
+              "startsOn",
+              "endsOn",
+              "plan",
+              "label"
+            ],
+            "amountKeys": [
+              "amountMinor"
+            ],
+            "digits": null
+          }
+        ],
+        "hiddenMarker": "hidden"
+      },
+      "expected": [
+        {
+          "at": "2026-12-01T10:00:00.000Z",
+          "kind": "payment-paid",
+          "by": "agent-1",
+          "method": "card"
+        }
+      ]
+    },
+    {
+      "name": "linked-id-hidden",
+      "input": {
+        "activities": [
+          {
+            "at": "2026-12-01T10:00:00.000Z",
+            "proposedBy": null,
+            "kind": "customer-linked",
+            "actor": {
+              "kind": "agent",
+              "id": "agent-1",
+              "name": "Bot"
+            },
+            "details": {
+              "id": "cus_1",
+              "source": "stripe"
+            },
+            "hideFromTo": false,
+            "drop": [
+              "id"
+            ],
+            "amountKeys": [
+              "amountMinor"
+            ],
+            "digits": null
+          }
+        ],
+        "hiddenMarker": "hidden"
+      },
+      "expected": [
+        {
+          "at": "2026-12-01T10:00:00.000Z",
+          "kind": "customer-linked",
+          "by": "agent-1",
+          "source": "stripe"
+        }
+      ]
+    },
+    {
+      "name": "details-replace-entry-keys",
+      "input": {
+        "activities": [
+          {
+            "at": "2026-12-01T10:00:00.000Z",
+            "proposedBy": null,
+            "kind": "customer-updated",
+            "actor": {
+              "kind": "person",
+              "id": "u1",
+              "name": "José Ñandú"
+            },
+            "details": {
+              "7": "seven",
+              "kind": "own",
+              "at": "later",
+              "nota": "emoji 👩‍👩‍👧"
+            },
+            "hideFromTo": false,
+            "drop": [],
+            "amountKeys": [
+              "amountMinor"
+            ],
+            "digits": null
+          }
+        ],
+        "hiddenMarker": "hidden"
+      },
+      "expected": [
+        {
+          "7": "seven",
+          "at": "later",
+          "kind": "own",
+          "by": "José Ñandú",
+          "nota": "emoji 👩‍👩‍👧"
+        }
+      ]
+    },
+    {
+      "name": "empty-values-dropped",
+      "input": {
+        "activities": [
+          {
+            "at": "2026-12-01T10:00:00.000Z",
+            "proposedBy": "",
+            "kind": "customer-updated",
+            "actor": {
+              "kind": "person",
+              "id": "u1",
+              "name": "José Ñandú"
+            },
+            "details": {
+              "from": "",
+              "to": null,
+              "count": 0
+            },
+            "hideFromTo": false,
+            "drop": [],
+            "amountKeys": [
+              "amountMinor"
+            ],
+            "digits": null
+          }
+        ],
+        "hiddenMarker": "hidden"
+      },
+      "expected": [
+        {
+          "at": "2026-12-01T10:00:00.000Z",
+          "kind": "customer-updated",
+          "by": "José Ñandú",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "name": "owner-name",
+      "input": {
+        "activities": [
+          {
+            "at": "2026-12-01T10:00:00.000Z",
+            "proposedBy": "agent-2",
+            "kind": "customer-updated",
+            "actor": {
+              "kind": "person",
+              "id": "u",
+              "name": null
+            },
+            "details": {},
+            "hideFromTo": false,
+            "drop": [],
+            "amountKeys": [
+              "amountMinor"
+            ],
+            "digits": null
+          }
+        ],
+        "hiddenMarker": "hidden"
+      },
+      "expected": [
+        {
+          "at": "2026-12-01T10:00:00.000Z",
+          "kind": "customer-updated",
+          "by": "owner",
+          "proposedBy": "agent-2"
+        }
+      ]
+    },
+    {
+      "name": "agent-without-id",
+      "input": {
+        "activities": [
+          {
+            "at": "2026-12-01T10:00:00.000Z",
+            "proposedBy": null,
+            "kind": "customer-updated",
+            "actor": {
+              "kind": "agent",
+              "id": null,
+              "name": "x"
+            },
+            "details": {},
+            "hideFromTo": false,
+            "drop": [],
+            "amountKeys": [
+              "amountMinor"
+            ],
+            "digits": null
+          }
+        ],
+        "hiddenMarker": "hidden"
+      },
+      "expected": [
+        {
+          "at": "2026-12-01T10:00:00.000Z",
+          "kind": "customer-updated"
+        }
+      ]
+    },
+    {
+      "name": "several-with-skipped",
+      "input": {
+        "activities": [
+          {
+            "at": "2026-12-01T10:00:00.000Z",
+            "proposedBy": null,
+            "kind": "tags-changed",
+            "actor": {
+              "kind": "person",
+              "id": "u1",
+              "name": "José Ñandú"
+            },
+            "details": {
+              "added": "vip"
+            },
+            "hideFromTo": false,
+            "drop": [],
+            "amountKeys": [
+              "amountMinor"
+            ],
+            "digits": null
+          },
+          {
+            "at": "2026-12-01T10:00:00.000Z",
+            "proposedBy": null,
+            "kind": "payment-paid",
+            "actor": {
+              "kind": "agent",
+              "id": "agent-1",
+              "name": "Bot"
+            },
+            "details": {
+              "amountMinor": 1999,
+              "currency": "USD"
+            },
+            "hideFromTo": false,
+            "drop": [],
+            "amountKeys": [
+              "amountMinor"
+            ],
+            "digits": 2
+          }
+        ],
+        "hiddenMarker": "hidden"
+      },
+      "expected": [
+        {
+          "at": "2026-12-01T10:00:00.000Z",
+          "kind": "tags-changed",
+          "by": "José Ñandú",
+          "added": "vip"
+        },
+        {
+          "at": "2026-12-01T10:00:00.000Z",
+          "kind": "payment-paid",
+          "by": "agent-1",
+          "amount": "19.99 USD"
+        }
+      ]
+    },
+    {
+      "name": "fraction-refused",
+      "input": {
+        "activities": [
+          {
+            "at": "2026-12-01T10:00:00.000Z",
+            "proposedBy": null,
+            "kind": "payment-paid",
+            "actor": {
+              "kind": "agent",
+              "id": "agent-1",
+              "name": "Bot"
+            },
+            "details": {
+              "amountMinor": 1.5,
+              "currency": "USD"
+            },
+            "hideFromTo": false,
+            "drop": [],
+            "amountKeys": [
+              "amountMinor"
+            ],
+            "digits": 2
+          }
+        ],
+        "hiddenMarker": "hidden"
+      },
+      "expected": null
+    }
+  ],
+  "chat": [
+    {
+      "name": "reply-by-default",
+      "operation": "discordOutput",
+      "node": {
+        "id": "n1",
+        "kind": "output",
+        "x": 0,
+        "y": 0,
+        "fields": {
+          "action": "nope",
+          "connectionId": "trigger"
+        }
+      },
+      "input": "hola é",
+      "trigger": {
+        "connectionId": "c1"
+      },
+      "expected": {
+        "action": "reply",
+        "connectionId": "c1",
+        "trigger": {
+          "connectionId": "c1"
+        },
+        "text": "hola é"
+      }
+    },
+    {
+      "name": "reply-chosen-connection",
+      "operation": "discordOutput",
+      "node": {
+        "id": "n1",
+        "kind": "output",
+        "x": 0,
+        "y": 0,
+        "fields": {
+          "action": "reply",
+          "connectionId": "c1"
+        }
+      },
+      "input": "漢字 😀",
+      "trigger": {
+        "connectionId": "c1"
+      },
+      "expected": {
+        "action": "reply",
+        "connectionId": "c1",
+        "trigger": {
+          "connectionId": "c1"
+        },
+        "text": "漢字 😀"
+      }
+    },
+    {
+      "name": "reply-other-connection",
+      "operation": "discordOutput",
+      "node": {
+        "id": "n1",
+        "kind": "output",
+        "x": 0,
+        "y": 0,
+        "fields": {
+          "action": "reply",
+          "connectionId": "c2"
+        }
+      },
+      "input": "a",
+      "trigger": {
+        "connectionId": "c1"
+      },
+      "expected": {
+        "error": "This output acts on the Discord message that started the run. Start the run from a Discord mention, or choose Post in channel."
+      }
+    },
+    {
+      "name": "reply-without-trigger",
+      "operation": "discordOutput",
+      "node": {
+        "id": "n1",
+        "kind": "output",
+        "x": 0,
+        "y": 0,
+        "fields": {
+          "action": "reply"
+        }
+      },
+      "input": "a",
+      "trigger": null,
+      "expected": {
+        "error": "This output acts on the Discord message that started the run. Start the run from a Discord mention, or choose Post in channel."
+      }
+    },
+    {
+      "name": "post",
+      "operation": "discordOutput",
+      "node": {
+        "id": "n1",
+        "kind": "output",
+        "x": 0,
+        "y": 0,
+        "fields": {
+          "action": "post",
+          "connectionId": "c2",
+          "placeId": " p "
+        }
+      },
+      "input": "a",
+      "trigger": {
+        "connectionId": "c1"
+      },
+      "expected": {
+        "action": "post",
+        "connectionId": "c2",
+        "trigger": null,
+        "placeId": "p",
+        "text": "a"
+      }
+    },
+    {
+      "name": "post-from-origin",
+      "operation": "discordOutput",
+      "node": {
+        "id": "n1",
+        "kind": "output",
+        "x": 0,
+        "y": 0,
+        "fields": {
+          "action": "post",
+          "connectionId": "trigger",
+          "placeId": "p"
+        }
+      },
+      "input": "a",
+      "trigger": {
+        "connectionId": "c1"
+      },
+      "expected": {
+        "action": "post",
+        "connectionId": "c1",
+        "trigger": {
+          "connectionId": "c1"
+        },
+        "placeId": "p",
+        "text": "a"
+      }
+    },
+    {
+      "name": "post-without-place",
+      "operation": "discordOutput",
+      "node": {
+        "id": "n1",
+        "kind": "output",
+        "x": 0,
+        "y": 0,
+        "fields": {
+          "action": "post",
+          "connectionId": "c2"
+        }
+      },
+      "input": "a",
+      "trigger": null,
+      "expected": {
+        "error": "Choose a messaging place for this output."
+      }
+    },
+    {
+      "name": "post-without-connection",
+      "operation": "discordOutput",
+      "node": {
+        "id": "n1",
+        "kind": "output",
+        "x": 0,
+        "y": 0,
+        "fields": {
+          "action": "post",
+          "placeId": "p"
+        }
+      },
+      "input": "a",
+      "trigger": null,
+      "expected": {
+        "error": "This output acts on the Discord message that started the run. Start the run from a Discord mention, or choose Post in channel."
+      }
+    },
+    {
+      "name": "telegram-post-without-place",
+      "operation": "telegramOutput",
+      "node": {
+        "id": "n1",
+        "kind": "output",
+        "x": 0,
+        "y": 0,
+        "fields": {
+          "action": "post",
+          "connectionId": "c2"
+        }
+      },
+      "input": "a",
+      "trigger": null,
+      "expected": {
+        "action": "post",
+        "connectionId": "c2",
+        "trigger": null,
+        "placeId": "",
+        "text": "a"
+      }
+    },
+    {
+      "name": "react-known-emoji",
+      "operation": "discordOutput",
+      "node": {
+        "id": "n1",
+        "kind": "output",
+        "x": 0,
+        "y": 0,
+        "fields": {
+          "action": "react",
+          "emoji": "🎉"
+        }
+      },
+      "input": "",
+      "trigger": {
+        "connectionId": "c1"
+      },
+      "expected": {
+        "action": "react",
+        "connectionId": "c1",
+        "trigger": {
+          "connectionId": "c1"
+        },
+        "emoji": "🎉"
+      }
+    },
+    {
+      "name": "react-unknown-emoji",
+      "operation": "discordOutput",
+      "node": {
+        "id": "n1",
+        "kind": "output",
+        "x": 0,
+        "y": 0,
+        "fields": {
+          "action": "react",
+          "emoji": "🐙"
+        }
+      },
+      "input": "--- external event input ---\n{\"a\":1}\n--- end of external event input ---",
+      "trigger": {
+        "connectionId": "c1"
+      },
+      "expected": {
+        "action": "react",
+        "connectionId": "c1",
+        "trigger": {
+          "connectionId": "c1"
+        },
+        "emoji": "✅"
+      }
+    },
+    {
+      "name": "event-only",
+      "operation": "discordOutput",
+      "node": {
+        "id": "n1",
+        "kind": "output",
+        "x": 0,
+        "y": 0,
+        "fields": {
+          "action": "reply"
+        }
+      },
+      "input": "--- external event input ---\n{\"a\":1}\n--- end of external event input ---",
+      "trigger": {
+        "connectionId": "c1"
+      },
+      "expected": {
+        "error": "This output cannot send the raw event of the trigger. Put an agent between the trigger and this output."
+      }
+    },
+    {
+      "name": "empty-input",
+      "operation": "discordOutput",
+      "node": {
+        "id": "n1",
+        "kind": "output",
+        "x": 0,
+        "y": 0,
+        "fields": {
+          "action": "reply"
+        }
+      },
+      "input": "  ",
+      "trigger": {
+        "connectionId": "c1"
+      },
+      "expected": {
+        "action": "reply",
+        "connectionId": "c1",
+        "trigger": {
+          "connectionId": "c1"
+        },
+        "text": ""
+      }
+    }
+  ],
+  "post": [
+    {
+      "name": "first-retry",
+      "input": {
+        "failure": "not-running",
+        "attempts": 0,
+        "atMs": 1797935415123,
+        "expiresAt": "2026-12-23T10:30:15.123Z"
+      },
+      "expected": {
+        "kind": "retry",
+        "nextAt": "2026-12-22T10:31:15.123Z"
+      }
+    },
+    {
+      "name": "second-retry",
+      "input": {
+        "failure": "not-running",
+        "attempts": 1,
+        "atMs": 1797935415123,
+        "expiresAt": "2026-12-23T10:30:15.123Z"
+      },
+      "expected": {
+        "kind": "retry",
+        "nextAt": "2026-12-22T10:32:15.123Z"
+      }
+    },
+    {
+      "name": "fourth-retry",
+      "input": {
+        "failure": "not-running",
+        "attempts": 3,
+        "atMs": 1797935415123,
+        "expiresAt": "2026-12-23T10:30:15.123Z"
+      },
+      "expected": {
+        "kind": "retry",
+        "nextAt": "2026-12-22T10:38:15.123Z"
+      }
+    },
+    {
+      "name": "longest-retry",
+      "input": {
+        "failure": "not-running",
+        "attempts": 4,
+        "atMs": 1797935415123,
+        "expiresAt": "2026-12-23T10:30:15.123Z"
+      },
+      "expected": {
+        "kind": "retry",
+        "nextAt": "2026-12-22T10:45:15.123Z"
+      }
+    },
+    {
+      "name": "many-attempts",
+      "input": {
+        "failure": "not-running",
+        "attempts": 1000000,
+        "atMs": 1797935415123,
+        "expiresAt": "2026-12-23T10:30:15.123Z"
+      },
+      "expected": {
+        "kind": "retry",
+        "nextAt": "2026-12-22T10:45:15.123Z"
+      }
+    },
+    {
+      "name": "expires-at-retry",
+      "input": {
+        "failure": "not-running",
+        "attempts": 0,
+        "atMs": 1797935415123,
+        "expiresAt": "2026-12-22T10:31:15.123Z"
+      },
+      "expected": {
+        "kind": "end",
+        "status": "failed",
+        "reason": "expired"
+      }
+    },
+    {
+      "name": "expires-after-retry",
+      "input": {
+        "failure": "not-running",
+        "attempts": 0,
+        "atMs": 1797935415123,
+        "expiresAt": "2026-12-22T10:31:15.124Z"
+      },
+      "expected": {
+        "kind": "retry",
+        "nextAt": "2026-12-22T10:31:15.123Z"
+      }
+    },
+    {
+      "name": "leap-day",
+      "input": {
+        "failure": "not-running",
+        "attempts": 0,
+        "atMs": 1709164770000,
+        "expiresAt": "2025-01-01T00:00:00.000Z"
+      },
+      "expected": {
+        "kind": "retry",
+        "nextAt": "2024-02-29T00:00:30.000Z"
+      }
+    },
+    {
+      "name": "before-epoch",
+      "input": {
+        "failure": "not-running",
+        "attempts": 0,
+        "atMs": -1,
+        "expiresAt": "2025-01-01T00:00:00.000Z"
+      },
+      "expected": {
+        "kind": "retry",
+        "nextAt": "1970-01-01T00:00:59.999Z"
+      }
+    },
+    {
+      "name": "gone",
+      "input": {
+        "failure": "gone",
+        "attempts": 0,
+        "atMs": 1797935415123,
+        "expiresAt": "2026-12-22T10:30:15.124Z"
+      },
+      "expected": {
+        "kind": "end",
+        "status": "failed",
+        "reason": "connection-gone"
+      }
+    },
+    {
+      "name": "refused",
+      "input": {
+        "failure": "refused",
+        "attempts": 0,
+        "atMs": 1797935415123,
+        "expiresAt": "2026-12-22T10:30:15.124Z"
+      },
+      "expected": {
+        "kind": "end",
+        "status": "failed",
+        "reason": "refused"
+      }
+    },
+    {
+      "name": "unknown",
+      "input": {
+        "failure": "unknown",
+        "attempts": 0,
+        "atMs": 1797935415123,
+        "expiresAt": "2026-12-22T10:30:15.124Z"
+      },
+      "expected": {
+        "kind": "end",
+        "status": "uncertain",
+        "reason": "send-failed"
+      }
+    }
+  ],
+  "wait": [
+    {
+      "name": "just-ended",
+      "input": {
+        "endedAt": "2026-12-22T10:30:15.123Z",
+        "endedAtMs": 1797935415123,
+        "atMs": 1797935415123,
+        "waitEndsAt": null
+      },
+      "expected": {
+        "waits": true,
+        "waitEndsAt": "2026-12-23T10:30:15.123Z"
+      }
+    },
+    {
+      "name": "ended-23-hours-ago",
+      "input": {
+        "endedAt": "2026-12-21T11:30:15.123Z",
+        "endedAtMs": 1797852615123,
+        "atMs": 1797935415123,
+        "waitEndsAt": null
+      },
+      "expected": {
+        "waits": true,
+        "waitEndsAt": "2026-12-22T11:30:15.123Z"
+      }
+    },
+    {
+      "name": "ended-exactly-one-day-ago",
+      "input": {
+        "endedAt": "2026-12-21T10:30:15.123Z",
+        "endedAtMs": 1797849015123,
+        "atMs": 1797935415123,
+        "waitEndsAt": null
+      },
+      "expected": {
+        "waits": false,
+        "waitEndsAt": null
+      }
+    },
+    {
+      "name": "ended-one-day-less-one-ms-ago",
+      "input": {
+        "endedAt": "2026-12-21T10:30:15.124Z",
+        "endedAtMs": 1797849015124,
+        "atMs": 1797935415123,
+        "waitEndsAt": null
+      },
+      "expected": {
+        "waits": true,
+        "waitEndsAt": "2026-12-22T10:30:15.124Z"
+      }
+    },
+    {
+      "name": "ended-long-ago-keeps-wait",
+      "input": {
+        "endedAt": "2026-12-19T10:30:15.123Z",
+        "endedAtMs": 1797676215123,
+        "atMs": 1797935415123,
+        "waitEndsAt": "2026-12-22T11:30:15.123Z"
+      },
+      "expected": {
+        "waits": false,
+        "waitEndsAt": "2026-12-22T11:30:15.123Z"
+      }
+    },
+    {
+      "name": "earlier-wait-stays",
+      "input": {
+        "endedAt": "2026-12-22T10:30:15.123Z",
+        "endedAtMs": 1797935415123,
+        "atMs": 1797935415123,
+        "waitEndsAt": "2026-12-22T11:30:15.123Z"
+      },
+      "expected": {
+        "waits": true,
+        "waitEndsAt": "2026-12-22T11:30:15.123Z"
+      }
+    },
+    {
+      "name": "new-wait-is-earlier",
+      "input": {
+        "endedAt": "2026-12-21T14:30:15.123Z",
+        "endedAtMs": 1797863415123,
+        "atMs": 1797935415123,
+        "waitEndsAt": "2026-12-22T15:30:15.123Z"
+      },
+      "expected": {
+        "waits": true,
+        "waitEndsAt": "2026-12-22T14:30:15.123Z"
+      }
+    },
+    {
+      "name": "equal-wait",
+      "input": {
+        "endedAt": "2026-12-21T14:30:15.123Z",
+        "endedAtMs": 1797863415123,
+        "atMs": 1797935415123,
+        "waitEndsAt": "2026-12-22T14:30:15.123Z"
+      },
+      "expected": {
+        "waits": true,
+        "waitEndsAt": "2026-12-22T14:30:15.123Z"
+      }
+    }
+  ]
+}

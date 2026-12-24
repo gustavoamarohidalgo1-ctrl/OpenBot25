@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import * as n0 from "@openbot/contracts/ipc";import {Effect } from "effect";import type {DashboardRefreshOutcome } from "../dashboard-refresher";import {type DashboardStore } from "../dashboard-store";export type AgentDashboard = Pick <DashboardStore , "getSnapshot"|"mutate"|"removeAgent">&{runRefresh : (cardId : string ) => Effect .Effect <DashboardRefreshOutcome >;} ;export type BodyResult = {body : n0 .DashboardCardBody } |{error : string } |null ;

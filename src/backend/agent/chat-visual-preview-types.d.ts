@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type {ChatVisualAppearance } from "@openbot/contracts/chat-visual";import type { NativeRecord } from "../native-protocol-types";export type ChatVisualPreviewRequest = NativeRecord <"ChatVisualPreviewRequest", [ChatVisualAppearance ] >;export type ChatVisualPreviewResult = NativeRecord <"ChatVisualPreviewResult">;

@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type { NativeRecord } from "../native-protocol-types";export interface PlanContinuationOptions {limit : number ;} export type ContinuationKind = "plan"|"nextStep"|"finishCheck"|"compaction"|"providerExit";export type FinishCheckMode = "no"|"allowed"|"only";export type FinishCheckPending = NativeRecord <"FinishCheckPending">;export type ContinuationCount = NativeRecord <"ContinuationCount">;export type TurnPlanMark = "cleared"|"untracked";

@@ -1,0 +1,4463 @@
+[
+ {
+  "name": "usageLimit-own-1",
+  "operation": "usageLimit",
+  "input": {
+   "choice": {
+    "provider": "opencode",
+    "model": "m1"
+   }
+  },
+  "expected": {
+   "provider": "opencode",
+   "accountId": null,
+   "model": "m1"
+  }
+ },
+ {
+  "name": "chosenLimit-moved-1",
+  "operation": "chosenLimit",
+  "input": {
+   "previous": {
+    "provider": "grok",
+    "model": "claude-haiku-5-5"
+   },
+   "next": {
+    "provider": "grok",
+    "model": "模型",
+    "providerAccountId": "",
+    "pendingRuntime": {
+     "provider": "opencode",
+     "model": "m1",
+     "reasoningEffort": "medium"
+    }
+   }
+  },
+  "expected": {
+   "provider": "opencode",
+   "accountId": null,
+   "model": "m1"
+  }
+ },
+ {
+  "name": "otherChoices-all-1",
+  "operation": "otherChoices",
+  "input": {
+   "current": {
+    "provider": "opencode",
+    "model": "m2",
+    "providerAccountId": "afedcba9876543210"
+   },
+   "choices": [
+    {
+     "provider": "opencode",
+     "model": "claude-haiku-5-5"
+    },
+    {
+     "provider": "opencode",
+     "model": "m2"
+    },
+    {
+     "provider": "opencode",
+     "model": "m1",
+     "providerAccountId": "default"
+    }
+   ]
+  },
+  "expected": [
+   {
+    "index": 0,
+    "limit": {
+     "provider": "opencode",
+     "accountId": null,
+     "model": "claude-haiku-5-5"
+    }
+   },
+   {
+    "index": 1,
+    "limit": {
+     "provider": "opencode",
+     "accountId": null,
+     "model": "m2"
+    }
+   },
+   {
+    "index": 2,
+    "limit": {
+     "provider": "opencode",
+     "accountId": null,
+     "model": "m1"
+    }
+   }
+  ]
+ },
+ {
+  "name": "moveInput-removed-1",
+  "operation": "moveInput",
+  "input": {
+   "agentId": "🙂-4",
+   "move": "removed",
+   "choice": {
+    "provider": "opencode",
+    "model": "m2",
+    "providerAccountId": "default",
+    "reasoningEffort": "xhigh"
+   },
+   "returnEffort": "medium",
+   "agentEffort": "medium",
+   "models": [
+    {
+     "provider": "opencode",
+     "id": "m1",
+     "name": "m1",
+     "supportedReasoningEfforts": [
+      "medium"
+     ],
+     "defaultReasoningEffort": "high"
+    },
+    {
+     "provider": "opencode",
+     "id": "m2",
+     "name": "m2",
+     "supportedReasoningEfforts": [
+      "medium",
+      "é"
+     ],
+     "defaultReasoningEffort": "low"
+    },
+    {
+     "provider": "opencode",
+     "id": "claude-haiku-5-5",
+     "name": "claude-haiku-5-5",
+     "supportedReasoningEfforts": [
+      "xhigh"
+     ],
+     "defaultReasoningEffort": "xhigh"
+    },
+    {
+     "provider": "opencode",
+     "id": "modèle-é",
+     "name": "modèle-é",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "xhigh",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "high"
+    },
+    {
+     "provider": "opencode",
+     "id": "🙂-model",
+     "name": "🙂-model",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "high",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "medium"
+    },
+    {
+     "provider": "opencode",
+     "id": "__proto__",
+     "name": "__proto__",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "none"
+     ],
+     "defaultReasoningEffort": "é"
+    },
+    {
+     "provider": "opencode",
+     "id": "a\\b\"c",
+     "name": "a\\b\"c",
+     "supportedReasoningEfforts": [
+      "high",
+      "xhigh",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "low"
+    },
+    {
+     "provider": "opencode",
+     "id": "",
+     "name": "",
+     "supportedReasoningEfforts": [
+      "high",
+      "xhigh",
+      "none"
+     ],
+     "defaultReasoningEffort": "high"
+    }
+   ]
+  },
+  "expected": {
+   "agentId": "🙂-4",
+   "provider": "opencode",
+   "model": "m2",
+   "providerAccountId": "default",
+   "reasoningEffort": "low"
+  }
+ },
+ {
+  "name": "providerAgents-except-1",
+  "operation": "providerAgents",
+  "input": {
+   "provider": "opencode",
+   "exceptAgentId": "agent-0",
+   "agents": [
+    {
+     "id": "agent-0",
+     "provider": "grok",
+     "model": "claude-haiku-5-5",
+     "providerAccountId": "default"
+    }
+   ]
+  },
+  "expected": {
+   "agentIds": [],
+   "firstModel": null,
+   "accountCounts": []
+  }
+ },
+ {
+  "name": "providerAgents-every-1",
+  "operation": "providerAgents",
+  "input": {
+   "provider": "codex",
+   "exceptAgentId": null,
+   "agents": [
+    {
+     "id": "agent-0",
+     "provider": "codex",
+     "model": "m1"
+    },
+    {
+     "id": "agent-1",
+     "provider": "codex",
+     "model": "__proto__",
+     "providerAccountId": ""
+    },
+    {
+     "id": "🙂-2",
+     "provider": "grok",
+     "model": "a\\b\"c"
+    }
+   ]
+  },
+  "expected": {
+   "agentIds": [
+    "agent-0",
+    "agent-1"
+   ],
+   "firstModel": "m1",
+   "accountCounts": [
+    [
+     "default",
+     1
+    ],
+    [
+     "",
+     1
+    ]
+   ]
+  }
+ },
+ {
+  "name": "choicesOnAccount-none-1",
+  "operation": "choicesOnAccount",
+  "input": {
+   "provider": "claude",
+   "accountId": "default",
+   "choices": [
+    {
+     "provider": "grok",
+     "model": "m1"
+    },
+    {
+     "provider": "codex",
+     "model": "m1"
+    },
+    {
+     "provider": "claude",
+     "model": "claude-haiku-5-5"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "name": "choicesOnAccount-queuedNone-1",
+  "operation": "choicesOnAccount",
+  "input": {
+   "provider": "grok",
+   "accountId": "afedcba9876543210",
+   "choices": [
+    null
+   ]
+  },
+  "expected": []
+ },
+ {
+  "name": "usageLimit-own-2",
+  "operation": "usageLimit",
+  "input": {
+   "choice": {
+    "provider": "opencode",
+    "model": "claude-haiku-5-5"
+   }
+  },
+  "expected": {
+   "provider": "opencode",
+   "accountId": null,
+   "model": "claude-haiku-5-5"
+  }
+ },
+ {
+  "name": "moveInput-removed-2",
+  "operation": "moveInput",
+  "input": {
+   "agentId": "agent-1",
+   "move": "removed",
+   "choice": {
+    "provider": "codex",
+    "model": "claude-haiku-5-5",
+    "providerAccountId": "afedcba9876543210",
+    "reasoningEffort": "low"
+   },
+   "returnEffort": null,
+   "agentEffort": "low",
+   "models": [
+    {
+     "provider": "codex",
+     "id": "m1",
+     "name": "m1",
+     "supportedReasoningEfforts": [
+      "high",
+      "xhigh",
+      "none"
+     ],
+     "defaultReasoningEffort": "xhigh"
+    },
+    {
+     "provider": "codex",
+     "id": "modèle-é",
+     "name": "modèle-é",
+     "supportedReasoningEfforts": [
+      "low",
+      "high",
+      "none"
+     ],
+     "defaultReasoningEffort": "low"
+    },
+    {
+     "provider": "codex",
+     "id": "🙂-model",
+     "name": "🙂-model",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "high",
+      "none"
+     ],
+     "defaultReasoningEffort": "high"
+    },
+    {
+     "provider": "codex",
+     "id": "__proto__",
+     "name": "__proto__",
+     "supportedReasoningEfforts": [
+      "medium",
+      "high",
+      "xhigh",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "low"
+    },
+    {
+     "provider": "codex",
+     "id": "constructor",
+     "name": "constructor",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "xhigh",
+      "none"
+     ],
+     "defaultReasoningEffort": "xhigh"
+    },
+    {
+     "provider": "codex",
+     "id": "a\\b\"c",
+     "name": "a\\b\"c",
+     "supportedReasoningEfforts": [
+      "xhigh",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "é"
+    }
+   ]
+  },
+  "expected": {
+   "agentId": "agent-1",
+   "provider": "codex",
+   "model": "claude-haiku-5-5",
+   "providerAccountId": "afedcba9876543210",
+   "reasoningEffort": "low"
+  }
+ },
+ {
+  "name": "providerAgents-every-2",
+  "operation": "providerAgents",
+  "input": {
+   "provider": "opencode",
+   "exceptAgentId": null,
+   "agents": [
+    {
+     "id": "agent-0",
+     "provider": "opencode",
+     "model": "m1"
+    },
+    {
+     "id": "代理-1",
+     "provider": "grok",
+     "model": "claude-haiku-5-5"
+    }
+   ]
+  },
+  "expected": {
+   "agentIds": [
+    "agent-0"
+   ],
+   "firstModel": "m1",
+   "accountCounts": [
+    [
+     "default",
+     1
+    ]
+   ]
+  }
+ },
+ {
+  "name": "choicesOnAccount-none-2",
+  "operation": "choicesOnAccount",
+  "input": {
+   "provider": "grok",
+   "accountId": "",
+   "choices": [
+    {
+     "provider": "grok",
+     "model": "m1",
+     "providerAccountId": ""
+    },
+    {
+     "provider": "claude",
+     "model": "m1",
+     "providerAccountId": ""
+    },
+    {
+     "provider": "opencode",
+     "model": ""
+    },
+    {
+     "provider": "claude",
+     "model": "m1"
+    },
+    {
+     "provider": "opencode",
+     "model": "m2",
+     "providerAccountId": "default"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "name": "choicesOnAccount-queuedNone-2",
+  "operation": "choicesOnAccount",
+  "input": {
+   "provider": "opencode",
+   "accountId": "default",
+   "choices": [
+    null,
+    null
+   ]
+  },
+  "expected": []
+ },
+ {
+  "name": "usageLimit-own-3",
+  "operation": "usageLimit",
+  "input": {
+   "choice": {
+    "provider": "claude",
+    "model": "constructor",
+    "providerAccountId": "default"
+   }
+  },
+  "expected": {
+   "provider": "claude",
+   "accountId": null,
+   "model": "constructor"
+  }
+ },
+ {
+  "name": "chosenLimit-moved-2",
+  "operation": "chosenLimit",
+  "input": {
+   "previous": {
+    "provider": "grok",
+    "model": "a\\b\"c",
+    "providerAccountId": "default"
+   },
+   "next": {
+    "provider": "opencode",
+    "model": "m2",
+    "providerAccountId": "a0123456789abcdef",
+    "pendingRuntime": {
+     "provider": "grok",
+     "model": "m2",
+     "providerAccountId": "default",
+     "reasoningEffort": "é"
+    }
+   }
+  },
+  "expected": {
+   "provider": "grok",
+   "accountId": null,
+   "model": "m2"
+  }
+ },
+ {
+  "name": "moveInput-removed-3",
+  "operation": "moveInput",
+  "input": {
+   "agentId": "agénte-3",
+   "move": "removed",
+   "choice": {
+    "provider": "claude",
+    "model": "m2",
+    "reasoningEffort": "xhigh"
+   },
+   "returnEffort": null,
+   "agentEffort": "medium",
+   "models": [
+    {
+     "provider": "claude",
+     "id": "m1",
+     "name": "m1",
+     "supportedReasoningEfforts": [
+      "low",
+      "xhigh"
+     ],
+     "defaultReasoningEffort": "xhigh"
+    },
+    {
+     "provider": "claude",
+     "id": "m2",
+     "name": "m2",
+     "supportedReasoningEfforts": [
+      "high",
+      "é"
+     ],
+     "defaultReasoningEffort": "none"
+    },
+    {
+     "provider": "claude",
+     "id": "modèle-é",
+     "name": "modèle-é",
+     "supportedReasoningEfforts": [
+      "low",
+      "none"
+     ],
+     "defaultReasoningEffort": "medium"
+    },
+    {
+     "provider": "claude",
+     "id": "🙂-model",
+     "name": "🙂-model",
+     "supportedReasoningEfforts": [
+      "medium",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "medium"
+    },
+    {
+     "provider": "claude",
+     "id": "__proto__",
+     "name": "__proto__",
+     "supportedReasoningEfforts": [
+      "low",
+      "xhigh",
+      "é"
+     ],
+     "defaultReasoningEffort": "xhigh"
+    },
+    {
+     "provider": "claude",
+     "id": "constructor",
+     "name": "constructor",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "low"
+    },
+    {
+     "provider": "claude",
+     "id": "a\\b\"c",
+     "name": "a\\b\"c",
+     "supportedReasoningEfforts": [
+      "low",
+      "é"
+     ],
+     "defaultReasoningEffort": "none"
+    },
+    {
+     "provider": "claude",
+     "id": "",
+     "name": "",
+     "supportedReasoningEfforts": [
+      "low",
+      "high",
+      "xhigh"
+     ],
+     "defaultReasoningEffort": "medium"
+    }
+   ]
+  },
+  "expected": {
+   "agentId": "agénte-3",
+   "provider": "claude",
+   "model": "m2",
+   "providerAccountId": null,
+   "reasoningEffort": "none"
+  }
+ },
+ {
+  "name": "providerAgents-except-2",
+  "operation": "providerAgents",
+  "input": {
+   "provider": "grok",
+   "exceptAgentId": "🙂-0",
+   "agents": [
+    {
+     "id": "🙂-0",
+     "provider": "grok",
+     "model": "m2",
+     "providerAccountId": "default"
+    },
+    {
+     "id": "agénte-1",
+     "provider": "grok",
+     "model": "m2"
+    }
+   ]
+  },
+  "expected": {
+   "agentIds": [
+    "agénte-1"
+   ],
+   "firstModel": "m2",
+   "accountCounts": [
+    [
+     "default",
+     1
+    ]
+   ]
+  }
+ },
+ {
+  "name": "choicesOnAccount-found-1",
+  "operation": "choicesOnAccount",
+  "input": {
+   "provider": "opencode",
+   "accountId": "toString",
+   "choices": [
+    {
+     "provider": "codex",
+     "model": ""
+    },
+    {
+     "provider": "claude",
+     "model": "__proto__"
+    },
+    {
+     "provider": "grok",
+     "model": "claude-haiku-5-5",
+     "providerAccountId": ""
+    },
+    {
+     "provider": "claude",
+     "model": "m1",
+     "providerAccountId": ""
+    },
+    {
+     "provider": "opencode",
+     "model": "🙂-model",
+     "providerAccountId": "toString"
+    },
+    {
+     "provider": "opencode",
+     "model": "m2"
+    }
+   ]
+  },
+  "expected": [
+   4
+  ]
+ },
+ {
+  "name": "choicesOnAccount-queuedNone-3",
+  "operation": "choicesOnAccount",
+  "input": {
+   "provider": "grok",
+   "accountId": "default",
+   "choices": [
+    {
+     "provider": "grok",
+     "model": "claude-haiku-5-5"
+    },
+    {
+     "provider": "grok",
+     "model": "m1",
+     "providerAccountId": "afedcba9876543210"
+    },
+    null,
+    null,
+    null
+   ]
+  },
+  "expected": []
+ },
+ {
+  "name": "usageLimit-own-4",
+  "operation": "usageLimit",
+  "input": {
+   "choice": {
+    "provider": "opencode",
+    "model": "m1",
+    "providerAccountId": "default"
+   }
+  },
+  "expected": {
+   "provider": "opencode",
+   "accountId": null,
+   "model": "m1"
+  }
+ },
+ {
+  "name": "chosenLimit-same-1",
+  "operation": "chosenLimit",
+  "input": {
+   "previous": {
+    "provider": "claude",
+    "model": "m1",
+    "providerAccountId": "a0123456789abcdef"
+   },
+   "next": {
+    "provider": "claude",
+    "model": "m1",
+    "providerAccountId": "a0123456789abcdef"
+   }
+  },
+  "expected": null
+ },
+ {
+  "name": "moveInput-removed-4",
+  "operation": "moveInput",
+  "input": {
+   "agentId": "🙂-5",
+   "move": "removed",
+   "choice": {
+    "provider": "codex",
+    "model": "constructor",
+    "providerAccountId": "afedcba9876543210"
+   },
+   "returnEffort": "xhigh",
+   "agentEffort": "high",
+   "models": [
+    {
+     "provider": "codex",
+     "id": "m1",
+     "name": "m1",
+     "supportedReasoningEfforts": [
+      "low",
+      "high",
+      "xhigh",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "high"
+    },
+    {
+     "provider": "codex",
+     "id": "m2",
+     "name": "m2",
+     "supportedReasoningEfforts": [
+      "low"
+     ],
+     "defaultReasoningEffort": "é"
+    },
+    {
+     "provider": "codex",
+     "id": "claude-haiku-5-5",
+     "name": "claude-haiku-5-5",
+     "supportedReasoningEfforts": [
+      "low",
+      "é"
+     ],
+     "defaultReasoningEffort": "low"
+    },
+    {
+     "provider": "codex",
+     "id": "模型",
+     "name": "模型",
+     "supportedReasoningEfforts": [
+      "é"
+     ],
+     "defaultReasoningEffort": "medium"
+    },
+    {
+     "provider": "codex",
+     "id": "🙂-model",
+     "name": "🙂-model",
+     "supportedReasoningEfforts": [
+      "medium",
+      "xhigh",
+      "none"
+     ],
+     "defaultReasoningEffort": "low"
+    },
+    {
+     "provider": "codex",
+     "id": "__proto__",
+     "name": "__proto__",
+     "supportedReasoningEfforts": [
+      "medium",
+      "xhigh",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "xhigh"
+    },
+    {
+     "provider": "codex",
+     "id": "constructor",
+     "name": "constructor",
+     "supportedReasoningEfforts": [
+      "high",
+      "xhigh",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "high"
+    },
+    {
+     "provider": "codex",
+     "id": "a\\b\"c",
+     "name": "a\\b\"c",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "none"
+     ],
+     "defaultReasoningEffort": "é"
+    },
+    {
+     "provider": "codex",
+     "id": "",
+     "name": "",
+     "supportedReasoningEfforts": [
+      "medium",
+      "xhigh"
+     ],
+     "defaultReasoningEffort": "é"
+    }
+   ]
+  },
+  "expected": {
+   "agentId": "🙂-5",
+   "provider": "codex",
+   "model": "constructor",
+   "providerAccountId": "afedcba9876543210",
+   "reasoningEffort": "xhigh"
+  }
+ },
+ {
+  "name": "providerAgents-every-3",
+  "operation": "providerAgents",
+  "input": {
+   "provider": "claude",
+   "exceptAgentId": null,
+   "agents": [
+    {
+     "id": "代理-0",
+     "provider": "codex",
+     "model": "m1",
+     "providerAccountId": "toString"
+    },
+    {
+     "id": "agent-1",
+     "provider": "codex",
+     "model": "claude-haiku-5-5"
+    },
+    {
+     "id": "🙂-2",
+     "provider": "grok",
+     "model": "m2"
+    },
+    {
+     "id": "agent-3",
+     "provider": "grok",
+     "model": "claude-haiku-5-5",
+     "providerAccountId": ""
+    }
+   ]
+  },
+  "expected": {
+   "agentIds": [],
+   "firstModel": null,
+   "accountCounts": []
+  }
+ },
+ {
+  "name": "choicesOnAccount-found-2",
+  "operation": "choicesOnAccount",
+  "input": {
+   "provider": "claude",
+   "accountId": "a0123456789abcdef",
+   "choices": [
+    {
+     "provider": "opencode",
+     "model": "m2"
+    },
+    {
+     "provider": "claude",
+     "model": "m2",
+     "providerAccountId": ""
+    },
+    {
+     "provider": "codex",
+     "model": "__proto__"
+    },
+    {
+     "provider": "opencode",
+     "model": "🙂-model"
+    },
+    {
+     "provider": "claude",
+     "model": "m2",
+     "providerAccountId": ""
+    },
+    {
+     "provider": "claude",
+     "model": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "providerAccountId": "a0123456789abcdef"
+    }
+   ]
+  },
+  "expected": [
+   5
+  ]
+ },
+ {
+  "name": "choicesOnAccount-queuedNone-4",
+  "operation": "choicesOnAccount",
+  "input": {
+   "provider": "claude",
+   "accountId": "default",
+   "choices": [
+    {
+     "provider": "claude",
+     "model": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "providerAccountId": "default"
+    },
+    null,
+    null,
+    {
+     "provider": "claude",
+     "model": "m1",
+     "providerAccountId": "default"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "name": "usageLimit-own-5",
+  "operation": "usageLimit",
+  "input": {
+   "choice": {
+    "provider": "codex",
+    "model": "claude-haiku-5-5"
+   }
+  },
+  "expected": {
+   "provider": "codex",
+   "accountId": null,
+   "model": "claude-haiku-5-5"
+  }
+ },
+ {
+  "name": "chosenLimit-same-2",
+  "operation": "chosenLimit",
+  "input": {
+   "previous": {
+    "provider": "grok",
+    "model": "claude-haiku-5-5",
+    "providerAccountId": "a0123456789abcdef",
+    "pendingRuntime": {
+     "provider": "grok",
+     "model": "m1",
+     "reasoningEffort": "é"
+    }
+   },
+   "next": {
+    "provider": "grok",
+    "model": "claude-haiku-5-5",
+    "providerAccountId": "a0123456789abcdef",
+    "pendingRuntime": {
+     "provider": "grok",
+     "model": "m1",
+     "reasoningEffort": "é"
+    }
+   }
+  },
+  "expected": null
+ },
+ {
+  "name": "otherChoices-part-1",
+  "operation": "otherChoices",
+  "input": {
+   "current": {
+    "provider": "grok",
+    "model": "constructor",
+    "providerAccountId": "default"
+   },
+   "choices": [
+    {
+     "provider": "grok",
+     "model": "m2",
+     "providerAccountId": "afedcba9876543210"
+    },
+    {
+     "provider": "opencode",
+     "model": "m2",
+     "providerAccountId": "default"
+    },
+    {
+     "provider": "grok",
+     "model": "constructor",
+     "providerAccountId": "default"
+    },
+    {
+     "provider": "claude",
+     "model": "claude-haiku-5-5"
+    },
+    {
+     "provider": "grok",
+     "model": "",
+     "providerAccountId": "a0123456789abcdef"
+    }
+   ]
+  },
+  "expected": [
+   {
+    "index": 0,
+    "limit": {
+     "provider": "grok",
+     "accountId": "afedcba9876543210",
+     "model": "m2"
+    }
+   },
+   {
+    "index": 1,
+    "limit": {
+     "provider": "opencode",
+     "accountId": null,
+     "model": "m2"
+    }
+   },
+   {
+    "index": 3,
+    "limit": {
+     "provider": "claude",
+     "accountId": null,
+     "model": "claude-haiku-5-5"
+    }
+   },
+   {
+    "index": 4,
+    "limit": {
+     "provider": "grok",
+     "accountId": "a0123456789abcdef",
+     "model": ""
+    }
+   }
+  ]
+ },
+ {
+  "name": "choicesOnAccount-found-3",
+  "operation": "choicesOnAccount",
+  "input": {
+   "provider": "grok",
+   "accountId": "a0123456789abcdef",
+   "choices": [
+    {
+     "provider": "grok",
+     "model": "m1"
+    },
+    {
+     "provider": "grok",
+     "model": "m2",
+     "providerAccountId": "a0123456789abcdef"
+    },
+    {
+     "provider": "codex",
+     "model": "m1",
+     "providerAccountId": "a0123456789abcdef"
+    },
+    {
+     "provider": "grok",
+     "model": "claude-haiku-5-5",
+     "providerAccountId": "toString"
+    }
+   ]
+  },
+  "expected": [
+   1
+  ]
+ },
+ {
+  "name": "choicesOnAccount-queuedFound-1",
+  "operation": "choicesOnAccount",
+  "input": {
+   "provider": "opencode",
+   "accountId": "a0123456789abcdef",
+   "choices": [
+    null,
+    {
+     "provider": "opencode",
+     "model": "m1",
+     "providerAccountId": "a0123456789abcdef"
+    }
+   ]
+  },
+  "expected": [
+   1
+  ]
+ },
+ {
+  "name": "usageLimit-added-1",
+  "operation": "usageLimit",
+  "input": {
+   "choice": {
+    "provider": "codex",
+    "model": "claude-haiku-5-5",
+    "providerAccountId": "afedcba9876543210"
+   }
+  },
+  "expected": {
+   "provider": "codex",
+   "accountId": "afedcba9876543210",
+   "model": "claude-haiku-5-5"
+  }
+ },
+ {
+  "name": "chosenLimit-same-3",
+  "operation": "chosenLimit",
+  "input": {
+   "previous": {
+    "provider": "codex",
+    "model": "m1",
+    "providerAccountId": "default"
+   },
+   "next": {
+    "provider": "codex",
+    "model": "m1",
+    "providerAccountId": "default"
+   }
+  },
+  "expected": null
+ },
+ {
+  "name": "providerAgents-except-3",
+  "operation": "providerAgents",
+  "input": {
+   "provider": "codex",
+   "exceptAgentId": "agénte-4",
+   "agents": [
+    {
+     "id": "agent-0",
+     "provider": "grok",
+     "model": "m1"
+    },
+    {
+     "id": "🙂-1",
+     "provider": "opencode",
+     "model": "claude-haiku-5-5",
+     "providerAccountId": ""
+    },
+    {
+     "id": "agent-2",
+     "provider": "opencode",
+     "model": "m1"
+    },
+    {
+     "id": "agent-3",
+     "provider": "claude",
+     "model": "claude-haiku-5-5",
+     "providerAccountId": ""
+    },
+    {
+     "id": "agénte-4",
+     "provider": "codex",
+     "model": "m2",
+     "providerAccountId": "afedcba9876543210"
+    },
+    {
+     "id": "代理-5",
+     "provider": "claude",
+     "model": "m2"
+    }
+   ]
+  },
+  "expected": {
+   "agentIds": [],
+   "firstModel": null,
+   "accountCounts": []
+  }
+ },
+ {
+  "name": "providerAgents-every-4",
+  "operation": "providerAgents",
+  "input": {
+   "provider": "claude",
+   "exceptAgentId": null,
+   "agents": [
+    {
+     "id": "🙂-0",
+     "provider": "claude",
+     "model": "m2",
+     "providerAccountId": "toString"
+    },
+    {
+     "id": "agent-1",
+     "provider": "opencode",
+     "model": "m1",
+     "providerAccountId": "afedcba9876543210"
+    },
+    {
+     "id": "agent-2",
+     "provider": "grok",
+     "model": "m1",
+     "providerAccountId": "toString"
+    }
+   ]
+  },
+  "expected": {
+   "agentIds": [
+    "🙂-0"
+   ],
+   "firstModel": "m2",
+   "accountCounts": [
+    [
+     "toString",
+     1
+    ]
+   ]
+  }
+ },
+ {
+  "name": "choicesOnAccount-none-3",
+  "operation": "choicesOnAccount",
+  "input": {
+   "provider": "grok",
+   "accountId": "",
+   "choices": [
+    {
+     "provider": "codex",
+     "model": "m2",
+     "providerAccountId": "default"
+    },
+    {
+     "provider": "codex",
+     "model": "",
+     "providerAccountId": "afedcba9876543210"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "name": "choicesOnAccount-queuedNone-5",
+  "operation": "choicesOnAccount",
+  "input": {
+   "provider": "grok",
+   "accountId": "default",
+   "choices": [
+    null,
+    null,
+    {
+     "provider": "grok",
+     "model": "",
+     "providerAccountId": "default"
+    },
+    null,
+    {
+     "provider": "codex",
+     "model": "m2"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "name": "usageLimit-added-2",
+  "operation": "usageLimit",
+  "input": {
+   "choice": {
+    "provider": "grok",
+    "model": "m2",
+    "providerAccountId": "toString"
+   }
+  },
+  "expected": {
+   "provider": "grok",
+   "accountId": "toString",
+   "model": "m2"
+  }
+ },
+ {
+  "name": "chosenLimit-same-4",
+  "operation": "chosenLimit",
+  "input": {
+   "previous": {
+    "provider": "claude",
+    "model": "m2",
+    "providerAccountId": "default"
+   },
+   "next": {
+    "provider": "claude",
+    "model": "m2",
+    "providerAccountId": "default"
+   }
+  },
+  "expected": null
+ },
+ {
+  "name": "providerAgents-every-5",
+  "operation": "providerAgents",
+  "input": {
+   "provider": "opencode",
+   "exceptAgentId": null,
+   "agents": [
+    {
+     "id": "agent-0",
+     "provider": "codex",
+     "model": "🙂-model",
+     "providerAccountId": "default"
+    },
+    {
+     "id": "agent-1",
+     "provider": "claude",
+     "model": "a\\b\"c",
+     "providerAccountId": "default"
+    },
+    {
+     "id": "代理-2",
+     "provider": "opencode",
+     "model": "m2",
+     "providerAccountId": "toString"
+    }
+   ]
+  },
+  "expected": {
+   "agentIds": [
+    "代理-2"
+   ],
+   "firstModel": "m2",
+   "accountCounts": [
+    [
+     "toString",
+     1
+    ]
+   ]
+  }
+ },
+ {
+  "name": "providerAgents-every-6",
+  "operation": "providerAgents",
+  "input": {
+   "provider": "claude",
+   "exceptAgentId": null,
+   "agents": [
+    {
+     "id": "🙂-0",
+     "provider": "grok",
+     "model": "m1",
+     "providerAccountId": "a0123456789abcdef"
+    },
+    {
+     "id": "agénte-1",
+     "provider": "opencode",
+     "model": "m1",
+     "providerAccountId": "a0123456789abcdef"
+    },
+    {
+     "id": "agent-2",
+     "provider": "codex",
+     "model": "m1",
+     "providerAccountId": "a0123456789abcdef"
+    }
+   ]
+  },
+  "expected": {
+   "agentIds": [],
+   "firstModel": null,
+   "accountCounts": []
+  }
+ },
+ {
+  "name": "choicesOnAccount-found-4",
+  "operation": "choicesOnAccount",
+  "input": {
+   "provider": "grok",
+   "accountId": "afedcba9876543210",
+   "choices": [
+    {
+     "provider": "opencode",
+     "model": "claude-haiku-5-5",
+     "providerAccountId": ""
+    },
+    {
+     "provider": "claude",
+     "model": "m1",
+     "providerAccountId": "toString"
+    },
+    {
+     "provider": "grok",
+     "model": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "providerAccountId": "toString"
+    },
+    {
+     "provider": "opencode",
+     "model": "m1"
+    },
+    {
+     "provider": "grok",
+     "model": "m2",
+     "providerAccountId": "afedcba9876543210"
+    }
+   ]
+  },
+  "expected": [
+   4
+  ]
+ },
+ {
+  "name": "choicesOnAccount-queuedFound-2",
+  "operation": "choicesOnAccount",
+  "input": {
+   "provider": "codex",
+   "accountId": "toString",
+   "choices": [
+    {
+     "provider": "codex",
+     "model": "",
+     "providerAccountId": "toString"
+    }
+   ]
+  },
+  "expected": [
+   0
+  ]
+ },
+ {
+  "name": "chosenLimit-same-5",
+  "operation": "chosenLimit",
+  "input": {
+   "previous": {
+    "provider": "grok",
+    "model": "m2",
+    "providerAccountId": "a0123456789abcdef"
+   },
+   "next": {
+    "provider": "grok",
+    "model": "m2",
+    "providerAccountId": "a0123456789abcdef"
+   }
+  },
+  "expected": null
+ },
+ {
+  "name": "choicesOnAccount-none-4",
+  "operation": "choicesOnAccount",
+  "input": {
+   "provider": "claude",
+   "accountId": "",
+   "choices": [
+    {
+     "provider": "grok",
+     "model": "constructor",
+     "providerAccountId": ""
+    },
+    {
+     "provider": "claude",
+     "model": "m2",
+     "providerAccountId": "default"
+    },
+    {
+     "provider": "claude",
+     "model": "claude-haiku-5-5"
+    },
+    {
+     "provider": "grok",
+     "model": "m2",
+     "providerAccountId": "toString"
+    },
+    {
+     "provider": "claude",
+     "model": "claude-haiku-5-5",
+     "providerAccountId": ""
+    },
+    {
+     "provider": "grok",
+     "model": "claude-haiku-5-5",
+     "providerAccountId": "default"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "name": "chosenLimit-same-6",
+  "operation": "chosenLimit",
+  "input": {
+   "previous": {
+    "provider": "opencode",
+    "model": "m1",
+    "providerAccountId": "toString"
+   },
+   "next": {
+    "provider": "opencode",
+    "model": "m1",
+    "providerAccountId": "toString"
+   }
+  },
+  "expected": null
+ },
+ {
+  "name": "otherChoices-part-2",
+  "operation": "otherChoices",
+  "input": {
+   "current": {
+    "provider": "codex",
+    "model": "m1",
+    "providerAccountId": "afedcba9876543210"
+   },
+   "choices": [
+    {
+     "provider": "opencode",
+     "model": "claude-haiku-5-5",
+     "providerAccountId": "afedcba9876543210"
+    },
+    {
+     "provider": "codex",
+     "model": "m1",
+     "providerAccountId": "afedcba9876543210"
+    },
+    {
+     "provider": "claude",
+     "model": "模型",
+     "providerAccountId": "afedcba9876543210"
+    },
+    {
+     "provider": "opencode",
+     "model": "m2",
+     "providerAccountId": "a0123456789abcdef"
+    }
+   ]
+  },
+  "expected": [
+   {
+    "index": 0,
+    "limit": {
+     "provider": "opencode",
+     "accountId": "afedcba9876543210",
+     "model": "claude-haiku-5-5"
+    }
+   },
+   {
+    "index": 2,
+    "limit": {
+     "provider": "claude",
+     "accountId": "afedcba9876543210",
+     "model": "模型"
+    }
+   },
+   {
+    "index": 3,
+    "limit": {
+     "provider": "opencode",
+     "accountId": "a0123456789abcdef",
+     "model": "m2"
+    }
+   }
+  ]
+ },
+ {
+  "name": "choicesOnAccount-none-5",
+  "operation": "choicesOnAccount",
+  "input": {
+   "provider": "grok",
+   "accountId": "default",
+   "choices": [
+    {
+     "provider": "grok",
+     "model": "m2"
+    },
+    {
+     "provider": "opencode",
+     "model": "m2",
+     "providerAccountId": "default"
+    },
+    {
+     "provider": "codex",
+     "model": "",
+     "providerAccountId": ""
+    },
+    {
+     "provider": "grok",
+     "model": "m1"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "name": "choicesOnAccount-queuedFound-3",
+  "operation": "choicesOnAccount",
+  "input": {
+   "provider": "grok",
+   "accountId": "afedcba9876543210",
+   "choices": [
+    null,
+    {
+     "provider": "grok",
+     "model": "m1",
+     "providerAccountId": "afedcba9876543210"
+    }
+   ]
+  },
+  "expected": [
+   1
+  ]
+ },
+ {
+  "name": "usageLimit-added-3",
+  "operation": "usageLimit",
+  "input": {
+   "choice": {
+    "provider": "grok",
+    "model": "claude-haiku-5-5",
+    "providerAccountId": "a0123456789abcdef"
+   }
+  },
+  "expected": {
+   "provider": "grok",
+   "accountId": "a0123456789abcdef",
+   "model": "claude-haiku-5-5"
+  }
+ },
+ {
+  "name": "chosenLimit-moved-3",
+  "operation": "chosenLimit",
+  "input": {
+   "previous": {
+    "provider": "claude",
+    "model": "claude-haiku-5-5"
+   },
+   "next": {
+    "provider": "grok",
+    "model": "claude-haiku-5-5",
+    "providerAccountId": ""
+   }
+  },
+  "expected": {
+   "provider": "grok",
+   "accountId": null,
+   "model": "claude-haiku-5-5"
+  }
+ },
+ {
+  "name": "moveInput-backup-1",
+  "operation": "moveInput",
+  "input": {
+   "agentId": "agent-1",
+   "move": "backup",
+   "choice": {
+    "provider": "claude",
+    "model": "claude-haiku-5-5",
+    "providerAccountId": "default"
+   },
+   "returnEffort": "é",
+   "agentEffort": "xhigh",
+   "models": [
+    {
+     "provider": "claude",
+     "id": "m1",
+     "name": "m1",
+     "supportedReasoningEfforts": [
+      "none"
+     ],
+     "defaultReasoningEffort": "é"
+    },
+    {
+     "provider": "claude",
+     "id": "m2",
+     "name": "m2",
+     "supportedReasoningEfforts": [
+      "low",
+      "xhigh",
+      "none"
+     ],
+     "defaultReasoningEffort": "é"
+    },
+    {
+     "provider": "claude",
+     "id": "claude-haiku-5-5",
+     "name": "claude-haiku-5-5",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "xhigh"
+    },
+    {
+     "provider": "claude",
+     "id": "modèle-é",
+     "name": "modèle-é",
+     "supportedReasoningEfforts": [
+      "high",
+      "xhigh"
+     ],
+     "defaultReasoningEffort": "xhigh"
+    },
+    {
+     "provider": "claude",
+     "id": "constructor",
+     "name": "constructor",
+     "supportedReasoningEfforts": [
+      "low",
+      "xhigh"
+     ],
+     "defaultReasoningEffort": "xhigh"
+    },
+    {
+     "provider": "claude",
+     "id": "a\\b\"c",
+     "name": "a\\b\"c",
+     "supportedReasoningEfforts": [
+      "medium",
+      "é"
+     ],
+     "defaultReasoningEffort": "low"
+    },
+    {
+     "provider": "claude",
+     "id": "",
+     "name": "",
+     "supportedReasoningEfforts": [
+      "xhigh",
+      "none"
+     ],
+     "defaultReasoningEffort": "none"
+    },
+    {
+     "provider": "claude",
+     "id": "模型",
+     "name": "模型",
+     "supportedReasoningEfforts": [
+      "medium",
+      "high",
+      "none"
+     ],
+     "defaultReasoningEffort": "none"
+    },
+    {
+     "provider": "claude",
+     "id": "__proto__",
+     "name": "__proto__",
+     "supportedReasoningEfforts": [
+      "low",
+      "é"
+     ],
+     "defaultReasoningEffort": "medium"
+    }
+   ]
+  },
+  "expected": {
+   "agentId": "agent-1",
+   "provider": "claude",
+   "model": "claude-haiku-5-5",
+   "providerAccountId": "default",
+   "reasoningEffort": "é",
+   "leaveUsageLimit": true
+  }
+ },
+ {
+  "name": "choicesOnAccount-found-5",
+  "operation": "choicesOnAccount",
+  "input": {
+   "provider": "claude",
+   "accountId": "afedcba9876543210",
+   "choices": [
+    {
+     "provider": "claude",
+     "model": "m1",
+     "providerAccountId": "a0123456789abcdef"
+    },
+    {
+     "provider": "claude",
+     "model": "m2",
+     "providerAccountId": "afedcba9876543210"
+    },
+    {
+     "provider": "claude",
+     "model": "m2"
+    },
+    {
+     "provider": "grok",
+     "model": "m1",
+     "providerAccountId": "a0123456789abcdef"
+    }
+   ]
+  },
+  "expected": [
+   1
+  ]
+ },
+ {
+  "name": "moveInput-retry-1",
+  "operation": "moveInput",
+  "input": {
+   "agentId": "🙂-4",
+   "move": "retry",
+   "choice": {
+    "provider": "opencode",
+    "model": "m2",
+    "providerAccountId": "toString",
+    "reasoningEffort": "medium"
+   },
+   "returnEffort": "high",
+   "agentEffort": "xhigh",
+   "models": [
+    {
+     "provider": "opencode",
+     "id": "m2",
+     "name": "m2",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "é"
+     ],
+     "defaultReasoningEffort": "low"
+    }
+   ]
+  },
+  "expected": {
+   "agentId": "🙂-4",
+   "provider": "opencode",
+   "model": "m2",
+   "reasoningEffort": "xhigh",
+   "providerAccountId": "toString"
+  }
+ },
+ {
+  "name": "moveInput-return-1",
+  "operation": "moveInput",
+  "input": {
+   "agentId": "🙂-0",
+   "move": "return",
+   "choice": {
+    "provider": "codex",
+    "model": "m1",
+    "reasoningEffort": "none"
+   },
+   "returnEffort": "none",
+   "agentEffort": "high",
+   "models": [
+    {
+     "provider": "codex",
+     "id": "m1",
+     "name": "m1",
+     "supportedReasoningEfforts": [
+      "low",
+      "high",
+      "xhigh",
+      "none"
+     ],
+     "defaultReasoningEffort": "medium"
+    },
+    {
+     "provider": "codex",
+     "id": "模型",
+     "name": "模型",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "xhigh",
+      "é"
+     ],
+     "defaultReasoningEffort": "none"
+    },
+    {
+     "provider": "codex",
+     "id": "🙂-model",
+     "name": "🙂-model",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "none"
+     ],
+     "defaultReasoningEffort": "none"
+    },
+    {
+     "provider": "codex",
+     "id": "__proto__",
+     "name": "__proto__",
+     "supportedReasoningEfforts": [
+      "high",
+      "xhigh",
+      "é"
+     ],
+     "defaultReasoningEffort": "high"
+    },
+    {
+     "provider": "codex",
+     "id": "constructor",
+     "name": "constructor",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "xhigh",
+      "none"
+     ],
+     "defaultReasoningEffort": "low"
+    },
+    {
+     "provider": "codex",
+     "id": "a\\b\"c",
+     "name": "a\\b\"c",
+     "supportedReasoningEfforts": [
+      "low",
+      "high",
+      "xhigh"
+     ],
+     "defaultReasoningEffort": "medium"
+    },
+    {
+     "provider": "codex",
+     "id": "",
+     "name": "",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "é"
+     ],
+     "defaultReasoningEffort": "low"
+    }
+   ]
+  },
+  "expected": {
+   "agentId": "🙂-0",
+   "provider": "codex",
+   "model": "m1",
+   "providerAccountId": null,
+   "reasoningEffort": "none"
+  }
+ },
+ {
+  "name": "choicesOnAccount-queuedFound-4",
+  "operation": "choicesOnAccount",
+  "input": {
+   "provider": "codex",
+   "accountId": "a0123456789abcdef",
+   "choices": [
+    null,
+    null,
+    {
+     "provider": "codex",
+     "model": "claude-haiku-5-5",
+     "providerAccountId": "a0123456789abcdef"
+    },
+    null,
+    {
+     "provider": "claude",
+     "model": "m2",
+     "providerAccountId": "afedcba9876543210"
+    },
+    null
+   ]
+  },
+  "expected": [
+   2
+  ]
+ },
+ {
+  "name": "providerAgents-except-4",
+  "operation": "providerAgents",
+  "input": {
+   "provider": "claude",
+   "exceptAgentId": "🙂-3",
+   "agents": [
+    {
+     "id": "🙂-0",
+     "provider": "opencode",
+     "model": "m1",
+     "providerAccountId": "default"
+    },
+    {
+     "id": "agent-1",
+     "provider": "grok",
+     "model": "m2",
+     "providerAccountId": "default"
+    },
+    {
+     "id": "代理-2",
+     "provider": "claude",
+     "model": "claude-haiku-5-5",
+     "providerAccountId": "afedcba9876543210"
+    },
+    {
+     "id": "🙂-3",
+     "provider": "grok",
+     "model": "m2",
+     "providerAccountId": "toString"
+    },
+    {
+     "id": "代理-4",
+     "provider": "opencode",
+     "model": "claude-haiku-5-5",
+     "providerAccountId": "a0123456789abcdef"
+    }
+   ]
+  },
+  "expected": {
+   "agentIds": [
+    "代理-2"
+   ],
+   "firstModel": "claude-haiku-5-5",
+   "accountCounts": [
+    [
+     "afedcba9876543210",
+     1
+    ]
+   ]
+  }
+ },
+ {
+  "name": "otherChoices-all-2",
+  "operation": "otherChoices",
+  "input": {
+   "current": {
+    "provider": "claude",
+    "model": "m2",
+    "providerAccountId": "toString"
+   },
+   "choices": [
+    {
+     "provider": "opencode",
+     "model": "模型",
+     "providerAccountId": ""
+    },
+    {
+     "provider": "grok",
+     "model": "claude-haiku-5-5",
+     "providerAccountId": "a0123456789abcdef"
+    },
+    {
+     "provider": "grok",
+     "model": "modèle-é",
+     "providerAccountId": "toString"
+    }
+   ]
+  },
+  "expected": [
+   {
+    "index": 0,
+    "limit": {
+     "provider": "opencode",
+     "accountId": null,
+     "model": "模型"
+    }
+   },
+   {
+    "index": 1,
+    "limit": {
+     "provider": "grok",
+     "accountId": "a0123456789abcdef",
+     "model": "claude-haiku-5-5"
+    }
+   },
+   {
+    "index": 2,
+    "limit": {
+     "provider": "grok",
+     "accountId": "toString",
+     "model": "modèle-é"
+    }
+   }
+  ]
+ },
+ {
+  "name": "usageLimit-added-4",
+  "operation": "usageLimit",
+  "input": {
+   "choice": {
+    "provider": "grok",
+    "model": "claude-haiku-5-5",
+    "providerAccountId": "afedcba9876543210"
+   }
+  },
+  "expected": {
+   "provider": "grok",
+   "accountId": "afedcba9876543210",
+   "model": "claude-haiku-5-5"
+  }
+ },
+ {
+  "name": "choicesOnAccount-queuedFound-5",
+  "operation": "choicesOnAccount",
+  "input": {
+   "provider": "opencode",
+   "accountId": "afedcba9876543210",
+   "choices": [
+    {
+     "provider": "opencode",
+     "model": "m1",
+     "providerAccountId": "afedcba9876543210"
+    },
+    null,
+    null,
+    null,
+    {
+     "provider": "claude",
+     "model": "m2",
+     "providerAccountId": ""
+    }
+   ]
+  },
+  "expected": [
+   0
+  ]
+ },
+ {
+  "name": "moveInput-retry-2",
+  "operation": "moveInput",
+  "input": {
+   "agentId": "代理-0",
+   "move": "retry",
+   "choice": {
+    "provider": "claude",
+    "model": "claude-haiku-5-5",
+    "providerAccountId": "afedcba9876543210",
+    "reasoningEffort": "é"
+   },
+   "returnEffort": "medium",
+   "agentEffort": "xhigh",
+   "models": [
+    {
+     "provider": "claude",
+     "id": "claude-haiku-5-5",
+     "name": "claude-haiku-5-5",
+     "supportedReasoningEfforts": [
+      "medium",
+      "high",
+      "é"
+     ],
+     "defaultReasoningEffort": "medium"
+    }
+   ]
+  },
+  "expected": {
+   "agentId": "代理-0",
+   "provider": "claude",
+   "model": "claude-haiku-5-5",
+   "reasoningEffort": "medium",
+   "providerAccountId": "afedcba9876543210"
+  }
+ },
+ {
+  "name": "usageLimit-added-5",
+  "operation": "usageLimit",
+  "input": {
+   "choice": {
+    "provider": "opencode",
+    "model": "m2",
+    "providerAccountId": "afedcba9876543210"
+   }
+  },
+  "expected": {
+   "provider": "opencode",
+   "accountId": "afedcba9876543210",
+   "model": "m2"
+  }
+ },
+ {
+  "name": "moveInput-backup-2",
+  "operation": "moveInput",
+  "input": {
+   "agentId": "agent-0",
+   "move": "backup",
+   "choice": {
+    "provider": "codex",
+    "model": "m2",
+    "providerAccountId": "default",
+    "reasoningEffort": "xhigh"
+   },
+   "returnEffort": "xhigh",
+   "agentEffort": "é",
+   "models": [
+    {
+     "provider": "codex",
+     "id": "m1",
+     "name": "m1",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium"
+     ],
+     "defaultReasoningEffort": "none"
+    },
+    {
+     "provider": "codex",
+     "id": "m2",
+     "name": "m2",
+     "supportedReasoningEfforts": [
+      "low",
+      "é"
+     ],
+     "defaultReasoningEffort": "high"
+    },
+    {
+     "provider": "codex",
+     "id": "模型",
+     "name": "模型",
+     "supportedReasoningEfforts": [
+      "medium",
+      "high",
+      "xhigh",
+      "é"
+     ],
+     "defaultReasoningEffort": "xhigh"
+    },
+    {
+     "provider": "codex",
+     "id": "__proto__",
+     "name": "__proto__",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "xhigh",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "none"
+    },
+    {
+     "provider": "codex",
+     "id": "constructor",
+     "name": "constructor",
+     "supportedReasoningEfforts": [
+      "high",
+      "xhigh",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "medium"
+    },
+    {
+     "provider": "codex",
+     "id": "a\\b\"c",
+     "name": "a\\b\"c",
+     "supportedReasoningEfforts": [
+      "low",
+      "high",
+      "é"
+     ],
+     "defaultReasoningEffort": "low"
+    },
+    {
+     "provider": "codex",
+     "id": "",
+     "name": "",
+     "supportedReasoningEfforts": [
+      "high",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "medium"
+    }
+   ]
+  },
+  "expected": {
+   "agentId": "agent-0",
+   "provider": "codex",
+   "model": "m2",
+   "providerAccountId": "default",
+   "reasoningEffort": "high",
+   "leaveUsageLimit": true
+  }
+ },
+ {
+  "name": "otherChoices-all-3",
+  "operation": "otherChoices",
+  "input": {
+   "current": {
+    "provider": "opencode",
+    "model": "claude-haiku-5-5",
+    "providerAccountId": "default"
+   },
+   "choices": [
+    {
+     "provider": "claude",
+     "model": "claude-haiku-5-5",
+     "providerAccountId": "afedcba9876543210"
+    }
+   ]
+  },
+  "expected": [
+   {
+    "index": 0,
+    "limit": {
+     "provider": "claude",
+     "accountId": "afedcba9876543210",
+     "model": "claude-haiku-5-5"
+    }
+   }
+  ]
+ },
+ {
+  "name": "chosenLimit-moved-4",
+  "operation": "chosenLimit",
+  "input": {
+   "previous": {
+    "provider": "codex",
+    "model": "m2",
+    "providerAccountId": "toString"
+   },
+   "next": {
+    "provider": "codex",
+    "model": "claude-haiku-5-5",
+    "providerAccountId": "default"
+   }
+  },
+  "expected": {
+   "provider": "codex",
+   "accountId": null,
+   "model": "claude-haiku-5-5"
+  }
+ },
+ {
+  "name": "otherChoices-all-4",
+  "operation": "otherChoices",
+  "input": {
+   "current": {
+    "provider": "codex",
+    "model": "m1",
+    "providerAccountId": ""
+   },
+   "choices": [
+    {
+     "provider": "codex",
+     "model": "a\\b\"c",
+     "providerAccountId": "a0123456789abcdef"
+    },
+    {
+     "provider": "claude",
+     "model": "m1"
+    },
+    {
+     "provider": "opencode",
+     "model": "m2"
+    }
+   ]
+  },
+  "expected": [
+   {
+    "index": 0,
+    "limit": {
+     "provider": "codex",
+     "accountId": "a0123456789abcdef",
+     "model": "a\\b\"c"
+    }
+   },
+   {
+    "index": 1,
+    "limit": {
+     "provider": "claude",
+     "accountId": null,
+     "model": "m1"
+    }
+   },
+   {
+    "index": 2,
+    "limit": {
+     "provider": "opencode",
+     "accountId": null,
+     "model": "m2"
+    }
+   }
+  ]
+ },
+ {
+  "name": "moveInput-backup-3",
+  "operation": "moveInput",
+  "input": {
+   "agentId": "🙂-0",
+   "move": "backup",
+   "choice": {
+    "provider": "opencode",
+    "model": "modèle-é",
+    "providerAccountId": "default",
+    "reasoningEffort": "xhigh"
+   },
+   "returnEffort": "high",
+   "agentEffort": "xhigh",
+   "models": [
+    {
+     "provider": "opencode",
+     "id": "m1",
+     "name": "m1",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "high"
+    },
+    {
+     "provider": "opencode",
+     "id": "m2",
+     "name": "m2",
+     "supportedReasoningEfforts": [
+      "low",
+      "xhigh",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "none"
+    },
+    {
+     "provider": "opencode",
+     "id": "claude-haiku-5-5",
+     "name": "claude-haiku-5-5",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "é"
+     ],
+     "defaultReasoningEffort": "medium"
+    },
+    {
+     "provider": "opencode",
+     "id": "modèle-é",
+     "name": "modèle-é",
+     "supportedReasoningEfforts": [
+      "medium",
+      "xhigh"
+     ],
+     "defaultReasoningEffort": "high"
+    },
+    {
+     "provider": "opencode",
+     "id": "模型",
+     "name": "模型",
+     "supportedReasoningEfforts": [
+      "medium",
+      "high",
+      "xhigh",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "none"
+    },
+    {
+     "provider": "opencode",
+     "id": "🙂-model",
+     "name": "🙂-model",
+     "supportedReasoningEfforts": [
+      "high",
+      "xhigh",
+      "é"
+     ],
+     "defaultReasoningEffort": "low"
+    },
+    {
+     "provider": "opencode",
+     "id": "__proto__",
+     "name": "__proto__",
+     "supportedReasoningEfforts": [
+      "medium",
+      "é"
+     ],
+     "defaultReasoningEffort": "low"
+    },
+    {
+     "provider": "opencode",
+     "id": "constructor",
+     "name": "constructor",
+     "supportedReasoningEfforts": [
+      "xhigh",
+      "é"
+     ],
+     "defaultReasoningEffort": "é"
+    }
+   ]
+  },
+  "expected": {
+   "agentId": "🙂-0",
+   "provider": "opencode",
+   "model": "modèle-é",
+   "providerAccountId": "default",
+   "reasoningEffort": "xhigh",
+   "leaveUsageLimit": true
+  }
+ },
+ {
+  "name": "otherChoices-all-5",
+  "operation": "otherChoices",
+  "input": {
+   "current": {
+    "provider": "claude",
+    "model": "",
+    "providerAccountId": "toString"
+   },
+   "choices": [
+    {
+     "provider": "opencode",
+     "model": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "providerAccountId": "afedcba9876543210"
+    }
+   ]
+  },
+  "expected": [
+   {
+    "index": 0,
+    "limit": {
+     "provider": "opencode",
+     "accountId": "afedcba9876543210",
+     "model": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    }
+   }
+  ]
+ },
+ {
+  "name": "chosenLimit-moved-5",
+  "operation": "chosenLimit",
+  "input": {
+   "previous": {
+    "provider": "claude",
+    "model": "m2",
+    "providerAccountId": "default"
+   },
+   "next": {
+    "provider": "codex",
+    "model": "claude-haiku-5-5",
+    "providerAccountId": ""
+   }
+  },
+  "expected": {
+   "provider": "codex",
+   "accountId": null,
+   "model": "claude-haiku-5-5"
+  }
+ },
+ {
+  "name": "providerAgents-except-5",
+  "operation": "providerAgents",
+  "input": {
+   "provider": "codex",
+   "exceptAgentId": "agent-0",
+   "agents": [
+    {
+     "id": "agent-0",
+     "provider": "grok",
+     "model": "m1"
+    },
+    {
+     "id": "agénte-1",
+     "provider": "codex",
+     "model": "m1"
+    }
+   ]
+  },
+  "expected": {
+   "agentIds": [
+    "agénte-1"
+   ],
+   "firstModel": "m1",
+   "accountCounts": [
+    [
+     "default",
+     1
+    ]
+   ]
+  }
+ },
+ {
+  "name": "chosenLimit-moved-6",
+  "operation": "chosenLimit",
+  "input": {
+   "previous": {
+    "provider": "claude",
+    "model": "m1",
+    "providerAccountId": "afedcba9876543210"
+   },
+   "next": {
+    "provider": "grok",
+    "model": "m1",
+    "providerAccountId": "afedcba9876543210"
+   }
+  },
+  "expected": {
+   "provider": "grok",
+   "accountId": "afedcba9876543210",
+   "model": "m1"
+  }
+ },
+ {
+  "name": "providerAgents-except-6",
+  "operation": "providerAgents",
+  "input": {
+   "provider": "codex",
+   "exceptAgentId": "代理-2",
+   "agents": [
+    {
+     "id": "agénte-0",
+     "provider": "opencode",
+     "model": "m1",
+     "providerAccountId": ""
+    },
+    {
+     "id": "agénte-1",
+     "provider": "opencode",
+     "model": "m2",
+     "providerAccountId": ""
+    },
+    {
+     "id": "代理-2",
+     "provider": "grok",
+     "model": "模型"
+    }
+   ]
+  },
+  "expected": {
+   "agentIds": [],
+   "firstModel": null,
+   "accountCounts": []
+  }
+ },
+ {
+  "name": "otherChoices-part-3",
+  "operation": "otherChoices",
+  "input": {
+   "current": {
+    "provider": "opencode",
+    "model": "constructor",
+    "providerAccountId": "afedcba9876543210"
+   },
+   "choices": [
+    {
+     "provider": "opencode",
+     "model": "claude-haiku-5-5"
+    },
+    {
+     "provider": "opencode",
+     "model": "constructor",
+     "providerAccountId": "afedcba9876543210"
+    },
+    {
+     "provider": "codex",
+     "model": "constructor",
+     "providerAccountId": "default"
+    }
+   ]
+  },
+  "expected": [
+   {
+    "index": 0,
+    "limit": {
+     "provider": "opencode",
+     "accountId": null,
+     "model": "claude-haiku-5-5"
+    }
+   },
+   {
+    "index": 2,
+    "limit": {
+     "provider": "codex",
+     "accountId": null,
+     "model": "constructor"
+    }
+   }
+  ]
+ },
+ {
+  "name": "otherChoices-part-4",
+  "operation": "otherChoices",
+  "input": {
+   "current": {
+    "provider": "claude",
+    "model": "m1",
+    "providerAccountId": ""
+   },
+   "choices": [
+    {
+     "provider": "claude",
+     "model": "m1",
+     "providerAccountId": ""
+    },
+    {
+     "provider": "grok",
+     "model": "模型",
+     "providerAccountId": "afedcba9876543210"
+    },
+    {
+     "provider": "grok",
+     "model": "m1",
+     "providerAccountId": "afedcba9876543210"
+    }
+   ]
+  },
+  "expected": [
+   {
+    "index": 1,
+    "limit": {
+     "provider": "grok",
+     "accountId": "afedcba9876543210",
+     "model": "模型"
+    }
+   },
+   {
+    "index": 2,
+    "limit": {
+     "provider": "grok",
+     "accountId": "afedcba9876543210",
+     "model": "m1"
+    }
+   }
+  ]
+ },
+ {
+  "name": "moveInput-return-2",
+  "operation": "moveInput",
+  "input": {
+   "agentId": "agent-0",
+   "move": "return",
+   "choice": {
+    "provider": "claude",
+    "model": "m1",
+    "reasoningEffort": "high",
+    "ultrafast": true,
+    "providerAccountId": "a0123456789abcdef"
+   },
+   "returnEffort": "high",
+   "agentEffort": "low",
+   "models": [
+    {
+     "provider": "claude",
+     "id": "m2",
+     "name": "m2",
+     "supportedReasoningEfforts": [
+      "high",
+      "none"
+     ],
+     "defaultReasoningEffort": "medium"
+    },
+    {
+     "provider": "claude",
+     "id": "claude-haiku-5-5",
+     "name": "claude-haiku-5-5",
+     "supportedReasoningEfforts": [
+      "xhigh",
+      "é"
+     ],
+     "defaultReasoningEffort": "none"
+    },
+    {
+     "provider": "claude",
+     "id": "modèle-é",
+     "name": "modèle-é",
+     "supportedReasoningEfforts": [
+      "é"
+     ],
+     "defaultReasoningEffort": "medium"
+    },
+    {
+     "provider": "claude",
+     "id": "模型",
+     "name": "模型",
+     "supportedReasoningEfforts": [
+      "medium",
+      "xhigh",
+      "none"
+     ],
+     "defaultReasoningEffort": "medium"
+    },
+    {
+     "provider": "claude",
+     "id": "🙂-model",
+     "name": "🙂-model",
+     "supportedReasoningEfforts": [
+      "medium",
+      "high"
+     ],
+     "defaultReasoningEffort": "none"
+    },
+    {
+     "provider": "claude",
+     "id": "__proto__",
+     "name": "__proto__",
+     "supportedReasoningEfforts": [
+      "medium",
+      "xhigh"
+     ],
+     "defaultReasoningEffort": "é"
+    },
+    {
+     "provider": "claude",
+     "id": "constructor",
+     "name": "constructor",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "é"
+    },
+    {
+     "provider": "claude",
+     "id": "a\\b\"c",
+     "name": "a\\b\"c",
+     "supportedReasoningEfforts": [
+      "high"
+     ],
+     "defaultReasoningEffort": "medium"
+    },
+    {
+     "provider": "claude",
+     "id": "",
+     "name": "",
+     "supportedReasoningEfforts": [
+      "medium",
+      "high",
+      "xhigh",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "xhigh"
+    },
+    {
+     "provider": "claude",
+     "id": "m1",
+     "name": "m1",
+     "supportedReasoningEfforts": [
+      "high",
+      "xhigh",
+      "none"
+     ],
+     "defaultReasoningEffort": "high"
+    }
+   ]
+  },
+  "expected": {
+   "agentId": "agent-0",
+   "provider": "claude",
+   "model": "m1",
+   "providerAccountId": "a0123456789abcdef",
+   "reasoningEffort": "high"
+  }
+ },
+ {
+  "name": "otherChoices-part-5",
+  "operation": "otherChoices",
+  "input": {
+   "current": {
+    "provider": "claude",
+    "model": "🙂-model"
+   },
+   "choices": [
+    {
+     "provider": "claude",
+     "model": "🙂-model"
+    },
+    {
+     "provider": "claude",
+     "model": "🙂-model"
+    },
+    {
+     "provider": "codex",
+     "model": "claude-haiku-5-5",
+     "providerAccountId": ""
+    },
+    {
+     "provider": "claude",
+     "model": "🙂-model"
+    },
+    {
+     "provider": "codex",
+     "model": "🙂-model"
+    }
+   ]
+  },
+  "expected": [
+   {
+    "index": 2,
+    "limit": {
+     "provider": "codex",
+     "accountId": null,
+     "model": "claude-haiku-5-5"
+    }
+   },
+   {
+    "index": 4,
+    "limit": {
+     "provider": "codex",
+     "accountId": null,
+     "model": "🙂-model"
+    }
+   }
+  ]
+ },
+ {
+  "name": "moveInput-backup-4",
+  "operation": "moveInput",
+  "input": {
+   "agentId": "agénte-1",
+   "move": "backup",
+   "choice": {
+    "provider": "codex",
+    "model": "modèle-é",
+    "reasoningEffort": "none"
+   },
+   "returnEffort": "é",
+   "agentEffort": "low",
+   "models": [
+    {
+     "provider": "codex",
+     "id": "m2",
+     "name": "m2",
+     "supportedReasoningEfforts": [
+      "high",
+      "xhigh",
+      "é"
+     ],
+     "defaultReasoningEffort": "medium"
+    },
+    {
+     "provider": "codex",
+     "id": "claude-haiku-5-5",
+     "name": "claude-haiku-5-5",
+     "supportedReasoningEfforts": [
+      "low",
+      "high",
+      "xhigh",
+      "é"
+     ],
+     "defaultReasoningEffort": "none"
+    },
+    {
+     "provider": "codex",
+     "id": "modèle-é",
+     "name": "modèle-é",
+     "supportedReasoningEfforts": [
+      "é"
+     ],
+     "defaultReasoningEffort": "medium"
+    },
+    {
+     "provider": "codex",
+     "id": "模型",
+     "name": "模型",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ],
+     "defaultReasoningEffort": "none"
+    },
+    {
+     "provider": "codex",
+     "id": "🙂-model",
+     "name": "🙂-model",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ],
+     "defaultReasoningEffort": "xhigh"
+    },
+    {
+     "provider": "codex",
+     "id": "__proto__",
+     "name": "__proto__",
+     "supportedReasoningEfforts": [
+      "medium"
+     ],
+     "defaultReasoningEffort": "medium"
+    },
+    {
+     "provider": "codex",
+     "id": "a\\b\"c",
+     "name": "a\\b\"c",
+     "supportedReasoningEfforts": [
+      "medium",
+      "high",
+      "xhigh",
+      "é"
+     ],
+     "defaultReasoningEffort": "high"
+    },
+    {
+     "provider": "codex",
+     "id": "",
+     "name": "",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "high",
+      "é"
+     ],
+     "defaultReasoningEffort": "medium"
+    }
+   ]
+  },
+  "expected": {
+   "agentId": "agénte-1",
+   "provider": "codex",
+   "model": "modèle-é",
+   "providerAccountId": null,
+   "reasoningEffort": "medium",
+   "leaveUsageLimit": true
+  }
+ },
+ {
+  "name": "moveInput-retry-3",
+  "operation": "moveInput",
+  "input": {
+   "agentId": "代理-3",
+   "move": "retry",
+   "choice": {
+    "provider": "claude",
+    "model": "m1",
+    "providerAccountId": "default",
+    "reasoningEffort": "medium"
+   },
+   "returnEffort": null,
+   "agentEffort": "none",
+   "models": [
+    {
+     "provider": "claude",
+     "id": "m1",
+     "name": "m1",
+     "supportedReasoningEfforts": [
+      "low",
+      "none"
+     ],
+     "defaultReasoningEffort": "none"
+    }
+   ]
+  },
+  "expected": {
+   "agentId": "代理-3",
+   "provider": "claude",
+   "model": "m1",
+   "reasoningEffort": "none",
+   "providerAccountId": "default"
+  }
+ },
+ {
+  "name": "moveInput-retry-4",
+  "operation": "moveInput",
+  "input": {
+   "agentId": "代理-2",
+   "move": "retry",
+   "choice": {
+    "provider": "grok",
+    "model": "m1",
+    "providerAccountId": "afedcba9876543210",
+    "reasoningEffort": "none"
+   },
+   "returnEffort": null,
+   "agentEffort": "low",
+   "models": [
+    {
+     "provider": "grok",
+     "id": "m1",
+     "name": "m1",
+     "supportedReasoningEfforts": [
+      "medium",
+      "none"
+     ],
+     "defaultReasoningEffort": "xhigh"
+    }
+   ]
+  },
+  "expected": {
+   "agentId": "代理-2",
+   "provider": "grok",
+   "model": "m1",
+   "reasoningEffort": "xhigh",
+   "providerAccountId": "afedcba9876543210"
+  }
+ },
+ {
+  "name": "moveInput-return-3",
+  "operation": "moveInput",
+  "input": {
+   "agentId": "🙂-4",
+   "move": "return",
+   "choice": {
+    "provider": "opencode",
+    "model": "claude-haiku-5-5",
+    "providerAccountId": "a0123456789abcdef",
+    "reasoningEffort": "xhigh",
+    "cause": "ça 🙂"
+   },
+   "returnEffort": "xhigh",
+   "agentEffort": "medium",
+   "models": [
+    {
+     "provider": "opencode",
+     "id": "m2",
+     "name": "m2",
+     "supportedReasoningEfforts": [
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "low"
+    },
+    {
+     "provider": "opencode",
+     "id": "claude-haiku-5-5",
+     "name": "claude-haiku-5-5",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "high",
+      "none"
+     ],
+     "defaultReasoningEffort": "low"
+    },
+    {
+     "provider": "opencode",
+     "id": "模型",
+     "name": "模型",
+     "supportedReasoningEfforts": [
+      "high",
+      "xhigh"
+     ],
+     "defaultReasoningEffort": "xhigh"
+    },
+    {
+     "provider": "opencode",
+     "id": "__proto__",
+     "name": "__proto__",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "high"
+     ],
+     "defaultReasoningEffort": "xhigh"
+    },
+    {
+     "provider": "opencode",
+     "id": "a\\b\"c",
+     "name": "a\\b\"c",
+     "supportedReasoningEfforts": [
+      "xhigh"
+     ],
+     "defaultReasoningEffort": "medium"
+    }
+   ]
+  },
+  "expected": {
+   "agentId": "🙂-4",
+   "provider": "opencode",
+   "model": "claude-haiku-5-5",
+   "providerAccountId": "a0123456789abcdef",
+   "reasoningEffort": "low"
+  }
+ },
+ {
+  "name": "moveInput-return-4",
+  "operation": "moveInput",
+  "input": {
+   "agentId": "agent-0",
+   "move": "return",
+   "choice": {
+    "provider": "grok",
+    "model": "m1",
+    "providerAccountId": "default",
+    "reasoningEffort": "medium",
+    "ultrafast": true,
+    "cause": "ça 🙂"
+   },
+   "returnEffort": "medium",
+   "agentEffort": "xhigh",
+   "models": [
+    {
+     "provider": "grok",
+     "id": "m1",
+     "name": "m1",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "high"
+     ],
+     "defaultReasoningEffort": "é"
+    },
+    {
+     "provider": "grok",
+     "id": "m2",
+     "name": "m2",
+     "supportedReasoningEfforts": [
+      "low",
+      "xhigh",
+      "none"
+     ],
+     "defaultReasoningEffort": "low"
+    },
+    {
+     "provider": "grok",
+     "id": "claude-haiku-5-5",
+     "name": "claude-haiku-5-5",
+     "supportedReasoningEfforts": [
+      "low",
+      "high"
+     ],
+     "defaultReasoningEffort": "xhigh"
+    },
+    {
+     "provider": "grok",
+     "id": "模型",
+     "name": "模型",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "xhigh",
+      "none"
+     ],
+     "defaultReasoningEffort": "low"
+    },
+    {
+     "provider": "grok",
+     "id": "🙂-model",
+     "name": "🙂-model",
+     "supportedReasoningEfforts": [
+      "low",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "low"
+    },
+    {
+     "provider": "grok",
+     "id": "__proto__",
+     "name": "__proto__",
+     "supportedReasoningEfforts": [
+      "high"
+     ],
+     "defaultReasoningEffort": "é"
+    },
+    {
+     "provider": "grok",
+     "id": "constructor",
+     "name": "constructor",
+     "supportedReasoningEfforts": [
+      "low",
+      "high",
+      "xhigh",
+      "é"
+     ],
+     "defaultReasoningEffort": "none"
+    },
+    {
+     "provider": "grok",
+     "id": "a\\b\"c",
+     "name": "a\\b\"c",
+     "supportedReasoningEfforts": [
+      "medium",
+      "xhigh",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "é"
+    },
+    {
+     "provider": "grok",
+     "id": "",
+     "name": "",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "high"
+    }
+   ]
+  },
+  "expected": {
+   "agentId": "agent-0",
+   "provider": "grok",
+   "model": "m1",
+   "providerAccountId": "default",
+   "reasoningEffort": "medium"
+  }
+ },
+ {
+  "name": "moveInput-returnFastUltra-1",
+  "operation": "moveInput",
+  "input": {
+   "agentId": "🙂-3",
+   "move": "return",
+   "choice": {
+    "provider": "opencode",
+    "model": "m1",
+    "reasoningEffort": "medium",
+    "fastMode": true,
+    "ultrafast": true,
+    "cause": "ça 🙂"
+   },
+   "returnEffort": "medium",
+   "agentEffort": "low",
+   "models": [
+    {
+     "provider": "opencode",
+     "id": "m1",
+     "name": "m1",
+     "supportedReasoningEfforts": [
+      "high",
+      "xhigh",
+      "none"
+     ],
+     "defaultReasoningEffort": "é"
+    },
+    {
+     "provider": "opencode",
+     "id": "claude-haiku-5-5",
+     "name": "claude-haiku-5-5",
+     "supportedReasoningEfforts": [
+      "high"
+     ],
+     "defaultReasoningEffort": "none"
+    },
+    {
+     "provider": "opencode",
+     "id": "modèle-é",
+     "name": "modèle-é",
+     "supportedReasoningEfforts": [
+      "none"
+     ],
+     "defaultReasoningEffort": "high"
+    },
+    {
+     "provider": "opencode",
+     "id": "模型",
+     "name": "模型",
+     "supportedReasoningEfforts": [],
+     "defaultReasoningEffort": "é"
+    },
+    {
+     "provider": "opencode",
+     "id": "__proto__",
+     "name": "__proto__",
+     "supportedReasoningEfforts": [
+      "low",
+      "none"
+     ],
+     "defaultReasoningEffort": "high"
+    },
+    {
+     "provider": "opencode",
+     "id": "constructor",
+     "name": "constructor",
+     "supportedReasoningEfforts": [
+      "low",
+      "xhigh",
+      "é"
+     ],
+     "defaultReasoningEffort": "é"
+    },
+    {
+     "provider": "opencode",
+     "id": "a\\b\"c",
+     "name": "a\\b\"c",
+     "supportedReasoningEfforts": [
+      "none"
+     ],
+     "defaultReasoningEffort": "high"
+    },
+    {
+     "provider": "opencode",
+     "id": "",
+     "name": "",
+     "supportedReasoningEfforts": [
+      "low",
+      "xhigh",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "xhigh"
+    }
+   ]
+  },
+  "expected": {
+   "agentId": "🙂-3",
+   "provider": "opencode",
+   "model": "m1",
+   "providerAccountId": null,
+   "reasoningEffort": "é",
+   "fastMode": true,
+   "ultrafast": true
+  }
+ },
+ {
+  "name": "moveInput-returnFastUltra-2",
+  "operation": "moveInput",
+  "input": {
+   "agentId": "agénte-0",
+   "move": "return",
+   "choice": {
+    "provider": "codex",
+    "model": "claude-haiku-5-5",
+    "reasoningEffort": "high",
+    "fastMode": true,
+    "ultrafast": true,
+    "cause": "ça 🙂"
+   },
+   "returnEffort": "high",
+   "agentEffort": "none",
+   "models": [
+    {
+     "provider": "codex",
+     "id": "m1",
+     "name": "m1",
+     "supportedReasoningEfforts": [
+      "medium",
+      "xhigh",
+      "é"
+     ],
+     "defaultReasoningEffort": "high"
+    },
+    {
+     "provider": "codex",
+     "id": "claude-haiku-5-5",
+     "name": "claude-haiku-5-5",
+     "supportedReasoningEfforts": [
+      "low",
+      "high",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "high"
+    },
+    {
+     "provider": "codex",
+     "id": "modèle-é",
+     "name": "modèle-é",
+     "supportedReasoningEfforts": [
+      "low",
+      "é"
+     ],
+     "defaultReasoningEffort": "none"
+    },
+    {
+     "provider": "codex",
+     "id": "模型",
+     "name": "模型",
+     "supportedReasoningEfforts": [
+      "medium",
+      "xhigh",
+      "é"
+     ],
+     "defaultReasoningEffort": "low"
+    },
+    {
+     "provider": "codex",
+     "id": "🙂-model",
+     "name": "🙂-model",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "high",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "medium"
+    },
+    {
+     "provider": "codex",
+     "id": "__proto__",
+     "name": "__proto__",
+     "supportedReasoningEfforts": [
+      "medium",
+      "high",
+      "none"
+     ],
+     "defaultReasoningEffort": "medium"
+    },
+    {
+     "provider": "codex",
+     "id": "a\\b\"c",
+     "name": "a\\b\"c",
+     "supportedReasoningEfforts": [
+      "xhigh",
+      "none"
+     ],
+     "defaultReasoningEffort": "é"
+    },
+    {
+     "provider": "codex",
+     "id": "",
+     "name": "",
+     "supportedReasoningEfforts": [
+      "high",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "é"
+    }
+   ]
+  },
+  "expected": {
+   "agentId": "agénte-0",
+   "provider": "codex",
+   "model": "claude-haiku-5-5",
+   "providerAccountId": null,
+   "reasoningEffort": "high",
+   "fastMode": true,
+   "ultrafast": true
+  }
+ },
+ {
+  "name": "moveInput-returnFast-1",
+  "operation": "moveInput",
+  "input": {
+   "agentId": "🙂-3",
+   "move": "return",
+   "choice": {
+    "provider": "claude",
+    "model": "m1",
+    "reasoningEffort": "medium",
+    "fastMode": true
+   },
+   "returnEffort": "medium",
+   "agentEffort": "low",
+   "models": [
+    {
+     "provider": "claude",
+     "id": "m1",
+     "name": "m1",
+     "supportedReasoningEfforts": [
+      "medium",
+      "xhigh",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "é"
+    },
+    {
+     "provider": "claude",
+     "id": "claude-haiku-5-5",
+     "name": "claude-haiku-5-5",
+     "supportedReasoningEfforts": [
+      "low",
+      "high"
+     ],
+     "defaultReasoningEffort": "xhigh"
+    },
+    {
+     "provider": "claude",
+     "id": "modèle-é",
+     "name": "modèle-é",
+     "supportedReasoningEfforts": [
+      "high",
+      "xhigh"
+     ],
+     "defaultReasoningEffort": "medium"
+    },
+    {
+     "provider": "claude",
+     "id": "模型",
+     "name": "模型",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "low"
+    },
+    {
+     "provider": "claude",
+     "id": "🙂-model",
+     "name": "🙂-model",
+     "supportedReasoningEfforts": [
+      "low",
+      "high",
+      "é"
+     ],
+     "defaultReasoningEffort": "high"
+    },
+    {
+     "provider": "claude",
+     "id": "constructor",
+     "name": "constructor",
+     "supportedReasoningEfforts": [
+      "medium",
+      "high",
+      "xhigh",
+      "é"
+     ],
+     "defaultReasoningEffort": "low"
+    },
+    {
+     "provider": "claude",
+     "id": "",
+     "name": "",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "high",
+      "é"
+     ],
+     "defaultReasoningEffort": "low"
+    }
+   ]
+  },
+  "expected": {
+   "agentId": "🙂-3",
+   "provider": "claude",
+   "model": "m1",
+   "providerAccountId": null,
+   "reasoningEffort": "medium",
+   "fastMode": true
+  }
+ },
+ {
+  "name": "moveInput-retryBare-1",
+  "operation": "moveInput",
+  "input": {
+   "agentId": "代理-0",
+   "move": "retry",
+   "choice": {
+    "provider": "claude",
+    "model": "m2",
+    "reasoningEffort": "low"
+   },
+   "returnEffort": "xhigh",
+   "agentEffort": "medium",
+   "models": [
+    {
+     "provider": "claude",
+     "id": "m2",
+     "name": "m2",
+     "supportedReasoningEfforts": [
+      "medium",
+      "high",
+      "xhigh"
+     ],
+     "defaultReasoningEffort": "none"
+    }
+   ]
+  },
+  "expected": {
+   "agentId": "代理-0",
+   "provider": "claude",
+   "model": "m2",
+   "reasoningEffort": "medium"
+  }
+ },
+ {
+  "name": "moveInput-retryBare-2",
+  "operation": "moveInput",
+  "input": {
+   "agentId": "🙂-0",
+   "move": "retry",
+   "choice": {
+    "provider": "opencode",
+    "model": "m2",
+    "reasoningEffort": "high"
+   },
+   "returnEffort": "low",
+   "agentEffort": "medium",
+   "models": [
+    {
+     "provider": "opencode",
+     "id": "m2",
+     "name": "m2",
+     "supportedReasoningEfforts": [
+      "high",
+      "xhigh",
+      "é"
+     ],
+     "defaultReasoningEffort": "xhigh"
+    }
+   ]
+  },
+  "expected": {
+   "agentId": "🙂-0",
+   "provider": "opencode",
+   "model": "m2",
+   "reasoningEffort": "xhigh"
+  }
+ },
+ {
+  "name": "moveInput-returnFastUltra-3",
+  "operation": "moveInput",
+  "input": {
+   "agentId": "代理-3",
+   "move": "return",
+   "choice": {
+    "provider": "grok",
+    "model": "m1",
+    "providerAccountId": "",
+    "reasoningEffort": "é",
+    "fastMode": true,
+    "ultrafast": true
+   },
+   "returnEffort": "é",
+   "agentEffort": "low",
+   "models": [
+    {
+     "provider": "grok",
+     "id": "m1",
+     "name": "m1",
+     "supportedReasoningEfforts": [
+      "xhigh",
+      "none"
+     ],
+     "defaultReasoningEffort": "high"
+    },
+    {
+     "provider": "grok",
+     "id": "m2",
+     "name": "m2",
+     "supportedReasoningEfforts": [
+      "low",
+      "xhigh",
+      "none"
+     ],
+     "defaultReasoningEffort": "high"
+    },
+    {
+     "provider": "grok",
+     "id": "claude-haiku-5-5",
+     "name": "claude-haiku-5-5",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "é"
+     ],
+     "defaultReasoningEffort": "high"
+    },
+    {
+     "provider": "grok",
+     "id": "modèle-é",
+     "name": "modèle-é",
+     "supportedReasoningEfforts": [
+      "medium",
+      "xhigh",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "medium"
+    },
+    {
+     "provider": "grok",
+     "id": "模型",
+     "name": "模型",
+     "supportedReasoningEfforts": [
+      "medium",
+      "xhigh"
+     ],
+     "defaultReasoningEffort": "high"
+    },
+    {
+     "provider": "grok",
+     "id": "__proto__",
+     "name": "__proto__",
+     "supportedReasoningEfforts": [
+      "low",
+      "high",
+      "none"
+     ],
+     "defaultReasoningEffort": "é"
+    },
+    {
+     "provider": "grok",
+     "id": "",
+     "name": "",
+     "supportedReasoningEfforts": [
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "é"
+    }
+   ]
+  },
+  "expected": {
+   "agentId": "代理-3",
+   "provider": "grok",
+   "model": "m1",
+   "providerAccountId": "",
+   "reasoningEffort": "high",
+   "fastMode": true,
+   "ultrafast": true
+  }
+ },
+ {
+  "name": "moveInput-retryBare-3",
+  "operation": "moveInput",
+  "input": {
+   "agentId": "agénte-0",
+   "move": "retry",
+   "choice": {
+    "provider": "claude",
+    "model": "m1"
+   },
+   "returnEffort": null,
+   "agentEffort": "xhigh",
+   "models": [
+    {
+     "provider": "claude",
+     "id": "m1",
+     "name": "m1",
+     "supportedReasoningEfforts": [
+      "low",
+      "xhigh",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "xhigh"
+    }
+   ]
+  },
+  "expected": {
+   "agentId": "agénte-0",
+   "provider": "claude",
+   "model": "m1",
+   "reasoningEffort": "xhigh"
+  }
+ },
+ {
+  "name": "moveInput-returnFast-2",
+  "operation": "moveInput",
+  "input": {
+   "agentId": "agénte-3",
+   "move": "return",
+   "choice": {
+    "provider": "grok",
+    "model": "claude-haiku-5-5",
+    "reasoningEffort": "high",
+    "fastMode": true,
+    "providerAccountId": "afedcba9876543210"
+   },
+   "returnEffort": "high",
+   "agentEffort": "high",
+   "models": [
+    {
+     "provider": "grok",
+     "id": "m2",
+     "name": "m2",
+     "supportedReasoningEfforts": [
+      "none"
+     ],
+     "defaultReasoningEffort": "none"
+    },
+    {
+     "provider": "grok",
+     "id": "claude-haiku-5-5",
+     "name": "claude-haiku-5-5",
+     "supportedReasoningEfforts": [
+      "medium",
+      "é"
+     ],
+     "defaultReasoningEffort": "xhigh"
+    },
+    {
+     "provider": "grok",
+     "id": "modèle-é",
+     "name": "modèle-é",
+     "supportedReasoningEfforts": [
+      "high",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "high"
+    },
+    {
+     "provider": "grok",
+     "id": "模型",
+     "name": "模型",
+     "supportedReasoningEfforts": [
+      "low",
+      "xhigh",
+      "é"
+     ],
+     "defaultReasoningEffort": "medium"
+    },
+    {
+     "provider": "grok",
+     "id": "🙂-model",
+     "name": "🙂-model",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "xhigh",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "é"
+    },
+    {
+     "provider": "grok",
+     "id": "__proto__",
+     "name": "__proto__",
+     "supportedReasoningEfforts": [
+      "medium",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "xhigh"
+    },
+    {
+     "provider": "grok",
+     "id": "constructor",
+     "name": "constructor",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "xhigh",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "none"
+    },
+    {
+     "provider": "grok",
+     "id": "a\\b\"c",
+     "name": "a\\b\"c",
+     "supportedReasoningEfforts": [
+      "xhigh"
+     ],
+     "defaultReasoningEffort": "none"
+    },
+    {
+     "provider": "grok",
+     "id": "",
+     "name": "",
+     "supportedReasoningEfforts": [
+      "high",
+      "xhigh",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "low"
+    }
+   ]
+  },
+  "expected": {
+   "agentId": "agénte-3",
+   "provider": "grok",
+   "model": "claude-haiku-5-5",
+   "providerAccountId": "afedcba9876543210",
+   "reasoningEffort": "xhigh",
+   "fastMode": true
+  }
+ },
+ {
+  "name": "otherChoices-none-1",
+  "operation": "otherChoices",
+  "input": {
+   "current": {
+    "provider": "codex",
+    "model": "m1",
+    "providerAccountId": "afedcba9876543210"
+   },
+   "choices": [
+    {
+     "provider": "codex",
+     "model": "m1",
+     "providerAccountId": "afedcba9876543210"
+    },
+    {
+     "provider": "codex",
+     "model": "m1",
+     "providerAccountId": "afedcba9876543210"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "name": "otherChoices-none-2",
+  "operation": "otherChoices",
+  "input": {
+   "current": {
+    "provider": "codex",
+    "model": "claude-haiku-5-5"
+   },
+   "choices": [
+    {
+     "provider": "codex",
+     "model": "claude-haiku-5-5"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "name": "otherChoices-none-3",
+  "operation": "otherChoices",
+  "input": {
+   "current": {
+    "provider": "grok",
+    "model": "m1",
+    "providerAccountId": ""
+   },
+   "choices": [
+    {
+     "provider": "grok",
+     "model": "m1",
+     "providerAccountId": ""
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "name": "moveInput-returnFastUltra-4",
+  "operation": "moveInput",
+  "input": {
+   "agentId": "🙂-0",
+   "move": "return",
+   "choice": {
+    "provider": "claude",
+    "model": "m1",
+    "reasoningEffort": "medium",
+    "fastMode": true,
+    "ultrafast": true,
+    "providerAccountId": "toString"
+   },
+   "returnEffort": "medium",
+   "agentEffort": "medium",
+   "models": [
+    {
+     "provider": "claude",
+     "id": "m1",
+     "name": "m1",
+     "supportedReasoningEfforts": [
+      "low",
+      "xhigh",
+      "é"
+     ],
+     "defaultReasoningEffort": "none"
+    },
+    {
+     "provider": "claude",
+     "id": "m2",
+     "name": "m2",
+     "supportedReasoningEfforts": [
+      "medium",
+      "xhigh",
+      "é"
+     ],
+     "defaultReasoningEffort": "medium"
+    },
+    {
+     "provider": "claude",
+     "id": "claude-haiku-5-5",
+     "name": "claude-haiku-5-5",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "none"
+    },
+    {
+     "provider": "claude",
+     "id": "modèle-é",
+     "name": "modèle-é",
+     "supportedReasoningEfforts": [
+      "medium",
+      "none"
+     ],
+     "defaultReasoningEffort": "xhigh"
+    },
+    {
+     "provider": "claude",
+     "id": "模型",
+     "name": "模型",
+     "supportedReasoningEfforts": [
+      "high",
+      "xhigh"
+     ],
+     "defaultReasoningEffort": "é"
+    },
+    {
+     "provider": "claude",
+     "id": "🙂-model",
+     "name": "🙂-model",
+     "supportedReasoningEfforts": [
+      "medium",
+      "high",
+      "é"
+     ],
+     "defaultReasoningEffort": "medium"
+    },
+    {
+     "provider": "claude",
+     "id": "__proto__",
+     "name": "__proto__",
+     "supportedReasoningEfforts": [
+      "low",
+      "high"
+     ],
+     "defaultReasoningEffort": "low"
+    },
+    {
+     "provider": "claude",
+     "id": "constructor",
+     "name": "constructor",
+     "supportedReasoningEfforts": [
+      "high",
+      "xhigh"
+     ],
+     "defaultReasoningEffort": "xhigh"
+    },
+    {
+     "provider": "claude",
+     "id": "a\\b\"c",
+     "name": "a\\b\"c",
+     "supportedReasoningEfforts": [
+      "medium",
+      "high",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "low"
+    },
+    {
+     "provider": "claude",
+     "id": "",
+     "name": "",
+     "supportedReasoningEfforts": [
+      "low",
+      "xhigh",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "low"
+    }
+   ]
+  },
+  "expected": {
+   "agentId": "🙂-0",
+   "provider": "claude",
+   "model": "m1",
+   "providerAccountId": "toString",
+   "reasoningEffort": "none",
+   "fastMode": true,
+   "ultrafast": true
+  }
+ },
+ {
+  "name": "moveInput-retryBare-4",
+  "operation": "moveInput",
+  "input": {
+   "agentId": "代理-2",
+   "move": "retry",
+   "choice": {
+    "provider": "opencode",
+    "model": "m1",
+    "reasoningEffort": "low"
+   },
+   "returnEffort": "xhigh",
+   "agentEffort": "low",
+   "models": [
+    {
+     "provider": "opencode",
+     "id": "m1",
+     "name": "m1",
+     "supportedReasoningEfforts": [
+      "é"
+     ],
+     "defaultReasoningEffort": "high"
+    }
+   ]
+  },
+  "expected": {
+   "agentId": "代理-2",
+   "provider": "opencode",
+   "model": "m1",
+   "reasoningEffort": "high"
+  }
+ },
+ {
+  "name": "moveInput-returnFast-3",
+  "operation": "moveInput",
+  "input": {
+   "agentId": "agénte-2",
+   "move": "return",
+   "choice": {
+    "provider": "opencode",
+    "model": "m1",
+    "reasoningEffort": "medium",
+    "fastMode": true,
+    "ultrafast": false,
+    "providerAccountId": "afedcba9876543210"
+   },
+   "returnEffort": "medium",
+   "agentEffort": "high",
+   "models": [
+    {
+     "provider": "opencode",
+     "id": "m1",
+     "name": "m1",
+     "supportedReasoningEfforts": [
+      "medium",
+      "high",
+      "xhigh",
+      "none",
+      "é"
+     ],
+     "defaultReasoningEffort": "é"
+    },
+    {
+     "provider": "opencode",
+     "id": "m2",
+     "name": "m2",
+     "supportedReasoningEfforts": [
+      "medium"
+     ],
+     "defaultReasoningEffort": "medium"
+    },
+    {
+     "provider": "opencode",
+     "id": "modèle-é",
+     "name": "modèle-é",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "none"
+     ],
+     "defaultReasoningEffort": "high"
+    },
+    {
+     "provider": "opencode",
+     "id": "模型",
+     "name": "模型",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "xhigh",
+      "none"
+     ],
+     "defaultReasoningEffort": "high"
+    },
+    {
+     "provider": "opencode",
+     "id": "constructor",
+     "name": "constructor",
+     "supportedReasoningEfforts": [
+      "high",
+      "xhigh",
+      "none"
+     ],
+     "defaultReasoningEffort": "xhigh"
+    }
+   ]
+  },
+  "expected": {
+   "agentId": "agénte-2",
+   "provider": "opencode",
+   "model": "m1",
+   "providerAccountId": "afedcba9876543210",
+   "reasoningEffort": "medium",
+   "fastMode": true
+  }
+ },
+ {
+  "name": "moveInput-returnFast-4",
+  "operation": "moveInput",
+  "input": {
+   "agentId": "agent-0",
+   "move": "return",
+   "choice": {
+    "provider": "claude",
+    "model": "m1",
+    "reasoningEffort": "high",
+    "fastMode": true
+   },
+   "returnEffort": "high",
+   "agentEffort": "é",
+   "models": [
+    {
+     "provider": "claude",
+     "id": "m1",
+     "name": "m1",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "high",
+      "none"
+     ],
+     "defaultReasoningEffort": "xhigh"
+    },
+    {
+     "provider": "claude",
+     "id": "m2",
+     "name": "m2",
+     "supportedReasoningEfforts": [
+      "medium",
+      "xhigh",
+      "é"
+     ],
+     "defaultReasoningEffort": "medium"
+    },
+    {
+     "provider": "claude",
+     "id": "claude-haiku-5-5",
+     "name": "claude-haiku-5-5",
+     "supportedReasoningEfforts": [
+      "high",
+      "none"
+     ],
+     "defaultReasoningEffort": "high"
+    },
+    {
+     "provider": "claude",
+     "id": "🙂-model",
+     "name": "🙂-model",
+     "supportedReasoningEfforts": [
+      "low",
+      "medium",
+      "xhigh",
+      "none"
+     ],
+     "defaultReasoningEffort": "medium"
+    },
+    {
+     "provider": "claude",
+     "id": "constructor",
+     "name": "constructor",
+     "supportedReasoningEfforts": [
+      "medium",
+      "none"
+     ],
+     "defaultReasoningEffort": "none"
+    },
+    {
+     "provider": "claude",
+     "id": "a\\b\"c",
+     "name": "a\\b\"c",
+     "supportedReasoningEfforts": [
+      "xhigh"
+     ],
+     "defaultReasoningEffort": "medium"
+    },
+    {
+     "provider": "claude",
+     "id": "",
+     "name": "",
+     "supportedReasoningEfforts": [
+      "low",
+      "high",
+      "xhigh"
+     ],
+     "defaultReasoningEffort": "low"
+    }
+   ]
+  },
+  "expected": {
+   "agentId": "agent-0",
+   "provider": "claude",
+   "model": "m1",
+   "providerAccountId": null,
+   "reasoningEffort": "high",
+   "fastMode": true
+  }
+ },
+ {
+  "name": "otherChoices-none-4",
+  "operation": "otherChoices",
+  "input": {
+   "current": {
+    "provider": "opencode",
+    "model": "m2"
+   },
+   "choices": [
+    {
+     "provider": "opencode",
+     "model": "m2"
+    }
+   ]
+  },
+  "expected": []
+ },
+ {
+  "name": "otherChoices-none-5",
+  "operation": "otherChoices",
+  "input": {
+   "current": {
+    "provider": "claude",
+    "model": "m2"
+   },
+   "choices": [
+    {
+     "provider": "claude",
+     "model": "m2"
+    }
+   ]
+  },
+  "expected": []
+ }
+]

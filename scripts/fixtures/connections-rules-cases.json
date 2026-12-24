@@ -1,0 +1,2143 @@
+{
+  "folders": [
+    {
+      "name": "defaults",
+      "environment": {},
+      "home": "/openbot-e2e/home é",
+      "cline": {
+        "writable": [
+          "/openbot-e2e/home é/.cline/data",
+          "/openbot-e2e/home é/.cline/data/db",
+          "/openbot-e2e/home é/.cline/data/sessions"
+        ],
+        "protected": [
+          "/openbot-e2e/home é/.cline/data/settings/global-settings.json",
+          "/openbot-e2e/home é/.cline/data/settings/cline_mcp_settings.json",
+          "/openbot-e2e/home é/.cline/data/connectors",
+          "/openbot-e2e/home é/.cline/data/connectors/settings.json",
+          "/openbot-e2e/home é/.cline/data/db/connectors.db",
+          "/openbot-e2e/home é/.cline/data/db/connectors.db-wal",
+          "/openbot-e2e/home é/.cline/data/db/connectors.db-shm",
+          "/openbot-e2e/home é/.cline/data/db/connectors.db-journal",
+          "/openbot-e2e/home é/.cline/data/db/cron.db",
+          "/openbot-e2e/home é/.cline/data/db/cron.db-wal",
+          "/openbot-e2e/home é/.cline/data/db/cron.db-shm",
+          "/openbot-e2e/home é/.cline/data/db/cron.db-journal",
+          "/openbot-e2e/home é/.cline/data/db/tasks.db",
+          "/openbot-e2e/home é/.cline/data/db/tasks.db-wal",
+          "/openbot-e2e/home é/.cline/data/db/tasks.db-shm",
+          "/openbot-e2e/home é/.cline/data/db/tasks.db-journal"
+        ]
+      },
+      "antigravity": {
+        "writable": [
+          "/openbot-e2e/home é/.gemini/antigravity-acp",
+          "/openbot-e2e/home é/.gemini/artifacts",
+          "/openbot-e2e/home é/.gemini/config/projects"
+        ],
+        "protected": [
+          "/openbot-e2e/home é/.gemini/antigravity-acp/settings.json",
+          "/openbot-e2e/home é/.gemini/antigravity-acp/trusted_workspaces.json"
+        ]
+      },
+      "hermes": {
+        "writable": [
+          "/openbot-e2e/home é/.hermes"
+        ],
+        "protected": [
+          "/openbot-e2e/home é/.hermes/hermes-agent",
+          "/openbot-e2e/home é/.hermes/hermes-setup",
+          "/openbot-e2e/home é/.hermes/config.yaml",
+          "/openbot-e2e/home é/.hermes/.env",
+          "/openbot-e2e/home é/.hermes/SOUL.md",
+          "/openbot-e2e/home é/.hermes/skills",
+          "/openbot-e2e/home é/.hermes/skill-bundles",
+          "/openbot-e2e/home é/.hermes/hooks",
+          "/openbot-e2e/home é/.hermes/cron",
+          "/openbot-e2e/home é/.hermes/scripts",
+          "/openbot-e2e/home é/.hermes/plugins",
+          "/openbot-e2e/home é/.hermes/desktop-plugins",
+          "/openbot-e2e/home é/.hermes/relay-plugins.toml",
+          "/openbot-e2e/home é/.hermes/profiles",
+          "/openbot-e2e/home é/.hermes/active_profile",
+          "/openbot-e2e/home é/.hermes/pairing",
+          "/openbot-e2e/home é/.hermes/platforms",
+          "/openbot-e2e/home é/.hermes/installs",
+          "/openbot-e2e/home é/.hermes/bootstrap-cache",
+          "/openbot-e2e/home é/.hermes/tools"
+        ],
+        "lockFilesIn": [
+          "/openbot-e2e/home é/.hermes/installs"
+        ]
+      },
+      "hermesHomes": {
+        "darwin": "/openbot-e2e/home é/.hermes",
+        "linux": "/openbot-e2e/home é/.hermes",
+        "win32": "/openbot-e2e/home é/AppData/Local/hermes"
+      },
+      "cursorConfig": "/openbot-e2e/home é/.cursor"
+    },
+    {
+      "name": "blank values",
+      "environment": {
+        "CLINE_DIR": "  ",
+        "CLINE_DATA_DIR": "",
+        "GEMINI_HOME": "\t",
+        "HERMES_HOME": " ",
+        "CURSOR_CONFIG_DIR": "",
+        "XDG_CONFIG_HOME": " ",
+        "LOCALAPPDATA": ""
+      },
+      "home": "/openbot-e2e/home é",
+      "cline": {
+        "writable": [
+          "/openbot-e2e/home é/.cline/data",
+          "/openbot-e2e/home é/.cline/data/db",
+          "/openbot-e2e/home é/.cline/data/sessions"
+        ],
+        "protected": [
+          "/openbot-e2e/home é/.cline/data/settings/global-settings.json",
+          "/openbot-e2e/home é/.cline/data/settings/cline_mcp_settings.json",
+          "/openbot-e2e/home é/.cline/data/connectors",
+          "/openbot-e2e/home é/.cline/data/connectors/settings.json",
+          "/openbot-e2e/home é/.cline/data/db/connectors.db",
+          "/openbot-e2e/home é/.cline/data/db/connectors.db-wal",
+          "/openbot-e2e/home é/.cline/data/db/connectors.db-shm",
+          "/openbot-e2e/home é/.cline/data/db/connectors.db-journal",
+          "/openbot-e2e/home é/.cline/data/db/cron.db",
+          "/openbot-e2e/home é/.cline/data/db/cron.db-wal",
+          "/openbot-e2e/home é/.cline/data/db/cron.db-shm",
+          "/openbot-e2e/home é/.cline/data/db/cron.db-journal",
+          "/openbot-e2e/home é/.cline/data/db/tasks.db",
+          "/openbot-e2e/home é/.cline/data/db/tasks.db-wal",
+          "/openbot-e2e/home é/.cline/data/db/tasks.db-shm",
+          "/openbot-e2e/home é/.cline/data/db/tasks.db-journal"
+        ]
+      },
+      "antigravity": {
+        "writable": [
+          "/openbot-e2e/home é/.gemini/antigravity-acp",
+          "/openbot-e2e/home é/.gemini/artifacts",
+          "/openbot-e2e/home é/.gemini/config/projects"
+        ],
+        "protected": [
+          "/openbot-e2e/home é/.gemini/antigravity-acp/settings.json",
+          "/openbot-e2e/home é/.gemini/antigravity-acp/trusted_workspaces.json"
+        ]
+      },
+      "hermes": {
+        "writable": [
+          "/openbot-e2e/home é/.hermes"
+        ],
+        "protected": [
+          "/openbot-e2e/home é/.hermes/hermes-agent",
+          "/openbot-e2e/home é/.hermes/hermes-setup",
+          "/openbot-e2e/home é/.hermes/config.yaml",
+          "/openbot-e2e/home é/.hermes/.env",
+          "/openbot-e2e/home é/.hermes/SOUL.md",
+          "/openbot-e2e/home é/.hermes/skills",
+          "/openbot-e2e/home é/.hermes/skill-bundles",
+          "/openbot-e2e/home é/.hermes/hooks",
+          "/openbot-e2e/home é/.hermes/cron",
+          "/openbot-e2e/home é/.hermes/scripts",
+          "/openbot-e2e/home é/.hermes/plugins",
+          "/openbot-e2e/home é/.hermes/desktop-plugins",
+          "/openbot-e2e/home é/.hermes/relay-plugins.toml",
+          "/openbot-e2e/home é/.hermes/profiles",
+          "/openbot-e2e/home é/.hermes/active_profile",
+          "/openbot-e2e/home é/.hermes/pairing",
+          "/openbot-e2e/home é/.hermes/platforms",
+          "/openbot-e2e/home é/.hermes/installs",
+          "/openbot-e2e/home é/.hermes/bootstrap-cache",
+          "/openbot-e2e/home é/.hermes/tools"
+        ],
+        "lockFilesIn": [
+          "/openbot-e2e/home é/.hermes/installs"
+        ]
+      },
+      "hermesHomes": {
+        "darwin": "/openbot-e2e/home é/.hermes",
+        "linux": "/openbot-e2e/home é/.hermes",
+        "win32": "/openbot-e2e/home é/AppData/Local/hermes"
+      },
+      "cursorConfig": "/openbot-e2e/home é/.cursor"
+    },
+    {
+      "name": "one cline folder",
+      "environment": {
+        "CLINE_DIR": " /data/cline 😀/ "
+      },
+      "home": "/openbot-e2e/home é",
+      "cline": {
+        "writable": [
+          "/data/cline 😀/data",
+          "/data/cline 😀/data/db",
+          "/data/cline 😀/data/sessions"
+        ],
+        "protected": [
+          "/data/cline 😀/data/settings/global-settings.json",
+          "/data/cline 😀/data/settings/cline_mcp_settings.json",
+          "/data/cline 😀/data/connectors",
+          "/data/cline 😀/data/connectors/settings.json",
+          "/data/cline 😀/data/db/connectors.db",
+          "/data/cline 😀/data/db/connectors.db-wal",
+          "/data/cline 😀/data/db/connectors.db-shm",
+          "/data/cline 😀/data/db/connectors.db-journal",
+          "/data/cline 😀/data/db/cron.db",
+          "/data/cline 😀/data/db/cron.db-wal",
+          "/data/cline 😀/data/db/cron.db-shm",
+          "/data/cline 😀/data/db/cron.db-journal",
+          "/data/cline 😀/data/db/tasks.db",
+          "/data/cline 😀/data/db/tasks.db-wal",
+          "/data/cline 😀/data/db/tasks.db-shm",
+          "/data/cline 😀/data/db/tasks.db-journal"
+        ]
+      },
+      "antigravity": {
+        "writable": [
+          "/openbot-e2e/home é/.gemini/antigravity-acp",
+          "/openbot-e2e/home é/.gemini/artifacts",
+          "/openbot-e2e/home é/.gemini/config/projects"
+        ],
+        "protected": [
+          "/openbot-e2e/home é/.gemini/antigravity-acp/settings.json",
+          "/openbot-e2e/home é/.gemini/antigravity-acp/trusted_workspaces.json"
+        ]
+      },
+      "hermes": {
+        "writable": [
+          "/openbot-e2e/home é/.hermes"
+        ],
+        "protected": [
+          "/openbot-e2e/home é/.hermes/hermes-agent",
+          "/openbot-e2e/home é/.hermes/hermes-setup",
+          "/openbot-e2e/home é/.hermes/config.yaml",
+          "/openbot-e2e/home é/.hermes/.env",
+          "/openbot-e2e/home é/.hermes/SOUL.md",
+          "/openbot-e2e/home é/.hermes/skills",
+          "/openbot-e2e/home é/.hermes/skill-bundles",
+          "/openbot-e2e/home é/.hermes/hooks",
+          "/openbot-e2e/home é/.hermes/cron",
+          "/openbot-e2e/home é/.hermes/scripts",
+          "/openbot-e2e/home é/.hermes/plugins",
+          "/openbot-e2e/home é/.hermes/desktop-plugins",
+          "/openbot-e2e/home é/.hermes/relay-plugins.toml",
+          "/openbot-e2e/home é/.hermes/profiles",
+          "/openbot-e2e/home é/.hermes/active_profile",
+          "/openbot-e2e/home é/.hermes/pairing",
+          "/openbot-e2e/home é/.hermes/platforms",
+          "/openbot-e2e/home é/.hermes/installs",
+          "/openbot-e2e/home é/.hermes/bootstrap-cache",
+          "/openbot-e2e/home é/.hermes/tools"
+        ],
+        "lockFilesIn": [
+          "/openbot-e2e/home é/.hermes/installs"
+        ]
+      },
+      "hermesHomes": {
+        "darwin": "/openbot-e2e/home é/.hermes",
+        "linux": "/openbot-e2e/home é/.hermes",
+        "win32": "/openbot-e2e/home é/AppData/Local/hermes"
+      },
+      "cursorConfig": "/openbot-e2e/home é/.cursor"
+    },
+    {
+      "name": "nested cline folders",
+      "environment": {
+        "CLINE_DATA_DIR": "/data/../store",
+        "CLINE_CONNECTOR_DATA_DIR": "/links",
+        "CLINE_CRON_DB_PATH": "/db/cron.db"
+      },
+      "home": "/openbot-e2e/home é",
+      "cline": {
+        "writable": [
+          "/data/../store",
+          "/store/db",
+          "/store/sessions"
+        ],
+        "protected": [
+          "/store/settings/global-settings.json",
+          "/store/settings/cline_mcp_settings.json",
+          "/links",
+          "/links/settings.json",
+          "/store/db/connectors.db",
+          "/store/db/connectors.db-wal",
+          "/store/db/connectors.db-shm",
+          "/store/db/connectors.db-journal",
+          "/db/cron.db",
+          "/db/cron.db-wal",
+          "/db/cron.db-shm",
+          "/db/cron.db-journal",
+          "/store/db/tasks.db",
+          "/store/db/tasks.db-wal",
+          "/store/db/tasks.db-shm",
+          "/store/db/tasks.db-journal"
+        ]
+      },
+      "antigravity": {
+        "writable": [
+          "/openbot-e2e/home é/.gemini/antigravity-acp",
+          "/openbot-e2e/home é/.gemini/artifacts",
+          "/openbot-e2e/home é/.gemini/config/projects"
+        ],
+        "protected": [
+          "/openbot-e2e/home é/.gemini/antigravity-acp/settings.json",
+          "/openbot-e2e/home é/.gemini/antigravity-acp/trusted_workspaces.json"
+        ]
+      },
+      "hermes": {
+        "writable": [
+          "/openbot-e2e/home é/.hermes"
+        ],
+        "protected": [
+          "/openbot-e2e/home é/.hermes/hermes-agent",
+          "/openbot-e2e/home é/.hermes/hermes-setup",
+          "/openbot-e2e/home é/.hermes/config.yaml",
+          "/openbot-e2e/home é/.hermes/.env",
+          "/openbot-e2e/home é/.hermes/SOUL.md",
+          "/openbot-e2e/home é/.hermes/skills",
+          "/openbot-e2e/home é/.hermes/skill-bundles",
+          "/openbot-e2e/home é/.hermes/hooks",
+          "/openbot-e2e/home é/.hermes/cron",
+          "/openbot-e2e/home é/.hermes/scripts",
+          "/openbot-e2e/home é/.hermes/plugins",
+          "/openbot-e2e/home é/.hermes/desktop-plugins",
+          "/openbot-e2e/home é/.hermes/relay-plugins.toml",
+          "/openbot-e2e/home é/.hermes/profiles",
+          "/openbot-e2e/home é/.hermes/active_profile",
+          "/openbot-e2e/home é/.hermes/pairing",
+          "/openbot-e2e/home é/.hermes/platforms",
+          "/openbot-e2e/home é/.hermes/installs",
+          "/openbot-e2e/home é/.hermes/bootstrap-cache",
+          "/openbot-e2e/home é/.hermes/tools"
+        ],
+        "lockFilesIn": [
+          "/openbot-e2e/home é/.hermes/installs"
+        ]
+      },
+      "hermesHomes": {
+        "darwin": "/openbot-e2e/home é/.hermes",
+        "linux": "/openbot-e2e/home é/.hermes",
+        "win32": "/openbot-e2e/home é/AppData/Local/hermes"
+      },
+      "cursorConfig": "/openbot-e2e/home é/.cursor"
+    },
+    {
+      "name": "every cline folder",
+      "environment": {
+        "CLINE_DIR": "/r",
+        "CLINE_DATA_DIR": "/d",
+        "CLINE_DB_DATA_DIR": "/b",
+        "CLINE_CONNECTOR_DATA_DIR": "/c",
+        "CLINE_CONNECTORS_DB_PATH": "/b/1",
+        "CLINE_CRON_DB_PATH": "/b/2",
+        "CLINE_TASKS_DB_PATH": "/b/3",
+        "CLINE_SESSION_DATA_DIR": "/s",
+        "CLINE_GLOBAL_SETTINGS_PATH": "/g.json",
+        "CLINE_MCP_SETTINGS_PATH": "/m.json",
+        "CLINE_CONNECTOR_SETTINGS_PATH": "/k.json"
+      },
+      "home": "/openbot-e2e/home é",
+      "cline": {
+        "writable": [
+          "/d",
+          "/b",
+          "/s"
+        ],
+        "protected": [
+          "/g.json",
+          "/m.json",
+          "/c",
+          "/k.json",
+          "/b/1",
+          "/b/1-wal",
+          "/b/1-shm",
+          "/b/1-journal",
+          "/b/2",
+          "/b/2-wal",
+          "/b/2-shm",
+          "/b/2-journal",
+          "/b/3",
+          "/b/3-wal",
+          "/b/3-shm",
+          "/b/3-journal"
+        ]
+      },
+      "antigravity": {
+        "writable": [
+          "/openbot-e2e/home é/.gemini/antigravity-acp",
+          "/openbot-e2e/home é/.gemini/artifacts",
+          "/openbot-e2e/home é/.gemini/config/projects"
+        ],
+        "protected": [
+          "/openbot-e2e/home é/.gemini/antigravity-acp/settings.json",
+          "/openbot-e2e/home é/.gemini/antigravity-acp/trusted_workspaces.json"
+        ]
+      },
+      "hermes": {
+        "writable": [
+          "/openbot-e2e/home é/.hermes"
+        ],
+        "protected": [
+          "/openbot-e2e/home é/.hermes/hermes-agent",
+          "/openbot-e2e/home é/.hermes/hermes-setup",
+          "/openbot-e2e/home é/.hermes/config.yaml",
+          "/openbot-e2e/home é/.hermes/.env",
+          "/openbot-e2e/home é/.hermes/SOUL.md",
+          "/openbot-e2e/home é/.hermes/skills",
+          "/openbot-e2e/home é/.hermes/skill-bundles",
+          "/openbot-e2e/home é/.hermes/hooks",
+          "/openbot-e2e/home é/.hermes/cron",
+          "/openbot-e2e/home é/.hermes/scripts",
+          "/openbot-e2e/home é/.hermes/plugins",
+          "/openbot-e2e/home é/.hermes/desktop-plugins",
+          "/openbot-e2e/home é/.hermes/relay-plugins.toml",
+          "/openbot-e2e/home é/.hermes/profiles",
+          "/openbot-e2e/home é/.hermes/active_profile",
+          "/openbot-e2e/home é/.hermes/pairing",
+          "/openbot-e2e/home é/.hermes/platforms",
+          "/openbot-e2e/home é/.hermes/installs",
+          "/openbot-e2e/home é/.hermes/bootstrap-cache",
+          "/openbot-e2e/home é/.hermes/tools"
+        ],
+        "lockFilesIn": [
+          "/openbot-e2e/home é/.hermes/installs"
+        ]
+      },
+      "hermesHomes": {
+        "darwin": "/openbot-e2e/home é/.hermes",
+        "linux": "/openbot-e2e/home é/.hermes",
+        "win32": "/openbot-e2e/home é/AppData/Local/hermes"
+      },
+      "cursorConfig": "/openbot-e2e/home é/.cursor"
+    },
+    {
+      "name": "home itself",
+      "environment": {
+        "HERMES_HOME": "~",
+        "GEMINI_HOME": "/g/漢字",
+        "CURSOR_CONFIG_DIR": " /cur "
+      },
+      "home": "/openbot-e2e/home é",
+      "cline": {
+        "writable": [
+          "/openbot-e2e/home é/.cline/data",
+          "/openbot-e2e/home é/.cline/data/db",
+          "/openbot-e2e/home é/.cline/data/sessions"
+        ],
+        "protected": [
+          "/openbot-e2e/home é/.cline/data/settings/global-settings.json",
+          "/openbot-e2e/home é/.cline/data/settings/cline_mcp_settings.json",
+          "/openbot-e2e/home é/.cline/data/connectors",
+          "/openbot-e2e/home é/.cline/data/connectors/settings.json",
+          "/openbot-e2e/home é/.cline/data/db/connectors.db",
+          "/openbot-e2e/home é/.cline/data/db/connectors.db-wal",
+          "/openbot-e2e/home é/.cline/data/db/connectors.db-shm",
+          "/openbot-e2e/home é/.cline/data/db/connectors.db-journal",
+          "/openbot-e2e/home é/.cline/data/db/cron.db",
+          "/openbot-e2e/home é/.cline/data/db/cron.db-wal",
+          "/openbot-e2e/home é/.cline/data/db/cron.db-shm",
+          "/openbot-e2e/home é/.cline/data/db/cron.db-journal",
+          "/openbot-e2e/home é/.cline/data/db/tasks.db",
+          "/openbot-e2e/home é/.cline/data/db/tasks.db-wal",
+          "/openbot-e2e/home é/.cline/data/db/tasks.db-shm",
+          "/openbot-e2e/home é/.cline/data/db/tasks.db-journal"
+        ]
+      },
+      "antigravity": {
+        "writable": [
+          "/g/漢字/antigravity-acp",
+          "/g/漢字/artifacts",
+          "/g/漢字/config/projects"
+        ],
+        "protected": [
+          "/g/漢字/antigravity-acp/settings.json",
+          "/g/漢字/antigravity-acp/trusted_workspaces.json"
+        ]
+      },
+      "hermes": {
+        "writable": [
+          "/openbot-e2e/home é"
+        ],
+        "protected": [
+          "/openbot-e2e/home é/hermes-agent",
+          "/openbot-e2e/home é/hermes-setup",
+          "/openbot-e2e/home é/config.yaml",
+          "/openbot-e2e/home é/.env",
+          "/openbot-e2e/home é/SOUL.md",
+          "/openbot-e2e/home é/skills",
+          "/openbot-e2e/home é/skill-bundles",
+          "/openbot-e2e/home é/hooks",
+          "/openbot-e2e/home é/cron",
+          "/openbot-e2e/home é/scripts",
+          "/openbot-e2e/home é/plugins",
+          "/openbot-e2e/home é/desktop-plugins",
+          "/openbot-e2e/home é/relay-plugins.toml",
+          "/openbot-e2e/home é/profiles",
+          "/openbot-e2e/home é/active_profile",
+          "/openbot-e2e/home é/pairing",
+          "/openbot-e2e/home é/platforms",
+          "/openbot-e2e/home é/installs",
+          "/openbot-e2e/home é/bootstrap-cache",
+          "/openbot-e2e/home é/tools"
+        ],
+        "lockFilesIn": [
+          "/openbot-e2e/home é/installs"
+        ]
+      },
+      "hermesHomes": {
+        "darwin": "/openbot-e2e/home é",
+        "linux": "/openbot-e2e/home é",
+        "win32": "/openbot-e2e/home é"
+      },
+      "cursorConfig": "/cur"
+    },
+    {
+      "name": "below home",
+      "environment": {
+        "HERMES_HOME": "~/agents/../hermes",
+        "XDG_CONFIG_HOME": "/xdg/"
+      },
+      "home": "/openbot-e2e/home é",
+      "cline": {
+        "writable": [
+          "/openbot-e2e/home é/.cline/data",
+          "/openbot-e2e/home é/.cline/data/db",
+          "/openbot-e2e/home é/.cline/data/sessions"
+        ],
+        "protected": [
+          "/openbot-e2e/home é/.cline/data/settings/global-settings.json",
+          "/openbot-e2e/home é/.cline/data/settings/cline_mcp_settings.json",
+          "/openbot-e2e/home é/.cline/data/connectors",
+          "/openbot-e2e/home é/.cline/data/connectors/settings.json",
+          "/openbot-e2e/home é/.cline/data/db/connectors.db",
+          "/openbot-e2e/home é/.cline/data/db/connectors.db-wal",
+          "/openbot-e2e/home é/.cline/data/db/connectors.db-shm",
+          "/openbot-e2e/home é/.cline/data/db/connectors.db-journal",
+          "/openbot-e2e/home é/.cline/data/db/cron.db",
+          "/openbot-e2e/home é/.cline/data/db/cron.db-wal",
+          "/openbot-e2e/home é/.cline/data/db/cron.db-shm",
+          "/openbot-e2e/home é/.cline/data/db/cron.db-journal",
+          "/openbot-e2e/home é/.cline/data/db/tasks.db",
+          "/openbot-e2e/home é/.cline/data/db/tasks.db-wal",
+          "/openbot-e2e/home é/.cline/data/db/tasks.db-shm",
+          "/openbot-e2e/home é/.cline/data/db/tasks.db-journal"
+        ]
+      },
+      "antigravity": {
+        "writable": [
+          "/openbot-e2e/home é/.gemini/antigravity-acp",
+          "/openbot-e2e/home é/.gemini/artifacts",
+          "/openbot-e2e/home é/.gemini/config/projects"
+        ],
+        "protected": [
+          "/openbot-e2e/home é/.gemini/antigravity-acp/settings.json",
+          "/openbot-e2e/home é/.gemini/antigravity-acp/trusted_workspaces.json"
+        ]
+      },
+      "hermes": {
+        "writable": [
+          "/openbot-e2e/home é/hermes"
+        ],
+        "protected": [
+          "/openbot-e2e/home é/hermes/hermes-agent",
+          "/openbot-e2e/home é/hermes/hermes-setup",
+          "/openbot-e2e/home é/hermes/config.yaml",
+          "/openbot-e2e/home é/hermes/.env",
+          "/openbot-e2e/home é/hermes/SOUL.md",
+          "/openbot-e2e/home é/hermes/skills",
+          "/openbot-e2e/home é/hermes/skill-bundles",
+          "/openbot-e2e/home é/hermes/hooks",
+          "/openbot-e2e/home é/hermes/cron",
+          "/openbot-e2e/home é/hermes/scripts",
+          "/openbot-e2e/home é/hermes/plugins",
+          "/openbot-e2e/home é/hermes/desktop-plugins",
+          "/openbot-e2e/home é/hermes/relay-plugins.toml",
+          "/openbot-e2e/home é/hermes/profiles",
+          "/openbot-e2e/home é/hermes/active_profile",
+          "/openbot-e2e/home é/hermes/pairing",
+          "/openbot-e2e/home é/hermes/platforms",
+          "/openbot-e2e/home é/hermes/installs",
+          "/openbot-e2e/home é/hermes/bootstrap-cache",
+          "/openbot-e2e/home é/hermes/tools"
+        ],
+        "lockFilesIn": [
+          "/openbot-e2e/home é/hermes/installs"
+        ]
+      },
+      "hermesHomes": {
+        "darwin": "/openbot-e2e/home é/hermes",
+        "linux": "/openbot-e2e/home é/hermes",
+        "win32": "/openbot-e2e/home é/hermes"
+      },
+      "cursorConfig": "/xdg/cursor"
+    },
+    {
+      "name": "other tilde",
+      "environment": {
+        "HERMES_HOME": "~ann/hermes",
+        "CURSOR_CONFIG_DIR": "/cur",
+        "XDG_CONFIG_HOME": "/xdg"
+      },
+      "home": "/openbot-e2e/home é",
+      "cline": {
+        "writable": [
+          "/openbot-e2e/home é/.cline/data",
+          "/openbot-e2e/home é/.cline/data/db",
+          "/openbot-e2e/home é/.cline/data/sessions"
+        ],
+        "protected": [
+          "/openbot-e2e/home é/.cline/data/settings/global-settings.json",
+          "/openbot-e2e/home é/.cline/data/settings/cline_mcp_settings.json",
+          "/openbot-e2e/home é/.cline/data/connectors",
+          "/openbot-e2e/home é/.cline/data/connectors/settings.json",
+          "/openbot-e2e/home é/.cline/data/db/connectors.db",
+          "/openbot-e2e/home é/.cline/data/db/connectors.db-wal",
+          "/openbot-e2e/home é/.cline/data/db/connectors.db-shm",
+          "/openbot-e2e/home é/.cline/data/db/connectors.db-journal",
+          "/openbot-e2e/home é/.cline/data/db/cron.db",
+          "/openbot-e2e/home é/.cline/data/db/cron.db-wal",
+          "/openbot-e2e/home é/.cline/data/db/cron.db-shm",
+          "/openbot-e2e/home é/.cline/data/db/cron.db-journal",
+          "/openbot-e2e/home é/.cline/data/db/tasks.db",
+          "/openbot-e2e/home é/.cline/data/db/tasks.db-wal",
+          "/openbot-e2e/home é/.cline/data/db/tasks.db-shm",
+          "/openbot-e2e/home é/.cline/data/db/tasks.db-journal"
+        ]
+      },
+      "antigravity": {
+        "writable": [
+          "/openbot-e2e/home é/.gemini/antigravity-acp",
+          "/openbot-e2e/home é/.gemini/artifacts",
+          "/openbot-e2e/home é/.gemini/config/projects"
+        ],
+        "protected": [
+          "/openbot-e2e/home é/.gemini/antigravity-acp/settings.json",
+          "/openbot-e2e/home é/.gemini/antigravity-acp/trusted_workspaces.json"
+        ]
+      },
+      "hermes": {
+        "writable": [
+          "~ann/hermes"
+        ],
+        "protected": [
+          "~ann/hermes/hermes-agent",
+          "~ann/hermes/hermes-setup",
+          "~ann/hermes/config.yaml",
+          "~ann/hermes/.env",
+          "~ann/hermes/SOUL.md",
+          "~ann/hermes/skills",
+          "~ann/hermes/skill-bundles",
+          "~ann/hermes/hooks",
+          "~ann/hermes/cron",
+          "~ann/hermes/scripts",
+          "~ann/hermes/plugins",
+          "~ann/hermes/desktop-plugins",
+          "~ann/hermes/relay-plugins.toml",
+          "~ann/hermes/profiles",
+          "~ann/hermes/active_profile",
+          "~ann/hermes/pairing",
+          "~ann/hermes/platforms",
+          "~ann/hermes/installs",
+          "~ann/hermes/bootstrap-cache",
+          "~ann/hermes/tools"
+        ],
+        "lockFilesIn": [
+          "~ann/hermes/installs"
+        ]
+      },
+      "hermesHomes": {
+        "darwin": "~ann/hermes",
+        "linux": "~ann/hermes",
+        "win32": "~ann/hermes"
+      },
+      "cursorConfig": "/cur"
+    },
+    {
+      "name": "local app data",
+      "environment": {
+        "LOCALAPPDATA": "/Local Data"
+      },
+      "home": "/openbot-e2e/home é",
+      "cline": {
+        "writable": [
+          "/openbot-e2e/home é/.cline/data",
+          "/openbot-e2e/home é/.cline/data/db",
+          "/openbot-e2e/home é/.cline/data/sessions"
+        ],
+        "protected": [
+          "/openbot-e2e/home é/.cline/data/settings/global-settings.json",
+          "/openbot-e2e/home é/.cline/data/settings/cline_mcp_settings.json",
+          "/openbot-e2e/home é/.cline/data/connectors",
+          "/openbot-e2e/home é/.cline/data/connectors/settings.json",
+          "/openbot-e2e/home é/.cline/data/db/connectors.db",
+          "/openbot-e2e/home é/.cline/data/db/connectors.db-wal",
+          "/openbot-e2e/home é/.cline/data/db/connectors.db-shm",
+          "/openbot-e2e/home é/.cline/data/db/connectors.db-journal",
+          "/openbot-e2e/home é/.cline/data/db/cron.db",
+          "/openbot-e2e/home é/.cline/data/db/cron.db-wal",
+          "/openbot-e2e/home é/.cline/data/db/cron.db-shm",
+          "/openbot-e2e/home é/.cline/data/db/cron.db-journal",
+          "/openbot-e2e/home é/.cline/data/db/tasks.db",
+          "/openbot-e2e/home é/.cline/data/db/tasks.db-wal",
+          "/openbot-e2e/home é/.cline/data/db/tasks.db-shm",
+          "/openbot-e2e/home é/.cline/data/db/tasks.db-journal"
+        ]
+      },
+      "antigravity": {
+        "writable": [
+          "/openbot-e2e/home é/.gemini/antigravity-acp",
+          "/openbot-e2e/home é/.gemini/artifacts",
+          "/openbot-e2e/home é/.gemini/config/projects"
+        ],
+        "protected": [
+          "/openbot-e2e/home é/.gemini/antigravity-acp/settings.json",
+          "/openbot-e2e/home é/.gemini/antigravity-acp/trusted_workspaces.json"
+        ]
+      },
+      "hermes": {
+        "writable": [
+          "/openbot-e2e/home é/.hermes"
+        ],
+        "protected": [
+          "/openbot-e2e/home é/.hermes/hermes-agent",
+          "/openbot-e2e/home é/.hermes/hermes-setup",
+          "/openbot-e2e/home é/.hermes/config.yaml",
+          "/openbot-e2e/home é/.hermes/.env",
+          "/openbot-e2e/home é/.hermes/SOUL.md",
+          "/openbot-e2e/home é/.hermes/skills",
+          "/openbot-e2e/home é/.hermes/skill-bundles",
+          "/openbot-e2e/home é/.hermes/hooks",
+          "/openbot-e2e/home é/.hermes/cron",
+          "/openbot-e2e/home é/.hermes/scripts",
+          "/openbot-e2e/home é/.hermes/plugins",
+          "/openbot-e2e/home é/.hermes/desktop-plugins",
+          "/openbot-e2e/home é/.hermes/relay-plugins.toml",
+          "/openbot-e2e/home é/.hermes/profiles",
+          "/openbot-e2e/home é/.hermes/active_profile",
+          "/openbot-e2e/home é/.hermes/pairing",
+          "/openbot-e2e/home é/.hermes/platforms",
+          "/openbot-e2e/home é/.hermes/installs",
+          "/openbot-e2e/home é/.hermes/bootstrap-cache",
+          "/openbot-e2e/home é/.hermes/tools"
+        ],
+        "lockFilesIn": [
+          "/openbot-e2e/home é/.hermes/installs"
+        ]
+      },
+      "hermesHomes": {
+        "darwin": "/openbot-e2e/home é/.hermes",
+        "linux": "/openbot-e2e/home é/.hermes",
+        "win32": "/Local Data/hermes"
+      },
+      "cursorConfig": "/openbot-e2e/home é/.cursor"
+    },
+    {
+      "name": "profile folder",
+      "environment": {
+        "HERMES_HOME": "/openbot-e2e/profiles/work"
+      },
+      "home": "/openbot-e2e/home é",
+      "cline": {
+        "writable": [
+          "/openbot-e2e/home é/.cline/data",
+          "/openbot-e2e/home é/.cline/data/db",
+          "/openbot-e2e/home é/.cline/data/sessions"
+        ],
+        "protected": [
+          "/openbot-e2e/home é/.cline/data/settings/global-settings.json",
+          "/openbot-e2e/home é/.cline/data/settings/cline_mcp_settings.json",
+          "/openbot-e2e/home é/.cline/data/connectors",
+          "/openbot-e2e/home é/.cline/data/connectors/settings.json",
+          "/openbot-e2e/home é/.cline/data/db/connectors.db",
+          "/openbot-e2e/home é/.cline/data/db/connectors.db-wal",
+          "/openbot-e2e/home é/.cline/data/db/connectors.db-shm",
+          "/openbot-e2e/home é/.cline/data/db/connectors.db-journal",
+          "/openbot-e2e/home é/.cline/data/db/cron.db",
+          "/openbot-e2e/home é/.cline/data/db/cron.db-wal",
+          "/openbot-e2e/home é/.cline/data/db/cron.db-shm",
+          "/openbot-e2e/home é/.cline/data/db/cron.db-journal",
+          "/openbot-e2e/home é/.cline/data/db/tasks.db",
+          "/openbot-e2e/home é/.cline/data/db/tasks.db-wal",
+          "/openbot-e2e/home é/.cline/data/db/tasks.db-shm",
+          "/openbot-e2e/home é/.cline/data/db/tasks.db-journal"
+        ]
+      },
+      "antigravity": {
+        "writable": [
+          "/openbot-e2e/home é/.gemini/antigravity-acp",
+          "/openbot-e2e/home é/.gemini/artifacts",
+          "/openbot-e2e/home é/.gemini/config/projects"
+        ],
+        "protected": [
+          "/openbot-e2e/home é/.gemini/antigravity-acp/settings.json",
+          "/openbot-e2e/home é/.gemini/antigravity-acp/trusted_workspaces.json"
+        ]
+      },
+      "hermes": {
+        "writable": [
+          "/openbot-e2e/profiles/work"
+        ],
+        "protected": [
+          "/openbot-e2e/profiles/work/hermes-agent",
+          "/openbot-e2e/profiles/work/hermes-setup",
+          "/openbot-e2e/profiles/work/config.yaml",
+          "/openbot-e2e/profiles/work/.env",
+          "/openbot-e2e/profiles/work/SOUL.md",
+          "/openbot-e2e/profiles/work/skills",
+          "/openbot-e2e/profiles/work/skill-bundles",
+          "/openbot-e2e/profiles/work/hooks",
+          "/openbot-e2e/profiles/work/cron",
+          "/openbot-e2e/profiles/work/scripts",
+          "/openbot-e2e/profiles/work/plugins",
+          "/openbot-e2e/profiles/work/desktop-plugins",
+          "/openbot-e2e/profiles/work/relay-plugins.toml",
+          "/openbot-e2e/profiles/work/profiles",
+          "/openbot-e2e/profiles/work/active_profile",
+          "/openbot-e2e/profiles/work/pairing",
+          "/openbot-e2e/profiles/work/platforms",
+          "/openbot-e2e/profiles/work/installs",
+          "/openbot-e2e/profiles/work/bootstrap-cache",
+          "/openbot-e2e/profiles/work/tools"
+        ],
+        "lockFilesIn": [
+          "/openbot-e2e/installs"
+        ]
+      },
+      "hermesHomes": {
+        "darwin": "/openbot-e2e/profiles/work",
+        "linux": "/openbot-e2e/profiles/work",
+        "win32": "/openbot-e2e/profiles/work"
+      },
+      "cursorConfig": "/openbot-e2e/home é/.cursor"
+    },
+    {
+      "name": "root home",
+      "environment": {},
+      "home": "/",
+      "cline": {
+        "writable": [
+          "/.cline/data",
+          "/.cline/data/db",
+          "/.cline/data/sessions"
+        ],
+        "protected": [
+          "/.cline/data/settings/global-settings.json",
+          "/.cline/data/settings/cline_mcp_settings.json",
+          "/.cline/data/connectors",
+          "/.cline/data/connectors/settings.json",
+          "/.cline/data/db/connectors.db",
+          "/.cline/data/db/connectors.db-wal",
+          "/.cline/data/db/connectors.db-shm",
+          "/.cline/data/db/connectors.db-journal",
+          "/.cline/data/db/cron.db",
+          "/.cline/data/db/cron.db-wal",
+          "/.cline/data/db/cron.db-shm",
+          "/.cline/data/db/cron.db-journal",
+          "/.cline/data/db/tasks.db",
+          "/.cline/data/db/tasks.db-wal",
+          "/.cline/data/db/tasks.db-shm",
+          "/.cline/data/db/tasks.db-journal"
+        ]
+      },
+      "antigravity": {
+        "writable": [
+          "/.gemini/antigravity-acp",
+          "/.gemini/artifacts",
+          "/.gemini/config/projects"
+        ],
+        "protected": [
+          "/.gemini/antigravity-acp/settings.json",
+          "/.gemini/antigravity-acp/trusted_workspaces.json"
+        ]
+      },
+      "hermes": {
+        "writable": [
+          "/.hermes"
+        ],
+        "protected": [
+          "/.hermes/hermes-agent",
+          "/.hermes/hermes-setup",
+          "/.hermes/config.yaml",
+          "/.hermes/.env",
+          "/.hermes/SOUL.md",
+          "/.hermes/skills",
+          "/.hermes/skill-bundles",
+          "/.hermes/hooks",
+          "/.hermes/cron",
+          "/.hermes/scripts",
+          "/.hermes/plugins",
+          "/.hermes/desktop-plugins",
+          "/.hermes/relay-plugins.toml",
+          "/.hermes/profiles",
+          "/.hermes/active_profile",
+          "/.hermes/pairing",
+          "/.hermes/platforms",
+          "/.hermes/installs",
+          "/.hermes/bootstrap-cache",
+          "/.hermes/tools"
+        ],
+        "lockFilesIn": [
+          "/.hermes/installs"
+        ]
+      },
+      "hermesHomes": {
+        "darwin": "/.hermes",
+        "linux": "/.hermes",
+        "win32": "/AppData/Local/hermes"
+      },
+      "cursorConfig": "/.cursor"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "plain letter",
+      "shortcut": "a",
+      "failAt": [],
+      "succeeded": true,
+      "events": [
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "rawKeyDown",
+            "key": "a",
+            "code": "KeyA",
+            "windowsVirtualKeyCode": 65,
+            "modifiers": 0
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "char",
+            "key": "a",
+            "code": "KeyA",
+            "windowsVirtualKeyCode": 65,
+            "modifiers": 0,
+            "text": "a"
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "keyUp",
+            "key": "a",
+            "code": "KeyA",
+            "windowsVirtualKeyCode": 65,
+            "modifiers": 0
+          },
+          "sessionId": "session-1"
+        }
+      ]
+    },
+    {
+      "name": "named key with text",
+      "shortcut": "Enter",
+      "failAt": [],
+      "succeeded": true,
+      "events": [
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "rawKeyDown",
+            "key": "Enter",
+            "code": "Enter",
+            "windowsVirtualKeyCode": 13,
+            "modifiers": 0
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "char",
+            "key": "Enter",
+            "code": "Enter",
+            "windowsVirtualKeyCode": 13,
+            "modifiers": 0,
+            "text": "\r"
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "keyUp",
+            "key": "Enter",
+            "code": "Enter",
+            "windowsVirtualKeyCode": 13,
+            "modifiers": 0
+          },
+          "sessionId": "session-1"
+        }
+      ]
+    },
+    {
+      "name": "shifted letter",
+      "shortcut": "Shift+a",
+      "failAt": [],
+      "succeeded": true,
+      "events": [
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "rawKeyDown",
+            "key": "Shift",
+            "code": "ShiftLeft",
+            "windowsVirtualKeyCode": 16,
+            "modifiers": 8
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "rawKeyDown",
+            "key": "A",
+            "code": "KeyA",
+            "windowsVirtualKeyCode": 65,
+            "modifiers": 8
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "char",
+            "key": "A",
+            "code": "KeyA",
+            "windowsVirtualKeyCode": 65,
+            "modifiers": 8,
+            "text": "A"
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "keyUp",
+            "key": "A",
+            "code": "KeyA",
+            "windowsVirtualKeyCode": 65,
+            "modifiers": 8
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "keyUp",
+            "key": "Shift",
+            "code": "ShiftLeft",
+            "windowsVirtualKeyCode": 16,
+            "modifiers": 0
+          },
+          "sessionId": "session-1"
+        }
+      ]
+    },
+    {
+      "name": "shifted enter",
+      "shortcut": "Shift+Enter",
+      "failAt": [],
+      "succeeded": true,
+      "events": [
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "rawKeyDown",
+            "key": "Shift",
+            "code": "ShiftLeft",
+            "windowsVirtualKeyCode": 16,
+            "modifiers": 8
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "rawKeyDown",
+            "key": "Enter",
+            "code": "Enter",
+            "windowsVirtualKeyCode": 13,
+            "modifiers": 8
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "char",
+            "key": "Enter",
+            "code": "Enter",
+            "windowsVirtualKeyCode": 13,
+            "modifiers": 8,
+            "text": "\r"
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "keyUp",
+            "key": "Enter",
+            "code": "Enter",
+            "windowsVirtualKeyCode": 13,
+            "modifiers": 8
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "keyUp",
+            "key": "Shift",
+            "code": "ShiftLeft",
+            "windowsVirtualKeyCode": 16,
+            "modifiers": 0
+          },
+          "sessionId": "session-1"
+        }
+      ]
+    },
+    {
+      "name": "control combination",
+      "shortcut": "Control+Alt+c",
+      "failAt": [],
+      "succeeded": true,
+      "events": [
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "rawKeyDown",
+            "key": "Control",
+            "code": "ControlLeft",
+            "windowsVirtualKeyCode": 17,
+            "modifiers": 2
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "rawKeyDown",
+            "key": "Alt",
+            "code": "AltLeft",
+            "windowsVirtualKeyCode": 18,
+            "modifiers": 3
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "rawKeyDown",
+            "key": "c",
+            "code": "KeyC",
+            "windowsVirtualKeyCode": 67,
+            "modifiers": 3
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "keyUp",
+            "key": "c",
+            "code": "KeyC",
+            "windowsVirtualKeyCode": 67,
+            "modifiers": 3
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "keyUp",
+            "key": "Alt",
+            "code": "AltLeft",
+            "windowsVirtualKeyCode": 18,
+            "modifiers": 0
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "keyUp",
+            "key": "Control",
+            "code": "ControlLeft",
+            "windowsVirtualKeyCode": 17,
+            "modifiers": 0
+          },
+          "sessionId": "session-1"
+        }
+      ]
+    },
+    {
+      "name": "three modifiers",
+      "shortcut": "Meta+Shift+Alt+F5",
+      "failAt": [],
+      "succeeded": true,
+      "events": [
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "rawKeyDown",
+            "key": "Meta",
+            "code": "MetaLeft",
+            "windowsVirtualKeyCode": 91,
+            "modifiers": 4
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "rawKeyDown",
+            "key": "Shift",
+            "code": "ShiftLeft",
+            "windowsVirtualKeyCode": 16,
+            "modifiers": 12
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "rawKeyDown",
+            "key": "Alt",
+            "code": "AltLeft",
+            "windowsVirtualKeyCode": 18,
+            "modifiers": 13
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "rawKeyDown",
+            "key": "F5",
+            "code": "F5",
+            "windowsVirtualKeyCode": 116,
+            "modifiers": 13
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "keyUp",
+            "key": "F5",
+            "code": "F5",
+            "windowsVirtualKeyCode": 116,
+            "modifiers": 13
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "keyUp",
+            "key": "Alt",
+            "code": "AltLeft",
+            "windowsVirtualKeyCode": 18,
+            "modifiers": 0
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "keyUp",
+            "key": "Shift",
+            "code": "ShiftLeft",
+            "windowsVirtualKeyCode": 16,
+            "modifiers": 0
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "keyUp",
+            "key": "Meta",
+            "code": "MetaLeft",
+            "windowsVirtualKeyCode": 91,
+            "modifiers": 0
+          },
+          "sessionId": "session-1"
+        }
+      ]
+    },
+    {
+      "name": "repeated modifier",
+      "shortcut": "Shift+Shift+Tab",
+      "failAt": [],
+      "succeeded": true,
+      "events": [
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "rawKeyDown",
+            "key": "Shift",
+            "code": "ShiftLeft",
+            "windowsVirtualKeyCode": 16,
+            "modifiers": 8
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "rawKeyDown",
+            "key": "Shift",
+            "code": "ShiftLeft",
+            "windowsVirtualKeyCode": 16,
+            "modifiers": 8
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "rawKeyDown",
+            "key": "Tab",
+            "code": "Tab",
+            "windowsVirtualKeyCode": 9,
+            "modifiers": 8
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "keyUp",
+            "key": "Tab",
+            "code": "Tab",
+            "windowsVirtualKeyCode": 9,
+            "modifiers": 8
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "keyUp",
+            "key": "Shift",
+            "code": "ShiftLeft",
+            "windowsVirtualKeyCode": 16,
+            "modifiers": 0
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "keyUp",
+            "key": "Shift",
+            "code": "ShiftLeft",
+            "windowsVirtualKeyCode": 16,
+            "modifiers": 0
+          },
+          "sessionId": "session-1"
+        }
+      ]
+    },
+    {
+      "name": "first modifier refused",
+      "shortcut": "Control+Shift+x",
+      "failAt": [
+        0
+      ],
+      "succeeded": false,
+      "events": [
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "rawKeyDown",
+            "key": "Control",
+            "code": "ControlLeft",
+            "windowsVirtualKeyCode": 17,
+            "modifiers": 2
+          },
+          "sessionId": "session-1"
+        }
+      ]
+    },
+    {
+      "name": "second modifier refused",
+      "shortcut": "Control+Shift+x",
+      "failAt": [
+        1
+      ],
+      "succeeded": false,
+      "events": [
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "rawKeyDown",
+            "key": "Control",
+            "code": "ControlLeft",
+            "windowsVirtualKeyCode": 17,
+            "modifiers": 2
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "rawKeyDown",
+            "key": "Shift",
+            "code": "ShiftLeft",
+            "windowsVirtualKeyCode": 16,
+            "modifiers": 10
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "keyUp",
+            "key": "Control",
+            "code": "ControlLeft",
+            "windowsVirtualKeyCode": 17,
+            "modifiers": 0
+          },
+          "sessionId": "session-1"
+        }
+      ]
+    },
+    {
+      "name": "key refused",
+      "shortcut": "Control+Shift+x",
+      "failAt": [
+        2
+      ],
+      "succeeded": false,
+      "events": [
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "rawKeyDown",
+            "key": "Control",
+            "code": "ControlLeft",
+            "windowsVirtualKeyCode": 17,
+            "modifiers": 2
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "rawKeyDown",
+            "key": "Shift",
+            "code": "ShiftLeft",
+            "windowsVirtualKeyCode": 16,
+            "modifiers": 10
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "rawKeyDown",
+            "key": "x",
+            "code": "KeyX",
+            "windowsVirtualKeyCode": 88,
+            "modifiers": 10
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "keyUp",
+            "key": "Shift",
+            "code": "ShiftLeft",
+            "windowsVirtualKeyCode": 16,
+            "modifiers": 0
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "keyUp",
+            "key": "Control",
+            "code": "ControlLeft",
+            "windowsVirtualKeyCode": 17,
+            "modifiers": 0
+          },
+          "sessionId": "session-1"
+        }
+      ]
+    },
+    {
+      "name": "text refused",
+      "shortcut": "Shift+a",
+      "failAt": [
+        2
+      ],
+      "succeeded": false,
+      "events": [
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "rawKeyDown",
+            "key": "Shift",
+            "code": "ShiftLeft",
+            "windowsVirtualKeyCode": 16,
+            "modifiers": 8
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "rawKeyDown",
+            "key": "A",
+            "code": "KeyA",
+            "windowsVirtualKeyCode": 65,
+            "modifiers": 8
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "char",
+            "key": "A",
+            "code": "KeyA",
+            "windowsVirtualKeyCode": 65,
+            "modifiers": 8,
+            "text": "A"
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "keyUp",
+            "key": "A",
+            "code": "KeyA",
+            "windowsVirtualKeyCode": 65,
+            "modifiers": 8
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "keyUp",
+            "key": "Shift",
+            "code": "ShiftLeft",
+            "windowsVirtualKeyCode": 16,
+            "modifiers": 0
+          },
+          "sessionId": "session-1"
+        }
+      ]
+    },
+    {
+      "name": "key release refused",
+      "shortcut": "Control+Shift+x",
+      "failAt": [
+        3
+      ],
+      "succeeded": false,
+      "events": [
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "rawKeyDown",
+            "key": "Control",
+            "code": "ControlLeft",
+            "windowsVirtualKeyCode": 17,
+            "modifiers": 2
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "rawKeyDown",
+            "key": "Shift",
+            "code": "ShiftLeft",
+            "windowsVirtualKeyCode": 16,
+            "modifiers": 10
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "rawKeyDown",
+            "key": "x",
+            "code": "KeyX",
+            "windowsVirtualKeyCode": 88,
+            "modifiers": 10
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "keyUp",
+            "key": "x",
+            "code": "KeyX",
+            "windowsVirtualKeyCode": 88,
+            "modifiers": 10
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "keyUp",
+            "key": "x",
+            "code": "KeyX",
+            "windowsVirtualKeyCode": 88,
+            "modifiers": 10
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "keyUp",
+            "key": "Shift",
+            "code": "ShiftLeft",
+            "windowsVirtualKeyCode": 16,
+            "modifiers": 0
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "keyUp",
+            "key": "Control",
+            "code": "ControlLeft",
+            "windowsVirtualKeyCode": 17,
+            "modifiers": 0
+          },
+          "sessionId": "session-1"
+        }
+      ]
+    },
+    {
+      "name": "every release refused",
+      "shortcut": "Control+Shift+x",
+      "failAt": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "succeeded": false,
+      "events": [
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "rawKeyDown",
+            "key": "Control",
+            "code": "ControlLeft",
+            "windowsVirtualKeyCode": 17,
+            "modifiers": 2
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "rawKeyDown",
+            "key": "Shift",
+            "code": "ShiftLeft",
+            "windowsVirtualKeyCode": 16,
+            "modifiers": 10
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "rawKeyDown",
+            "key": "x",
+            "code": "KeyX",
+            "windowsVirtualKeyCode": 88,
+            "modifiers": 10
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "keyUp",
+            "key": "x",
+            "code": "KeyX",
+            "windowsVirtualKeyCode": 88,
+            "modifiers": 10
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "keyUp",
+            "key": "x",
+            "code": "KeyX",
+            "windowsVirtualKeyCode": 88,
+            "modifiers": 10
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "keyUp",
+            "key": "Shift",
+            "code": "ShiftLeft",
+            "windowsVirtualKeyCode": 16,
+            "modifiers": 0
+          },
+          "sessionId": "session-1"
+        },
+        {
+          "method": "Input.dispatchKeyEvent",
+          "params": {
+            "type": "keyUp",
+            "key": "Control",
+            "code": "ControlLeft",
+            "windowsVirtualKeyCode": 17,
+            "modifiers": 0
+          },
+          "sessionId": "session-1"
+        }
+      ]
+    },
+    {
+      "name": "unknown modifier",
+      "shortcut": "Hyper+a",
+      "failAt": [],
+      "succeeded": false,
+      "events": []
+    }
+  ],
+  "rules": [
+    {
+      "name": "401 without a bearer",
+      "operation": "refusalLookup",
+      "input": {
+        "canOfferSignIn": true,
+        "hasCredential": false,
+        "hasAuthorization": false,
+        "bearer": false,
+        "resourceMetadata": false,
+        "status": 401
+      },
+      "expected": "resource"
+    },
+    {
+      "name": "401 bearer without metadata",
+      "operation": "refusalLookup",
+      "input": {
+        "canOfferSignIn": true,
+        "hasCredential": false,
+        "hasAuthorization": false,
+        "bearer": true,
+        "resourceMetadata": false,
+        "status": 401
+      },
+      "expected": "signInMetadata"
+    },
+    {
+      "name": "401 bearer with metadata",
+      "operation": "refusalLookup",
+      "input": {
+        "canOfferSignIn": true,
+        "hasCredential": false,
+        "hasAuthorization": false,
+        "bearer": true,
+        "resourceMetadata": true,
+        "status": 401
+      },
+      "expected": "none"
+    },
+    {
+      "name": "403 without authorization",
+      "operation": "refusalLookup",
+      "input": {
+        "canOfferSignIn": true,
+        "hasCredential": false,
+        "hasAuthorization": false,
+        "bearer": false,
+        "resourceMetadata": false,
+        "status": 403
+      },
+      "expected": "authorizationServer"
+    },
+    {
+      "name": "403 with authorization",
+      "operation": "refusalLookup",
+      "input": {
+        "canOfferSignIn": true,
+        "hasCredential": false,
+        "hasAuthorization": true,
+        "bearer": false,
+        "resourceMetadata": false,
+        "status": 403
+      },
+      "expected": "none"
+    },
+    {
+      "name": "own credential",
+      "operation": "refusalLookup",
+      "input": {
+        "canOfferSignIn": true,
+        "hasCredential": true,
+        "hasAuthorization": false,
+        "bearer": false,
+        "resourceMetadata": false,
+        "status": 401
+      },
+      "expected": "none"
+    },
+    {
+      "name": "sign-in not offered",
+      "operation": "refusalLookup",
+      "input": {
+        "canOfferSignIn": false,
+        "hasCredential": false,
+        "hasAuthorization": false,
+        "bearer": false,
+        "resourceMetadata": false,
+        "status": 401
+      },
+      "expected": "none"
+    },
+    {
+      "name": "no challenge",
+      "operation": "refusalLookup",
+      "input": {
+        "canOfferSignIn": true,
+        "hasCredential": false,
+        "hasAuthorization": false,
+        "bearer": false,
+        "resourceMetadata": false,
+        "status": null
+      },
+      "expected": "none"
+    },
+    {
+      "name": "old protocol refused",
+      "operation": "failedProbeStep",
+      "input": {
+        "signInOpen": false,
+        "http": true,
+        "timeLeft": true,
+        "unauthorized": false,
+        "hasCredential": false,
+        "status": 400
+      },
+      "expected": "tryModernProtocol"
+    },
+    {
+      "name": "no time left",
+      "operation": "failedProbeStep",
+      "input": {
+        "signInOpen": false,
+        "http": true,
+        "timeLeft": false,
+        "unauthorized": false,
+        "hasCredential": false,
+        "status": 400
+      },
+      "expected": "report"
+    },
+    {
+      "name": "command server",
+      "operation": "failedProbeStep",
+      "input": {
+        "signInOpen": false,
+        "http": false,
+        "timeLeft": true,
+        "unauthorized": false,
+        "hasCredential": false,
+        "status": 400
+      },
+      "expected": "report"
+    },
+    {
+      "name": "plain failure",
+      "operation": "failedProbeStep",
+      "input": {
+        "signInOpen": false,
+        "http": true,
+        "timeLeft": true,
+        "unauthorized": false,
+        "hasCredential": false,
+        "status": null
+      },
+      "expected": "report"
+    },
+    {
+      "name": "sign-in waits",
+      "operation": "failedProbeStep",
+      "input": {
+        "signInOpen": true,
+        "http": true,
+        "timeLeft": true,
+        "unauthorized": true,
+        "hasCredential": false,
+        "status": 401
+      },
+      "expected": "completeSignIn"
+    },
+    {
+      "name": "account refused",
+      "operation": "failedProbeStep",
+      "input": {
+        "signInOpen": true,
+        "http": true,
+        "timeLeft": true,
+        "unauthorized": false,
+        "hasCredential": false,
+        "status": 403
+      },
+      "expected": "beginSignIn"
+    },
+    {
+      "name": "own key refused",
+      "operation": "failedProbeStep",
+      "input": {
+        "signInOpen": true,
+        "http": true,
+        "timeLeft": true,
+        "unauthorized": false,
+        "hasCredential": true,
+        "status": 403
+      },
+      "expected": "report"
+    },
+    {
+      "name": "server failure during sign-in",
+      "operation": "failedProbeStep",
+      "input": {
+        "signInOpen": true,
+        "http": true,
+        "timeLeft": true,
+        "unauthorized": false,
+        "hasCredential": false,
+        "status": 500
+      },
+      "expected": "report"
+    },
+    {
+      "name": "json answer",
+      "operation": "signInMetadataVerdict",
+      "input": {
+        "answers": [
+          null,
+          {
+            "ok": true,
+            "status": 200,
+            "contentType": "application/json; charset=é"
+          }
+        ]
+      },
+      "expected": true
+    },
+    {
+      "name": "page answer",
+      "operation": "signInMetadataVerdict",
+      "input": {
+        "answers": [
+          {
+            "ok": true,
+            "status": 200,
+            "contentType": "text/html"
+          },
+          {
+            "ok": false,
+            "status": 404,
+            "contentType": ""
+          }
+        ]
+      },
+      "expected": false
+    },
+    {
+      "name": "absent everywhere",
+      "operation": "signInMetadataVerdict",
+      "input": {
+        "answers": [
+          {
+            "ok": false,
+            "status": 404,
+            "contentType": ""
+          },
+          {
+            "ok": false,
+            "status": 410,
+            "contentType": ""
+          },
+          {
+            "ok": false,
+            "status": 401,
+            "contentType": ""
+          }
+        ]
+      },
+      "expected": false
+    },
+    {
+      "name": "one unclear",
+      "operation": "signInMetadataVerdict",
+      "input": {
+        "answers": [
+          {
+            "ok": false,
+            "status": 404,
+            "contentType": ""
+          },
+          {
+            "ok": false,
+            "status": 500,
+            "contentType": ""
+          }
+        ]
+      },
+      "expected": null
+    },
+    {
+      "name": "one unreachable",
+      "operation": "signInMetadataVerdict",
+      "input": {
+        "answers": [
+          {
+            "ok": false,
+            "status": 404,
+            "contentType": ""
+          },
+          null
+        ]
+      },
+      "expected": null
+    },
+    {
+      "name": "no answers",
+      "operation": "signInMetadataVerdict",
+      "input": {
+        "answers": []
+      },
+      "expected": false
+    },
+    {
+      "name": "defaults",
+      "operation": "kimiSignInSource",
+      "input": {
+        "providerKey": null,
+        "providerBaseUrl": null,
+        "configuredBaseUrl": null
+      },
+      "expected": {
+        "credentialFile": "kimi-code.json",
+        "baseUrl": "https://api.kimi.com/coding/v1"
+      }
+    },
+    {
+      "name": "provider values",
+      "operation": "kimiSignInSource",
+      "input": {
+        "providerKey": "oauth/kimi-é",
+        "providerBaseUrl": "https://k.example/v1",
+        "configuredBaseUrl": "  "
+      },
+      "expected": {
+        "credentialFile": "kimi-é.json",
+        "baseUrl": "https://k.example/v1"
+      }
+    },
+    {
+      "name": "configured address",
+      "operation": "kimiSignInSource",
+      "input": {
+        "providerKey": "work",
+        "providerBaseUrl": "https://k.example",
+        "configuredBaseUrl": " https://own.example/漢 "
+      },
+      "expected": {
+        "credentialFile": "work.json",
+        "baseUrl": "https://own.example/漢"
+      }
+    },
+    {
+      "name": "folder in the name",
+      "operation": "kimiSignInSource",
+      "input": {
+        "providerKey": "oauth/a/b",
+        "providerBaseUrl": "",
+        "configuredBaseUrl": null
+      },
+      "expected": {
+        "credentialFile": null,
+        "baseUrl": "https://api.kimi.com/coding/v1"
+      }
+    },
+    {
+      "name": "windows folder in the name",
+      "operation": "kimiSignInSource",
+      "input": {
+        "providerKey": "a\\b",
+        "providerBaseUrl": null,
+        "configuredBaseUrl": ""
+      },
+      "expected": {
+        "credentialFile": null,
+        "baseUrl": "https://api.kimi.com/coding/v1"
+      }
+    },
+    {
+      "name": "hidden name",
+      "operation": "kimiSignInSource",
+      "input": {
+        "providerKey": "oauth/.x",
+        "providerBaseUrl": null,
+        "configuredBaseUrl": null
+      },
+      "expected": {
+        "credentialFile": null,
+        "baseUrl": "https://api.kimi.com/coding/v1"
+      }
+    },
+    {
+      "name": "empty name",
+      "operation": "kimiSignInSource",
+      "input": {
+        "providerKey": "oauth/",
+        "providerBaseUrl": null,
+        "configuredBaseUrl": null
+      },
+      "expected": {
+        "credentialFile": null,
+        "baseUrl": "https://api.kimi.com/coding/v1"
+      }
+    },
+    {
+      "name": "empty key",
+      "operation": "kimiSignInSource",
+      "input": {
+        "providerKey": "",
+        "providerBaseUrl": null,
+        "configuredBaseUrl": null
+      },
+      "expected": {
+        "credentialFile": null,
+        "baseUrl": "https://api.kimi.com/coding/v1"
+      }
+    }
+  ]
+}

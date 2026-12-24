@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import {type AcpAgentPreset } from "@openbot/contracts/ipc";import {resolveAgentCommand } from "./acp-agent-command";export interface ScanAcpAgentsOptions {folders : readonly string [] ;takenIds : ReadonlySet <string >;presets ?: readonly AcpAgentPreset [] ;platform ?: NodeJS .Platform ;home ?: string ;timeoutMs ?: number ;resolve ?: typeof resolveAgentCommand ;}

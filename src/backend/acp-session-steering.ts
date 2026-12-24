@@ -1,0 +1,5 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import type {ClientSideConnection , ContentBlock , InitializeResponse } from "@agentclientprotocol/sdk";import {sourceText } from "@openbot/i18n/source";import {Effect } from "effect";import {getString } from "./protocol";import {providerCall , providerFailure } from "./provider-client-effects";
+import { nativeAdapter } from "./native-request";
+const { acpSessionSteersNative } = nativeAdapter("acp-session-steering").required;
+export const acpSessionSteers = (initialization : InitializeResponse ) : boolean => acpSessionSteersNative (initialization ) ;export const steerAcpSession = Effect .fn ("Acp.steerSession") (function * (connection : ClientSideConnection , message : {sessionId : string ;blocks : ContentBlock [] } , ) {const answer = yield * providerCall (() => connection .extMethod ("_session/steering", {sessionId : message .sessionId , prompt : message .blocks } ) , ) ;if (getString (answer , "outcome") === "promptRequired") return yield * providerFailure (new Error (sourceText ("error.backend.steerTurnChanged") ) ) ;} ) ;

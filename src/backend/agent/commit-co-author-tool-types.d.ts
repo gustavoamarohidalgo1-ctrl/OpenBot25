@@ -1,0 +1,2 @@
+// biome-ignore-all format assist/source/organizeImports: compact token layout
+import {Effect } from "effect";import type {ToolApprovalDecision } from "./attention-registry";import {ToolOperationFailed } from "./tool-operation";export type SetCommitCoAuthor = (enabled : boolean ) => Effect .Effect <unknown , {readonly cause : unknown } >;export interface SetCommitCoAuthorToolOptions {current () : boolean ;set : SetCommitCoAuthor ;requestedByPerson : boolean ;approve (reason : string ) : Effect .Effect <ToolApprovalDecision , ToolOperationFailed >;}
