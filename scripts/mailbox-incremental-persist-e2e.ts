@@ -5,10 +5,10 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { withDatabaseTransaction } from "../src/backend/agent/conversation-runtime";
 import { databaseRows } from "../src/backend/database/database-rows";
-import type { MailboxProjectionChanges, MailboxProjectionState } from "../src/backend/database/mailbox-projection";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { MailboxStore } from "../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
+import { type MailboxRows, savedMailboxRows, saveMailboxRows } from "./mailbox-rows";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/mailbox-incremental-persist-e2e");
 const AGENT = "agent-a";
@@ -16,6 +16,7 @@ const OTHER_AGENT = "agent-b";
 const CHANNEL = "channel-1";
 const SEEDED_MESSAGES = 2_000;
 const TIMED_UPDATES = 50;
+const KEY = "routine:keyed:turn-k:1";
 const KEYED_TEXT = "x".repeat(60);
 const PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
@@ -38,57 +39,43 @@ interface StepResult {
 
 interface Report {
   steps: StepResult[];
-  incrementalWrites: number;
-  fullWrites: number;
-  idempotencyWritesSkipped: number;
+  idempotencyWritesWithoutAKeyChange: number | null;
   timing?: { seededMessages: number; updates: number; totalMs: number; perUpdateMs: number };
   passed: boolean;
 }
 
 const report: Report = {
   steps: [],
-  incrementalWrites: 0,
-  fullWrites: 0,
-  idempotencyWritesSkipped: 0,
+  idempotencyWritesWithoutAKeyChange: null,
   passed: false,
 };
 
-class MirroredDatabase extends OpenBotDatabase {
-  readonly #reference: OpenBotDatabase;
+interface Profile {
+  readonly database: OpenBotDatabase;
+  readonly mailbox: MailboxStore;
+}
 
-  constructor(path: string, reference: OpenBotDatabase) {
-    super(path);
-    this.#reference = reference;
-  }
+function countIdempotencyWrites(database: OpenBotDatabase): () => number {
+  const { connection } = database;
+  connection.exec("CREATE TEMP TABLE idempotency_writes (kind TEXT)");
+  for (const action of ["INSERT", "UPDATE", "DELETE"])
+    connection.exec(
+      `CREATE TEMP TRIGGER count_idempotency_${action} AFTER ${action} ON main.projection_mailbox_idempotency ` +
+        `BEGIN INSERT INTO idempotency_writes VALUES ('${action}'); END`,
+    );
+  return () => connection.prepare("SELECT * FROM idempotency_writes").all().length;
+}
 
-  override applyMailboxChanges(
-    commandId: string,
-    state: MailboxProjectionState,
-    changes: MailboxProjectionChanges,
-    eventType: string,
-    fileDeletions: string[] = [],
-  ): boolean {
-    const wrote = super.applyMailboxChanges(commandId, state, changes, eventType, fileDeletions);
-    report.incrementalWrites += 1;
-    if (changes.idempotencyUpserts.size === 0 && changes.idempotencyDeletes.size === 0) {
-      report.idempotencyWritesSkipped += 1;
-    }
-    this.#reference.replaceMailboxState(commandId, structuredClone(state), eventType);
-    return wrote;
-  }
-
-  override replaceMailboxState(
-    commandId: string,
-    state: MailboxProjectionState,
-    eventType: string,
-    fileDeletions: string[] = [],
-    rebaseHistory = false,
-  ): boolean {
-    const wrote = super.replaceMailboxState(commandId, state, eventType, fileDeletions, rebaseHistory);
-    report.fullWrites += 1;
-    this.#reference.replaceMailboxState(commandId, structuredClone(state), eventType);
-    return wrote;
-  }
+function memoryViews(mailbox: MailboxStore) {
+  const order = ([left]: [string, unknown], [right]: [string, unknown]) => left.localeCompare(right);
+  return {
+    queues: [AGENT, OTHER_AGENT].map((agentId) => mailbox.listQueue(agentId)),
+    conversations: [AGENT, OTHER_AGENT].map((agentId) => mailbox.conversationMessages(agentId)),
+    reactions: [...mailbox.reactionsFor(AGENT)].sort(order),
+    positions: [...mailbox.queuedPositions()].sort(order),
+    files: mailbox.listStoredFiles().toSorted((left, right) => left.path.localeCompare(right.path)),
+    keyed: mailbox.receiptForKey(KEY),
+  };
 }
 
 function projectionRows(database: OpenBotDatabase): Record<string, unknown[]> {
@@ -104,7 +91,16 @@ function projectionRows(database: OpenBotDatabase): Record<string, unknown[]> {
   return rows;
 }
 
-function check(step: string, database: OpenBotDatabase, reference: OpenBotDatabase): void {
+function check(step: string, { database, mailbox }: Profile, reference: OpenBotDatabase): void {
+  const memory = memoryViews(mailbox);
+  mailbox.restorePersistedState();
+  assert.deepEqual(memoryViews(mailbox), memory, `The stored rows differ from the memory after: ${step}`);
+  const stored: MailboxRows = JSON.parse(JSON.stringify(savedMailboxRows(database)));
+  saveMailboxRows(reference, {
+    commandId: `reference:${crypto.randomUUID()}`,
+    eventType: "mailbox.reference",
+    rows: stored,
+  });
   const actual = projectionRows(database);
   const expected = projectionRows(reference);
   const rows = Object.values(actual).reduce((count, table) => count + table.length, 0);
@@ -113,9 +109,9 @@ function check(step: string, database: OpenBotDatabase, reference: OpenBotDataba
   assert.deepEqual(actual, expected, `The rows differ from the full replace after: ${step}`);
 }
 
-async function openProfile(root: string, name: string, reference?: OpenBotDatabase) {
+async function openProfile(root: string, name: string): Promise<Profile> {
   const path = join(root, name);
-  const database = reference ? new MirroredDatabase(path, reference) : new OpenBotDatabase(path);
+  const database = new OpenBotDatabase(path);
   const mailbox = new MailboxStore(path, join(root, "shared"), database);
   await runCauseEffect(mailbox.initialize());
   return { database, mailbox };
@@ -155,68 +151,68 @@ function deliveryOf(receipt: { deliveries: Array<{ id: string; recipientAgentId:
 async function parity(root: string): Promise<void> {
   const reference = new OpenBotDatabase(join(root, "reference"));
   await runCauseEffect(reference.initialize());
-  let { database, mailbox } = await openProfile(root, "profile", reference);
-  check("legacy import", database, reference);
+  let { database, mailbox } = await openProfile(root, "profile");
+  check("legacy import", { database, mailbox }, reference);
 
   const discarded = await draft(mailbox, "discarded.txt");
-  check("draft prepared", database, reference);
+  check("draft prepared", { database, mailbox }, reference);
   await runCauseEffect(mailbox.discardDraft(discarded));
-  check("draft discarded", database, reference);
+  check("draft discarded", { database, mailbox }, reference);
 
   const firstDraft = await draft(mailbox, "first.txt");
   const first = await enqueue(mailbox, "first", { draftIds: [firstDraft] });
   const firstDelivery = deliveryOf(first);
-  check("message with a draft sent", database, reference);
+  check("message with a draft sent", { database, mailbox }, reference);
 
   await runCauseEffect(mailbox.markStarting(firstDelivery));
-  check("delivery starting", database, reference);
+  check("delivery starting", { database, mailbox }, reference);
   await runCauseEffect(mailbox.markRunning(firstDelivery, "turn-1"));
-  check("delivery running", database, reference);
+  check("delivery running", { database, mailbox }, reference);
   await runCauseEffect(mailbox.markTerminal(firstDelivery, "completed"));
-  check("delivery completed", database, reference);
+  check("delivery completed", { database, mailbox }, reference);
 
   const failing = deliveryOf(await enqueue(mailbox, "failing"));
   await runCauseEffect(mailbox.markStarting(failing));
   await runCauseEffect(mailbox.markTerminal(failing, "failed", "provider refused"));
-  check("delivery failed", database, reference);
+  check("delivery failed", { database, mailbox }, reference);
 
   const steered = deliveryOf(await enqueue(mailbox, "steered"));
   await runCauseEffect(mailbox.markSteerFallback(steered, "steer-failed"));
-  check("steer fallback", database, reference);
+  check("steer fallback", { database, mailbox }, reference);
   await runCauseEffect(mailbox.markSteering(steered, "turn-2"));
-  check("steering", database, reference);
+  check("steering", { database, mailbox }, reference);
   await runCauseEffect(mailbox.restoreUnsteered(steered, "turn-2"));
-  check("steer restored", database, reference);
+  check("steer restored", { database, mailbox }, reference);
 
   await runCauseEffect(mailbox.setReaction(AGENT, first.messageId, { kind: "user" }, "👍"));
   await runCauseEffect(mailbox.setReaction(AGENT, first.messageId, { kind: "agent", agentId: OTHER_AGENT }, "🎉"));
-  check("reactions added", database, reference);
+  check("reactions added", { database, mailbox }, reference);
   await runCauseEffect(mailbox.setReaction(AGENT, first.messageId, { kind: "user" }, "❤️"));
-  check("reaction changed", database, reference);
+  check("reaction changed", { database, mailbox }, reference);
   await runCauseEffect(mailbox.setReaction(AGENT, first.messageId, { kind: "agent", agentId: OTHER_AGENT }, null));
-  check("reaction removed", database, reference);
+  check("reaction removed", { database, mailbox }, reference);
 
   const editedDraft = await draft(mailbox, "edited.txt");
   const edited = deliveryOf(await enqueue(mailbox, "edited", { draftIds: [editedDraft] }));
   mailbox.beginQueueEdit(AGENT, edited, "edit-1");
-  check("queue edit started", database, reference);
+  check("queue edit started", { database, mailbox }, reference);
   const replacement = await draft(mailbox, "replacement.txt");
   const backup = await draft(mailbox, "backup.txt");
   mailbox.retainQueueEditAttachments(AGENT, edited, "edit-1", [backup]);
-  check("edit attachments retained", database, reference);
+  check("edit attachments retained", { database, mailbox }, reference);
   await runCauseEffect(mailbox.updateQueuedMessage(AGENT, edited, "edited again", [], [replacement], "edit-1"));
-  check("queued message saved", database, reference);
+  check("queued message saved", { database, mailbox }, reference);
   mailbox.beginQueueEdit(AGENT, edited, "edit-2");
   mailbox.finishQueueEdit(AGENT, edited, "edit-2");
-  check("queue edit finished", database, reference);
+  check("queue edit finished", { database, mailbox }, reference);
 
   const third = deliveryOf(await enqueue(mailbox, "third"));
   await runCauseEffect(mailbox.reorderQueue(AGENT, [third, edited, steered]));
-  check("queue reordered", database, reference);
+  check("queue reordered", { database, mailbox }, reference);
   await runCauseEffect(mailbox.moveToTask(AGENT, third, "task-1"));
-  check("message moved to a task", database, reference);
+  check("message moved to a task", { database, mailbox }, reference);
   await runCauseEffect(mailbox.cancel(AGENT, steered));
-  check("delivery cancelled", database, reference);
+  check("delivery cancelled", { database, mailbox }, reference);
 
   const channelDraft = await draft(mailbox, "channel.txt");
   const committed = await runCauseEffect(
@@ -227,9 +223,9 @@ async function parity(root: string): Promise<void> {
       draftIds: [channelDraft],
     }),
   );
-  check("channel attachments committed", database, reference);
+  check("channel attachments committed", { database, mailbox }, reference);
   await runCauseEffect(committed.revert);
-  check("channel attachments reverted", database, reference);
+  check("channel attachments reverted", { database, mailbox }, reference);
   assert.throws(() =>
     withDatabaseTransaction(database, () => {
       mailbox.cancelNow(AGENT, edited);
@@ -238,12 +234,12 @@ async function parity(root: string): Promise<void> {
   );
   await runCauseEffect(committed.revert);
   await enqueue(mailbox, "channel message", { channelId: CHANNEL });
-  check("channel message sent after a replayed command", database, reference);
+  check("channel message sent after a replayed command", { database, mailbox }, reference);
 
   await runCauseEffect(
     mailbox.storeGeneratedAttachment({ bytes: PNG, name: "made.png", mimeType: "image/png", ownerAgentId: AGENT }),
   );
-  check("generated attachment stored", database, reference);
+  check("generated attachment stored", { database, mailbox }, reference);
   const staged = await runCauseEffect(
     mailbox.stageGeneratedBytes({ bytes: PNG, name: "staged.png", mimeType: "image/png", ownerAgentId: AGENT }),
   );
@@ -253,14 +249,14 @@ async function parity(root: string): Promise<void> {
     null,
     [staged.id],
   );
-  check("staged attachment kept with the conversation", database, reference);
+  check("staged attachment kept with the conversation", { database, mailbox }, reference);
 
   const sentFile = mailbox.listStoredFiles().find((file) => file.source === "attachment");
   const generatedFile = mailbox.listStoredFiles().find((file) => file.source === "generated");
   assert.ok(sentFile && generatedFile);
   await runCauseEffect(mailbox.deleteStoredFile(sentFile.attachment.id));
   await runCauseEffect(mailbox.deleteStoredFile(generatedFile.attachment.id));
-  check("stored files deleted", database, reference);
+  check("stored files deleted", { database, mailbox }, reference);
 
   const rolledBack = deliveryOf(await enqueue(mailbox, "rolled back"));
   assert.throws(() =>
@@ -270,7 +266,7 @@ async function parity(root: string): Promise<void> {
     }),
   );
   const after = deliveryOf(await enqueue(mailbox, "after the rollback"));
-  check("own write after a rolled-back write", database, reference);
+  check("own write after a rolled-back write", { database, mailbox }, reference);
   await runCauseEffect(mailbox.markStarting(after));
 
   const nested = deliveryOf(await enqueue(mailbox, "nested rollback"));
@@ -287,29 +283,32 @@ async function parity(root: string): Promise<void> {
     ),
   );
   await enqueue(mailbox, "after the nested rollback");
-  check("own write after a nested rollback with a restore", database, reference);
+  check("own write after a nested rollback with a restore", { database, mailbox }, reference);
 
-  const keyed = deliveryOf(await enqueue(mailbox, "keyed", { idempotencyKey: "routine:keyed:turn-k:1" }));
-  check("message with an idempotency key sent", database, reference);
+  const keyed = deliveryOf(await enqueue(mailbox, "keyed", { idempotencyKey: KEY }));
+  check("message with an idempotency key sent", { database, mailbox }, reference);
+  const idempotencyWrites = countIdempotencyWrites(database);
   await runCauseEffect(mailbox.markStarting(keyed));
-  check("keyed delivery started without a key change", database, reference);
+  report.idempotencyWritesWithoutAKeyChange = idempotencyWrites();
+  check("keyed delivery started without a key change", { database, mailbox }, reference);
   assert.throws(() =>
     withDatabaseTransaction(database, () => {
-      mailbox.forgetIdempotencyKey("routine:keyed:turn-k:1");
+      mailbox.forgetIdempotencyKey(KEY);
       mailbox.cancelNow(AGENT, nested);
       throw new Error("The caller's work failed after a key was forgotten.");
     }),
   );
   await runCauseEffect(mailbox.markTerminal(keyed, "completed"));
-  check("own write after a rolled-back key change", database, reference);
+  check("own write after a rolled-back key change", { database, mailbox }, reference);
   mailbox.forgetIdempotencyKeys("routine:", new Date(Date.now() + 60_000));
   await runCauseEffect(mailbox.setReaction(AGENT, first.messageId, { kind: "user" }, "👍"));
-  check("expired keys forgotten before an unrelated write", database, reference);
+  assert.ok(idempotencyWrites() > 0, "A forgotten key is a counted write.");
+  check("expired keys forgotten before an unrelated write", { database, mailbox }, reference);
 
   await runCauseEffect(mailbox.deleteChannelData(CHANNEL));
-  check("channel data deleted", database, reference);
+  check("channel data deleted", { database, mailbox }, reference);
   await draft(mailbox, "left on restart.txt");
-  check("draft left for the restart", database, reference);
+  check("draft left for the restart", { database, mailbox }, reference);
 
   database.connection
     .prepare(
@@ -317,13 +316,13 @@ async function parity(root: string): Promise<void> {
     )
     .run(after);
   database.close();
-  ({ database, mailbox } = await openProfile(root, "profile", reference));
-  check("restart", database, reference);
+  ({ database, mailbox } = await openProfile(root, "profile"));
+  check("restart", { database, mailbox }, reference);
   await runCauseEffect(mailbox.markTerminal(after, "interrupted"));
-  check("delivery interrupted after the restart", database, reference);
+  check("delivery interrupted after the restart", { database, mailbox }, reference);
 
   await runCauseEffect(mailbox.deleteAgentData(AGENT));
-  check("agent data deleted", database, reference);
+  check("agent data deleted", { database, mailbox }, reference);
   database.close();
   reference.close();
 }
@@ -356,7 +355,7 @@ const root = await mkdtemp(join(tmpdir(), "openbot-mailbox-persist-"));
 try {
   await parity(root);
   report.timing = await timing(root);
-  report.passed = report.steps.every((step) => step.matched) && report.idempotencyWritesSkipped > 0;
+  report.passed = report.steps.every((step) => step.matched) && report.idempotencyWritesWithoutAKeyChange === 0;
 } finally {
   mkdirSync(OUT, { recursive: true });
   writeFileSync(join(OUT, "report.json"), `${JSON.stringify(report, null, 2)}\n`);

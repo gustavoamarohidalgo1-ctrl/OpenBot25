@@ -4,7 +4,9 @@ import { join, resolve } from "node:path";
 import type { AgentSummary, ConversationMessage, ConversationSnapshot } from "@openbot/contracts/ipc";
 import { Effect } from "effect";
 import { ConversationWriterService } from "../src/backend/database/conversation-writer-native";
+import { withTransaction } from "../src/backend/database/sqlite-transaction";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
+import { type MailboxRowsWrite, mailboxRows, savedMailboxRows, saveMailboxRows } from "./mailbox-rows";
 
 const output = resolve(import.meta.dirname, "../.openbot-build/conversation-writer-transaction-e2e");
 const binary = resolve(
@@ -35,8 +37,10 @@ const agent: AgentSummary = {
 };
 
 class NativeDatabase extends OpenBotDatabase {
-  override persistConversation(): never {
-    throw new Error("Unexpected snapshot fallback.");
+  directSnapshots = false;
+  override persistConversation(...input: Parameters<OpenBotDatabase["persistConversation"]>) {
+    if (!this.directSnapshots) throw new Error("Unexpected snapshot fallback.");
+    return super.persistConversation(...input);
   }
   readonly retries: string[] = [];
   override persistStreamingMessages(inputs: Parameters<OpenBotDatabase["persistStreamingMessages"]>[0]) {
@@ -64,14 +68,21 @@ const snapshot = (...messages: ConversationMessage[]): ConversationSnapshot => (
   activeTurnId: "live",
   messages,
 });
-const mailbox = {
-  messages: [],
-  deliveries: [],
-  drafts: [],
-  generatedAttachments: [],
-  pausedAgentIds: ["chief"],
-  idempotency: {},
-  reactions: [],
+const persistWithMailbox = (
+  data: ConversationSnapshot,
+  eventType: string,
+  mailbox: MailboxRowsWrite,
+  commandId?: string,
+) => {
+  db.directSnapshots = true;
+  try {
+    return withTransaction(db.connection, () => {
+      saveMailboxRows(db, mailbox);
+      return db.persistConversation(data, eventType, {}, commandId);
+    });
+  } finally {
+    db.directSnapshots = false;
+  }
 };
 const stream = (data: ConversationSnapshot, id: string) => ({
   snapshot: data,
@@ -99,7 +110,6 @@ try {
   const draft = snapshot(first, removed, future);
   const delayed = db.persistConversationAsync(draft, "test.snapshot", {}, "snapshot");
   const delayedStream = db.persistStreamingMessageAsync(stream(draft, removed.id));
-  const combined = db.persistConversationAndMailboxAsync(draft, "test.combined", {}, mailbox, "test.mailbox");
   const revision = persist([removed.id], []);
   assert.equal(await run(delayedStream), revision);
   assert.equal(db.commandResult("stream-removed"), undefined);
@@ -132,27 +142,32 @@ try {
     "Existing null session stays null",
     "New turn uses current provider session",
   );
-  const result = await run(combined);
-  assert.deepEqual(result.messages, saved.messages);
-  const before = db.readMailboxState();
-  assert.ok(before);
-  const failed = await run(
+  const result = persistWithMailbox(draft, "test.combined", {
+    eventType: "test.mailbox",
+    rows: mailboxRows({ pausedAgentIds: ["chief"] }),
+  });
+  assert.deepEqual(
+    db.readConversation(agent.id, threadId).messages.map((item) => item.id),
+    saved.messages.map((item) => item.id),
+  );
+  const before = savedMailboxRows(db);
+  assert.deepEqual(before?.pausedAgentIds, ["chief"]);
+  const badMailbox = { commandId: "bad-mailbox", eventType: "test.bad-mailbox", rows: mailboxRows() };
+  const badSnapshot = { ...draft, agentId: "unknown" };
+  assert.throws(() => persistWithMailbox(badSnapshot, "test.bad", badMailbox, "bad-snapshot"), /Unknown agent/);
+  assert.deepEqual(savedMailboxRows(db), before);
+  const refused = await run(
     Effect.result(
       writer.run("saveSnapshot", {
-        snapshot: { ...draft, agentId: "unknown" },
-        commandId: "bad-snapshot",
-        eventType: "test.bad",
+        snapshot: badSnapshot,
+        commandId: "refused-snapshot",
+        eventType: "test.refused",
         detail: {},
-        mailbox: {
-          state: { ...mailbox, pausedAgentIds: [] },
-          eventType: "test.bad-mailbox",
-          commandId: "bad-mailbox",
-        },
       }),
     ),
   );
-  assert.equal(failed._tag, "Failure");
-  assert.deepEqual(db.readMailboxState(), before);
+  assert.equal(refused._tag, "Failure");
+  assert.equal(db.commandResult("refused-snapshot"), undefined);
   assert.equal(db.commandResult("bad-mailbox"), undefined);
   assert.equal(db.commandResult("bad-snapshot"), undefined);
   passed.push("Combined write filters deleted rows", "A rejected snapshot rolls back mailbox rows and receipts");
@@ -220,18 +235,13 @@ try {
   const storedTimes = new Map(db.readConversation(agent.id, threadId).messages.map((row) => [row.id, row.createdAt]));
   for (const item of [zone, later, beforeZone]) assert.equal(storedTimes.get(item.id), item.createdAt);
   passed.push("UTC offsets and short fractions keep the stored and in-memory times equal");
-  const noThread = await run(
-    db.persistConversationAndMailboxAsync(
-      { ...draft, threadId: null, revision: 123 },
-      "test.orphan",
-      {},
-      { ...mailbox, pausedAgentIds: [] },
-      "test.mailbox-only",
-    ),
-  );
+  const noThread = persistWithMailbox({ ...draft, threadId: null, revision: 123 }, "test.orphan", {
+    eventType: "test.mailbox-only",
+    rows: mailboxRows(),
+  });
   assert.equal(noThread.revision, 123);
   assert.deepEqual(noThread.messages, draft.messages);
-  assert.notDeepEqual(db.readMailboxState(), before);
+  assert.notDeepEqual(savedMailboxRows(db), before);
   passed.push("Mailbox-only commit preserves detached conversation");
   assert.deepEqual(db.connection.prepare("PRAGMA foreign_key_check").all(), []);
   assert.equal(db.connection.prepare("PRAGMA integrity_check").get()?.integrity_check, "ok");

@@ -3,7 +3,6 @@ import { join } from "node:path";
 
 import { operations as browserHostOps } from "../src/backend/browser-host-native";
 
-import { operations as mailboxStoreOps } from "../src/backend/mailbox-store-native";
 import { nativeAdapter } from "../src/backend/native-request";
 
 const { reconcileRunsNative } = nativeAdapter("channel-routine-scheduler").api;
@@ -74,16 +73,6 @@ push(
     runs: [{ requestMessageId: "r1", committedOk: true, hasAssignment: false }],
   }),
   { statuses: [{ status: "queued", error: null }] },
-);
-push(
-  results,
-  "begin-edit-elsewhere",
-  mailboxStoreOps.beginQueueEditDecisionNative({
-    deliveryStatus: "queued",
-    existingEditId: "e1",
-    editId: "e2",
-  }),
-  { code: "editedElsewhere" },
 );
 
 push(results, "origin-watcher-finish", browserHostOps.originWatcherNative({ loadingCount: 0, unwatchedCount: 0 }), {

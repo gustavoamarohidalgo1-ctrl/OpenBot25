@@ -2,11 +2,17 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { nativeInlineAdapter } from "../src/backend/native-request";
-import { operations as mailboxStoreOps } from "../src/backend/mailbox-store-native";
 
-const attentionRegistryOps = nativeInlineAdapter("agent/attention-registry", "openbot_native_attention_registry_v1").api;
+const attentionRegistryOps = nativeInlineAdapter(
+  "agent/attention-registry",
+  "openbot_native_attention_registry_v1",
+).api;
 
-const providerRuntimeOps = nativeInlineAdapter("agent/provider-runtime", "openbot_native_provider_runtime_v1", "OPENBOT_PROVIDER_RUNTIME_DISABLED").api;
+const providerRuntimeOps = nativeInlineAdapter(
+  "agent/provider-runtime",
+  "openbot_native_provider_runtime_v1",
+  "OPENBOT_PROVIDER_RUNTIME_DISABLED",
+).api;
 const outDir = join(import.meta.dir, "..", ".openbot-build", "misc-sweep-sixtytwo-native-e2e");
 mkdirSync(outDir, { recursive: true });
 
@@ -52,18 +58,6 @@ push(
   },
 );
 
-push(
-  results,
-  "start-run-empty",
-  mailboxStoreOps.startRunGuardsNative({
-    variantUser: true,
-    nextFound: true,
-    firstFromPerson: false,
-    firstPlainOwnTask: false,
-    startIndex: 0,
-  }),
-  { code: "empty" },
-);
 push(
   results,
   "surface-approval-malformed",

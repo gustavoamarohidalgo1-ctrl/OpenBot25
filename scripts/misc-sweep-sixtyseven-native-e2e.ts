@@ -1,12 +1,14 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-
-import { nativeInlineAdapter } from "../src/backend/native-request";
 import { operations as turnLifecycleOps } from "../src/backend/agent/turn-lifecycle-native";
 import { operations as browserHostOps } from "../src/backend/browser-host-native";
-import { operations as mailboxStoreOps } from "../src/backend/mailbox-store-native";
+import { nativeInlineAdapter } from "../src/backend/native-request";
 
-const providerRuntimeOps = nativeInlineAdapter("agent/provider-runtime", "openbot_native_provider_runtime_v1", "OPENBOT_PROVIDER_RUNTIME_DISABLED").api;
+const providerRuntimeOps = nativeInlineAdapter(
+  "agent/provider-runtime",
+  "openbot_native_provider_runtime_v1",
+  "OPENBOT_PROVIDER_RUNTIME_DISABLED",
+).api;
 const outDir = join(import.meta.dir, "..", ".openbot-build", "misc-sweep-sixtyseven-native-e2e");
 mkdirSync(outDir, { recursive: true });
 
@@ -30,42 +32,6 @@ function push(results: CaseResult[], name: string, native: unknown, expected: un
 
 const results: CaseResult[] = [];
 
-push(
-  results,
-  "task-request-extend",
-  mailboxStoreOps.taskRequestExtendNative({
-    sameMessages: true,
-    sameDeliveries: true,
-    kept: { messagesLength: 2, deliveriesLength: 2, orphans: 1 },
-    messagesLength: 2,
-    messagesById: {
-      m1: { senderTaskId: "task1", sender: { kind: "agent" }, expectsReply: true },
-    },
-    deliveries: [{ messageId: "m1" }, { messageId: "missing" }],
-  }),
-  { extendable: true, startLength: 2, addedIndices: [0], orphanDelta: 1 },
-);
-push(
-  results,
-  "open-index-start",
-  mailboxStoreOps.openIndexStartNative({
-    keptPresent: true,
-    sameSource: true,
-    keptLengthLte: true,
-    keptLength: 5,
-  }),
-  { reuseKept: true, startPosition: 5 },
-);
-push(
-  results,
-  "lane-of-task",
-  mailboxStoreOps.laneOfNative({
-    message: { taskId: "task1", channelId: "chan" },
-    usesMessagingLane: false,
-    messagingLane: "msg",
-  }),
-  { lane: "task1" },
-);
 push(
   results,
   "compaction-deadline-fire",

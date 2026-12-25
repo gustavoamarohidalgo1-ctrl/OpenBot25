@@ -2,28 +2,8 @@ import type { AgentProviderId, AgentSummary, ConversationMessage, ConversationSn
 import type { NativeRecord } from "../native-protocol-types";
 import type { StoreFailure } from "../rust-stores";
 import type { AgentModelChange } from "./agent-roster-types";
-import type { MailboxProjectionState } from "./mailbox-projection-types";
 import type { ProviderSession } from "./provider-sessions-types";
 import type { RetentionPruneBatch, RetentionPruneCursor } from "./retention-pruner";
-
-interface MailboxChangesNativeInput {
-  readonly messageIds: readonly string[];
-  readonly deliveryIds: readonly string[];
-  readonly draftIds: readonly string[];
-  readonly generatedAttachmentIds: readonly string[];
-  readonly reactionKeys: readonly string[];
-  readonly idempotencyUpserts: readonly (readonly [string, string])[];
-  readonly idempotencyDeletes: readonly string[];
-}
-
-export interface MailboxNativeInput {
-  readonly commandId: string;
-  readonly eventType: string;
-  readonly state: { readonly [Key in keyof MailboxProjectionState]: Readonly<MailboxProjectionState[Key]> };
-  readonly changes?: MailboxChangesNativeInput;
-  readonly counts?: { readonly messages: number; readonly deliveries: number };
-  readonly fileDeletions?: readonly string[];
-}
 
 interface Written {
   readonly revision: number;
@@ -47,10 +27,6 @@ export interface WriterCommands {
     number,
   ];
   deleteThreadHistory: [{ readonly agentId: string; readonly threadId: string }, number];
-  persistConversationChangesAndMailbox: [
-    { readonly mailboxInput: MailboxNativeInput; readonly changesInput: Changes | null },
-    Written | null,
-  ];
   replaceAgents: [
     {
       readonly commandId: string;
@@ -76,15 +52,12 @@ export interface WriterCommands {
     NativeRecord<"OpenBotDatabaseImportProviderHistoryMessagesInput", [ConversationMessage]>,
     null,
   ];
-  replaceMailboxState: [MailboxNativeInput, boolean];
-  applyMailboxChanges: [MailboxNativeInput, boolean];
   saveSnapshot: [
     {
       readonly snapshot: ConversationSnapshot;
       readonly eventType: string;
       readonly detail?: unknown;
       readonly commandId?: string;
-      readonly mailbox?: MailboxNativeInput;
     },
     { readonly revision: number; readonly omitted: readonly number[] },
   ];

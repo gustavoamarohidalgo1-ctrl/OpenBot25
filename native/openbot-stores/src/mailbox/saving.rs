@@ -1,91 +1,75 @@
-use super::messages::{text, unavailable};
+use super::stored::stored_text;
 use crate::catalog::{mutation, query};
 use crate::clock::{now_iso, uuid};
+use crate::conversation::writer::messages::{text, unavailable};
 use crate::failure::{Failure, Outcome};
-use crate::js_json::{parse, plain_input, plain_text};
+use crate::js_json::{parse, plain_text};
 use crate::js_text::js_number_text;
 use crate::orchestration::{Event, dispatch, supersede_aggregate_events};
 use rusqlite::{Connection, OptionalExtension, params, params_from_iter};
-use serde::Deserialize;
-use serde_json::{Map, Value, json};
+use serde_json::{Value, json};
 use std::collections::{HashMap, HashSet};
 
 const QUEUE_ROW: &str = "__mailbox__";
 
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct State {
-    messages: Vec<Value>,
-    deliveries: Vec<Value>,
-    #[serde(default)]
-    drafts: Vec<Value>,
-    #[serde(default)]
-    generated_attachments: Vec<Value>,
-    #[serde(default)]
-    paused_agent_ids: Vec<String>,
-    #[serde(default)]
-    idempotency: Map<String, Value>,
-    #[serde(default)]
-    reactions: Vec<Value>,
+pub struct Counts {
+    pub messages: usize,
+    pub deliveries: usize,
 }
 
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct Changes {
-    message_ids: Vec<String>,
-    delivery_ids: Vec<String>,
-    draft_ids: Vec<String>,
-    generated_attachment_ids: Vec<String>,
-    reaction_keys: Vec<String>,
-    idempotency_upserts: Vec<(String, String)>,
-    idempotency_deletes: Vec<String>,
+pub struct Rows<'a> {
+    pub messages: Vec<&'a Value>,
+    pub deliveries: Vec<&'a Value>,
+    pub reactions: Vec<&'a Value>,
+    pub drafts: Vec<&'a Value>,
+    pub generated: Vec<&'a Value>,
 }
 
-#[derive(Deserialize)]
-struct Counts {
-    messages: usize,
-    deliveries: usize,
+pub struct ChangedKeys<'a> {
+    pub messages: Vec<&'a str>,
+    pub deliveries: Vec<&'a str>,
+    pub drafts: Vec<&'a str>,
+    pub generated: Vec<&'a str>,
+    pub reactions: Vec<&'a str>,
+    pub saved_keys: Vec<(&'a str, &'a str)>,
+    pub deleted_keys: Vec<&'a str>,
 }
 
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct MailboxInput {
-    command_id: String,
-    event_type: String,
-    #[serde(deserialize_with = "plain_input")]
-    state: State,
-    #[serde(default, deserialize_with = "plain_input")]
-    changes: Option<Changes>,
-    counts: Option<Counts>,
-    #[serde(default, deserialize_with = "plain_input")]
-    file_deletions: Vec<String>,
+pub enum Scope<'a> {
+    Everything(Vec<(&'a str, &'a str)>),
+    Changed(ChangedKeys<'a>),
 }
 
-pub fn write_mailbox(db: &Connection, input: &MailboxInput) -> Outcome<bool> {
-    let state = &input.state;
-    let counts = input
-        .counts
-        .as_ref()
-        .map_or((state.messages.len(), state.deliveries.len()), |counts| (counts.messages, counts.deliveries));
+pub struct MailboxWrite<'a> {
+    pub command_id: &'a str,
+    pub event_type: &'a str,
+    pub counts: Counts,
+    pub rows: Rows<'a>,
+    pub scope: Scope<'a>,
+    pub paused_agent_ids: &'a [String],
+    pub file_deletions: &'a [String],
+}
+
+pub fn write_mailbox(db: &Connection, input: &MailboxWrite) -> Outcome<bool> {
     let event = Event {
         aggregate_type: "mailbox",
         aggregate_id: "mailbox",
-        event_type: input.event_type.clone(),
+        event_type: input.event_type.to_string(),
         occurred_at: None,
-        payload: json!({ "messages": counts.0, "deliveries": counts.1 }),
+        payload: json!({ "messages": input.counts.messages, "deliveries": input.counts.deliveries }),
     };
     let mut written = false;
-    dispatch(db, &input.command_id, &[event], |db, sequences| {
+    dispatch(db, input.command_id, &[event], |db, sequences| {
         let sequence = sequences.first().copied().unwrap_or(0);
         supersede_aggregate_events(db, "mailbox", "mailbox", sequence)?;
         let writer = Writer { db, sequence };
-        match &input.changes {
-            Some(changes) => writer.apply(state, changes)?,
-            None => writer.replace(state)?,
+        match &input.scope {
+            Scope::Changed(changes) => writer.apply(&input.rows, changes)?,
+            Scope::Everything(keys) => writer.replace(&input.rows, keys)?,
         }
-        writer.write_queue(&state.paused_agent_ids)?;
-        for path in &input.file_deletions {
-            writer.run("insertFileDeletionOutbox", &[&uuid(), path, &input.event_type, &now_iso()])?;
+        writer.write_queue(input.paused_agent_ids)?;
+        for path in input.file_deletions {
+            writer.run("insertFileDeletionOutbox", &[&uuid(), path, input.event_type, &now_iso()])?;
         }
         written = true;
         Ok(Value::Null)
@@ -132,38 +116,11 @@ pub fn reaction_key(reaction: &Value) -> Outcome<String> {
     Ok(plain_text(&reaction_parts(reaction))?.into_string())
 }
 
-fn latest_by_key<'a>(
-    rows: &'a [Value],
-    wanted: &[String],
-    key: impl Fn(&Value) -> Outcome<String>,
-) -> Outcome<Vec<&'a Value>> {
-    let wanted: HashSet<&str> = wanted.iter().map(String::as_str).collect();
-    let mut positions = HashMap::new();
-    let mut latest = Vec::new();
-    if wanted.is_empty() {
-        return Ok(latest);
+fn key_of<const N: usize>(parts: [Option<String>; N]) -> Outcome<[String; N]> {
+    if parts.iter().any(Option::is_none) {
+        return Err(unavailable());
     }
-    for row in rows {
-        let key = key(row)?;
-        if !wanted.contains(key.as_str()) {
-            continue;
-        }
-        let position = *positions.entry(key).or_insert(latest.len());
-        if position < latest.len() {
-            latest[position] = row;
-        } else {
-            latest.push(row);
-        }
-    }
-    Ok(latest)
-}
-
-struct Rows<'a> {
-    messages: Vec<&'a Value>,
-    deliveries: Vec<&'a Value>,
-    reactions: Vec<&'a Value>,
-    drafts: Vec<&'a Value>,
-    generated: Vec<&'a Value>,
+    Ok(parts.map(Option::unwrap_or_default))
 }
 
 struct Writer<'a> {
@@ -182,18 +139,18 @@ impl Writer<'_> {
         let sql = query("mailboxProjection.deleteRowsNotIn", &[&columns.join(", "), table, filter]);
         let mut statement = self.db.prepare_cached(&sql)?;
         let rows = statement.query_map((), |row| {
-            let mut key = [const { String::new() }; N];
+            let mut key = [const { None }; N];
             for (index, part) in key.iter_mut().enumerate() {
-                *part = row.get(index)?;
+                *part = stored_text(row, index)?;
             }
             Ok(key)
         })?;
-        Ok(rows.collect::<rusqlite::Result<_>>()?)
+        rows.map(|key| key_of(key?)).collect()
     }
 
-    fn replace(&self, state: &State) -> Outcome<()> {
-        let ids = |rows: &[Value]| rows.iter().map(id).collect::<HashSet<_>>();
-        let (messages, deliveries) = (ids(&state.messages), ids(&state.deliveries));
+    fn replace(&self, rows: &Rows, keys: &[(&str, &str)]) -> Outcome<()> {
+        let ids = |rows: &[&Value]| rows.iter().map(|row| id(row)).collect::<HashSet<_>>();
+        let (messages, deliveries) = (ids(&rows.messages), ids(&rows.deliveries));
         for [key] in self.stored_keys("projection_deliveries", ["delivery_id"], "1")? {
             if !deliveries.contains(&key) {
                 self.run("deleteDeliveries", &[&key])?;
@@ -204,83 +161,70 @@ impl Writer<'_> {
                 self.run("deleteMailboxMessages", &[&key])?;
             }
         }
-        let reactions: HashSet<_> = state.reactions.iter().map(reaction_parts).collect();
+        let reactions: HashSet<_> = rows.reactions.iter().map(|row| reaction_parts(row)).collect();
         let columns = ["agent_id", "message_id", "actor_kind", "actor_agent_id"];
         for key in self.stored_keys("projection_reactions", columns, "1")? {
             if !reactions.contains(&key) {
                 self.run("deleteReactions", &key.each_ref().map(String::as_str))?;
             }
         }
-        let owned = state.drafts.iter().chain(&state.generated_attachments);
-        let kept: HashSet<_> = state.messages.iter().flat_map(attachments).chain(owned).map(id).collect();
+        let owned = rows.drafts.iter().chain(&rows.generated).copied();
+        let kept: HashSet<_> =
+            rows.messages.iter().flat_map(|message| attachments(message)).chain(owned).map(id).collect();
         let filter = "owner_kind IN ('mailbox-message', 'draft', 'generated')";
         for key in self.stored_keys("projection_attachments", ["attachment_id", "owner_kind", "owner_id"], filter)? {
             if !kept.contains(&key[0]) {
                 self.run("deleteAttachments", &key.each_ref().map(String::as_str))?;
             }
         }
-        self.write_rows(&Rows {
-            messages: state.messages.iter().collect(),
-            deliveries: state.deliveries.iter().collect(),
-            reactions: state.reactions.iter().collect(),
-            drafts: state.drafts.iter().collect(),
-            generated: state.generated_attachments.iter().collect(),
-        })?;
+        self.write_rows(rows)?;
+        let kept: HashSet<&str> = keys.iter().map(|(key, _)| *key).collect();
         for [key] in self.stored_keys("projection_mailbox_idempotency", ["idempotency_key"], "1")? {
-            if !state.idempotency.contains_key(&key) {
+            if !kept.contains(key.as_str()) {
                 self.run("deleteMailboxIdempotency", &[&key])?;
             }
         }
-        for (key, message) in &state.idempotency {
-            self.run("upsertMailboxIdempotency", &[key, message.as_str().ok_or_else(unavailable)?])?;
+        for (key, message) in keys {
+            self.run("upsertMailboxIdempotency", &[key, message])?;
         }
         Ok(())
     }
 
-    fn apply(&self, state: &State, changes: &Changes) -> Outcome<()> {
-        let by_id = |rows, wanted| latest_by_key(rows, wanted, |row| Ok(id(row)));
-        let rows = Rows {
-            messages: by_id(&state.messages, &changes.message_ids)?,
-            deliveries: by_id(&state.deliveries, &changes.delivery_ids)?,
-            reactions: latest_by_key(&state.reactions, &changes.reaction_keys, reaction_key)?,
-            drafts: by_id(&state.drafts, &changes.draft_ids)?,
-            generated: by_id(&state.generated_attachments, &changes.generated_attachment_ids)?,
-        };
+    fn apply(&self, rows: &Rows, changes: &ChangedKeys) -> Outcome<()> {
         let deliveries: HashSet<String> = rows.deliveries.iter().map(|row| id(row)).collect();
-        for key in changes.delivery_ids.iter().filter(|key| !deliveries.contains(*key)) {
+        for key in changes.deliveries.iter().filter(|key| !deliveries.contains(**key)) {
             self.run("deleteDeliveries", &[key])?;
         }
-        self.delete_replaced_attachments(&rows.messages, &changes.message_ids)?;
+        self.delete_replaced_attachments(&rows.messages, &changes.messages)?;
         let reactions = rows.reactions.iter().map(|row| reaction_key(row)).collect::<Outcome<HashSet<_>>>()?;
-        for key in changes.reaction_keys.iter().filter(|key| !reactions.contains(*key)) {
+        for key in changes.reactions.iter().filter(|key| !reactions.contains(**key)) {
             let parts: Vec<String> = serde_json::from_str(key).map_err(|_| unavailable())?;
             let [agent, message, kind, actor, ..] = parts.as_slice() else {
                 return Err(unavailable());
             };
             self.run("deleteReactions", &[agent, message, kind, actor])?;
         }
-        for (keys, kept, kind) in [
-            (&changes.draft_ids, &rows.drafts, "draft"),
-            (&changes.generated_attachment_ids, &rows.generated, "generated"),
-        ] {
+        for (keys, kept, kind) in
+            [(&changes.drafts, &rows.drafts, "draft"), (&changes.generated, &rows.generated, "generated")]
+        {
             for key in keys.iter().filter(|key| !kept.iter().any(|row| id(row) == **key)) {
                 self.run("deleteAttachments", &[key, kind, key])?;
             }
         }
-        self.write_rows(&rows)?;
-        for key in &changes.idempotency_deletes {
+        self.write_rows(rows)?;
+        for key in &changes.deleted_keys {
             self.run("deleteMailboxIdempotency", &[key])?;
         }
-        for (key, message) in &changes.idempotency_upserts {
+        for (key, message) in &changes.saved_keys {
             self.run("upsertMailboxIdempotency", &[key, message])?;
         }
         Ok(())
     }
 
-    fn delete_replaced_attachments(&self, messages: &[&Value], changed: &[String]) -> Outcome<()> {
+    fn delete_replaced_attachments(&self, messages: &[&Value], changed: &[&str]) -> Outcome<()> {
         let by_id: HashMap<String, &Value> = messages.iter().map(|message| (id(message), *message)).collect();
         for key in changed {
-            let message = by_id.get(key);
+            let message = by_id.get(*key);
             let kept: HashSet<String> = message.into_iter().flat_map(|message| attachments(message)).map(id).collect();
             for attachment in self.stored_attachments(key)?.iter().filter(|attachment| !kept.contains(*attachment)) {
                 self.run("deleteAttachments", &[attachment, "mailbox-message", key])?;

@@ -1,7 +1,7 @@
 use crate::agent_profiles::{Agent, avatar, check_id, is_generated_id, is_uuid, legacy_id, same_agent, text};
 use crate::args::{Args, reply};
 use crate::failure::{Failure, Outcome};
-use crate::js_text::stored_json;
+use crate::lone_surrogates::stored_json;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};

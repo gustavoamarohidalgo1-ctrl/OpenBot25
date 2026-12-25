@@ -35,7 +35,6 @@ interface Operations {
   unclaimedThreads(): { threadId: string; agentId: string }[];
   latestRosterAgents(): unknown[];
   hardDeleteAgent(commandId: string, agentId: string, threadId: string | null, agents: AgentSummary[]): void;
-  readMailboxState(): unknown | null;
   pendingFileDeletions(): { id: string; path: string }[];
   completeFileDeletion(id: string): void;
   failFileDeletion(id: string, error: string): void;

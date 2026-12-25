@@ -1,15 +1,25 @@
+import { randomUUID } from "node:crypto";
 import { resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import type { AgentSummary, ConversationMessage, ConversationSnapshot } from "@openbot/contracts/ipc";
 import type { DynamicRecord } from "@openbot/contracts/runtime-values";
 import { Effect } from "effect";
-import type { MailboxProjectionChanges, MailboxProjectionState } from "../../src/backend/database/mailbox-projection";
+import { withTransaction } from "../../src/backend/database/sqlite-transaction";
 import { OpenBotDatabase } from "../../src/backend/openbot-database";
+import {
+  type MailboxRowChanges,
+  type MailboxRows,
+  mailboxRows,
+  savedMailboxRows,
+  saveMailboxRows,
+} from "../mailbox-rows";
 import type { Scenario } from "./recorder";
 
 export interface Stores {
   readonly run: <Value>(effect: Effect.Effect<Value, Error>) => Promise<Value>;
   readonly withProcesses: () => OpenBotDatabase;
+  readonly savedRows: typeof savedMailboxRows;
+  readonly saveRows: typeof saveMailboxRows;
 }
 
 const program = (name: string) =>
@@ -26,6 +36,8 @@ export const stores = (database: OpenBotDatabase): Stores => ({
       program("openbot-provider-sessions"),
       program("openbot-conversation-writer"),
     ),
+  savedRows: savedMailboxRows,
+  saveRows: saveMailboxRows,
 });
 
 const TIME = Date.parse("2026-01-02T03:04:05.000Z");
@@ -71,23 +83,12 @@ const fileOf = (id: string, name = `${id}.txt`) => ({
   createdAt: at(1),
 });
 
-const state = (extra: Partial<MailboxProjectionState> = {}): MailboxProjectionState => ({
-  messages: [],
-  deliveries: [],
-  drafts: [],
-  generatedAttachments: [],
-  pausedAgentIds: [],
-  idempotency: {},
-  reactions: [],
-  ...extra,
-});
-
 const letter = (
   id: string,
   second: number,
   files: string[] = [],
-  extra: Partial<MailboxProjectionState["messages"][number]> = {},
-): MailboxProjectionState["messages"][number] => ({
+  extra: Partial<MailboxRows["messages"][number]> = {},
+): MailboxRows["messages"][number] => ({
   id,
   sender: { kind: "agent", agentId: "a1" },
   text: `Letter ${id} ${TEXT}`,
@@ -97,7 +98,7 @@ const letter = (
   ...extra,
 });
 
-const delivery = (id: string, messageId: string, status = "queued"): MailboxProjectionState["deliveries"][number] => ({
+const delivery = (id: string, messageId: string, status = "queued"): MailboxRows["deliveries"][number] => ({
   id,
   messageId,
   recipientAgentId: "a2",
@@ -105,17 +106,6 @@ const delivery = (id: string, messageId: string, status = "queued"): MailboxProj
   turnId: status === "running" ? `turn-${id}` : null,
   error: status === "failed" ? TEXT : null,
   createdAt: at(1),
-});
-
-const changesOf = (extra: Partial<MailboxProjectionChanges> = {}): MailboxProjectionChanges => ({
-  messageIds: new Set(),
-  deliveryIds: new Set(),
-  draftIds: new Set(),
-  generatedAttachmentIds: new Set(),
-  reactionKeys: new Set(),
-  idempotencyUpserts: new Map(),
-  idempotencyDeletes: new Set(),
-  ...extra,
 });
 
 const reactionKey = (agentId: string, messageId: string, kind: string, actorId = "") =>
@@ -893,7 +883,23 @@ const sessions: Part = async ({ database, step, stores }) => {
   await step("import staged left", () => list(database, "SELECT * FROM provider_history_staging ORDER BY item_index"));
 };
 
-const mailbox: Part = async ({ database, step, stores }) => {
+const mailbox: Part = async ({ database, step, stores: { savedRows, saveRows } }) => {
+  const save = (
+    commandId: string,
+    rows: MailboxRows,
+    changes?: Partial<MailboxRowChanges>,
+    fileDeletions: readonly string[] = [],
+  ) => {
+    const eventType = changes ? "mailbox.changed" : "mailbox.saved";
+    return saveRows(database, { commandId, eventType, rows, fileDeletions, ...(changes ? { changes } : {}) });
+  };
+  const saveWith = <Value>(rows: MailboxRows, changes: Partial<MailboxRowChanges> | undefined, work: () => Value) => {
+    const eventType = changes ? "mailbox.changed" : "mailbox.saved";
+    return withTransaction(database.connection, () => {
+      saveRows(database, { eventType, rows, ...(changes ? { changes } : {}) });
+      return work();
+    });
+  };
   const rows = () => [
     list(database, "SELECT * FROM projection_mailbox_messages ORDER BY rowid"),
     list(database, "SELECT * FROM projection_deliveries ORDER BY rowid"),
@@ -902,7 +908,7 @@ const mailbox: Part = async ({ database, step, stores }) => {
     list(database, "SELECT * FROM projection_mailbox_idempotency ORDER BY rowid"),
     list(database, "SELECT * FROM projection_queue_state ORDER BY rowid"),
   ];
-  const full = state({
+  const full = mailboxRows({
     messages: [
       letter("m1", 1, ["mf1", "mf2"]),
       letter("m2", 2, [], { sender: { kind: "user" }, replyToMessageId: "m1" }),
@@ -932,12 +938,10 @@ const mailbox: Part = async ({ database, step, stores }) => {
       { agentId: "a1", messageId: "m1", emoji: "🎉", actor: { kind: "agent", agentId: 'a"2' }, updatedAt: at(5) },
     ],
   });
-  await step("mailbox empty", () => database.readMailboxState());
-  await step("mailbox replace", () =>
-    database.replaceMailboxState("mail-1", full, "mailbox.saved", ["/x/1", "/x/1", "/x/é"]),
-  );
-  await step("mailbox replace again", () => database.replaceMailboxState("mail-1", state(), "mailbox.saved"));
-  await step("mailbox state", () => database.readMailboxState());
+  await step("mailbox empty", () => savedRows(database));
+  await step("mailbox replace", () => save("mail-1", full, undefined, ["/x/1", "/x/1", "/x/é"]));
+  await step("mailbox replace again", () => save("mail-1", mailboxRows()));
+  await step("mailbox state", () => savedRows(database));
   await step("mailbox rows", rows);
   await step("mailbox outbox", () => database.pendingFileDeletions().map(({ path }) => path));
   await step("mailbox outbox work", () => {
@@ -946,7 +950,7 @@ const mailbox: Part = async ({ database, step, stores }) => {
     database.failFileDeletion(two?.id ?? "", `${"é".repeat(1_999)}😀x`);
     database.failFileDeletion("nothing", "x");
   });
-  const replaced = state({
+  const replaced = mailboxRows({
     ...full,
     messages: [letter("m3", 2, ["mf3"]), letter("m1", 1, ["mf2"], { text: "edited" })],
     deliveries: [delivery("d1", "m1", "completed")],
@@ -955,12 +959,10 @@ const mailbox: Part = async ({ database, step, stores }) => {
     idempotency: { zz: "m1", fresh: "m3" },
     reactions: full.reactions.slice(1),
   });
-  await step("mailbox replace fewer", () => database.replaceMailboxState("mail-2", replaced, "mailbox.saved"));
+  await step("mailbox replace fewer", () => save("mail-2", replaced));
   await step("mailbox rows fewer", rows);
-  await step("mailbox orphan delivery", () =>
-    database.replaceMailboxState("mail-3", { ...replaced, deliveries: [delivery("d9", "nope")] }, "mailbox.saved"),
-  );
-  const next = state({
+  await step("mailbox orphan delivery", () => save("mail-3", { ...replaced, deliveries: [delivery("d9", "nope")] }));
+  const next = mailboxRows({
     ...replaced,
     messages: [...replaced.messages, letter("m4", 6, ["mf4", "mf5"])],
     deliveries: [delivery("d1", "m1", "failed"), delivery("d4", "m4")],
@@ -971,77 +973,40 @@ const mailbox: Part = async ({ database, step, stores }) => {
     ],
   });
   await step("mailbox changes", () =>
-    database.applyMailboxChanges(
+    save(
       "mail-4",
       next,
-      changesOf({
-        messageIds: new Set(["m4", "m3", "gone"]),
-        deliveryIds: new Set(["d4", "d1", "gone"]),
-        draftIds: new Set(["dr2", "gone"]),
-        generatedAttachmentIds: new Set(["ge1", "gone"]),
-        reactionKeys: new Set([
+      {
+        messages: ["m4", "m3", "gone"],
+        deliveries: ["d4", "d1", "gone"],
+        drafts: ["dr2", "gone"],
+        generated: ["ge1", "gone"],
+        reactions: [
           reactionKey("a1", "m4", "agent", "a2"),
           reactionKey("a1", "m1", "agent", 'a"2'),
           reactionKey("x", "y", "user"),
-        ]),
-        idempotencyUpserts: new Map([
-          ["new", "m4"],
-          ["zz", "m4"],
-        ]),
-        idempotencyDeletes: new Set(["fresh", "gone"]),
-      }),
-      "mailbox.changed",
+        ],
+        savedKeys: { new: "m4", zz: "m4" },
+        deletedKeys: ["fresh", "gone"],
+      },
       ["/x/2"],
     ),
   );
   await step("mailbox rows changed", rows);
-  await step("mailbox changes again", () =>
-    database.applyMailboxChanges("mail-4", next, changesOf(), "mailbox.changed"),
-  );
-  await step("mailbox changes nothing", () =>
-    database.applyMailboxChanges("mail-5", next, changesOf(), "mailbox.changed"),
-  );
-  const byMessage = new Map(next.messages.map((message) => [message.id, message]));
-  const byDelivery = new Map(next.deliveries.map((row) => [row.id, row]));
+  await step("mailbox changes again", () => save("mail-4", next, {}));
+  await step("mailbox changes nothing", () => save("mail-5", next, {}));
+  const lookedUp = next.messages
+    .filter(({ id }) => id !== "m3")
+    .map((row) => ({ ...row, text: `${row.id} looked up`, attachments: row.attachments.slice(1) }));
   await step("mailbox lookup", () =>
-    database.applyMailboxChanges(
-      "mail-6",
-      { ...next, messages: next.messages.filter(({ id }) => id !== "m3") },
-      changesOf({
-        messageIds: new Set(["m4", "m1", "m3"]),
-        deliveryIds: new Set(["d4", "d2", "d1"]),
-        rowLookup: {
-          message: (id) => {
-            const found = byMessage.get(id);
-            return id === "m3" || !found
-              ? undefined
-              : { ...found, text: `${id} looked up`, attachments: found.attachments.slice(1) };
-          },
-          delivery: (id) => byDelivery.get(id),
-        },
-      }),
-      "mailbox.changed",
-    ),
+    save("mail-6", { ...next, messages: lookedUp }, { messages: ["m4", "m1", "m3"], deliveries: ["d4", "d2", "d1"] }),
   );
   await step("mailbox rows looked up", rows);
   await step("mailbox bad change", () =>
-    database.applyMailboxChanges(
-      "mail-7",
-      { ...next, deliveries: [delivery("d8", "nope")] },
-      changesOf({ messageIds: new Set(["m1"]), deliveryIds: new Set(["d8"]) }),
-      "mailbox.changed",
-    ),
+    save("mail-7", { ...next, deliveries: [delivery("d8", "nope")] }, { messages: ["m1"], deliveries: ["d8"] }),
   );
-  await step("mailbox async", () =>
-    stores.run(
-      database.applyMailboxChangesAsync("mail-8", next, changesOf({ messageIds: new Set(["m1"]) }), "mailbox.changed", [
-        "/x/3",
-      ]),
-    ),
-  );
-  await step("mailbox async replace", () =>
-    stores.run(database.replaceMailboxStateAsync("mail-9", next, "mailbox.saved", ["/x/4"])),
-  );
+  await step("mailbox async", () => save("mail-8", next, { messages: ["m1"] }, ["/x/3"]));
+  await step("mailbox async replace", () => save("mail-9", next, undefined, ["/x/4"]));
   await step("mailbox receipts", () =>
     list(
       database,
@@ -1058,63 +1023,36 @@ const mailbox: Part = async ({ database, step, stores }) => {
     ...extra,
   });
   const only = messageOf("only", 1);
-  const pair = changesOf({ messageIds: new Set(["m4"]), idempotencyUpserts: new Map([["both", "m4"]]) });
-  const both = (snapshot: ConversationSnapshot, changed: ConversationMessage[], box = next) =>
-    database.persistConversationChangesAndMailbox(
-      snapshot,
-      changed,
-      "conversation.snapshot-updated",
-      { b: 1 },
-      box,
-      pair,
-      "mailbox.changed",
-    );
-  await step("both snapshot", () =>
-    database.persistConversationAndMailbox(talk([only]), "conversation.snapshot", { a: 1 }, next, "mailbox.saved"),
-  );
-  await step("both snapshot fails", () =>
-    database.persistConversationAndMailbox(
-      talk([only], { agentId: "nobody" }),
-      "conversation.snapshot",
-      {},
-      state(),
-      "mailbox.saved",
-    ),
-  );
-  await step("both snapshot kept", () => database.readMailboxState());
-  await step("both snapshot no thread", () =>
-    database.persistConversationAndMailbox(
-      talk([only], { threadId: null }),
-      "conversation.snapshot",
-      {},
-      next,
-      "mailbox.saved",
-    ),
-  );
-  await step("both async snapshot", () =>
-    stores.run(
-      database.persistConversationAndMailboxAsync(talk([only]), "conversation.snapshot", {}, next, "mailbox.saved"),
-    ),
-  );
-  await step("both changes", () => both(talk([only]), [messageOf("x1", 2)]));
-  await step("both changes again", () => both(talk([only]), [messageOf("x1", 2)]));
-  await step("both changes no thread", () => both(talk([only], { threadId: null }), [messageOf("x1", 2)]));
+  const pair = { messages: ["m4"], savedKeys: { both: "m4" } };
+  const saveSnapshot = (snapshot: ConversationSnapshot, detail: unknown = {}, rows = next) =>
+    saveWith(rows, undefined, () => database.persistConversation(snapshot, "conversation.snapshot", detail));
+  const saveChanges = (
+    snapshot: ConversationSnapshot,
+    changedMessages: ConversationMessage[],
+    rows = next,
+    detail: unknown = { b: 1 },
+  ) =>
+    saveWith(rows, pair, () => {
+      const { agentId, threadId, activeTurnId } = snapshot;
+      if (!threadId) return structuredClone(snapshot);
+      const eventType = "conversation.snapshot-updated";
+      const commandId = `conversation:${eventType}:${randomUUID()}`;
+      const input = { agentId, threadId, activeTurnId, changedMessages, eventType, detail, commandId };
+      const revision = database.persistConversationChanges(input);
+      return { ...structuredClone(snapshot), revision };
+    });
+  await step("both snapshot", () => saveSnapshot(talk([only]), { a: 1 }));
+  await step("both snapshot fails", () => saveSnapshot(talk([only], { agentId: "nobody" }), {}, mailboxRows()));
+  await step("both snapshot kept", () => savedRows(database));
+  await step("both snapshot no thread", () => saveSnapshot(talk([only], { threadId: null })));
+  await step("both async snapshot", () => saveSnapshot(talk([only])));
+  await step("both changes", () => saveChanges(talk([only]), [messageOf("x1", 2)]));
+  await step("both changes again", () => saveChanges(talk([only]), [messageOf("x1", 2)]));
+  await step("both changes no thread", () => saveChanges(talk([only], { threadId: null }), [messageOf("x1", 2)]));
   await step("both changes fail", () =>
-    both(talk([only], { agentId: "nobody" }), [messageOf("x2", 2)], { ...next, messages: [letter("m4", 6)] }),
+    saveChanges(talk([only], { agentId: "nobody" }), [messageOf("x2", 2)], { ...next, messages: [letter("m4", 6)] }),
   );
-  await step("both changes async", () =>
-    stores.run(
-      database.persistConversationChangesAndMailboxAsync(
-        talk([only]),
-        [messageOf("x3", 3)],
-        "conversation.snapshot-updated",
-        {},
-        next,
-        pair,
-        "mailbox.changed",
-      ),
-    ),
-  );
+  await step("both changes async", () => saveChanges(talk([only]), [messageOf("x3", 3)], next, {}));
   await step("both events", () =>
     list(
       database,
@@ -1122,9 +1060,9 @@ const mailbox: Part = async ({ database, step, stores }) => {
        WHERE aggregate_type = 'mailbox' OR aggregate_id = 'thread-a2' ORDER BY sequence`,
     ),
   );
-  await step("mailbox with work", () => database.persistMailboxChangesWith(next, pair, "mailbox.changed", () => 5));
+  await step("mailbox with work", () => saveWith(next, pair, () => 5));
   await step("mailbox with failed work", () =>
-    database.persistMailboxChangesWith(state(), changesOf({ messageIds: new Set(["m1"]) }), "mailbox.changed", () => {
+    saveWith(mailboxRows(), { messages: ["m1"] }, () => {
       throw new Error("The work failed.");
     }),
   );

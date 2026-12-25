@@ -15,6 +15,27 @@ export interface ScenarioContext<Stores> {
   readonly step: <Value>(name: string, run: () => Value) => Promise<Awaited<Value>>;
 }
 
+export type AcceptedChanges<Context> = Readonly<
+  Record<string, { readonly steps: readonly string[]; readonly check: (context: Context) => Promise<void> }>
+>;
+
+const LABEL = /#\d+/gu;
+const LABEL_LIST = /\["\\"#\d+\\""(?:,"\\"#\d+\\"")+\]/gu;
+
+export const stepName = (line: string): string => line.split(/ (?:=>|!!) /u, 1)[0] ?? line;
+
+export function withOwnLabels(lines: readonly string[]): string[] {
+  const labels = new Map<string, string>();
+  const relabel = (label: string) => {
+    const own = labels.get(label) ?? `#${labels.size + 1}`;
+    labels.set(label, own);
+    return own;
+  };
+  return lines.map((line) =>
+    line.replace(LABEL, relabel).replace(LABEL_LIST, (list) => `[${list.slice(1, -1).split(",").sort().join(",")}]`),
+  );
+}
+
 class Unordered {
   constructor(readonly items: readonly unknown[]) {}
 }

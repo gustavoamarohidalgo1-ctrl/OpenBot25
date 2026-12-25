@@ -1,10 +1,12 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { operations as browserHostOps } from "../src/backend/browser-host-native";
-import { operations as mailboxStoreOps } from "../src/backend/mailbox-store-native";
 import { nativeInlineAdapter } from "../src/backend/native-request";
 
-const attentionRegistryOps = nativeInlineAdapter("agent/attention-registry", "openbot_native_attention_registry_v1").api;
+const attentionRegistryOps = nativeInlineAdapter(
+  "agent/attention-registry",
+  "openbot_native_attention_registry_v1",
+).api;
 
 const outDir = join(import.meta.dir, "..", ".openbot-build", "misc-sweep-sixtyfour-native-e2e");
 mkdirSync(outDir, { recursive: true });
@@ -29,49 +31,6 @@ function push(results: CaseResult[], name: string, native: unknown, expected: un
 
 const results: CaseResult[] = [];
 
-push(
-  results,
-  "pending-returns",
-  mailboxStoreOps.pendingReturnsNative({
-    linkedIds: ["d1", "d2"],
-    linked: [
-      { id: "d1", agentId: "a1", lane: "main", status: "queued", firstQueuedId: "d9", laneActive: false },
-      { id: "d2", agentId: "a1", lane: "main", status: "running", firstQueuedId: null, laneActive: false },
-    ],
-  }),
-  {
-    requests: [{ agentId: "a1", lane: "main", started: true, behindOtherWork: false }],
-  },
-);
-push(
-  results,
-  "saved-generation-bump",
-  mailboxStoreOps.savedGenerationNative({
-    hasUnsaved: false,
-    sourcePresent: true,
-    sameMessages: false,
-    sameDeliveries: true,
-    sameIdempotency: true,
-  }),
-  { code: "bump" },
-);
-push(
-  results,
-  "attachment-paths",
-  mailboxStoreOps.attachmentPathsNative({
-    attachmentIds: ["f1", "f2"],
-    stagedEntries: [{ id: "f1", path: "/tmp/s1" }],
-    drafts: [{ id: "f2", path: "/tmp/d2", deleted: false }],
-    messages: [],
-    generated: [],
-  }),
-  {
-    entries: [
-      { id: "f1", path: "/tmp/s1" },
-      { id: "f2", path: "/tmp/d2" },
-    ],
-  },
-);
 push(
   results,
   "hidden-bounds",

@@ -120,8 +120,6 @@ mod kimi_sign_in_check;
 mod kimi_usage;
 mod library;
 mod local_mcp_bridge;
-mod mailbox_helpers;
-mod mailbox_store;
 mod mailbox_sync;
 mod mcp_media;
 mod mcp_oauth_provider;

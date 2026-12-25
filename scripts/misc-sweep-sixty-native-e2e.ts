@@ -1,9 +1,11 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { operations as mailboxStoreOps } from "../src/backend/mailbox-store-native";
 import { nativeInlineAdapter } from "../src/backend/native-request";
 
-const attentionRegistryOps = nativeInlineAdapter("agent/attention-registry", "openbot_native_attention_registry_v1").api;
+const attentionRegistryOps = nativeInlineAdapter(
+  "agent/attention-registry",
+  "openbot_native_attention_registry_v1",
+).api;
 
 const outDir = join(import.meta.dir, "..", ".openbot-build", "misc-sweep-sixty-native-e2e");
 mkdirSync(outDir, { recursive: true });
@@ -28,37 +30,6 @@ function push(results: CaseResult[], name: string, native: unknown, expected: un
 
 const results: CaseResult[] = [];
 
-push(
-  results,
-  "stored-files-plan",
-  mailboxStoreOps.listStoredFilesNative({
-    deliveries: [{ messageId: "m1", recipientAgentId: "a9" }],
-    messages: [
-      {
-        id: "m1",
-        createdAt: 100,
-        senderKind: "user",
-        senderAgentId: null,
-        files: [
-          { deleted: false, summary: { id: "f1" }, path: "/tmp/f1" },
-          { deleted: true, summary: { id: "f2" }, path: "/tmp/f2" },
-        ],
-      },
-    ],
-  }),
-  {
-    files: [
-      {
-        attachment: { id: "f1" },
-        path: "/tmp/f1",
-        source: "attachment",
-        messageId: "m1",
-        agentId: "a9",
-        createdAt: 100,
-      },
-    ],
-  },
-);
 push(
   results,
   "cancel-expire",

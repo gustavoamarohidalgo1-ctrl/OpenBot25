@@ -1,6 +1,5 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { operations as mailboxStoreOps } from "../src/backend/mailbox-store-native";
 import { nativeAdapter, nativeDocument, nativeInlineAdapter } from "../src/backend/native-request";
 import { toOutputNative, toRunNative } from "../src/backend/workflows/workflow-run-store-native";
 
@@ -26,11 +25,6 @@ interface CaseResult {
 
 function same(a: unknown, b: unknown): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
-}
-
-function parsed(text: string | null | undefined): object | string | null | undefined {
-  if (text === undefined || text === null) return text;
-  return JSON.parse(text);
 }
 
 function push(results: CaseResult[], name: string, native: unknown, expected: unknown): void {
@@ -191,69 +185,6 @@ push(
     reason: null,
   }),
   { stepId: "s1", connectionId: "c1", placeId: "p1", text: "hi", status: "sent", reason: null },
-);
-
-push(
-  results,
-  "renamed-keys",
-  parsed(mailboxStoreOps.withCurrentAgentKeysNative({ botId: "b-1", kind: "bot" }, { botId: "agentId" })),
-  {
-    agentId: "b-1",
-    kind: "bot",
-  },
-);
-push(
-  results,
-  "renamed-keys-kept",
-  parsed(mailboxStoreOps.withCurrentAgentKeysNative({ botId: "b-1", agentId: "a-1" }, { botId: "agentId" })),
-  { agentId: "a-1" },
-);
-push(
-  results,
-  "current-actor",
-  parsed(mailboxStoreOps.toCurrentActorNative({ kind: "bot", botId: "b-1" }, { botId: "agentId" })),
-  {
-    kind: "agent",
-    agentId: "b-1",
-  },
-);
-push(results, "current-actor-null", mailboxStoreOps.toCurrentActorNative("raw", { botId: "agentId" }), "null");
-push(
-  results,
-  "current-reaction",
-  parsed(
-    mailboxStoreOps.toCurrentReactionNative(
-      { messageId: "m1", actor: { kind: "bot", botId: "b-2" } },
-      { botId: "agentId" },
-    ),
-  ),
-  { messageId: "m1", actor: { kind: "agent", agentId: "b-2" } },
-);
-push(
-  results,
-  "current-message",
-  parsed(
-    mailboxStoreOps.toCurrentMessageNative({
-      value: {
-        id: "m1",
-        sender: { kind: "bot", botId: "b-1" },
-        senderMember: { id: "mem-1" },
-        replyToMessageId: "",
-        text: "hi",
-      },
-      sender: { kind: "agent", agentId: "b-1" },
-      hasSenderMember: true,
-      senderMember: { id: "mem-1" },
-      replyToEmpty: true,
-    }),
-  ),
-  {
-    id: "m1",
-    sender: { kind: "agent", agentId: "b-1" },
-    replyToMessageId: null,
-    text: "hi",
-    senderMember: { id: "mem-1" },
-  },
 );
 
 const failed = results.filter((entry) => !entry.pass);

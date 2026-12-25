@@ -8,6 +8,7 @@ import { sourceText } from "@openbot/i18n/source";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { MailboxStore } from "../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
+import { savedMailboxRows } from "./mailbox-rows";
 
 const output = resolve(import.meta.dirname, "../.openbot-build/mailbox-cleanup-e2e");
 await mkdir(output, { recursive: true });
@@ -108,11 +109,11 @@ async function personalMessages() {
   assert.equal(await readFile(attachment.path, "utf8"), "shared.txt");
   passed.push("Busy recipient, last delivery, scoped reactions, shared path and idempotency");
 
-  const before = db.readMailboxState();
+  const before = savedMailboxRows(db);
   db.connection.exec(`CREATE TRIGGER reject_cleanup BEFORE DELETE ON projection_mailbox_messages
     BEGIN SELECT RAISE(ABORT, 'reject cleanup'); END;`);
   await assert.rejects(runCauseEffect(mailbox.deleteShownMessage(alpha, delivery(other))), /reject cleanup/);
-  assert.deepEqual(db.readMailboxState(), before);
+  assert.deepEqual(savedMailboxRows(db), before);
   assert.ok(mailbox.getDelivery(delivery(other)));
   assert.equal(mailbox.receiptForKey("same-path")?.messageId, other.messageId);
   assert.ok(existsSync(attachment.path));

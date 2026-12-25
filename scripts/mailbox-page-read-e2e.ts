@@ -15,11 +15,11 @@ import { AgentStore } from "../src/backend/agent-store";
 import { agentWaitStore } from "../src/backend/agent-waits/agent-wait-store";
 import { AgentWaits } from "../src/backend/agent-waits/agent-waits";
 import { withoutQueuePositions } from "../src/backend/database/conversation-writer-keys-native";
-import type { MailboxProjectionState } from "../src/backend/database/mailbox-projection";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { MailboxStore } from "../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { RoutineTimer } from "../src/backend/routine-timer";
+import { type MailboxRows, saveMailboxRows } from "./mailbox-rows";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/mailbox-page-read-e2e");
 const AGENTS = Number(process.env.PAGE_READ_AGENTS ?? 85);
@@ -30,7 +30,7 @@ const READS_PER_AGENT = 3;
 const OPEN_SEED = 4_000;
 const OPEN_EVERY = 40;
 
-type SeedDelivery = MailboxProjectionState["deliveries"][number] & { queueOrder: number };
+type SeedDelivery = MailboxRows["deliveries"][number] & { queueOrder: number };
 
 const time = (offset: number) => new Date(BASE + offset * 1_000).toISOString();
 
@@ -58,8 +58,8 @@ function measure(work: () => void): number {
   return performance.now() - started;
 }
 
-function seedState(agents: readonly string[]): MailboxProjectionState {
-  const messages: MailboxProjectionState["messages"] = [];
+function seedState(agents: readonly string[]): MailboxRows {
+  const messages: MailboxRows["messages"] = [];
   const deliveries: SeedDelivery[] = [];
   const idempotency: Record<string, string> = {};
   let order = 0;
@@ -181,7 +181,7 @@ try {
       ),
     );
   const agentIds = created.map((agent) => agent.id);
-  database.replaceMailboxState("seed", seedState(agentIds), "mailbox.seeded");
+  saveMailboxRows(database, { commandId: "seed", eventType: "mailbox.seeded", rows: seedState(agentIds) });
   const mailbox = new MailboxStore(join(root, "state"), store.sharedRoot, database);
   await runCauseEffect(mailbox.initialize());
   const conversation = new ConversationRuntime(

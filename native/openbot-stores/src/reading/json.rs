@@ -1,5 +1,6 @@
 use crate::failure::{Failure, Outcome};
-use crate::js_text::{utf16_len, without_lone_surrogates};
+use crate::js_text::utf16_len;
+use crate::lone_surrogates::without_lone_surrogates;
 use serde::Serialize;
 use std::borrow::Cow;
 

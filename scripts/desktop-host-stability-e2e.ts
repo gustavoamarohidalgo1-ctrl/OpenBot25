@@ -384,13 +384,12 @@ try {
   );
   const deliveryId = receipt.deliveries[0]?.id;
   assert.ok(deliveryId);
-  const originalApply = stabilityDb.applyMailboxChanges.bind(stabilityDb);
-  stabilityDb.applyMailboxChanges = () => {
-    throw new Error("simulated write failure");
-  };
+  stabilityDb.connection.exec(
+    "CREATE TEMP TRIGGER refuse_delivery_update BEFORE UPDATE ON main.projection_deliveries BEGIN SELECT RAISE(ABORT, 'simulated write failure'); END",
+  );
   const failedWrite = await Effect.runPromise(Effect.result(stabilityMailbox.markStarting(deliveryId)));
   assert.equal(failedWrite._tag, "Failure");
-  stabilityDb.applyMailboxChanges = originalApply;
+  stabilityDb.connection.exec("DROP TRIGGER refuse_delivery_update");
   assert.equal(stabilityMailbox.listQueue("agent-1").deliveries[0]?.status, "queued");
 
   stabilityDb.close();

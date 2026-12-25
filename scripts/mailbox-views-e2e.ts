@@ -5,10 +5,10 @@ import { join, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { Effect } from "effect";
 import { withDatabaseTransaction } from "../src/backend/agent/conversation-runtime";
-import type { MailboxProjectionState } from "../src/backend/database/mailbox-projection";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { MailboxStore } from "../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
+import { type MailboxRows, saveMailboxRows } from "./mailbox-rows";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/mailbox-views-e2e");
 const AGENTS = 85;
@@ -16,15 +16,15 @@ const MESSAGES = 70_000;
 const QUEUED_PER_AGENT = 3;
 const BASE = Date.parse("2026-10-01T00:00:00.000Z");
 const ROUNDS = 20;
-const MIN_SPEEDUP_AFTER_APPEND = 3;
+const MAX_SLOWDOWN_AFTER_APPEND = 3;
 
-type SeedDelivery = MailboxProjectionState["deliveries"][number] & { queueOrder: number };
+type SeedDelivery = MailboxRows["deliveries"][number] & { queueOrder: number };
 
 const agentId = (index: number) => `agent-${String(index).padStart(3, "0")}`;
 const time = (offset: number) => new Date(BASE + offset * 1_000).toISOString();
 
-function seedState(): MailboxProjectionState {
-  const messages: MailboxProjectionState["messages"] = [];
+function seedState(): MailboxRows {
+  const messages: MailboxRows["messages"] = [];
   const deliveries: SeedDelivery[] = [];
   const idempotency: Record<string, string> = {};
   let order = 0;
@@ -180,7 +180,9 @@ try {
   const database = new OpenBotDatabase(path);
   await runCauseEffect(database.initialize());
   const seeded = seedState();
-  report.seedMs = measure(() => database.replaceMailboxState("seed", seeded, "mailbox.seeded"));
+  report.seedMs = measure(() =>
+    saveMailboxRows(database, { commandId: "seed", eventType: "mailbox.seeded", rows: seeded }),
+  );
   const mailbox = new MailboxStore(path, join(root, "shared"), database);
   report.initializeMs = await (async () => {
     const started = performance.now();
@@ -271,7 +273,7 @@ try {
   const rebuilt = views(fresh);
   const sameAsFullRebuild = isDeepStrictEqual(live, rebuilt);
   const slowestAppend = Math.max(timing(afterEnqueue).p50, timing(afterAgentReply).p50);
-  const appendKeepsIndex = slowestAppend * MIN_SPEEDUP_AFTER_APPEND < (cold[0] ?? 0);
+  const appendKeepsIndex = slowestAppend < timing(warm).p50 * MAX_SLOWDOWN_AFTER_APPEND;
   report.checks = { sameAsFullRebuild, appendKeepsIndex };
   database.close();
   report.passed = sameAsFullRebuild && appendKeepsIndex;

@@ -1,6 +1,5 @@
 pub mod deletions;
 pub mod history;
-mod mailbox;
 mod maintenance;
 pub mod messages;
 pub mod order;
@@ -16,7 +15,6 @@ use crate::js_json::repaired_input;
 use crate::orchestration::transaction;
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 use std::collections::{HashMap, VecDeque};
 
 const REMEMBERED_STREAMS: usize = 1024;
@@ -48,13 +46,6 @@ impl WriterState {
 }
 
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ChangesAndMailbox {
-    mailbox_input: mailbox::MailboxInput,
-    changes_input: Option<writes::ChangesInput>,
-}
-
-#[derive(Deserialize)]
 pub struct StageInput {
     staged: String,
     now: String,
@@ -74,9 +65,6 @@ pub enum Command {
     UpsertProviderHistoryMessage(writes::UpsertInput),
     DeleteThreadHistory(writes::DeleteHistoryInput),
     ImportProviderHistoryMessages(writes::ImportInput),
-    ReplaceMailboxState(mailbox::MailboxInput),
-    ApplyMailboxChanges(mailbox::MailboxInput),
-    PersistConversationChangesAndMailbox(ChangesAndMailbox),
     ReplaceAgents(roster::ReplaceAgentsInput),
     #[serde(deserialize_with = "repaired_input")]
     BindProviderSession(sessions::BindInput),
@@ -97,25 +85,10 @@ pub fn run(db: &mut Connection, state: &mut WriterState, command: Command) -> Ou
         Command::CompactHistory(after) => transaction(db, |db| Ok(history::compact_batch(db, after)?)),
         Command::IndexMessages(limit) => Ok(maintenance::index_batch(db, limit)?),
         Command::PruneRetention(cursor) => Ok(retention::prune_batch(db, cursor)?),
-        Command::SaveSnapshot(mut input) => transaction(db, |db| {
-            if let Some(mailbox) = input.mailbox.take() {
-                mailbox::write_mailbox(db, &mailbox)?;
-            }
-            reply(writes::save_snapshot(db, input)?)
-        }),
+        Command::SaveSnapshot(input) => transaction(db, |db| reply(writes::save_snapshot(db, input)?)),
         Command::UpsertProviderHistoryMessage(input) => reply(writes::upsert_history_message(db, &input)?),
         Command::DeleteThreadHistory(input) => reply(writes::delete_history(db, &input)?),
         Command::ImportProviderHistoryMessages(input) => reply(writes::import_history(db, input)?),
-        Command::ReplaceMailboxState(input) | Command::ApplyMailboxChanges(input) => {
-            reply(mailbox::write_mailbox(db, &input)?)
-        }
-        Command::PersistConversationChangesAndMailbox(input) => transaction(db, |db| {
-            mailbox::write_mailbox(db, &input.mailbox_input)?;
-            match input.changes_input {
-                Some(changes) => reply(writes::persist_changes(db, changes)?),
-                None => Ok(Value::Null),
-            }
-        }),
         Command::ReplaceAgents(input) => reply(roster::replace_agents(db, &input)?),
         Command::BindProviderSession(input) => reply(sessions::bind(db, input)?),
         Command::DeactivateProviderSessions(input) => reply(sessions::deactivate(db, &input)?),

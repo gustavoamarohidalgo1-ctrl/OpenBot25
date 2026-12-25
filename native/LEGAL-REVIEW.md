@@ -13,8 +13,8 @@ The native staging process includes their license files in the manifest.
 ## Scope
 
 Reviewed the Cargo workspace for the five shipped artifacts: `openbot-native`,
-`openbot-db-check`, `openbot-agent-data`, `openbot-conversation-search` and
-`openbot-usage-report`.
+`openbot-db-check`, `openbot-agent-data` and two programs that `openbot-store-read`
+replaced later. `openbot-stores` and `openbot-store-read` add no third-party package.
 `cargo metadata` resolved 55 third-party crates for all targets. A normal-edge
 `cargo tree` resolves 27 runtime crates on macOS, 26 on Windows and 27 on
 Linux. Build-only and other-target crates are included in the shipped license

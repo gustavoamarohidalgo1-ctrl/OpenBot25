@@ -5,6 +5,7 @@ import { sourceText } from "@openbot/i18n/source";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { MailboxStore } from "../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
+import { savedMailboxRows } from "./mailbox-rows";
 
 const output = resolve(import.meta.dirname, "../.openbot-build/mailbox-delivery-transitions-e2e");
 await mkdir(output, { recursive: true });
@@ -60,13 +61,13 @@ function rejectWrite() {
 
 async function progression() {
   const id = await enqueue("statuses");
-  const before = db.readMailboxState();
+  const before = savedMailboxRows(db);
   await runCauseEffect(mailbox.markRunning(id, "ignored"));
   await runCauseEffect(mailbox.markTerminal(id, "completed"));
   await runCauseEffect(mailbox.restoreQueued(id));
   await runCauseEffect(mailbox.requeueFailed(id));
-  await runCauseEffect(mailbox.recoverAsInterrupted(id, reason));
-  assert.deepEqual(db.readMailboxState(), before);
+  await runCauseEffect(mailbox.markTerminal(id, "interrupted", reason));
+  assert.deepEqual(savedMailboxRows(db), before);
   await runCauseEffect(mailbox.markStarting(id));
   expectDelivery(id, "starting", null);
   await runCauseEffect(mailbox.restoreQueued(id));
@@ -80,7 +81,7 @@ async function progression() {
   await runCauseEffect(mailbox.requeueFailed(id));
   expectDelivery(id, "queued", null);
   await runCauseEffect(mailbox.markStarting(id));
-  await runCauseEffect(mailbox.recoverAsInterrupted(id, reason));
+  await runCauseEffect(mailbox.markTerminal(id, "interrupted", reason));
   expectDelivery(id, "interrupted", null, masked);
   await runCauseEffect(mailbox.requeueFailed(id));
   expectDelivery(id, "interrupted", null, masked);
@@ -100,12 +101,12 @@ async function steering() {
   mailbox.finishQueueEdit(recipient, id, "edit");
   await runCauseEffect(mailbox.markSteerFallback(id, "steer-failed"));
   assert.equal(context(id).delivery.steerFallback, "steer-failed");
-  const before = db.readMailboxState();
+  const before = savedMailboxRows(db);
   rejectWrite();
   await assert.rejects(runCauseEffect(mailbox.markSteering(id, "old")), {
     message: "Native operation is unavailable.",
   });
-  assert.deepEqual(db.readMailboxState(), before);
+  assert.deepEqual(savedMailboxRows(db), before);
   assert.equal(context(id).delivery.steerFallback, "steer-failed");
   db.connection.exec("DROP TRIGGER reject_delivery");
   await runCauseEffect(mailbox.markSteering(id, "old"));
@@ -195,12 +196,12 @@ async function restart() {
   await runCauseEffect(mailbox.markStarting(reply));
   await runCauseEffect(mailbox.markRunning(reply, "reply-turn"));
   assert.equal(await runCauseEffect(mailbox.requeueAfterRestart(reply, true)), false);
-  const before = db.readMailboxState();
+  const before = savedMailboxRows(db);
   rejectWrite();
   await assert.rejects(runCauseEffect(mailbox.requeueAfterRestart(reply, false)), {
     message: "Native operation is unavailable.",
   });
-  assert.deepEqual(db.readMailboxState(), before);
+  assert.deepEqual(savedMailboxRows(db), before);
   assert.equal(context(reply).restartedResult, undefined);
   expectDelivery(reply, "running", "reply-turn");
   db.connection.exec("DROP TRIGGER reject_delivery");

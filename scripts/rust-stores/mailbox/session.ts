@@ -6,6 +6,7 @@ import type { Effect } from "effect";
 import { databaseRows } from "../../../src/backend/database/database-rows";
 import type { MailboxStore } from "../../../src/backend/mailbox-store";
 import type { OpenBotDatabase } from "../../../src/backend/openbot-database";
+import type { savedMailboxRows, saveMailboxRows } from "../../mailbox-rows";
 import { type ScenarioContext, unordered } from "../recorder";
 import { type Answer, agentReads, fullReads, type Read, sameAnswer } from "./reads";
 
@@ -13,6 +14,9 @@ export interface Stores {
   readonly run: <Value>(effect: Effect.Effect<Value, { readonly cause: unknown }>) => Promise<Value>;
   readonly database: (folder: string) => OpenBotDatabase;
   readonly mailbox: (userData: string, shared: string, database: OpenBotDatabase) => MailboxStore;
+  readonly staleIndexes: (mailbox: MailboxStore) => string[];
+  readonly savedRows: typeof savedMailboxRows;
+  readonly saveRows: typeof saveMailboxRows;
 }
 
 export type Part = (context: ScenarioContext<Stores>) => Promise<void>;
@@ -144,8 +148,15 @@ export class Session {
     await this.act(label, () => this.run(this.mailbox.initialize()), depth);
   }
 
-  step<Value>(label: string, run: () => Value): Promise<Awaited<Value>> {
-    return this.#context.step(`${this.name} ${label}`, run);
+  async step<Value>(label: string, run: () => Value): Promise<Awaited<Value>> {
+    const value = await this.#context.step(`${this.name} ${label}`, run);
+    this.#checkIndexes(label);
+    return value;
+  }
+
+  #checkIndexes(label: string): void {
+    const stale = this.#context.stores.staleIndexes(this.mailbox);
+    if (stale.length > 0) throw new Error(`Stale mailbox indexes after ${this.name} ${label}: ${stale.join(", ")}`);
   }
 
   async act<Value>(label: string, run: () => Value, depth: Depth = "light"): Promise<Awaited<Value>> {

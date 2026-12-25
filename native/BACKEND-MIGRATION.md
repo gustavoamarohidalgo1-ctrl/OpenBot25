@@ -3375,7 +3375,7 @@ The desktop and the server use the same backend code. This batch changes seven a
   operations for a snapshot, a replay, one message, a stream, an import, a group of changes or a history
   deletion in Rust. Rust also selects changes after a merge and excludes deleted messages. The TypeScript
   adapter binds the original message and attachment JSON to the prepared statements.
-- [Mailbox updates](openbot-native/src/mailbox_store/projection.rs) now compare full and partial state
+- [Mailbox updates](openbot-stores/src/mailbox/saving.rs) now compare full and partial state
   in Rust. The plan covers messages, deliveries, reactions, drafts, generated attachments, request keys
   and paused agents. A lookup can supply only the changed rows. The plan does not need the message text.
 - [Conversation pages](openbot-conversation-queries/src/lib.rs) now use Rust to select complete groups

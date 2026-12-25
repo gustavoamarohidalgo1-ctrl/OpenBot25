@@ -2,10 +2,11 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { operations as turnLifecycleOps } from "../src/backend/agent/turn-lifecycle-native";
 import { operations as browserHostOps } from "../src/backend/browser-host-native";
-import { operations as mailboxStoreOps } from "../src/backend/mailbox-store-native";
 import { createNativeRequest } from "../src/backend/native-request";
 
-const runtimeOpenGuardNative = createNativeRequest("openbot_whatsapp_session","utf8_growing").operations("messaging/whatsapp/whatsapp-runtime").runtimeOpenGuardNative;
+const runtimeOpenGuardNative = createNativeRequest("openbot_whatsapp_session", "utf8_growing").operations(
+  "messaging/whatsapp/whatsapp-runtime",
+).runtimeOpenGuardNative;
 
 const outDir = join(import.meta.dir, "..", ".openbot-build", "misc-sweep-eightysix-native-e2e");
 mkdirSync(outDir, { recursive: true });
@@ -31,24 +32,6 @@ function push(results: CaseResult[], name: string, native: unknown, expected: un
 const results: CaseResult[] = [];
 
 push(results, "runtime-open-reuse", runtimeOpenGuardNative({ currentPresent: true }), { code: "reuse" });
-push(
-  results,
-  "answered-in-report",
-  mailboxStoreOps.answeredInReportTurnNative({
-    requesterFound: true,
-    deliveries: [
-      {
-        recipientMatches: true,
-        statusCompleted: true,
-        turnPresent: true,
-        reportTaskMatches: true,
-        reportHoldsRequest: true,
-        hasAgentMessage: true,
-      },
-    ],
-  }),
-  { answered: true },
-);
 push(
   results,
   "background-bounds-tiny",

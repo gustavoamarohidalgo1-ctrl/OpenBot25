@@ -1,12 +1,17 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-
-import { createNativeRequest, nativeInlineAdapter } from "../src/backend/native-request";
 import { operations as turnLifecycleOps } from "../src/backend/agent/turn-lifecycle-native";
-import { operations as mailboxStoreOps } from "../src/backend/mailbox-store-native";
+import { createNativeRequest, nativeInlineAdapter } from "../src/backend/native-request";
 
-const { warmArmGuardNative, warmStopIdleNative } = createNativeRequest("openbot_warm_generations", "utf8_growing").operations("agent/warm-generations");
-const providerRuntimeOps = nativeInlineAdapter("agent/provider-runtime", "openbot_native_provider_runtime_v1", "OPENBOT_PROVIDER_RUNTIME_DISABLED").api;
+const { warmArmGuardNative, warmStopIdleNative } = createNativeRequest(
+  "openbot_warm_generations",
+  "utf8_growing",
+).operations("agent/warm-generations");
+const providerRuntimeOps = nativeInlineAdapter(
+  "agent/provider-runtime",
+  "openbot_native_provider_runtime_v1",
+  "OPENBOT_PROVIDER_RUNTIME_DISABLED",
+).api;
 const outDir = join(import.meta.dir, "..", ".openbot-build", "misc-sweep-sixtysix-native-e2e");
 mkdirSync(outDir, { recursive: true });
 
@@ -54,17 +59,6 @@ push(
     driverHasProfile: true,
   }),
   { code: "profile" },
-);
-push(
-  results,
-  "structure-reuse",
-  mailboxStoreOps.conversationStructureReuseNative({
-    keptPresent: true,
-    sameMessages: true,
-    sameDeliveries: true,
-    appendable: true,
-  }),
-  { reuse: true },
 );
 
 const failed = results.filter((entry) => !entry.pass);

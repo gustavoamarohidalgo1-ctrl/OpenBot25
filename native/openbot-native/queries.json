@@ -1901,7 +1901,7 @@
       "SELECT @{0}",
       "           FROM @{1}",
       "           WHERE routine_id = ? AND @{2} = ?@{3}",
-      "           ORDER BY created_at DESC, run_id DESC LIMIT ?"
+      "           ORDER BY created_at DESC, rowid DESC LIMIT ?"
     ],
     "arguments": {
       "0": true,
@@ -1914,8 +1914,8 @@
     "lines": [
       "SELECT missed_count, error FROM @{0}",
       "           WHERE routine_id = ? AND @{1} = ? AND run_kind = 'scheduled' AND run_source IS NULL",
-      "             AND (created_at < ? OR (created_at = ? AND run_id < ?))",
-      "           ORDER BY created_at DESC, run_id DESC LIMIT ?"
+      "             AND (created_at < ? OR (created_at = ? AND rowid < (SELECT rowid FROM @{0} WHERE run_id = ?)))",
+      "           ORDER BY created_at DESC, rowid DESC LIMIT ?"
     ],
     "arguments": {
       "0": true,
@@ -2040,7 +2040,7 @@
   "routineStore.skipOccurrenceRow": {
     "lines": [
       "SELECT run_id, trigger_id, status, error, missed_count, scheduled_for, missed_until FROM @{0}",
-      "         WHERE routine_id = ? AND @{1} = ? ORDER BY created_at DESC, run_id DESC LIMIT 1"
+      "         WHERE routine_id = ? AND @{1} = ? ORDER BY created_at DESC, rowid DESC LIMIT 1"
     ],
     "arguments": {
       "0": true,

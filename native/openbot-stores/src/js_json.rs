@@ -1,4 +1,5 @@
-use crate::js_text::{js_number_text, replace_lone_surrogates};
+use crate::js_text::js_number_text;
+use crate::lone_surrogates::replace_lone_surrogates;
 use rusqlite::ToSql;
 use rusqlite::types::{ToSqlOutput, Value as SqlValue, ValueRef};
 use serde::de::DeserializeOwned;
@@ -103,6 +104,10 @@ pub fn parse<T: DeserializeOwned>(text: &str) -> serde_json::Result<T> {
     serde_json::from_str(text).or_else(|_| parse_unusual(text))
 }
 
+pub fn array_index(key: &str) -> Option<u32> {
+    key.parse().ok().filter(|index: &u32| *index < u32::MAX && index.to_string() == key)
+}
+
 pub fn with_halves(text: String) -> String {
     change_marks(text, None, |unit| format!("\\u{unit:04x}"))
 }
@@ -115,40 +120,25 @@ fn without_halves(text: String) -> String {
     change_marks(text, Some(PLAIN_MARK_END), |_| REPLACEMENT.to_string())
 }
 
-fn change_texts(value: Value, change: fn(String) -> String) -> Value {
+pub fn repaired(value: Value) -> Value {
     if !HAS_MARKS.get() {
         return value;
     }
     match value {
-        Value::String(text) => Value::String(change(text)),
-        Value::Array(items) => items.into_iter().map(|item| change_texts(item, change)).collect(),
+        Value::String(text) => Value::String(without_halves(text)),
+        Value::Array(items) => items.into_iter().map(repaired).collect(),
         Value::Object(fields) => {
-            fields.into_iter().map(|(key, field)| (change(key), change_texts(field, change))).collect()
+            fields.into_iter().map(|(key, field)| (without_halves(key), repaired(field))).collect()
         }
         other => other,
     }
 }
 
-pub fn repaired(value: Value) -> Value {
-    change_texts(value, without_halves)
-}
-
-fn changed_input<'de, T: DeserializeOwned, D: Deserializer<'de>>(
-    input: D,
-    change: fn(String) -> String,
-) -> Result<T, D::Error> {
+pub fn repaired_input<'de, T: DeserializeOwned, D: Deserializer<'de>>(input: D) -> Result<T, D::Error> {
     if !HAS_MARKS.get() {
         return T::deserialize(input);
     }
-    serde_json::from_value(change_texts(Value::deserialize(input)?, change)).map_err(serde::de::Error::custom)
-}
-
-pub fn repaired_input<'de, T: DeserializeOwned, D: Deserializer<'de>>(input: D) -> Result<T, D::Error> {
-    changed_input(input, without_halves)
-}
-
-pub fn plain_input<'de, T: DeserializeOwned, D: Deserializer<'de>>(input: D) -> Result<T, D::Error> {
-    changed_input(input, well_formed)
+    serde_json::from_value(repaired(Value::deserialize(input)?)).map_err(serde::de::Error::custom)
 }
 
 #[derive(PartialEq)]

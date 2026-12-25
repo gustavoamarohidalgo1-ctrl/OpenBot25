@@ -8,7 +8,8 @@ use crate::channel_rules::{
 use crate::clock;
 use crate::failure::{Failure, Outcome};
 use crate::instances::Instances;
-use crate::js_text::{number_value, stored_json, utf16_slice, without_lone_surrogates};
+use crate::js_text::{number_value, utf16_slice};
+use crate::lone_surrogates::{stored_json, without_lone_surrogates};
 use crate::orchestration::{
     Event, command_result, delete_aggregate_history, delete_receipts_of, dispatch, dispatch_in_transaction,
     require_transaction,

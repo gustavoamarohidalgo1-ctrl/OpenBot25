@@ -4,7 +4,9 @@ use crate::catalog::{mutation, query};
 use crate::clock;
 use crate::failure::{Failure, Outcome};
 use crate::instances::Instances;
-use crate::js_text::{number_value, replace_lone_surrogates, stored_json, utf16_len};
+use crate::js_json::array_index;
+use crate::js_text::{number_value, utf16_len};
+use crate::lone_surrogates::{replace_lone_surrogates, stored_json};
 use crate::orchestration::{delete_receipts_of, transaction};
 use openbot_provider_history_store::staging::encode_js_json;
 use openbot_thread_message_fold as fold;
@@ -496,10 +498,6 @@ fn stored_payload(text: &str) -> serde_json::Result<Value> {
     let listed = format!("[{text}]");
     let mut payload = stored_json(&listed).or_else(|_| stored_json(&finite_numbers(&listed)))?;
     Ok(payload[0].take())
-}
-
-fn array_index(key: &str) -> Option<u32> {
-    key.parse().ok().filter(|index: &u32| *index < u32::MAX && index.to_string() == key)
 }
 
 fn js_value(value: Value) -> Value {

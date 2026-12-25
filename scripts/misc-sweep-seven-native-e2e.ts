@@ -1,18 +1,14 @@
-import { nativeAdapter } from "../src/backend/native-request";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-
 import { operations as browserHostOps } from "../src/backend/browser-host-native";
-import { operations as mailboxStoreOps } from "../src/backend/mailbox-store-native";
-import { nativeDocument, nativeStringFilter } from "../src/backend/native-request";
+import { nativeAdapter, nativeDocument, nativeStringFilter } from "../src/backend/native-request";
 
 const schemaFilter = nativeStringFilter("openbot_native_database_schema_v1");
 const databaseSchema = (request: object) =>
   nativeDocument<{ value: unknown }>("object", schemaFilter(JSON.stringify(request)))?.value;
 
 const hostNative = nativeAdapter("browser-host");
-const urlCarriesSecretNative = (fields: object) =>
-  hostNative.select("boolean", { op: "urlCarriesSecret", ...fields });
+const urlCarriesSecretNative = (fields: object) => hostNative.select("boolean", { op: "urlCarriesSecret", ...fields });
 
 const outDir = join(import.meta.dir, "..", ".openbot-build", "misc-sweep-seven-native-e2e");
 mkdirSync(outDir, { recursive: true });
@@ -27,11 +23,6 @@ function same(a: unknown, b: unknown): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
-function parsed(text: string | null | undefined): object | string | null | undefined {
-  if (text === undefined || text === null) return text;
-  return JSON.parse(text);
-}
-
 function push(results: CaseResult[], name: string, native: unknown, expected: unknown): void {
   results.push({
     name,
@@ -44,63 +35,16 @@ const results: CaseResult[] = [];
 
 push(
   results,
-  "reaction-params",
-  parsed(
-    mailboxStoreOps.reactionParamsNative(
-      { agentId: "a1", messageId: "m1", emoji: "👍", updatedAt: "2026-01-01", actor: { kind: "agent", agentId: "a2" } },
-      4,
-    ),
-  ),
-  ["a1", "m1", "agent", "a2", "👍", "2026-01-01", 4],
+  "applied-versions",
+  databaseSchema({ op: "readAppliedVersions", hasTable: true, versions: [8, 9, 10] }),
+  [8, 9, 10],
 );
 push(
   results,
-  "append-decision-shrink",
-  parsed(
-    mailboxStoreOps.appendDecisionNative({
-      messagesLength: 1,
-      deliveriesLength: 2,
-      structureMessagesLength: 2,
-      structureDeliveriesLength: 2,
-      addedMessageIds: [],
-      addedDeliveryMessageIds: [],
-    }),
-  ),
-  { append: false, addedDeliveryIndexes: [] },
+  "applied-versions-none",
+  databaseSchema({ op: "readAppliedVersions", hasTable: false, versions: [] }),
+  [],
 );
-push(
-  results,
-  "append-decision-ok",
-  parsed(
-    mailboxStoreOps.appendDecisionNative({
-      messagesLength: 3,
-      deliveriesLength: 3,
-      structureMessagesLength: 2,
-      structureDeliveriesLength: 2,
-      addedMessageIds: ["m3"],
-      addedDeliveryMessageIds: ["m3"],
-    }),
-  ),
-  { append: true, addedDeliveryIndexes: [0] },
-);
-push(
-  results,
-  "append-decision-foreign",
-  parsed(
-    mailboxStoreOps.appendDecisionNative({
-      messagesLength: 3,
-      deliveriesLength: 3,
-      structureMessagesLength: 2,
-      structureDeliveriesLength: 2,
-      addedMessageIds: ["m3"],
-      addedDeliveryMessageIds: ["other"],
-    }),
-  ),
-  { append: false, addedDeliveryIndexes: [] },
-);
-
-push(results, "applied-versions", databaseSchema({ op: "readAppliedVersions", hasTable: true, versions: [8, 9, 10] }), [8, 9, 10]);
-push(results, "applied-versions-none", databaseSchema({ op: "readAppliedVersions", hasTable: false, versions: [] }), []);
 push(
   results,
   "applied-versions-bad",

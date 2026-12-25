@@ -1,6 +1,6 @@
 use crate::failure::{Failure, Outcome};
 use crate::js_json;
-use crate::js_text::stored_json;
+use crate::lone_surrogates::stored_json;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Deserializer};

@@ -4,10 +4,10 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import type { MailboxProjectionState } from "../src/backend/database/mailbox-projection";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { MailboxStore } from "../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
+import { type MailboxRows, savedMailboxRows, saveMailboxRows } from "./mailbox-rows";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/mailbox-history-scale-e2e");
 const SIZES = (process.env.HISTORY_SIZES ?? "10000,70000").split(",").map(Number);
@@ -17,13 +17,13 @@ const BASE = Date.parse("2026-10-01T00:00:00.000Z");
 const OPEN_EVERY = 40;
 const OPEN_SEED = 4_000;
 
-type SeedDelivery = MailboxProjectionState["deliveries"][number] & { queueOrder: number };
+type SeedDelivery = MailboxRows["deliveries"][number] & { queueOrder: number };
 
 const time = (offset: number) => new Date(BASE + offset * 1_000).toISOString();
 const agentIds = Array.from({ length: AGENTS }, (_, index) => `agent-${index}`);
 const user = { kind: "user" } as const;
 
-type SeedMessage = MailboxProjectionState["messages"][number] & {
+type SeedMessage = MailboxRows["messages"][number] & {
   recipient: string;
   senderTaskId?: string;
   expectsReply?: false;
@@ -63,8 +63,8 @@ function seedMessage(index: number, size: number): SeedMessage {
   };
 }
 
-function seedState(size: number): MailboxProjectionState {
-  const messages: MailboxProjectionState["messages"] = [];
+function seedState(size: number): MailboxRows {
+  const messages: MailboxRows["messages"] = [];
   const deliveries: SeedDelivery[] = [];
   const idempotency: Record<string, string> = {};
   for (let index = 0; index < size; index++) {
@@ -180,7 +180,7 @@ async function runSize(size: number): Promise<SizeResult> {
   const database = new OpenBotDatabase(join(root, "state"));
   try {
     await runCauseEffect(database.initialize());
-    database.replaceMailboxState("seed", seedState(size), "mailbox.seeded");
+    saveMailboxRows(database, { commandId: "seed", eventType: "mailbox.seeded", rows: seedState(size) });
     const mailbox = new MailboxStore(join(root, "state"), join(root, "shared"), database);
     const startedAt = performance.now();
     await runCauseEffect(mailbox.initialize());
@@ -260,7 +260,7 @@ async function runSize(size: number): Promise<SizeResult> {
     }
     digest.add("finalAwaited", mailbox.awaitedThreadRequests());
     digest.add("finalRuntimeWork", mailbox.listRuntimeWork(agentIds, failedTurns));
-    digest.addUnordered("persisted", database.readMailboxState());
+    digest.addUnordered("persisted", savedMailboxRows(database));
     const newStore = new MailboxStore(join(root, "state"), join(root, "shared"), database);
     await runCauseEffect(newStore.initialize());
     const fromCreatedAt = time(size - 2_000);

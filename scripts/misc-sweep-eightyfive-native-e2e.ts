@@ -2,10 +2,10 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createNativeRequest, nativeAdapter } from "../src/backend/native-request";
 
-import { operations as mailboxStoreOps } from "../src/backend/mailbox-store-native";
-
 const databaseCoreOps = nativeAdapter("database/database-core").api;
-const { cancelDecisionNative } = createNativeRequest("openbot_cli_login_flow", "utf8_growing").operations("agent/cli-login-flow");
+const { cancelDecisionNative } = createNativeRequest("openbot_cli_login_flow", "utf8_growing").operations(
+  "agent/cli-login-flow",
+);
 
 const outDir = join(import.meta.dir, "..", ".openbot-build", "misc-sweep-eightyfive-native-e2e");
 mkdirSync(outDir, { recursive: true });
@@ -36,15 +36,6 @@ push(results, "cancel-with-message", cancelDecisionNative({ pendingFound: true, 
 push(results, "stored-sequence-found", databaseCoreOps.storedSequenceDecisionNative({ rowFound: true, seqValue: 42 }), {
   sequence: 42,
 });
-
-push(
-  results,
-  "outgoing-classification",
-  mailboxStoreOps.outgoingClassificationNative({ senderIsAgentSelf: true, onlyToSelf: false }),
-  {
-    outgoing: true,
-  },
-);
 
 const failed = results.filter((entry) => !entry.pass);
 const report = {

@@ -14,6 +14,9 @@ mod js_json;
 #[path = "../../openbot-backend-bridge/src/js_text.rs"]
 #[allow(dead_code, reason = "The stores use the other functions")]
 mod js_text;
+#[path = "../../openbot-stores/src/lone_surrogates.rs"]
+#[allow(dead_code, reason = "The stores use the other functions")]
+mod lone_surrogates;
 #[path = "../../openbot-stores/src/orchestration.rs"]
 #[allow(dead_code, reason = "The stores use the other functions")]
 mod orchestration;

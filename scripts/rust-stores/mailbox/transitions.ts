@@ -26,7 +26,7 @@ const CHANGES: Readonly<Record<string, Change>> = {
   restart: (mailbox, id) => mailbox.requeueAfterRestart(id, false),
   "restart routine": (mailbox, id) => mailbox.requeueAfterRestart(id, true),
   plan: (mailbox, id) => mailbox.requeueForPlan(id, "plan-turn"),
-  recover: (mailbox, id) => mailbox.recoverAsInterrupted(id, REASON),
+  recover: (mailbox, id) => mailbox.markTerminal(id, "interrupted", REASON),
   cancel: (mailbox, id) => mailbox.cancel("alpha", id),
 };
 
@@ -170,7 +170,7 @@ async function restartedWork(context: Parameters<Part>[0]): Promise<void> {
   await restart("from person", false);
   await s.effect(
     "recover person",
-    (mailbox) => mailbox.recoverAsInterrupted(s.delivery("from person"), REASON),
+    (mailbox) => mailbox.markTerminal(s.delivery("from person"), "interrupted", REASON),
     "full",
   );
   await s.reopen();

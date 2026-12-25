@@ -9,8 +9,9 @@ import type { AgentSummary, ConversationMessage } from "@openbot/contracts/ipc";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { Effect } from "effect";
 import { databaseRows } from "../src/backend/database/database-rows";
-import type { MailboxProjectionState } from "../src/backend/database/mailbox-projection";
+import { withTransaction } from "../src/backend/database/sqlite-transaction";
 import { OpenBotDatabase } from "../src/backend/openbot-database";
+import { mailboxRows, saveMailboxRows } from "./mailbox-rows";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/write-seam-parity-harness-e2e");
 mkdirSync(OUT, { recursive: true });
@@ -154,18 +155,6 @@ function assistantMessage(id: string, text: string, createdAt: string): Conversa
   return { id, turnId: "turn-1", author: "assistant", text, createdAt, status: "completed" };
 }
 
-function emptyMailbox(): MailboxProjectionState {
-  return {
-    messages: [],
-    deliveries: [],
-    drafts: [],
-    generatedAttachments: [],
-    pausedAgentIds: [],
-    idempotency: {},
-    reactions: [],
-  };
-}
-
 async function createDatabase(): Promise<OpenBotDatabase> {
   const root = await mkdtemp(join(tmpdir(), "openbot-write-seam-"));
   const database = new OpenBotDatabase(root);
@@ -255,38 +244,41 @@ compareStep("persist-changes", (database) =>
 );
 
 compareStep("mailbox-baseline", (database) =>
-  database.replaceMailboxState("mailbox-baseline", emptyMailbox(), "mailbox.baseline"),
+  saveMailboxRows(database, { commandId: "mailbox-baseline", eventType: "mailbox.baseline", rows: mailboxRows() }),
 );
 
 compareStep("persist-conv-and-mailbox", (database) =>
-  database.persistConversationAndMailbox(
-    {
-      agentId: "chief",
-      threadId: "openbot-thread-chief",
-      activeTurnId: null,
-      revision: 0,
-      messages: [assistantMessage("assistant-3", "With attachment", "2026-08-20T10:00:03.000Z")],
-    },
-    "response.attachments-added",
-    {},
-    {
-      ...emptyMailbox(),
-      generatedAttachments: [
-        {
-          id: "generated-1",
-          name: "screenshot.png",
-          size: 12,
-          kind: "image",
-          mimeType: "image/png",
-          previewKind: "image",
-          previewUrl: "openbot-attachment://file/generated-1",
-          path: "/tmp/screenshot.png",
-          sha256: "hash",
-        },
-      ],
-    },
-    "attachment.generated-batch",
-  ),
+  withTransaction(database.connection, () => {
+    saveMailboxRows(database, {
+      eventType: "attachment.generated-batch",
+      rows: mailboxRows({
+        generatedAttachments: [
+          {
+            id: "generated-1",
+            name: "screenshot.png",
+            size: 12,
+            kind: "image",
+            mimeType: "image/png",
+            previewKind: "image",
+            previewUrl: "openbot-attachment://file/generated-1",
+            path: "/tmp/screenshot.png",
+            sha256: "hash",
+          },
+        ],
+      }),
+    });
+    return database.persistConversation(
+      {
+        agentId: "chief",
+        threadId: "openbot-thread-chief",
+        activeTurnId: null,
+        revision: 0,
+        messages: [assistantMessage("assistant-3", "With attachment", "2026-08-20T10:00:03.000Z")],
+      },
+      "response.attachments-added",
+      {},
+    );
+  }),
 );
 
 compareStep("streaming-message", (database) => {

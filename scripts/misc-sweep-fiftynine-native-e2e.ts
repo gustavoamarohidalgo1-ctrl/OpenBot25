@@ -2,8 +2,8 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { operations as browserHostOps } from "../src/backend/browser-host-native";
 
-import { operations as mailboxStoreOps } from "../src/backend/mailbox-store-native";
 import { nativeInlineAdapter } from "../src/backend/native-request";
+
 const dashboardRefresherOps = nativeInlineAdapter("dashboard-refresher", "openbot_native_dashboard_refresher_v1").api;
 
 const outDir = join(import.meta.dir, "..", ".openbot-build", "misc-sweep-fiftynine-native-e2e");
@@ -29,53 +29,6 @@ function push(results: CaseResult[], name: string, native: unknown, expected: un
 
 const results: CaseResult[] = [];
 
-push(
-  results,
-  "retain-ok",
-  mailboxStoreOps.retainEditDecisionNative({
-    deliveryStatus: "queued",
-    deliveryEditId: "e1",
-    editId: "e1",
-    draftCount: 2,
-    maxAttachments: 10,
-    uniqueCount: 2,
-  }),
-  { code: "ok" },
-);
-push(
-  results,
-  "retain-count-invalid",
-  mailboxStoreOps.retainEditDecisionNative({
-    deliveryStatus: "queued",
-    deliveryEditId: "e1",
-    editId: "e1",
-    draftCount: 3,
-    maxAttachments: 10,
-    uniqueCount: 2,
-  }),
-  { code: "countInvalid" },
-);
-push(
-  results,
-  "queue-grouping",
-  mailboxStoreOps.queueGroupingNative({
-    targets: ["a1"],
-    combined: [
-      [
-        "a1",
-        [
-          { messageId: "m1", status: "welcome" },
-          { messageId: "m2", status: "queued" },
-          { messageId: "m3", status: "queued" },
-        ],
-      ],
-    ],
-    executionMessageIds: ["m2"],
-    messages: [{ id: "m1", welcome: true }, { id: "m2" }, { id: "m3" }],
-    welcomePendingStatuses: ["welcome"],
-  }),
-  { welcomes: ["a1"], openIndices: [{ agentId: "a1", indices: [0, 2] }] },
-);
 push(
   results,
   "dashboard-sync-actions",

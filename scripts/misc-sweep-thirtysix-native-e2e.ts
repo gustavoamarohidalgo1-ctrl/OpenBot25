@@ -2,10 +2,9 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { nativeInlineAdapter } from "../src/backend/native-request";
-import { operations as mailboxStoreOps } from "../src/backend/mailbox-store-native";
 import { operations as workflowWalkTextOps } from "../src/backend/workflows/workflow-walk-text-native";
 
-const browserPolicyOps = nativeInlineAdapter("browser-policy","openbot_native_browser_policy_v1").api;
+const browserPolicyOps = nativeInlineAdapter("browser-policy", "openbot_native_browser_policy_v1").api;
 
 const outDir = join(import.meta.dir, "..", ".openbot-build", "misc-sweep-thirtysix-native-e2e");
 mkdirSync(outDir, { recursive: true });
@@ -29,16 +28,6 @@ function push(results: CaseResult[], name: string, native: unknown, expected: un
 }
 
 const results: CaseResult[] = [];
-
-push(
-  results,
-  "add-conversation-entries",
-  mailboxStoreOps.addConversationEntriesNative({
-    agentIds: ["a1", "a2"],
-    entries: [{ entry: 1 }, null],
-  }),
-  [["a1", { entry: 1 }]],
-);
 
 push(results, "output-error-gone", workflowWalkTextOps.outputErrorNative("gone"), "connectionOff");
 push(results, "output-error-other", workflowWalkTextOps.outputErrorNative("weird"), "uncertain");

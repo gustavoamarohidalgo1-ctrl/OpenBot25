@@ -135,7 +135,7 @@ async function others(context: Parameters<Part>[0]): Promise<void> {
   );
   await failed(
     "recover",
-    effect((mailbox) => mailbox.recoverAsInterrupted(running, "Lost")),
+    effect((mailbox) => mailbox.markTerminal(running, "interrupted", "Lost")),
   );
   await failed(
     "restore",

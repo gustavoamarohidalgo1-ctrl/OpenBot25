@@ -2175,14 +2175,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "openbot-mailbox-store"
-version = "0.1.0"
-dependencies = [
- "ring",
- "serde_json",
-]
-
-[[package]]
 name = "openbot-mailbox-sync"
 version = "0.1.0"
 dependencies = [

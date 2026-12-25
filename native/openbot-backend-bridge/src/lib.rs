@@ -49,9 +49,6 @@ mod instructions_changes;
 mod js_text;
 mod live_voice_state;
 mod local_mcp_bridge;
-mod mailbox_delivery_gate;
-mod mailbox_logic;
-mod mailbox_store_state;
 mod mailbox_sync_state;
 mod mcp_flow;
 mod mcp_handoff_log;
@@ -134,8 +131,6 @@ fn run(request: Value) -> Result<Value, String> {
         instructions_changes::run(request)
     } else if op.starts_with("memoryReviewCursors.") {
         memory_review_cursors::run(request)
-    } else if op.starts_with("mailboxDeliveryGate.") {
-        mailbox_delivery_gate::run(request)
     } else if op.starts_with("duplicationGate.") {
         duplication_gate::run(request)
     } else if op.starts_with("mcpHandoffLog.") {
@@ -222,8 +217,6 @@ fn run(request: Value) -> Result<Value, String> {
         database_logic::run(request)
     } else if op.starts_with("backendMediumLogic.") {
         backend_medium_logic::run(request)
-    } else if op.starts_with("mailboxLogic.") {
-        mailbox_logic::run(request)
     } else if op.starts_with("acpMiscLogic.") {
         acp_misc_logic::run(request)
     } else if op.starts_with("schedulerVoiceLogic.") {
@@ -296,8 +289,6 @@ fn run(request: Value) -> Result<Value, String> {
         mailbox_sync_state::run(request)
     } else if op.starts_with("drainSchedulerState.") {
         drain_scheduler_state::run(request)
-    } else if op.starts_with("mailboxStoreState.") {
-        mailbox_store_state::run(request)
     } else if op.starts_with("browserHostState.") {
         browser_host_state::run(request)
     } else if op.starts_with("whatsappSessionState.") {

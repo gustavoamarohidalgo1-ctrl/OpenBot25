@@ -1,5 +1,6 @@
 use crate::failure::{Failure, Outcome};
-use crate::js_text::{stored_json, utf16_len, without_lone_surrogates};
+use crate::js_text::utf16_len;
+use crate::lone_surrogates::{stored_json, without_lone_surrogates};
 use crate::reading::contracts::has_valid_blocks;
 use crate::reading::json::{Json, Record};
 use crate::reading::message_rules::{ROUTINE_NAME_LIMIT, is_message, is_turn_trace};

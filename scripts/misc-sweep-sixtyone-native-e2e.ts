@@ -1,14 +1,19 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-
-import { nativeInlineAdapter } from "../src/backend/native-request";
 import { operations as turnLifecycleOps } from "../src/backend/agent/turn-lifecycle-native";
 import { operations as browserHostOps } from "../src/backend/browser-host-native";
-import { operations as mailboxStoreOps } from "../src/backend/mailbox-store-native";
+import { nativeInlineAdapter } from "../src/backend/native-request";
 
-const attentionRegistryOps = nativeInlineAdapter("agent/attention-registry", "openbot_native_attention_registry_v1").api;
+const attentionRegistryOps = nativeInlineAdapter(
+  "agent/attention-registry",
+  "openbot_native_attention_registry_v1",
+).api;
 
-const providerRuntimeOps = nativeInlineAdapter("agent/provider-runtime", "openbot_native_provider_runtime_v1", "OPENBOT_PROVIDER_RUNTIME_DISABLED").api;
+const providerRuntimeOps = nativeInlineAdapter(
+  "agent/provider-runtime",
+  "openbot_native_provider_runtime_v1",
+  "OPENBOT_PROVIDER_RUNTIME_DISABLED",
+).api;
 const outDir = join(import.meta.dir, "..", ".openbot-build", "misc-sweep-sixtyone-native-e2e");
 mkdirSync(outDir, { recursive: true });
 
@@ -62,21 +67,6 @@ push(
 );
 push(
   results,
-  "user-request-found",
-  mailboxStoreOps.userRequestOfReplyNative({
-    startMessageId: "m1",
-    messages: [
-      { id: "m1", isAnswer: true, senderKind: "agent" },
-      { id: "m2", isAnswer: false, senderKind: "user" },
-    ],
-    requestOf: [{ messageId: "m1", requestId: "r1" }],
-    sourceTurns: [{ messageId: "r1", turnId: "t1" }],
-    deliveries: [{ messageId: "m2", turnId: "t1", previousTurnIds: [], continuationTurnIds: [] }],
-  }),
-  { found: true, turnId: "t1" },
-);
-push(
-  results,
   "require-tab-held",
   browserHostOps.requireToolTabNative({
     tabFound: true,
@@ -103,19 +93,6 @@ push(
     replacedCount: 2,
   }),
   { code: "proceed" },
-);
-push(
-  results,
-  "conversation-index-reuse",
-  mailboxStoreOps.conversationIndexDecisionNative({
-    unsaved: false,
-    keptPresent: true,
-    sameState: true,
-    sameMessages: true,
-    sameDeliveries: true,
-    sameIdempotency: true,
-  }),
-  { reuseKept: true },
 );
 
 const failed = results.filter((entry) => !entry.pass);

@@ -251,7 +251,6 @@
   "limited-body": { "utf8_growing": "openbot_limited_body" },
   "local-mcp-bridge": { "utf8_growing": "openbot_local_mcp_bridge" },
   "loopback-host": { "utf8_growing": "openbot_loopback_host" },
-  "mailbox-store": { "utf8_growing": "openbot_mailbox_store" },
   "mcp-mask-holdback": { "utf8_growing": "openbot_mcp_mask_holdback" },
   "mcp-oauth-provider": { "utf8_growing": "openbot_mcp_oauth_provider" },
   "mcp-oauth-proxy": { "utf8_growing": "openbot_mcp_oauth_proxy" },

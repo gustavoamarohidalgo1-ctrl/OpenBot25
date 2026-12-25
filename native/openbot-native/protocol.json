@@ -3382,17 +3382,6 @@
         "isClaudeInterruptMarker": true
       }
     },
-    "MailboxCopyFields": {
-      "readonlyShape": {
-        "deliveryPresent": { "boolean": true },
-        "author": { "text": true },
-        "exchangeId": { "nullable": { "text": true } },
-        "mailboxHasExchange": { "boolean": true },
-        "teammates": {
-          "readonlyList": { "readonlyShape": { "exists": { "boolean": true }, "promptOf": { "boolean": true } } }
-        }
-      }
-    },
     "ResolvedTeammate": {
       "readonlyShape": {
         "teammate": {
@@ -3597,16 +3586,6 @@
             "message": { "text": true }
           }
         }
-      }
-    },
-    "MailboxNativeInput": {
-      "readonlyShape": {
-        "commandId": { "text": true },
-        "eventType": { "text": true },
-        "state": { "parameter": { "0": { "external": "MailboxProjectionState" } } },
-        "changes": { "optional": { "parameter": { "1": { "external": "MailboxChangesNativeInput" } } } },
-        "fileDeletions": { "optional": { "readonlyList": { "text": true } } },
-        "now": { "text": true }
       }
     },
     "NativeWriterSuccess": {
@@ -6845,22 +6824,6 @@
         "active": { "boolean": true }
       }
     },
-    "ConversationIndexEntry": {
-      "shape": {
-        "message": { "parameter": { "0": { "record": "StoredMessage" } } },
-        "ownMessage": { "boolean": true },
-        "counted": { "readonlyList": { "parameter": { "1": { "external": "StoredDelivery" } } } }
-      }
-    },
-    "StoredReaction": {
-      "shape": {
-        "agentId": { "text": true },
-        "messageId": { "text": true },
-        "emoji": { "parameter": { "0": { "external": "MessageReaction" } } },
-        "actor": { "parameter": { "1": { "external": "ConversationReactionActor" } } },
-        "updatedAt": { "text": true }
-      }
-    },
     "MailboxStoredFile": {
       "shape": {
         "attachment": { "parameter": { "0": { "external": "AttachmentSummary" } } },
@@ -6869,18 +6832,6 @@
         "messageId": { "nullable": { "text": true } },
         "agentId": { "nullable": { "text": true } },
         "createdAt": { "nullable": { "text": true } }
-      }
-    },
-    "MailboxStoreTaskWorkParsed": {
-      "shape": {
-        "taskId": { "text": true },
-        "active": { "boolean": true },
-        "queuedMessages": {
-          "list": {
-            "shape": { "deliveryId": { "text": true }, "text": { "text": true }, "createdAt": { "text": true } }
-          }
-        },
-        "queue": { "list": { "tuple": { "0": { "text": true }, "1": { "number": true } } } }
       }
     },
     "MailboxStoreStageGeneratedCopyInput": {
@@ -8620,53 +8571,6 @@
         "agentType": { "optional": { "nullable": { "text": true } } },
         "prompt": { "optional": { "nullable": { "text": true } } },
         "background": { "optional": { "boolean": true } }
-      }
-    },
-    "MailboxProjectionAttachment": {
-      "shape": { "id": { "text": true }, "name": { "text": true }, "path": { "text": true } }
-    },
-    "MailboxProjectionMessage": {
-      "shape": {
-        "id": { "text": true },
-        "sender": {
-          "shape": {
-            "kind": { "text": true },
-            "agentId": { "optional": { "text": true } },
-            "routineId": { "optional": { "text": true } },
-            "runId": { "optional": { "text": true } },
-            "routineName": { "optional": { "text": true } },
-            "scheduledFor": { "optional": { "text": true } }
-          }
-        },
-        "text": { "text": true },
-        "replyToMessageId": { "nullable": { "text": true } },
-        "createdAt": { "text": true },
-        "attachments": { "list": { "parameter": { "0": { "record": "MailboxProjectionAttachment" } } } }
-      }
-    },
-    "MailboxProjectionDelivery": {
-      "shape": {
-        "id": { "text": true },
-        "messageId": { "text": true },
-        "recipientAgentId": { "text": true },
-        "status": { "text": true },
-        "turnId": { "nullable": { "text": true } },
-        "error": { "nullable": { "text": true } },
-        "createdAt": { "text": true }
-      }
-    },
-    "MailboxProjectionReaction": {
-      "shape": {
-        "agentId": { "text": true },
-        "messageId": { "text": true },
-        "emoji": { "text": true },
-        "actor": {
-          "union": {
-            "0": { "shape": { "kind": { "choice": { "user": true } } } },
-            "1": { "shape": { "kind": { "choice": { "agent": true } }, "agentId": { "text": true } } }
-          }
-        },
-        "updatedAt": { "text": true }
       }
     },
     "ProviderSession": {
@@ -12037,19 +11941,6 @@
         }
       }
     },
-    "MailboxProjectionState": {
-      "shape": {
-        "messages": { "list": { "parameter": { "0": { "record": "MailboxProjectionMessage" } } } },
-        "deliveries": { "list": { "parameter": { "1": { "record": "MailboxProjectionDelivery" } } } },
-        "drafts": { "list": { "parameter": { "2": { "external": "MailboxProjectionDraft" } } } },
-        "generatedAttachments": {
-          "list": { "parameter": { "3": { "external": "MailboxProjectionGeneratedAttachment" } } }
-        },
-        "pausedAgentIds": { "list": { "text": true } },
-        "idempotency": { "dictionary": { "text": true } },
-        "reactions": { "list": { "parameter": { "4": { "record": "MailboxProjectionReaction" } } } }
-      }
-    },
     "PlacedInLibraryPath": {
       "shape": {
         "path": { "list": { "parameter": { "0": { "external": "LibraryFolder" } } } },
@@ -12132,28 +12023,10 @@
         "planContinuation": { "optional": { "parameter": { "4": { "record": "PlanContinuationMarker" } } } }
       }
     },
-    "AwaitedThreadCandidate": {
-      "shape": {
-        "request": { "parameter": { "0": { "external": "AwaitedThreadRequest" } } },
-        "completed": { "boolean": true }
-      }
-    },
     "TaskRequestDelivery": {
       "shape": {
         "delivery": { "parameter": { "0": { "external": "StoredDelivery" } } },
         "message": { "parameter": { "1": { "external": "TaskRequestMessage" } } }
-      }
-    },
-    "MailboxStoreStoredState": {
-      "shape": {
-        "version": { "constant": { "3": true } },
-        "messages": { "list": { "parameter": { "0": { "external": "StoredMessage" } } } },
-        "deliveries": { "list": { "parameter": { "1": { "external": "StoredDelivery" } } } },
-        "drafts": { "list": { "parameter": { "2": { "external": "StoredDraft" } } } },
-        "generatedAttachments": { "list": { "parameter": { "3": { "external": "StoredGeneratedAttachment" } } } },
-        "pausedAgentIds": { "list": { "text": true } },
-        "idempotency": { "dictionary": { "text": true } },
-        "reactions": { "list": { "parameter": { "4": { "external": "StoredReaction" } } } }
       }
     },
     "EnqueueInput": {
@@ -19203,11 +19076,6 @@
           "messageId": { "text": true }
         }
       }
-    },
-    "columns.readMailboxState": {
-      "field": "values",
-      "columns": { "agentId": "agent_id", "messageId": "message_id", "emoji": "emoji" },
-      "schema": { "shape": { "agentId": { "text": true }, "messageId": { "text": true }, "emoji": { "text": true } } }
     },
     "columns.readImport": {
       "field": "values",

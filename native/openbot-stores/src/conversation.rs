@@ -1,8 +1,9 @@
-mod mailbox_state;
+mod file_deletions;
 mod provider_sessions;
 mod replay;
 mod roster;
 #[path = "../../openbot-provider-sessions/src/engine.rs"]
+#[allow(dead_code, reason = "The session program uses the other fields")]
 mod sessions;
 #[path = "../../openbot-conversation-writer/src/engine.rs"]
 pub mod writer;
@@ -55,9 +56,7 @@ pub fn run(db: &mut Connection, name: &str, args: &Args) -> Outcome {
             let mut messages: Vec<Value> = args.parse(1)?;
             reply(writer::order::keep_new_after_stored(db, args.text(0)?, &mut messages)?)
         }
-        "readMailboxState" | "pendingFileDeletions" | "completeFileDeletion" | "failFileDeletion" => {
-            mailbox_state::run(db, name, args)
-        }
+        "pendingFileDeletions" | "completeFileDeletion" | "failFileDeletion" => file_deletions::run(db, name, args),
         _ => provider_sessions::run(db, name, args),
     }
 }

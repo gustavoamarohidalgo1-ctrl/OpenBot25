@@ -1,7 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { operations as mailboxStoreOps } from "../src/backend/mailbox-store-native";
 import { clearFlatBackground } from "../src/backend/workflows/flat-background";
 
 const outDir = join(import.meta.dir, "..", ".openbot-build", "misc-sweep-fiftysix-native-e2e");
@@ -26,104 +25,6 @@ function push(results: CaseResult[], name: string, native: unknown, expected: un
 }
 
 const results: CaseResult[] = [];
-
-push(
-  results,
-  "serves-direct",
-  mailboxStoreOps.turnServesNative({
-    agentId: "a1",
-    turnId: "t1",
-    deliveries: [
-      {
-        recipientAgentId: "a1",
-        turnId: "t1",
-        status: "running",
-        messageId: "m1",
-        previousTurnIds: [],
-        continuationTurnIds: [],
-      },
-    ],
-    messages: [{ id: "m1", messaging: true, messagingReturn: false, senderKind: "user", senderAgentId: null }],
-    sourceTurns: [],
-  }),
-  { serves: true },
-);
-push(
-  results,
-  "serves-recursive",
-  mailboxStoreOps.turnServesNative({
-    agentId: "a1",
-    turnId: "t1",
-    deliveries: [
-      {
-        recipientAgentId: "a1",
-        turnId: "t1",
-        status: "running",
-        messageId: "m1",
-        previousTurnIds: [],
-        continuationTurnIds: [],
-      },
-      {
-        recipientAgentId: "a2",
-        turnId: "t9",
-        status: "running",
-        messageId: "m2",
-        previousTurnIds: [],
-        continuationTurnIds: [],
-      },
-    ],
-    messages: [
-      { id: "m1", messaging: false, messagingReturn: false, senderKind: "agent", senderAgentId: "a2" },
-      { id: "m2", messaging: true, messagingReturn: false, senderKind: "user", senderAgentId: null },
-    ],
-    sourceTurns: [{ messageId: "m1", turnId: "t9" }],
-  }),
-  { serves: true },
-);
-push(
-  results,
-  "serves-none",
-  mailboxStoreOps.turnServesNative({
-    agentId: "a1",
-    turnId: "t1",
-    deliveries: [],
-    messages: [],
-    sourceTurns: [],
-  }),
-  { serves: false },
-);
-push(
-  results,
-  "finish-cancel",
-  mailboxStoreOps.finishCancellationDecisionNative({
-    cancelDelivery: true,
-    editIdTruthy: true,
-    outcomesPresent: true,
-  }),
-  {
-    setCancelled: true,
-    recordFinishedCancel: true,
-    persistKind: "delivery.cancelled",
-    rollbackEditId: "restore",
-    rollbackOutcomes: "restore",
-  },
-);
-push(
-  results,
-  "finish-edit",
-  mailboxStoreOps.finishCancellationDecisionNative({
-    cancelDelivery: false,
-    editIdTruthy: false,
-    outcomesPresent: false,
-  }),
-  {
-    setCancelled: false,
-    recordFinishedCancel: false,
-    persistKind: "delivery.edit-finished",
-    rollbackEditId: "delete",
-    rollbackOutcomes: "delete",
-  },
-);
 
 const flatPixels = new Uint8Array(4 * 4 * 4);
 for (let index = 0; index < flatPixels.length; index += 4) flatPixels.set([10, 20, 30, 255], index);

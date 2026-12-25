@@ -5,10 +5,13 @@ mod failure;
 mod instances;
 mod js_json;
 #[path = "../../openbot-backend-bridge/src/js_text.rs"]
+#[allow(dead_code, reason = "The bridge uses the other functions")]
 mod js_text;
 #[path = "../../openbot-sql/src/rows.rs"]
+#[allow(dead_code, reason = "The SQL programs use the other functions")]
 mod rows;
 mod limits;
+mod lone_surrogates;
 mod text_functions;
 
 mod agent_data;
@@ -87,7 +90,7 @@ fn run_with_files(operation: &str, args: &Args) -> Outcome {
 fn read_input(operation: &str, input: &str) -> Outcome<Args> {
     js_json::forget_marks();
     match split(operation) {
-        ("conversation", _) => Args::exact(input),
+        ("conversation", _) | ("mailbox", "persistWithConversation") => Args::exact(input),
         _ => Args::read(input),
     }
 }

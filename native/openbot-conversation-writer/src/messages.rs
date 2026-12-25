@@ -1,5 +1,5 @@
 use crate::failure::{Failure, Outcome};
-use crate::js_json::{self, JsonText, parse, repaired};
+use crate::js_json::{self, JsonText, array_index, parse, repaired};
 use rusqlite::Connection;
 use serde::Serialize;
 use serde_json::value::RawValue;
@@ -55,10 +55,6 @@ pub fn current_messages(db: &Connection, messages: Vec<Value>) -> Outcome<Vec<Va
 pub fn stored_message(db: &Connection, json: &str) -> Outcome<Option<Value>> {
     let message = current_messages(db, vec![repaired(parse(json)?)])?.pop();
     Ok(message.filter(|message| !message.is_null()))
-}
-
-fn array_index(key: &str) -> Option<u32> {
-    key.parse().ok().filter(|index: &u32| *index < u32::MAX && index.to_string() == key)
 }
 
 pub fn in_js_order(record: Record) -> Record {

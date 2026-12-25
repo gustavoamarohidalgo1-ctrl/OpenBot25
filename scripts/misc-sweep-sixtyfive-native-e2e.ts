@@ -1,10 +1,13 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { nativeInlineAdapter } from "../src/backend/native-request";
 import { operations as turnLifecycleOps } from "../src/backend/agent/turn-lifecycle-native";
-import { operations as mailboxStoreOps } from "../src/backend/mailbox-store-native";
+import { nativeInlineAdapter } from "../src/backend/native-request";
 
-const providerRuntimeOps = nativeInlineAdapter("agent/provider-runtime", "openbot_native_provider_runtime_v1", "OPENBOT_PROVIDER_RUNTIME_DISABLED").api;
+const providerRuntimeOps = nativeInlineAdapter(
+  "agent/provider-runtime",
+  "openbot_native_provider_runtime_v1",
+  "OPENBOT_PROVIDER_RUNTIME_DISABLED",
+).api;
 const outDir = join(import.meta.dir, "..", ".openbot-build", "misc-sweep-sixtyfive-native-e2e");
 mkdirSync(outDir, { recursive: true });
 
@@ -28,18 +31,6 @@ function push(results: CaseResult[], name: string, native: unknown, expected: un
 
 const results: CaseResult[] = [];
 
-push(
-  results,
-  "answer-return-found",
-  mailboxStoreOps.answerReturnNative({
-    recipients: ["a1"],
-    requests: [
-      { sender: { kind: "agent", agentId: "a1" }, messagingReturn: { linkId: "l1" } },
-      { sender: { kind: "agent", agentId: "a1" }, messagingReturn: { linkId: "l1" } },
-    ],
-  }),
-  { found: true, origin: { linkId: "l1" } },
-);
 push(
   results,
   "codex-activity-set-child",

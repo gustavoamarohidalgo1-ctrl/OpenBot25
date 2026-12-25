@@ -3,9 +3,7 @@ import { join } from "node:path";
 import { operations as turnLifecycleOps } from "../src/backend/agent/turn-lifecycle-native";
 import { nativeInlineAdapter } from "../src/backend/native-request";
 
-import { operations as mailboxStoreOps } from "../src/backend/mailbox-store-native";
-
-const browserLocationOps = nativeInlineAdapter("browser-location","openbot_native_browser_location_v1").api;
+const browserLocationOps = nativeInlineAdapter("browser-location", "openbot_native_browser_location_v1").api;
 
 const outDir = join(import.meta.dir, "..", ".openbot-build", "misc-sweep-eightyseven-native-e2e");
 mkdirSync(outDir, { recursive: true });
@@ -29,23 +27,6 @@ function push(results: CaseResult[], name: string, native: unknown, expected: un
 }
 
 const results: CaseResult[] = [];
-
-push(
-  results,
-  "plain-own-task-report",
-  mailboxStoreOps.plainOwnTaskReportNative({
-    message: {
-      senderTaskId: "task1",
-      sender: { kind: "agent", agentId: "a1" },
-      expectsReply: false,
-      replyToMessageId: null,
-    },
-    delivery: { id: "d1", recipientAgentId: "a1" },
-    idempotency: {},
-    restartedPrefix: "restarted-result:",
-  }),
-  { plain: true },
-);
 
 push(
   results,

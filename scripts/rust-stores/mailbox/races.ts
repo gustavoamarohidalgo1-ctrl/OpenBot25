@@ -1,11 +1,13 @@
 import { randomUUID } from "node:crypto";
 import type { Effect } from "effect";
-import type { MailboxStore } from "../../../src/backend/mailbox-store";
+import { type MailboxStore, QUEUE_EDIT_HOLD_MS } from "../../../src/backend/mailbox-store";
+import { later } from "./clock";
 import { agent, type EnqueueInput, type Part, Session, USER } from "./session";
 
 export const races: Part = async (context) => {
   await twoSends(context);
   await savedDuringChange(context);
+  await savedDuringOldEdit(context);
   await sentDuringChange(context);
   await committedDuringChange(context);
   await removedDuringChange(context);
@@ -65,7 +67,9 @@ async function twoSends(context: Parameters<Part>[0]): Promise<void> {
           finished.push(receipt.messageId);
           s.learn(`${label} ${finished.length}`, receipt, input);
         };
-        await Promise.all([send(), send()]);
+        const first = send();
+        waitForNextMillisecond();
+        await Promise.all([first, send()]);
         return { finished, key: s.mailbox.receiptForKey(input.idempotencyKey ?? "") };
       },
       "full",
@@ -99,6 +103,25 @@ async function savedDuringChange(context: Parameters<Part>[0]): Promise<void> {
       await s.reopen();
       s.close();
     }
+}
+
+async function savedDuringOldEdit(context: Parameters<Part>[0]): Promise<void> {
+  const s = new Session(context, "save during old edit");
+  await s.open("none");
+  await s.send("saved", {}, "none");
+  const id = s.delivery("saved");
+  const draft = await s.draft("new.txt");
+  s.mailbox.beginQueueEdit("alpha", id, "edit-1");
+  await later(QUEUE_EDIT_HOLD_MS + 60_000, async () => {
+    await during(
+      s,
+      "save",
+      (mailbox) => mailbox.updateQueuedMessage("alpha", id, "New", [], [draft], "edit-1"),
+      () => s.run(s.mailbox.markStarting(id)),
+    );
+  });
+  await s.reopen();
+  s.close();
 }
 
 async function sentDuringChange(context: Parameters<Part>[0]): Promise<void> {

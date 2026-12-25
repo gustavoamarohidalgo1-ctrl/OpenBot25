@@ -3,6 +3,8 @@
 pub mod js_json;
 #[path = "../../openbot-backend-bridge/src/js_text.rs"]
 pub mod js_text;
+#[path = "../../openbot-stores/src/lone_surrogates.rs"]
+pub mod lone_surrogates;
 mod rows;
 
 pub use rows::{cell, error_parts, query_json, quote, sql_value};

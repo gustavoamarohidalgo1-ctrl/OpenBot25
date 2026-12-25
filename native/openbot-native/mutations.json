@@ -1420,15 +1420,6 @@
     "lines": ["UPDATE file_deletion_outbox", "         SET attempts = attempts + 1, last_error = ? WHERE id = ?"],
     "arguments": {}
   },
-  "mailboxProjection.deleteOrchestrationEvents": {
-    "kind": "DELETE",
-    "lines": [
-      "DELETE FROM orchestration_events",
-      "       WHERE aggregate_type = 'mailbox' AND aggregate_id = 'mailbox' AND sequence < ?",
-      "       RETURNING command_id"
-    ],
-    "arguments": {}
-  },
   "mailboxProjection.upsertMailboxMessages": {
     "kind": "INSERT",
     "lines": [
@@ -2785,14 +2776,6 @@
     "lines": ["DELETE @{0}"],
     "arguments": {
       "0": true
-    }
-  },
-  "mailboxProjection.removeRowsNotIn": {
-    "kind": "DELETE",
-    "lines": ["DELETE FROM @{0} WHERE @{1}"],
-    "arguments": {
-      "0": true,
-      "1": true
     }
   }
 }

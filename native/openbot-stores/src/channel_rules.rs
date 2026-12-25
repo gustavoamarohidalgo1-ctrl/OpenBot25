@@ -1,5 +1,6 @@
 use crate::failure::{Failure, Outcome};
-use crate::js_text::{js_trim, stored_json, utf16_len};
+use crate::js_text::{js_trim, utf16_len};
+use crate::lone_surrogates::stored_json;
 use openbot_conversation_queries::{converted_conversation_message, is_conversation_message};
 use rusqlite::Connection;
 use serde::{Deserialize, Deserializer, Serialize};

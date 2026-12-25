@@ -1,5 +1,4 @@
 use super::deletions::{deleted_ids, is_deleted, record_history, record_message, thread_revision};
-use super::mailbox::MailboxInput;
 use super::messages::{
     CONVERSATION_UPDATED, in_js_order, is_generated_update_command, json_text, merge_imported, merge_live, optional_text,
     raw_json, replaces_update, required, stored_message, text, unavailable, without_queue_positions,
@@ -101,7 +100,6 @@ pub struct SnapshotInput {
     #[serde(default = "empty_detail")]
     detail: Value,
     command_id: Option<String>,
-    pub mailbox: Option<MailboxInput>,
 }
 
 #[derive(Serialize)]

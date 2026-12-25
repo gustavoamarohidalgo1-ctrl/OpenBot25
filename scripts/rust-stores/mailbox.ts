@@ -1,6 +1,9 @@
 import { runCauseEffect } from "../../src/backend/effect-boundary";
 import { MailboxStore } from "../../src/backend/mailbox-store";
 import { OpenBotDatabase } from "../../src/backend/openbot-database";
+import { fileMethods } from "../../src/backend/rust-stores";
+import { savedMailboxRows, saveMailboxRows } from "../mailbox-rows";
+import { accepted } from "./mailbox/accepted";
 import { badRows } from "./mailbox/badRows";
 import { edits } from "./mailbox/edits";
 import { failures } from "./mailbox/failures";
@@ -21,10 +24,30 @@ import { undo } from "./mailbox/undo";
 import { workload } from "./mailbox/workload";
 import type { Scenario } from "./recorder";
 
+export { accepted };
+
+const instances = fileMethods<{
+  create: () => number;
+  remove: (instance: number) => void;
+  staleIndexes: (instance: number) => string[];
+}>("mailbox");
+const instanceIds = new WeakMap<MailboxStore, number>();
+
+function openMailbox(...input: ConstructorParameters<typeof MailboxStore>): MailboxStore {
+  const lastId = instances.create();
+  instances.remove(lastId);
+  const mailbox = new MailboxStore(...input);
+  instanceIds.set(mailbox, lastId + 1);
+  return mailbox;
+}
+
 export const stores = (): Stores => ({
   run: runCauseEffect,
   database: (folder) => new OpenBotDatabase(folder),
-  mailbox: (userData, shared, database) => new MailboxStore(userData, shared, database),
+  mailbox: openMailbox,
+  staleIndexes: (mailbox) => instances.staleIndexes(instanceIds.get(mailbox) ?? 0),
+  savedRows: savedMailboxRows,
+  saveRows: saveMailboxRows,
 });
 
 const PARTS = [

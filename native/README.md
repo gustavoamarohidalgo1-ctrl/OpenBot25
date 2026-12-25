@@ -350,6 +350,25 @@ value, and `readAgentHistoryInStoreProcess` checks the messages in the reply.
 `openbot_date_millis` is missing there. A usage report with a time that is not
 in the ISO format with milliseconds and `Z` fails, and the main thread reads it.
 
+## Mailbox
+
+`openbot-stores/src/mailbox.rs` and `mailbox/` hold the mailbox. The messages,
+deliveries, drafts, files, keys and reactions stay in memory in Rust, one set for
+each `MailboxStore`. `table.rs` keeps the indexes (by message, agent, turn, task,
+sender and open state), and `rows.rs` is the only module that changes the rows.
+
+`src/backend/mailbox-store.ts` is the typed face. It copies and removes files, and
+it answers two questions about the state of an agent that Rust asks: whether a chat
+link uses the messaging lane, and whether a task runs in the provider. Operations
+that write use the app connection; all others use the C call without a database.
+A failed write puts the rows in memory back as they were.
+
+A save or a send with files has two parts: Rust makes a plan, TypeScript copies the
+files, and Rust commits. Rust reads the row again at the commit, by its ID.
+
+`saveRows`, `savedRows` and `staleIndexes` are only for the E2E scripts and the
+database test (`scripts/mailbox-rows.ts`).
+
 ## Provider sessions writer
 
 `openbot-provider-sessions` runs these write operations in a separate
