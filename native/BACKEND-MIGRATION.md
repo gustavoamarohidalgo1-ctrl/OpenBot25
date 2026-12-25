@@ -3801,7 +3801,7 @@ Most of these faults came from earlier batches. The user sees them in
 ### Known faults that stay
 
 - `MailboxStore` sends its complete state to Rust at each call. Many thousands of messages
-  make it slow. Keep the state in Rust to repair it.
+  make it slow. Batch 112 repairs it.
 - Thread event compaction sends the chat to Rust for each event. A batch is over its 25 ms
   limit.
 - Cursor: OpenBot does not turn on its tools when `openbot` is in the list of disabled MCP
@@ -3832,3 +3832,83 @@ The checks used local stand-ins for `effect`, `koffi`, `zod` and the provider SD
 because the packages were not installed. Biome, `bun run typecheck:node`, `knip:check`,
 Vitest, a complete run of `stage-native.ts`, the real app, joined servers, live
 providers, Windows, Linux and the full CI suite remain unverified.
+
+## Data and stores in Rust, batch 112, 24 December 2026
+
+This batch moves the data stores of the backend to `native/openbot-stores`. Before, TypeScript
+read the rows, sent them to Rust for a decision and wrote the result. Now Rust reads, decides
+and writes on the connection of the app.
+
+- Moved: agent, channel and messaging memories; agent and channel routines with their runs,
+  flows, results and webhook routes; channels; agents, threads and branches; conversation reads,
+  search, usage and storage reports; conversation writes, provider sessions and history import;
+  the mailbox.
+- `src/backend/rust-stores.ts` connects the two sides. The library is a SQLite extension
+  (`SELECT openbot_store('group.operation', args)`), and it has a C call for work without a
+  database. A TypeScript store is a typed face.
+- The app connection, `openbot-store-read` and `openbot-conversation-writer` use the same Rust
+  code, so each rule has one owner.
+- The mailbox keeps its state in Rust, with indexes. `native/README.md` describes it.
+- 40 crates that the old stores used are removed. The scripts that tested only them are removed.
+
+This change does not change the SQLite schema, the migrations, Team API, IPC, renderer or
+mobile client. The permission to use SQL, files and processes in Rust for these parts comes from
+the developer; it sets aside the Effect default of `AGENTS.md`.
+
+### Differences that were accepted
+
+- With a closed database, a mailbox write that changes nothing gives "OpenBot database is not
+  initialized."
+- When `mailbox.json` or the mailbox rows have one ID two times, the last one stays.
+- A mailbox key with half an emoji is stored as escaped text.
+- Some internal error texts of a damaged database are different.
+
+### Known faults that stay
+
+These faults were there before this batch.
+
+- `deleteMessage` and `deleteHistory` leave the deleted text in `orchestration_events` when the
+  event has half an emoji.
+- A copy of a routine is not one transaction.
+- The app does not move an agent folder from `Bots` to `Agents` when the target is missing.
+- After a failed `markContinuationRecapsSent`, the mailbox in memory is not put back.
+- Two `enqueue` calls with one key and files, at the same time, make two messages.
+- Two messages of the same millisecond can change their order after a restart.
+- OpenCode: a new session for a model that OpenCode does not offer can fail with
+  `Native operation is unavailable.` in place of the clear message.
+
+### Measurement
+
+By code tokens, the TypeScript of the backend went from 1,126,306 to 1,048,227 (6.9% less), and
+all Rust went from 4,554,389 to 4,264,917. The TypeScript of the files that changed went from
+275,981 to 197,902.
+
+The Rust share did not go up. On the scale of batch 111 it went from 75.6% to approximately
+75.3%, because the batch also removed Rust: 287,797 tokens of loaded crates. The goal of this
+step was 77%. That needs approximately 95,000 fewer TypeScript tokens.
+
+| Operation | Before | After |
+| --- | --- | --- |
+| Next queued message, 5,000 deliveries | 475 ms | 0.06 ms |
+| Add a message, 5,000 deliveries | 69 ms | 0.43 ms |
+| Open a mailbox of 50,000 deliveries | 5,209 ms | 944 ms |
+| Read a mailbox conversation, 7,000 messages | 41 ms | 0.6 ms |
+| Save 20 changed messages | 3.6 ms | 2.2 ms |
+| Read a chat of 6,000 messages | 11.1 ms | 14.0 ms |
+
+The last operation is slower.
+
+### Verification
+
+- `scripts/rust-stores-e2e.ts` compares 9 groups of results, errors and rows with answers that
+  the code before this batch recorded. It passes on the release build.
+- 212 E2E scripts that use the mailbox ran on the code before and after. Each script that passes
+  before passes after. 17 scripts do not pass on the two sides: they need a provider, another
+  system or more time.
+- The database before and after took turns to write one `openbot.db`. The two read the same data.
+- The database and migration tests pass (6 files, 306 tests).
+- The dev app opened on macOS. A pin, a reaction, a memory, a routine, a channel and a message
+  were still there after a restart.
+
+Joined servers, live provider turns, the packaged app, Windows, Linux and the full CI suite
+remain unverified.
